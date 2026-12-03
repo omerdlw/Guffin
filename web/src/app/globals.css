@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@import "../design/styles/tokens.css";
+@import "../design/styles/themes.css";
+@import "../design/styles/utilities.css";
+@import "../design/styles/effects.css";
+@import "../design/styles/interaction.css";
+@import "../design/styles/liquid.css";
+@import "../design/styles/components.css";
+
+@layer base {
+  html,
+  body {
+    overscroll-behavior: none;
+    background: var(--page);
+  }
+
+  body {
+    background-image: var(--page-light);
+    background-repeat: no-repeat;
+    background-size: 100% 115vh;
+  }
+
+  * {
+    outline: 0 solid transparent;
+  }
+}
+
+* {
+  -ms-overflow-style: none;
+  box-sizing: border-box;
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

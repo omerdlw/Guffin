@@ -1,0 +1,19 @@
+{
+  "back": "solar:alt-arrow-left-bold",
+  "close": "solar:close-bold",
+  "danger": "solar:danger-triangle-bold",
+  "error": "solar:danger-circle-bold",
+  "forbidden": "solar:forbidden-circle-bold",
+  "forward": "solar:rewind-10-seconds-forward-bold",
+  "next": "solar:alt-arrow-right-linear",
+  "pause": "mdi:pause",
+  "pip": "solar:pip-bold",
+  "play": "mdi:play",
+  "repeat": "solar:repeat-bold",
+  "rewind": "solar:rewind-10-seconds-back-bold",
+  "volumeLoud": "solar:volume-loud-bold",
+  "volumeMuted": "solar:volume-cross-bold",
+  "volumeSmall": "solar:volume-small-bold",
+  "wifi": "lucide:wifi",
+  "wifiOff": "lucide:wifi-off"
+}

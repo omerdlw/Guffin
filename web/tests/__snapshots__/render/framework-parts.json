@@ -1,0 +1,11 @@
+{
+  "modal close": "<button aria-label=\"Close modal\" class=\"disabled:cursor-not-allowed disabled:opacity-50 disabled:aria-busy:cursor-wait disabled:aria-busy:opacity-100 modal-close rounded-full\" type=\"button\"><iconify-icon height=\"16\" icon=\"solar:close-bold\" style=\"height:16px;width:16px\" width=\"16\"></iconify-icon></button>",
+  "header button": "<button aria-label=\"Share\" data-text=\"false\" style=\"height:36px\" class=\"disabled:cursor-not-allowed disabled:opacity-50 disabled:aria-busy:cursor-wait disabled:aria-busy:opacity-100 dock-header rounded-card\" disabled=\"\" type=\"button\"><iconify-icon height=\"18\" icon=\"solar:share-bold\" style=\"height:18px;width:18px\" width=\"18\"></iconify-icon></button>",
+  "control button": "<button aria-label=\"Back\" title=\"Back\" class=\"disabled:cursor-not-allowed disabled:opacity-50 disabled:aria-busy:cursor-wait disabled:aria-busy:opacity-100 dock-control rounded-l-full\" type=\"button\"><iconify-icon class=\"rtl:rotate-180\" height=\"18\" icon=\"solar:alt-arrow-left-bold\" style=\"height:18px;width:18px\" width=\"18\" class=\"rtl:rotate-180\"></iconify-icon></button>",
+  "icon unsized": "<iconify-icon icon=\"solar:play-bold\"></iconify-icon>",
+  "icon styled": "<iconify-icon height=\"12\" icon=\"x:y\" style=\"color:red;height:12px;width:12px;opacity:0.5\" width=\"12\"></iconify-icon>",
+  "spinner": "<span aria-label=\"Loading\" class=\"inline-flex items-center justify-center align-middle leading-none\" role=\"status\"><iconify-icon class=\"center size-3.75 text-[15px]\" icon=\"svg-spinners:90-ring-with-bg\" class=\"center size-3.75 text-[15px]\"></iconify-icon></span>",
+  "spinner sized": "<span aria-label=\"Loading\" class=\"inline-flex items-center justify-center align-middle leading-none text-ink\" role=\"status\"><iconify-icon class=\"center size-3.75 text-[15px]\" height=\"30\" icon=\"svg-spinners:90-ring-with-bg\" style=\"height:30px;width:30px\" width=\"30\" class=\"center size-3.75 text-[15px]\"></iconify-icon></span>",
+  "command tip": "<button aria-label=\"Search\" type=\"button\" data-state=\"closed\">s</button>",
+  "tip empty": "<button type=\"button\" data-state=\"closed\">s</button>"
+}

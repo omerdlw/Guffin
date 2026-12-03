@@ -1,0 +1,30 @@
+{
+  "fallback": {
+    "{}": "relative h-full w-full overflow-hidden select-none",
+    "placed": "relative h-full overflow-hidden select-none m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "frame": {
+    "{}": "relative overflow-hidden select-none h-full w-full bg-fill",
+    "{\"layout\":\"fill\"}": "relative overflow-hidden select-none h-full w-full bg-fill",
+    "{\"layout\":\"intrinsic\"}": "relative overflow-hidden select-none inline-flex max-w-full",
+    "{\"loading\":false}": "relative overflow-hidden select-none h-full w-full bg-fill",
+    "{\"loading\":true}": "relative overflow-hidden select-none h-full w-full bg-fill ui-skeleton",
+    "{\"layout\":\"fill\",\"loading\":false}": "relative overflow-hidden select-none h-full w-full bg-fill",
+    "{\"layout\":\"fill\",\"loading\":true}": "relative overflow-hidden select-none h-full w-full bg-fill ui-skeleton",
+    "{\"layout\":\"intrinsic\",\"loading\":false}": "relative overflow-hidden select-none inline-flex max-w-full",
+    "{\"layout\":\"intrinsic\",\"loading\":true}": "relative overflow-hidden select-none inline-flex max-w-full ui-skeleton",
+    "placed": "relative overflow-hidden select-none h-full bg-fill m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "picture": {
+    "{}": "opacity-0 data-[state=loaded]:opacity-100 h-full w-full data-fill:absolute data-fill:inset-0 data-fill:select-none object-cover",
+    "{\"layout\":\"fill\"}": "opacity-0 data-[state=loaded]:opacity-100 h-full w-full data-fill:absolute data-fill:inset-0 data-fill:select-none object-cover",
+    "{\"layout\":\"intrinsic\"}": "opacity-0 data-[state=loaded]:opacity-100 block max-w-full object-cover",
+    "{\"fit\":\"cover\"}": "opacity-0 data-[state=loaded]:opacity-100 h-full w-full data-fill:absolute data-fill:inset-0 data-fill:select-none object-cover",
+    "{\"fit\":\"contain\"}": "opacity-0 data-[state=loaded]:opacity-100 h-full w-full data-fill:absolute data-fill:inset-0 data-fill:select-none object-contain",
+    "{\"layout\":\"fill\",\"fit\":\"cover\"}": "opacity-0 data-[state=loaded]:opacity-100 h-full w-full data-fill:absolute data-fill:inset-0 data-fill:select-none object-cover",
+    "{\"layout\":\"fill\",\"fit\":\"contain\"}": "opacity-0 data-[state=loaded]:opacity-100 h-full w-full data-fill:absolute data-fill:inset-0 data-fill:select-none object-contain",
+    "{\"layout\":\"intrinsic\",\"fit\":\"cover\"}": "opacity-0 data-[state=loaded]:opacity-100 block max-w-full object-cover",
+    "{\"layout\":\"intrinsic\",\"fit\":\"contain\"}": "opacity-0 data-[state=loaded]:opacity-100 block max-w-full object-contain",
+    "placed": "opacity-0 data-[state=loaded]:opacity-100 h-full data-fill:absolute data-fill:inset-0 data-fill:select-none object-cover m-2 w-auto rounded-full p-0 text-ink"
+  }
+}

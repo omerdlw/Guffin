@@ -1,0 +1,287 @@
+# 8. Components
+
+Which component to reach for, the named layers, how a dock surface is built, the
+variant API every component shares, and the module themes.
+
+**Source of truth:** each component's recipe group in `src/design/components/`,
+`src/design/foundations/tones.ts`,
+`src/design/surface/`, `src/design/theme/`.
+
+## 8.1 Pick the component
+
+| You need                                  | Use                                                                                              |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Any button                                | `<Button intent size shape icon width>`                                                          |
+| A link drawn as a button                  | `<Link className={BUTTON.root({ intent, size, shape })}>`                                        |
+| A link: a card, a row, running text       | `<Link variant>`, `<DockLink variant>`, `<ExternalLink variant>`                                 |
+| A text action (Read more, Show it anyway) | `<TextButton variant>` (`inline`, `reveal`, `label`, `quiet`)                                    |
+| A picture                                 | `<Image layout fit>`; never a bare `<img>`                                                       |
+| What a dock action shows                  | `<ActionIcon>`, `<ActionLabel>` (never a bare `Icon` and span)                                   |
+| A confirmation                            | `useConfirm()` (a dock HUD), `useConfirmedAction()`                                              |
+| The button that shows the rest of a list  | `<Button intent="neutral" shape="pill" width="full">`                                            |
+| A text field                              | `<Input size shape icon start end>`, `<Textarea>` (a glass `<label>` shell round a bare control) |
+| A choice that applies at once             | `<Switch>`                                                                                       |
+| A select                                  | `<Select size shape>`                                                                            |
+| Tabs that switch a view                   | `<SegmentedControl size shape width>`                                                            |
+| A picture that is a target                | `<MediaCard aspect framed>` in a `<Carousel>`                                                    |
+| A label on hover                          | `<Tooltip>`                                                                                      |
+| A row or tile inside a surface            | `rowVariants({ intent })`, `tileVariants()` and the anatomy                                      |
+| Floating chrome over a picture            | `TONE.glass`; carousel arrows `TONE.arrows`                                                      |
+| A small caps label                        | `TONE.label`                                                                                     |
+| Dividers between rows                     | `TONE.rule`, `TONE.rules`                                                                        |
+| Long-form reading                         | `PROSE_CLASS` (`PROSE_TYPE`)                                                                     |
+| A page headline                           | `headlineClass()`, `HEADLINE_*`                                                                  |
+
+## 8.2 Layers
+
+The dock, modals, the context menu, toasts and tooltips are cut from one
+material, liquid glass (chapter 9). The named layers live once, in
+`foundations/tones.ts`; tones, recipes and module themes build on those names
+and never spell the glass classes again:
+
+| Name                                       | Classes                                         | For                                       |
+| ------------------------------------------ | ----------------------------------------------- | ----------------------------------------- |
+| `SHELL`                                    | `liquid liquid-lens`                            | Modal, context menu, select menu, toasts  |
+| `FLOAT`                                    | `liquid liquid-flat liquid-lens`                | Dock controls, the dock's status card     |
+| `TIP`                                      | `liquid liquid-lens liquid-tip text-ink-lead`   | Tooltips (`TOOLTIP.content`), dock tips   |
+| `TONES.glass`, `TONE.glass`, `TONE.arrows` | `FLOAT` + `text-ink` (+ `rounded-full`)         | A control over a picture; carousel arrows |
+| `BACKDROP`                                 | `bg-veil`                                       | What veils the page behind a layer        |
+| `DIM`                                      | `bg-dim`                                        | A layer left under the top one            |
+| `FILL`                                     | `fill` / `edge`, one step up on hover           | A control inside a layer outside the dock |
+| `WELL` + `WELL_HOVER`                      | `--liquid-well(-hover)`, `--liquid-well-shadow` | A control or tile inside the dock         |
+| `PRIMARY`                                  | `TONES.primary`                                 | The one action a layer exists for         |
+
+Shells hold content on the card scale: the dock card is `rounded-shell` (32,
+12px padding), the context menu `rounded-sheet` (29), and what sits inside is
+`rounded-card`. A select's menu is `SHELL` at `rounded-card` (a pill select's
+menu: `rounded-sheet`).
+
+Controls lying on the page are glass too (`liquid-control`, section 9.4); inside
+a layer they keep their fill. Never glass on glass.
+
+**Inside the dock there is one control tone.** `.dock-root` (themes.css) points
+`--fill`, `--fill-hover`, `--edge`, `--edge-hover` and `--edge-focus` at the
+well (`--liquid-well`, `--liquid-well-hover`, `--liquid-well-edge(-hover,
+-focus)`), so a field, a segmented track, a select, a sheet of rows and a tile
+are the same lit white behind the same hairline. Both carry the picture's
+light (section 9.3), and the card has one tint and the grade rim
+(`.dock-card`), so opening a surface never changes the dock's colour.
+Don't give a dock control its own tone.
+
+**Layer motion**: the dock, its surfaces, modal, menu and toast are all
+choreographed (section 6.8).
+
+## 8.3 Inside a surface
+
+`@/design/surface/surface` holds the stage a dock surface plays in
+(`SurfaceStage`, `SurfacePart`, `DockAction`); `@/design/surface/classes` the
+row and tile recipes (`rowVariants`, `tileVariants`) and the tile's anatomy
+(`SURFACE_TEXT`, `SURFACE_TITLE`, `SURFACE_META`, `SURFACE_TILE_INNER` …).
+
+- **A surface is staged.** Its root is `<SurfaceStage>` (it holds the autofocus
+  anchor); blocks, rows and notes are `SurfacePart`s and swapped views
+  `SurfaceSwap`s (section 7.1). `DockAction` is a stage without a part: its
+  buttons rise on their own.
+- **Tiles and rows carry no ring.** A tile or row is a `WELL` (`tileVariants`,
+  `rowVariants`); only a chosen row takes the grade ring
+  (`rowVariants({ intent: "chosen" })`). Rings stay on fields and buttons.
+- **Surfaces don't share one look.** Pick the shape that fits the content rather
+  than stacking a card per row:
+  - _A list of people or things_ (follows, notifications, the settings overview)
+    is **one sheet**: `SURFACE_GROUP` holds `groupRowVariants()` rows that share
+    one hover (`useHighlight(key, GROUP_HIGHLIGHT)`); people sit in round
+    avatars. A long overview splits into sheets under `TONE.label` names.
+  - _Settings of one thing_ (a film's log: its day, like, spoiler) are **one
+    list of rows**: `SURFACE_ROWS` splits `SURFACE_ROW`s by hairlines, each a
+    `SURFACE_ROW_LABEL` (glyph and name) with its control at the end (a
+    `Switch`, a small pill `Select`). Every row is `control-lg` tall and its
+    end control sits concentric: as far in from the end as from the top. The
+    one action closes the surface as a full-width primary button; a
+    destructive one sits beside it as an icon.
+  - _One choice among a few_ (a mode, a status) is a **grid of tiles**
+    (`choiceVariants`, content in `CHOICE_BODY`): glyph above, name below; the
+    chosen tile is the grade itself. What the choice means is one caption under
+    the grid, not a line in every tile.
+  - _Things with pictures_ (lists) are **cards with covers** in a two-column
+    grid; chosen wears the grade ring and a check on the cover.
+  - _Empty or failed_ is a centred note (`StatusTile`), never a row.
+- **Text in a tile** is a title over a meta line with no gap (`SURFACE_TEXT`).
+- **Radius inside a tile:** buttons and icon tiles are `rounded-inset`.
+- **A list of rows shares one hover.** `HighlightGroup` and `useHighlight` slide
+  a single `bg-fill` after the pointer, so a row sets no hover background of its
+  own.
+- **The action a surface exists for** (Save, Update review, Create, Add passkey)
+  is always `<Button intent="primary">`. Grade marks a chosen state, never a
+  submit.
+- **A text action at the end of a row** (Unfollow, Remove, Reject) is
+  `<Button intent="outline" shape="thumb" size="chrome">`: a hairline, no fill,
+  36px so it sits 8px from the tile's top, bottom and right, with the `thumb`
+  radius (10, `nested(card, 8)`) so its corners follow the card's. The primary
+  one beside it (Follow, Accept) takes the same size and shape. An action that
+  is hard to undo (Unfollow) asks first with `useConfirm()`.
+- **A long list is searchable.** From 30 rows (`SURFACE_SEARCH_MIN`) a list in a
+  surface opens with `<SurfaceSearch>` above it, driven by `useSurfaceSearch`
+  (case, accent and dotless-i insensitive; every word must match). A shorter
+  list shows no field.
+- **An icon button inside a tile** is bare (36px, no fill, no ring) and takes
+  `bg-fill-hover` on hover.
+- **A chosen button or row** uses the same grade steps as `TONE.chosen`.
+
+## 8.4 The variant API
+
+Every component is driven by props. Its look lives in its own file, written
+with `recipe()` (`src/design/recipe.ts`): the `defineRecipe` shape (`base`,
+`variants`, `compoundVariants`, `defaultVariants`), compiled with Guffin's
+`cn`, so a caller's class replaces the recipe's class of the same family
+instead of both landing in the DOM. A recipe can be called directly:
+`BUTTON.root({ intent: "primary" })`.
+
+```tsx
+<Button intent="primary">Save</Button>
+<Button intent="ghost" icon shape="pill" size="sm" aria-label="Close">…</Button>
+<Select options={…} value={v} onChange={setV} size="sm" shape="pill" />
+<SegmentedControl items={…} value={tab} onChange={setTab} size="md" width="fill" />
+<Link className={BUTTON.root({ width: "full" })} href="/">Home</Link>
+```
+
+The props mean the same thing on every component:
+
+| Prop     | Values                                                                         |
+| -------- | ------------------------------------------------------------------------------ |
+| `intent` | `neutral`, `outline`, `chosen`, `primary`, `danger`, `armed`, `glass`, `ghost` |
+| `size`   | a rung of the ladder: `xs`, `sm`, `chrome`, `md`, `lg`                         |
+| `shape`  | `card`, `pill` (and `thumb` for a button)                                      |
+| `width`  | `auto`, `full`, `fill` (shares a row with its siblings)                        |
+
+- Write every class literally inside a recipe: Tailwind reads the source, so a
+  class assembled at runtime is never generated.
+- A new visual state is a new variant, never a ternary of class strings at the
+  call site.
+- `className` is for placement (margins, widths, grid positions), not for
+  restyling a component. If a call site needs a different look, the component
+  needs a variant.
+- Features and the app import components from `@/ui` and tokens from
+  `@/ui/tokens`, never from `@/design/*` or the framework's `/ui` (ESLint
+  blocks both).
+
+## 8.5 Where a style lives
+
+- **Global** (`src/app/globals.css`): the reset and the imports of the design
+  system. Nothing else.
+- **System** (`src/design/styles`): tokens, themes, the glass material, the
+  interaction contract, and what Tailwind cannot write for a component:
+  keyframes, masks, pseudo-elements and cross-element selectors. A utility goes
+  in `utilities.css` (`stars`), a component rule in `components.css`
+  (`ui-slide`, `cine-*`), named `ui-*` or after its component. A few lines never
+  get a file of their own.
+- **No component stylesheets.** A component's CSS is Tailwind on the element
+  or a `cast-*` / `ui-*` rule in `components.css`; a property a state rule
+  changes keeps its resting value beside that rule, in the same layer, or the
+  state cannot win. The motion engine's own effects keep their CSS beside them
+  (`src/motion/effects/cursor.css`): their timing is their own.
+- **Inline** (Tailwind in the recipe or the element): everything else.
+
+## 8.6 Module themes
+
+The framework's modules (dock, modal, context menu, toast, controls rail, error
+screen, ambient) render unstyled slots; `src/design/theme/<module>.ts` fills
+them with `defineTheme(moduleTheme, { slots, styles, motion })`, and
+`src/design/theme/index.ts` hands the list to `ThemeProvider`.
+
+- **`slots`** are class strings built from foundations (`SHELL`, `FLOAT`, `TIP`,
+  `WELL`, `TONES`, `TOOLTIP`, `SKELETON`), never raw values.
+- **`styles`** carry what classes cannot: `zIndex` from `Z_INDEX`, padding the
+  framework measures.
+- **`motion`** is the module's choreography (`dock-motion.ts`, `modal.ts`,
+  `context-menu.ts`, `notification.ts`), on the shared vocabulary of
+  `theme/motion.ts`.
+- State reaches the slots as data attributes (`data-placement`, `data-shelf`,
+  `data-anchored`, `data-ghost`, `data-active`), styled with `data-[…]:`
+  variants in the slot string.
+
+| Module       | File                                                 | Notes                                                                                                                                                                    |
+| ------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dock         | `dock.ts`, `dock-motion.ts`, `styles/components.css` | Width 520px, card padding 12px, cards `rounded-shell` glass; shelf card 96px, `rounded-[22.5px]`, holds a 45px bar; header icon 48px; commands 36px clear with `ui-iris` |
+| Modal        | `modal.ts`                                           | `SHELL` frame, `BACKDROP` veil, `DIM` under the top one; positions center/top/right/bottom/left                                                                          |
+| Context menu | `context-menu.ts`                                    | `SHELL` at `rounded-sheet`, 8px padding, items 40px `rounded-card`, `TONE.label` eyebrow                                                                                 |
+| Toast        | `notification.ts`                                    | A 40px `SHELL` pill, `type-meta`, max 380px, docked 6px under the dock                                                                                                   |
+| Controls     | `index.ts`                                           | The side rail for page controls (lg and up)                                                                                                                              |
+| Error        | `index.ts`                                           | The crash screen; retry is `BUTTON.root({ intent: "primary" })`                                                                                                          |
+
+The dock's command row is shared through `src/design/dock/commands.ts`: a
+command can take the whole row over for a moment; every other command steps out
+while it holds it.
+
+## 8.7 Making a dock surface
+
+A surface is a sheet the dock opens. It is defined once, loaded lazily, and
+opened from a component with the dock's `openSurface`. The biography sheet on
+the person page is the whole pattern:
+
+```tsx
+// src/features/person/surfaces/bio.tsx
+"use client";
+
+import type { JSX } from "react";
+import { defineSurface, SurfacePart, SurfaceProse, SurfaceStage } from "@/ui";
+
+interface PersonBioData {
+  biography: string;
+  name: string;
+}
+
+export const personBioSurface = defineSurface<{ data: PersonBioData }>({
+  component: PersonBioSurface,
+  description: ({ data }) => data.name,
+  icon: "solar:document-text-bold",
+  title: "Biography",
+  width: 560,
+});
+
+function PersonBioSurface({ data }: { data: PersonBioData }): JSX.Element {
+  return (
+    <SurfaceStage className="flex flex-col">
+      <SurfacePart name="item">
+        <SurfaceProse text={data.biography} />
+      </SurfacePart>
+    </SurfaceStage>
+  );
+}
+```
+
+```tsx
+// src/features/person/surfaces/index.ts: the only import the page makes
+import { lazySurface } from "@/ui";
+
+export const personBioSurface = lazySurface(() =>
+  import("./bio").then((m) => m.personBioSurface),
+);
+```
+
+```tsx
+// src/features/person/components/sections.tsx: opening it
+import { useDockActions } from "@omerdlw/base-framework/dock";
+import { useSurfacePreload } from "@/ui";
+import { personBioSurface } from "../surfaces";
+
+const { openSurface } = useDockActions();
+useSurfacePreload(personBioSurface);
+const openFull = () =>
+  void personBioSurface.open(openSurface, { data: { biography, name } });
+```
+
+- **`defineSurface<Props>`** (`@/design/surface/define`) takes the `component`,
+  its `title`, `description` and `icon` (each a value or a function of the
+  props) and a `width` in px. The props type is what `open` asks for.
+- **The component's root is `<SurfaceStage>`**, its blocks `SurfacePart`s
+  (`item`, `row`, `tile`, `note` …; section 8.3), so it moves on the surface
+  stage (section 6.1) and inherits nothing from the page.
+- **A feature exports only lazy handles.**
+  `src/features/<feature>/surfaces/index.ts` wraps each surface in
+  `lazySurface`, so its code loads on first use, not with the page.
+  `handle.open(openSurface, props)` loads it if needed and opens it;
+  `handle.preload()` loads it; `handle.shows(component)` says whether the dock's
+  open surface is this one (`state.activeSurfaceEntry?.component`).
+- **Warm it before the tap.** `useSurfacePreload(...handles)` loads the surfaces
+  on the first pointer, key or touch on the page;
+  `preloadOnIntent(handles, target)` does the same for one element.

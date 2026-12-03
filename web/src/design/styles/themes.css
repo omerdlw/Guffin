@@ -1,0 +1,313 @@
+@layer base {
+  :root {
+    color-scheme: dark;
+
+    --ink-rgb: 252 252 251;
+    --page: oklch(
+      from var(--ambient-page, #0b0c0e) l calc(min(c * 1.85, 0.065)) h
+    );
+    --page-ink: oklch(from var(--page) 0.97 calc(min(c * 0.6, 0.035)) h);
+
+    --page-vibrant: oklch(from var(--page) 0.8 calc(min(c * 4.236, 0.17)) h);
+    --glow: oklch(from var(--page) 0.8 calc(min(c * 2.618, 0.08)) h);
+    --presence-lit: min(1, var(--ambient-presence, 0) * 1.618);
+    --lit-share: calc(var(--presence-lit) * 61.8%);
+
+    --light: oklch(from var(--page) 0.42 calc(min(c * 2.618, 0.12)) h);
+    --light-top: oklch(
+      from var(--light) l c h / calc(0.146 * var(--presence-lit))
+    );
+    --light-left: oklch(
+      from var(--light) l c h / calc(0.09 * var(--presence-lit))
+    );
+    --light-right: oklch(
+      from var(--light) l c h / calc(0.09 * var(--presence-lit))
+    );
+    --page-light:
+      radial-gradient(
+        ellipse 90% 60vh at 50% 0%,
+        var(--light-top) 0%,
+        color-mix(in oklab, var(--light-top) 90%, transparent) 20%,
+        color-mix(in oklab, var(--light-top) 65%, transparent) 40%,
+        color-mix(in oklab, var(--light-top) 35%, transparent) 60%,
+        color-mix(in oklab, var(--light-top) 10%, transparent) 80%,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 50% 80vh at 0% 35vh,
+        var(--light-left) 0%,
+        color-mix(in oklab, var(--light-left) 90%, transparent) 20%,
+        color-mix(in oklab, var(--light-left) 65%, transparent) 40%,
+        color-mix(in oklab, var(--light-left) 35%, transparent) 60%,
+        color-mix(in oklab, var(--light-left) 10%, transparent) 80%,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 50% 80vh at 100% 35vh,
+        var(--light-right) 0%,
+        color-mix(in oklab, var(--light-right) 90%, transparent) 20%,
+        color-mix(in oklab, var(--light-right) 65%, transparent) 40%,
+        color-mix(in oklab, var(--light-right) 35%, transparent) 60%,
+        color-mix(in oklab, var(--light-right) 10%, transparent) 80%,
+        transparent 100%
+      );
+
+    --ink-ground: oklch(
+      from var(--page) l
+        calc(
+          c *
+            (
+              1 - 0.7 * max(0, cos((h - 95) * 1deg)) *
+                max(0, cos((h - 95) * 1deg))
+            )
+        )
+        h
+    );
+    --ink: oklch(from var(--ink-ground) 0.98 calc(min(c * 0.382, 0.015)) h);
+    --ink-lead: oklch(
+      from var(--ink-ground) 0.927 calc(min(c * 1.618, 0.04)) h
+    );
+    --ink-body: oklch(from var(--ink-ground) 0.853 calc(min(c * 2, 0.055)) h);
+    --ink-muted: oklch(
+      from var(--ink-ground) 0.682 calc(min(c * 2.618, 0.07)) h
+    );
+    --ink-faint: oklch(
+      from var(--ink-ground) 0.52 calc(min(c * 2.618, 0.07)) h
+    );
+
+    --fill: oklch(from var(--page-ink) l c h / 0.05);
+    --fill-hover: oklch(from var(--page-ink) l c h / 0.1);
+    --fill-active: oklch(from var(--page-ink) l c h / 0.15);
+    --fill-lift: var(--fill-hover);
+    --skeleton: oklch(from var(--page-ink) l c h / 0.08);
+    --skeleton-soft: oklch(from var(--page-ink) l c h / 0.05);
+    --skeleton-solid: color-mix(in srgb, var(--page-ink) 8%, var(--page));
+    --edge: oklch(from var(--page-ink) l c h / 0.06);
+    --edge-hover: oklch(from var(--page-ink) l c h / 0.11);
+    --edge-focus: oklch(from var(--page-ink) l c h / 0.18);
+    --rule: oklch(from var(--page-ink) l c h / 0.06);
+    --line: oklch(from var(--page-ink) l c h / 0.1);
+    --plate: color-mix(in srgb, var(--page-ink) 5%, var(--page));
+
+    --grade: color-mix(
+      in oklab,
+      var(--page-vibrant) calc(var(--ambient-presence, 0) * 100%),
+      var(--ink)
+    );
+
+    --chosen: color-mix(in oklab, var(--grade) 15%, transparent);
+    --chosen-hover: color-mix(in oklab, var(--grade) 20%, transparent);
+    --chosen-edge: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.22) var(--lit-share),
+      rgb(var(--ink-rgb) / 0.1)
+    );
+    --chosen-edge-hover: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.28) var(--lit-share),
+      rgb(var(--ink-rgb) / 0.14)
+    );
+    --chosen-ink: color-mix(in oklab, var(--grade) 35%, var(--ink));
+
+    --heat-1: color-mix(in oklab, var(--grade) 23.6%, transparent);
+    --heat-2: color-mix(in oklab, var(--grade) 38.2%, transparent);
+    --heat-3: color-mix(in oklab, var(--grade) 61.8%, transparent);
+    --heat-4: var(--grade);
+
+    --lit: color-mix(
+      in oklab,
+      var(--glow) calc(var(--presence-lit) * 30%),
+      white
+    );
+
+    --liquid-stain: 0;
+    --liquid-tint: color-mix(
+      in oklab,
+      oklch(from var(--page) calc(l - 0.03) c h) 44%,
+      transparent
+    );
+    --liquid-tint-lit: color-mix(
+      in oklab,
+      oklch(from var(--page-vibrant) 0.24 calc(c * 0.7) h / 0.55)
+        var(--lit-share),
+      var(--liquid-tint)
+    );
+    --liquid-tint-vivid: color-mix(
+      in oklab,
+      oklch(from var(--page-vibrant) 0.42 c h / 0.85) var(--lit-share),
+      var(--liquid-tint)
+    );
+    --liquid-tint-dock: oklch(from var(--page) l c h / 0.56);
+    --liquid-tint-deep: oklch(from var(--page) l c h / 0.8);
+    --rim-grade-key: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.3) var(--lit-share),
+      rgb(255 255 255 / 0.146)
+    );
+    --rim-grade-fill: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.18) var(--lit-share),
+      rgb(255 255 255 / 0.09)
+    );
+    --rim-grade-shade: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.07) var(--lit-share),
+      rgb(255 255 255 / 0.034)
+    );
+    --liquid-tint-chosen: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.2) var(--lit-share),
+      rgb(var(--ink-rgb) / 0.03)
+    );
+    --liquid-glint-chosen: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.26) var(--lit-share),
+      rgb(255 255 255 / 0.12)
+    );
+    --rim-chosen-key: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.32) var(--lit-share),
+      rgb(255 255 255 / 0.146)
+    );
+    --rim-chosen-fill: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.2) var(--lit-share),
+      rgb(255 255 255 / 0.09)
+    );
+    --rim-chosen-shade: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.07) var(--lit-share),
+      rgb(255 255 255 / 0.034)
+    );
+    --liquid-tint-hover: color-mix(
+      in oklab,
+      var(--page) 36%,
+      oklch(from var(--page-ink) l c h / 0.08)
+    );
+    --liquid-shadow:
+      0 1px 2px rgb(0 0 0 / 0.3), 0 6px 16px -6px rgb(0 0 0 / 0.5),
+      0 24px 56px -20px rgb(0 0 0 / 0.7);
+    --well-lit: color-mix(
+      in oklab,
+      var(--glow) calc(var(--presence-lit) * 38.2%),
+      white
+    );
+    --liquid-well: color-mix(in oklab, var(--well-lit) 8%, transparent);
+    --liquid-well-hover: color-mix(in oklab, var(--well-lit) 12%, transparent);
+    --liquid-well-active: color-mix(in oklab, var(--well-lit) 16%, transparent);
+    --liquid-well-edge: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.14) var(--lit-share),
+      oklch(from var(--page-ink) l c h / 0.08)
+    );
+    --liquid-well-edge-hover: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.2) var(--lit-share),
+      oklch(from var(--page-ink) l c h / 0.12)
+    );
+    --liquid-well-edge-focus: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.32) var(--lit-share),
+      oklch(from var(--page-ink) l c h / 0.18)
+    );
+    --liquid-well-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+    --liquid-frost: blur(12px) saturate(1.6) brightness(0.85);
+    --liquid-lens-tone: saturate(1.35) contrast(0.96) brightness(0.6);
+    --liquid-lens-tone-bar: saturate(1.6) contrast(0.9) brightness(0.8);
+    --liquid-tint-bar: color-mix(in oklab, var(--page) 22%, transparent);
+    --liquid-tint-pure: transparent;
+    --liquid-poster-l: 0.34;
+    --liquid-poster-c: 0.11;
+    --liquid-poster-alpha: 0.62;
+    --liquid-poster-star-l: 0.86;
+    --liquid-poster-star-c: 0.17;
+    --liquid-glint: color-mix(in oklab, var(--lit) 12%, transparent);
+    --liquid-touch-glow: color-mix(in oklab, var(--lit) 16%, transparent);
+    --liquid-touch-wash: color-mix(in oklab, var(--lit) 5%, transparent);
+    --liquid-sheen: none;
+
+    --glass-control: oklch(from var(--page-ink) l c h / 0.06);
+    --glass-control-hover: oklch(from var(--page-ink) l c h / 0.1);
+    --glass-control-active: oklch(from var(--page-ink) l c h / 0.14);
+    --rim-width: 1px;
+    --rim-key: rgb(255 255 255 / 0.146);
+    --rim-fill: rgb(255 255 255 / 0.09);
+    --rim-shade: rgb(255 255 255 / 0.034);
+    --glass-control-bevel: inset 0 1px 0 rgb(255 255 255 / 0.05);
+    --glass-control-lift: 0 1px 2px rgb(0 0 0 / 0.2);
+    --glass-control-focus: inset 0 0 0 1px var(--edge-focus);
+    --glass-control-lit: oklch(from var(--page-ink) l c h / 0.1);
+    --glass-control-lit-hover: oklch(from var(--page-ink) l c h / 0.15);
+    --glass-control-lit-active: oklch(from var(--page-ink) l c h / 0.2);
+    --glass-control-lit-bevel: inset 0 1px 0 rgb(255 255 255 / 0.1);
+
+    --lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -16px rgb(0 0 0 / 0.6);
+
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+
+    --glass: color-mix(in srgb, var(--page-ink) 4%, var(--page));
+    --veil: color-mix(in srgb, var(--page) 46%, transparent);
+    --dim: color-mix(in srgb, var(--page) 30%, transparent);
+
+    --primary: color-mix(in oklab, var(--grade) 14%, var(--ink));
+    --primary-hover: color-mix(in oklab, var(--primary) 90%, transparent);
+    --on-primary: var(--page);
+    --on-accent: var(--page);
+    --sheen-primary: 0 0 0;
+
+    --selection: color-mix(in oklab, var(--grade) 30%, transparent);
+
+    --watched: oklch(0.741 0.17 147);
+    --listed: oklch(0.749 0.152 232);
+    --liked: oklch(0.77 0.163 59);
+    --rated: oklch(0.763 0.156 84);
+    --rated-off: rgb(var(--ink-rgb) / 0.15);
+    --rated-off-glass: rgb(var(--ink-rgb) / 0.32);
+    --danger: oklch(0.775 0.132 22);
+
+    --vignette-rgb: 0 0 0;
+    --vignette-a: 0.16;
+  }
+
+  [data-reticle] {
+    --rim-width: 1.5px;
+    --rim-key: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.618) var(--lit-share),
+      rgb(255 255 255 / 0.618)
+    );
+    --rim-fill: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.382) var(--lit-share),
+      rgb(255 255 255 / 0.382)
+    );
+    --rim-shade: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.236) var(--lit-share),
+      rgb(255 255 255 / 0.236)
+    );
+    --reticle-pane: rgb(255 255 255 / 0.056);
+    --reticle-pane-edge: 0 0 0 0.5px rgb(0 0 0 / 0.3);
+  }
+
+  .dock-root {
+    --fill: var(--liquid-well);
+    --fill-hover: var(--liquid-well-hover);
+    --fill-active: var(--liquid-well-active);
+    --edge: var(--liquid-well-edge);
+    --edge-hover: var(--liquid-well-edge-hover);
+    --edge-focus: var(--liquid-well-edge-focus);
+  }
+
+  .dock-card {
+    --rim-key: var(--rim-grade-key);
+    --rim-fill: var(--rim-grade-fill);
+    --rim-shade: var(--rim-grade-shade);
+  }
+
+  body {
+    font-weight: var(--font-weight-normal);
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "error": {
+    "slots": {
+      "screen": "ui-motion w-screen h-screen flex flex-col gap-2.5 center bg-danger/10",
+      "icon": "bg-fill text-ink flex size-12 items-center justify-center rounded-full ring-1 ring-inset ring-edge-hover type-heading font-bold",
+      "title": "type-title font-semibold",
+      "retryButton": "choreo-button liquid-touch center relative inline-flex cursor-pointer items-center justify-center font-medium select-none outline-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-busy:cursor-wait disabled:aria-busy:opacity-100 ui-sheen bg-primary text-on-primary ring-1 ring-primary ring-inset [--sheen-ink:var(--sheen-primary)] [--sheen:0.1] hover:bg-primary-hover disabled:not-aria-busy:bg-fill-hover disabled:not-aria-busy:text-ink disabled:not-aria-busy:ring-edge aria-disabled:not-aria-busy:bg-fill-hover aria-disabled:not-aria-busy:text-ink aria-disabled:not-aria-busy:ring-edge h-control-md gap-2 type-control rounded-full px-5"
+    },
+    "styles": {}
+  },
+  "ambient": {
+    "slots": {
+      "transition": ""
+    },
+    "styles": {}
+  },
+  "context-menu": {
+    "slots": {
+      "backdrop": "fixed inset-0",
+      "menu": "ui-motion max-w-sm min-w-64 overflow-hidden rounded-sheet liquid liquid-lens",
+      "header": "mb-2 flex items-center gap-3 border-b border-rule pb-2",
+      "headerIcon": "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-card ring-1 ring-inset ring-edge bg-fill bg-cover bg-center bg-no-repeat text-ink-body",
+      "headerText": "h-full w-full min-w-0 space-y-0.5",
+      "headerEyebrow": "type-label font-semibold tracking-label uppercase text-ink-muted",
+      "headerTitle": "truncate type-body font-semibold text-ink",
+      "headerDescription": "type-meta text-ink-body",
+      "separator": "mx-3 my-1.5 h-px bg-rule",
+      "item": "group flex h-control-md w-full items-center gap-2.5 rounded-card px-3 text-left type-body font-medium text-ink-body hover:bg-fill-hover hover:text-ink data-[active=true]:bg-fill-hover data-[active=true]:text-ink disabled:pointer-events-none disabled:opacity-50",
+      "itemIcon": "ui-glyph shrink-0 text-ink-muted group-hover:text-ink-body",
+      "itemLabel": "grow truncate",
+      "itemShortcut": "ml-2 shrink-0 rounded-full bg-fill px-2 py-0.5 type-label text-ink-muted uppercase ring-1 ring-edge ring-inset"
+    },
+    "styles": {
+      "backdrop": {
+        "zIndex": 180
+      },
+      "menu": {
+        "padding": 8,
+        "zIndex": 190
+      }
+    }
+  },
+  "controls": {
+    "slots": {
+      "rail": "pointer-events-none fixed hidden w-max max-w-[calc(100vw-8px)] lg:block",
+      "stack": "pointer-events-auto flex w-max max-w-full flex-col-reverse gap-y-1 data-[side=left]:items-end data-[side=right]:items-start"
+    },
+    "styles": {
+      "rail": {
+        "zIndex": 110
+      }
+    }
+  },
+  "dock": {
+    "slots": {
+      "stack": "dock-root ui-motion @container fixed inset-x-0 bottom-1 mx-auto touch-manipulation select-none",
+      "backdrop": "fixed inset-0 cursor-pointer bg-veil",
+      "card": "dock-card group @container absolute h-auto w-full overflow-hidden rounded-shell p-3 cursor-pointer liquid liquid-flat liquid-lens [--liquid-tint:var(--liquid-tint-dock)] data-[placement=top]:[--liquid-drop:var(--liquid-shadow)] data-[anchored=true]:cursor-default data-[compact=true]:rounded-compact data-[placement=top]:inset-0 data-[placement=top]:h-full data-[placement=bottom]:bottom-0 data-[placement=float]:top-0 data-[placement=float]:[#dock-card-stack[data-controls-hidden=false]_&]:h-full",
+      "cardContent": "flow-root w-full overflow-clip [overflow-clip-margin:var(--spacing-swell)]",
+      "cardSurface": "w-full overflow-clip [overflow-clip-margin:var(--spacing-swell)] rounded-card",
+      "cardStandard": "w-full",
+      "cardHud": "relative flex w-full items-center justify-between",
+      "cardBody": "relative flex h-auto w-full flex-col gap-2.5",
+      "cardFooter": "relative w-full overflow-visible has-[>:empty]:hidden",
+      "cardAction": "flow-root overflow-visible",
+      "bannerRoot": "pointer-events-none absolute inset-0 overflow-hidden select-none",
+      "bannerSharpImage": "absolute inset-0",
+      "bannerScrim": "pointer-events-none absolute inset-0",
+      "surfaceLoader": "flex min-h-40 w-full items-center justify-center p-8 [&_iconify-icon]:size-7 [&_iconify-icon]:text-[28px]",
+      "header": "relative min-h-[48px] w-full",
+      "headerRow": "relative flex w-full items-center gap-2.5",
+      "headerIcon": "center relative shrink-0",
+      "headerIconEmpty": "size-12",
+      "headerBody": "relative flex w-full flex-1 items-center justify-between gap-2.5 overflow-hidden",
+      "headerText": "flex h-full min-w-0 flex-1 flex-col justify-center -space-y-0.5",
+      "headerTitleRow": "flex items-center gap-1.5",
+      "headerTitle": "type-copy",
+      "title": "truncate font-semibold",
+      "titleWrap": "relative overflow-hidden",
+      "description": "relative min-h-5 w-full overflow-hidden type-body",
+      "descriptionText": "text-ink-body data-[multiline=false]:truncate data-[multiline=true]:wrap-break-word data-[multiline=true]:whitespace-normal",
+      "icon": "relative size-12 shrink-0",
+      "iconMotion": "size-full",
+      "iconImage": "size-12 shrink-0 rounded-card bg-cover bg-center bg-no-repeat ring-1 ring-inset ring-edge",
+      "iconGlyph": "center size-12 shrink-0 rounded-card text-ink bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)",
+      "iconGlyphInner": "center shrink-0",
+      "iconButton": "size-full cursor-pointer p-0 focus:outline-none select-none",
+      "iconBadge": "center absolute -inset-e-1 -bottom-1 size-6 overflow-hidden rounded-full bg-page type-label leading-none font-bold tabular-nums text-ink",
+      "iconOverlay": "center absolute -inset-e-1.5 -bottom-1.5 size-6 overflow-hidden rounded-full data-[interactive=false]:cursor-default data-[interactive=true]:cursor-pointer",
+      "iconOverlayImage": "size-full rounded-full bg-cover bg-center bg-no-repeat ring-1 ring-inset ring-edge-hover",
+      "iconOverlayGlyph": "center text-ink",
+      "commandBar": "dock-commands relative flex shrink-0 items-center",
+      "commandTooltip": "hidden",
+      "command": "dock-command liquid-touch ui-iris center relative size-control-chrome cursor-pointer rounded-full bg-transparent text-ink-body hover:text-ink select-none data-[banner=true]:[--iris:var(--color-fill-hover)]",
+      "commandBadge": "center bg-grade absolute -right-0.5 -top-0.5 h-4 min-w-4 px-1 rounded-full type-micro leading-none font-semibold tabular-nums text-on-accent",
+      "compactFrame": "flex w-full justify-center",
+      "compact": "dock-compact relative flex w-max shrink-0 items-center has-data-[part=compact-search]:[&_.dock-command]:hidden has-data-[part=compact-search]:[&_.dock-compact-gap]:hidden has-data-[part=compact-search]:**:data-[part=dock-hover]:hidden",
+      "compactView": "flex items-center",
+      "compactActions": "flex shrink-0 items-center gap-1.5 empty:hidden [&_.dock-surface]:w-auto [&_.w-full:not(input):not([data-part=compact-search]_*)]:w-auto [&_.flex-1:not([data-part=compact-search]_*)]:flex-none [&_.h-control-md:not([data-part=compact-search]_*)]:h-control-chrome [&_.dock-action]:h-control-chrome [&_.dock-action]:rounded-full [&_.dock-action]:px-3.5 [&_.dock-action]:type-meta [&_.dock-action:nth-child(n+2)]:aspect-square [&_.dock-action:nth-child(n+2)]:px-0 [&_.dock-action:nth-child(n+2)_[data-part=action-label]]:hidden",
+      "compactDivider": "dock-compact-gap w-2 shrink-0 last:hidden [:empty+&]:hidden",
+      "compactStatus": "flex min-w-0 items-center gap-2.5 pe-3",
+      "compactStatusIcon": "shrink-0 [&_.size-12]:size-control-chrome [&_.size-12]:rounded-full",
+      "compactStatusText": "max-w-72 truncate type-body font-medium text-ink",
+      "statusCard": "liquid liquid-flat liquid-lens",
+      "statusIcon": "bg-fill text-ink",
+      "statusTitle": "text-ink",
+      "statusDescription": "text-ink-body",
+      "surfaceHost": "@container relative w-full overflow-clip [overflow-clip-margin:var(--spacing-swell)] rounded-card",
+      "surfaceHostInner": "w-full",
+      "surfaceShell": "@container relative flex flex-col overflow-clip [overflow-clip-margin:var(--spacing-swell)] rounded-card",
+      "surfaceBody": "@container w-full overflow-clip [overflow-clip-margin:var(--spacing-swell)] rounded-card",
+      "controls": "pointer-events-none absolute inset-x-0 bottom-[calc(100%+12px)] select-none flex items-center justify-center gap-1",
+      "controlAction": "pointer-events-auto flex shrink-0 items-center",
+      "controlBack": "pointer-events-auto shrink-0",
+      "controlClose": "pointer-events-auto shrink-0",
+      "controlButton": "liquid-touch ui-iris center relative size-control-chrome shrink-0 cursor-pointer text-ink-body hover:text-ink liquid liquid-flat liquid-lens",
+      "controlBackIcon": "rtl:rotate-180",
+      "controlHeaderButton": "pointer-events-auto liquid-touch ui-iris center relative size-control-chrome shrink-0 cursor-pointer text-ink-body hover:text-ink liquid liquid-flat liquid-lens disabled:opacity-50 disabled:pointer-events-none data-[text=true]:h-control-chrome data-[text=true]:w-auto data-[text=true]:px-4 data-[text=true]:type-control data-[text=true]:font-medium data-[text=true]:whitespace-nowrap",
+      "controlRadiusSingle": "rounded-full",
+      "controlRadiusFirst": "rounded-full",
+      "controlRadiusLast": "rounded-full",
+      "controlRadiusMiddle": "rounded-full",
+      "cardShelf": "",
+      "extensions": "",
+      "extensionsLeft": "",
+      "extensionsCenterLayer": "",
+      "extensionsCenter": "",
+      "extensionsRight": "",
+      "extensionPill": "",
+      "extensionBare": "",
+      "scrubber": "group absolute inset-x-0 top-0 h-3 cursor-pointer touch-none overflow-hidden rounded-t-shell select-none",
+      "scrubberTrack": "absolute inset-x-0 top-0 h-1 w-full origin-top scale-y-[0.625] transform-gpu bg-line",
+      "scrubberProgress": "h-full w-full origin-left bg-ink-body group-hover:bg-ink",
+      "scrubberTooltip": "pointer-events-none absolute top-3 -translate-x-1/2 tabular-nums rounded-full px-3 py-1.5 type-meta font-medium liquid liquid-lens liquid-tip text-ink-lead",
+      "media": "flex w-full items-center justify-between gap-2 select-none",
+      "mediaGroup": "flex items-center gap-1.5",
+      "mediaSpeed": "liquid-touch center h-control-sm cursor-pointer rounded-full px-3.5 type-meta font-medium tabular-nums text-ink-body select-none hover:text-ink data-[active=true]:bg-grade/15 data-[active=true]:text-grade data-[active=true]:ring-grade/25 data-[active=true]:hover:bg-grade/20 data-[active=true]:hover:text-grade data-[active=true]:hover:ring-grade/30 bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)",
+      "mediaSkip": "liquid-touch ui-iris center relative size-control-sm cursor-pointer rounded-full text-ink-body hover:text-ink bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)",
+      "mediaToggle": "liquid-touch flex size-control-sm cursor-pointer items-center justify-center rounded-full text-ink-body select-none hover:text-ink data-[active=true]:bg-grade/15 data-[active=true]:text-grade data-[active=true]:ring-grade/25 data-[active=true]:hover:bg-grade/20 data-[active=true]:hover:text-grade data-[active=true]:hover:ring-grade/30 bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)",
+      "mediaMute": "center size-5 cursor-pointer p-0 text-ink-body hover:text-ink",
+      "mediaVolume": "group flex h-control-sm items-center gap-1.5 rounded-full px-3 select-none data-[active=true]:bg-(--liquid-well-hover) bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)",
+      "mediaVolumeTrack": "group/track relative flex h-6 w-16 cursor-pointer touch-none items-center select-none sm:w-20",
+      "mediaVolumeRail": "relative h-1.5 w-full overflow-hidden rounded-full bg-line",
+      "mediaVolumeFill": "h-full origin-left rounded-full bg-ink-body",
+      "mediaVolumeThumb": "ui-fade pointer-events-none absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary opacity-0 group-hover/track:opacity-100 data-[active=true]:opacity-100",
+      "breadcrumbs": "absolute inset-x-0 top-[calc(100%+6px)] flex h-control-md w-full items-center justify-center rounded-full px-5 type-meta select-none liquid liquid-flat liquid-lens",
+      "breadcrumbsNav": "flex scrollbar-none items-center gap-1.5 overflow-x-auto",
+      "breadcrumbsEllipsis": "px-0.5 text-ink-muted select-none",
+      "breadcrumbsItem": "flex items-center gap-1.5",
+      "breadcrumbsCurrent": "max-w-45 truncate font-medium text-ink",
+      "breadcrumbsLink": "max-w-35 truncate text-ink-body hover:text-ink",
+      "breadcrumbsSeparator": "center shrink-0 text-ink-muted rtl:rotate-180",
+      "loading": "flex min-h-[48px] w-full items-center gap-2.5",
+      "loadingIcon": "ui-skeleton size-12 shrink-0 rounded-card",
+      "loadingText": "flex min-w-0 flex-1 flex-col justify-center gap-1.5",
+      "loadingTitle": "ui-skeleton h-3.5 w-36 max-w-[60%] rounded-full",
+      "loadingDescription": "ui-skeleton h-3 w-56 max-w-[85%] rounded-full",
+      "loadingAction": "ui-skeleton h-control-md w-full rounded-card",
+      "action": "dock-action liquid-touch ui-sheen center h-control-md w-full rounded-card gap-2 px-4 type-control font-medium cursor-pointer select-none",
+      "actionActive": "ui-sheen bg-primary text-on-primary ring-1 ring-primary ring-inset [--sheen-ink:var(--sheen-primary)] [--sheen:0.1] hover:bg-primary-hover disabled:not-aria-busy:bg-fill-hover disabled:not-aria-busy:text-ink disabled:not-aria-busy:ring-edge aria-disabled:not-aria-busy:bg-fill-hover aria-disabled:not-aria-busy:text-ink aria-disabled:not-aria-busy:ring-edge",
+      "actionFill": "min-w-0 flex-1 justify-center whitespace-nowrap",
+      "actionLabel": "truncate",
+      "actionMuted": "text-ink-body hover:text-ink bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)",
+      "actionRow": "flex w-full items-center gap-2.5",
+      "actionStack": "flex flex-col gap-2.5",
+      "actionSurface": "bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)"
+    },
+    "styles": {
+      "stack": {
+        "zIndex": 110,
+        "maxWidth": "100vw",
+        "contain": "layout",
+        "borderRadius": 32
+      },
+      "backdrop": {
+        "zIndex": 100
+      },
+      "cardFooter": {
+        "zIndex": 10
+      },
+      "bannerRoot": {
+        "zIndex": 0
+      },
+      "iconBadge": {
+        "zIndex": 20
+      },
+      "iconOverlay": {
+        "zIndex": 20
+      },
+      "scrubber": {
+        "zIndex": 30
+      },
+      "controls": {
+        "zIndex": 30
+      },
+      "controlButton": {
+        "zIndex": 10
+      },
+      "controlHeaderButton": {
+        "zIndex": 10
+      },
+      "breadcrumbs": {
+        "zIndex": 10
+      }
+    }
+  },
+  "modal": {
+    "slots": {
+      "backdrop": "fixed inset-0 cursor-pointer bg-veil",
+      "dim": "pointer-events-auto absolute inset-0 cursor-pointer bg-dim",
+      "layer": "pointer-events-none fixed inset-0 flex flex-col data-[inset=true]:px-3 data-[position=center]:items-center data-[position=center]:justify-center data-[position=top]:items-center data-[position=top]:justify-start data-[position=bottom]:items-center data-[position=bottom]:justify-end data-[position=left]:items-start data-[position=left]:justify-start data-[position=right]:items-end data-[position=right]:justify-start",
+      "frame": "pointer-events-none relative flex max-w-full flex-col select-none data-[active=true]:pointer-events-auto data-[active=true]:select-auto data-[layout=center]:w-full sm:data-[layout=center]:w-auto data-[layout=left]:w-auto data-[layout=right]:w-auto data-[layout=top]:w-full data-[layout=top]:self-stretch data-[layout=top-mobile]:w-full data-[layout=top-mobile]:self-stretch data-[layout=bottom]:w-full data-[layout=bottom]:self-stretch data-[layout=bottom-mobile]:w-full data-[layout=bottom-mobile]:self-stretch data-[layout=side-mobile]:w-full data-[layout=side-mobile]:self-stretch",
+      "panel": "modal-panel ui-motion relative flex flex-col",
+      "panelBare": "overflow-visible bg-transparent ring-1 ring-transparent ring-inset",
+      "panelChrome": "overflow-hidden liquid liquid-lens data-[layout=center]:rounded-shell data-[layout=top]:rounded-b-shell data-[layout=top]:border-t-0 data-[layout=bottom]:rounded-t-shell data-[layout=bottom]:border-b-0 data-[layout=top-mobile]:w-full data-[layout=top-mobile]:rounded-b-shell data-[layout=top-mobile]:border-x-0 data-[layout=top-mobile]:border-t-0 data-[layout=bottom-mobile]:w-full data-[layout=bottom-mobile]:rounded-t-shell data-[layout=bottom-mobile]:border-x-0 data-[layout=bottom-mobile]:border-b-0 data-[layout=left]:h-screen data-[layout=left]:max-h-screen data-[layout=left]:w-full data-[layout=left]:rounded-r-shell data-[layout=left]:border-l-0 data-[layout=right]:h-screen data-[layout=right]:max-h-screen data-[layout=right]:w-full data-[layout=right]:rounded-l-shell data-[layout=right]:border-r-0 data-[layout=side-mobile]:h-screen data-[layout=side-mobile]:max-h-screen data-[layout=side-mobile]:w-full data-[layout=side-mobile]:self-stretch data-[layout=side-mobile]:rounded-none data-[layout=side-mobile]:border-0",
+      "content": "flex min-h-0 flex-col overflow-hidden data-[height=capped]:max-h-[70dvh] data-[height=full]:h-full data-[height=full]:max-h-full",
+      "body": "modal-body min-h-0 w-full flex-1 overflow-y-auto overscroll-contain p-3 pt-0 first:pt-3",
+      "row": "items-center gap-2.5 p-3 pl-4 data-[columns=2]:flex data-[columns=2]:justify-between data-[columns=3]:grid data-[columns=3]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] data-sticky:bg-glass data-[sticky]: data-[sticky=bottom]:sticky data-[sticky=bottom]:bottom-0 data-[sticky=top]:sticky data-[sticky=top]:top-0",
+      "rowCenter": "flex items-center justify-center",
+      "rowEnd": "flex min-w-0 items-center justify-end gap-2.5",
+      "rowStart": "min-w-0",
+      "title": "truncate type-copy font-semibold text-ink",
+      "closeButton": "liquid-touch ui-iris center relative inline-flex size-control-sm cursor-pointer rounded-full text-ink-body hover:text-ink bg-fill ring-1 ring-edge ring-inset hover:bg-fill-hover hover:ring-edge-hover",
+      "switcher": "center shrink-0 gap-2 border-t border-rule bg-fill p-3",
+      "switcherButton": "liquid-touch flex h-control-sm cursor-pointer items-center gap-1.5 rounded-full px-3.5 type-meta font-medium text-ink-body *:shrink-0 hover:text-ink bg-fill ring-1 ring-edge ring-inset hover:bg-fill-hover hover:ring-edge-hover",
+      "switcherCurrent": "flex h-control-sm items-center rounded-full bg-fill-active px-3.5 type-meta font-medium ring-1 ring-edge-hover ring-inset",
+      "switcherDivider": "type-meta text-ink-faint"
+    },
+    "styles": {
+      "backdrop": {
+        "zIndex": 130
+      },
+      "dim": {
+        "zIndex": 130
+      },
+      "layer": {
+        "zIndex": 140
+      },
+      "row": {
+        "zIndex": 10
+      }
+    }
+  },
+  "notification": {
+    "slots": {
+      "layer": "ui-motion pointer-events-none fixed inset-x-0 bottom-2 mx-auto flex w-full max-w-95 flex-col items-center justify-center px-4",
+      "toast": "pointer-events-auto flex h-control-md w-full cursor-pointer items-center justify-center rounded-full px-5 type-meta font-medium text-ink select-none liquid liquid-lens",
+      "toastDocked": "absolute inset-x-0 top-[calc(100%+6px)] z-20",
+      "toastMessage": "truncate text-center type-meta font-medium text-ink"
+    },
+    "styles": {
+      "layer": {
+        "zIndex": 120
+      }
+    }
+  }
+}

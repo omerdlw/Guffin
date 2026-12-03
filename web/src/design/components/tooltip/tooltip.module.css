@@ -1,0 +1,11 @@
+@layer components {
+  .meta {
+    margin-left: 6px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .dock {
+    z-index: 200;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "fill": {
+    "{}": "-z-10 rounded-card bg-fill",
+    "placed": "-z-10 bg-fill m-2 w-auto rounded-full p-0 text-ink"
+  }
+}

@@ -1,0 +1,265 @@
+import type { JSX, ReactNode } from "react";
+import { DockClear, FactLink, tipProps, Tooltip } from "@/ui";
+import {
+  COLUMNS_CLASS,
+  FILM_CONTAINER_CLASS,
+  HEADER_CLASS,
+  HERO_HEADER_CLASS,
+  MOVIE_HERO,
+  PAGE_CLASS,
+  pageBodyClass,
+  TONE,
+} from "@/ui/tokens";
+import type { Awards } from "@/infrastructure/tmdb/model";
+import {
+  type AwardsGrouping,
+  type AwardsLook,
+  type Fact,
+  type FactName,
+  hasAwards,
+} from "../model";
+import {
+  DetailExpose,
+  DetailHeader,
+  DetailPart,
+  DetailSection,
+  DetailWallStage,
+} from "../motion";
+import { AwardsView } from "./awards";
+
+const STAGE_LOOK: AwardsLook = {
+  button: "rounded-full",
+  poster: "rounded-thumb",
+  shape: "pill",
+};
+
+function FactNames({
+  index,
+  max,
+  names,
+}: {
+  index: number;
+  max: number;
+  names: readonly FactName[];
+}) {
+  const visible = names.slice(0, max);
+  const hidden = names.slice(max);
+  return (
+    <>
+      {visible.map((name, at) => {
+        const text = (
+          <DetailExpose index={index} part="value" text={name.text} />
+        );
+        return (
+          <span key={`${name.text}-${at}`}>
+            {name.href ? (
+              <DetailPart as="span" index={index} name="value">
+                <FactLink
+                  href={name.href}
+                  label={name.text}
+                  {...tipProps(name.text, { image: name.image, side: "top" })}
+                >
+                  {text}
+                </FactLink>
+              </DetailPart>
+            ) : (
+              text
+            )}
+          </span>
+        );
+      })}
+      {hidden.length > 0 ? (
+        <Tooltip
+          position="top"
+          text={hidden.map((name) => name.text).join(", ")}
+          triggerClassName="inline-block cursor-help"
+        >
+          <DetailExpose
+            className="type-meta font-bold text-ink-body"
+            index={index}
+            part="value"
+            text={`+${hidden.length}`}
+          />
+        </Tooltip>
+      ) : null}
+    </>
+  );
+}
+
+function FactText({ children, index }: { children: string; index: number }) {
+  return <DetailExpose index={index} part="value" text={children} />;
+}
+
+export const namesFact = (
+  label: string,
+  max: number,
+  names: readonly FactName[],
+): Fact => ({
+  label,
+  value: (index) => <FactNames index={index} max={max} names={names} />,
+});
+
+export const textFact = (label: string, text: string): Fact => ({
+  label,
+  value: (index) => <FactText index={index}>{text}</FactText>,
+});
+
+export function DetailCredits({
+  facts,
+}: {
+  facts: readonly Fact[];
+}): JSX.Element | null {
+  if (facts.length === 0) return null;
+  return (
+    <dl className={MOVIE_HERO.credits}>
+      {facts.map((fact, index) => (
+        <DetailPart
+          className={MOVIE_HERO.credit}
+          index={index}
+          key={fact.label}
+          name="row"
+        >
+          <dt className={MOVIE_HERO.creditLabel}>
+            <DetailExpose index={index} part="label" text={fact.label} />
+          </dt>
+          <dd className={MOVIE_HERO.creditValue}>{fact.value(index)}</dd>
+        </DetailPart>
+      ))}
+    </dl>
+  );
+}
+
+export function DetailLayout({
+  after,
+  backdrop,
+  className,
+  header,
+  hero = false,
+  intermission,
+  main,
+  tall = false,
+  wall,
+}: {
+  after?: ReactNode;
+  backdrop: ReactNode | null;
+  className: string;
+  header: ReactNode;
+  hero?: boolean;
+  intermission: ReactNode;
+  main: ReactNode;
+  tall?: boolean;
+  wall: ReactNode;
+}): JSX.Element {
+  return (
+    <main
+      id="main"
+      className={`${className} ui-scene overflow-x-clip ${PAGE_CLASS}`}
+      data-cinematic=""
+    >
+      <DockClear extra="2rem" />
+      {intermission}
+      <DetailWallStage cue="wall" wall={wall}>
+        <div className={FILM_CONTAINER_CLASS}>
+          {backdrop}
+
+          <div className={pageBodyClass(Boolean(backdrop), tall)}>
+            <div className={COLUMNS_CLASS}>
+              <header className={hero ? HERO_HEADER_CLASS : HEADER_CLASS}>
+                {header}
+              </header>
+
+              {main}
+            </div>
+
+            {after}
+          </div>
+        </div>
+      </DetailWallStage>
+    </main>
+  );
+}
+
+export function Heading({
+  actions,
+  progress,
+  title,
+}: {
+  actions?: ReactNode;
+  progress?: number;
+  title: string;
+}) {
+  return (
+    <DetailHeader
+      actions={actions}
+      nameClassName={`min-w-0 ${TONE.label} text-ink-body`}
+      part="header"
+      progress={progress}
+      title={title}
+    />
+  );
+}
+
+export async function DetailAwards({
+  awards,
+  groupings,
+  showRecipients = false,
+}: {
+  awards: Promise<Awards | null>;
+  groupings: readonly AwardsGrouping[];
+  showRecipients?: boolean;
+}): Promise<JSX.Element | null> {
+  const resolved = await awards;
+  if (!hasAwards(resolved)) return null;
+
+  return (
+    <DetailSection className="flex w-full flex-col" cue="awards">
+      <Heading title="Awards" />
+      <DetailPart name="awards">
+        <AwardsView
+          awards={resolved}
+          groupings={groupings}
+          look={STAGE_LOOK}
+          showRecipients={showRecipients}
+        />
+      </DetailPart>
+    </DetailSection>
+  );
+}
+
+export function DetailReviewsLayout({
+  backdrop,
+  className,
+  header,
+  intermission,
+  main,
+}: {
+  backdrop: ReactNode | null;
+  className: string;
+  header: ReactNode;
+  intermission: ReactNode;
+  main: ReactNode;
+}): JSX.Element {
+  return (
+    <main
+      id="main"
+      className={`${className} ui-scene overflow-x-clip ${PAGE_CLASS}`}
+      data-cinematic=""
+    >
+      <DockClear extra="2rem" />
+      {intermission}
+      <DetailWallStage cue="wall" wall={null}>
+        <div className={FILM_CONTAINER_CLASS}>
+          {backdrop}
+          <div
+            className={`${pageBodyClass(Boolean(backdrop), "short")} mx-auto max-w-3xl items-center`}
+          >
+            <header className="relative flex w-full min-w-0 flex-col items-center text-center">
+              {header}
+            </header>
+            <div className="flex w-full min-w-0 flex-col">{main}</div>
+          </div>
+        </div>
+      </DetailWallStage>
+    </main>
+  );
+}

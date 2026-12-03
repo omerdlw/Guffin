@@ -1,0 +1,185 @@
+import { fixed, INTERVAL, PHI } from "./harmony";
+
+export type Rgb = readonly [number, number, number];
+
+const rgb = (r: number, g: number, b: number): Rgb => [
+  r / 255,
+  g / 255,
+  b / 255,
+];
+
+export const hexRgb = (hex: string): Rgb =>
+  rgb(
+    parseInt(hex.slice(1, 3), 16),
+    parseInt(hex.slice(3, 5), 16),
+    parseInt(hex.slice(5, 7), 16),
+  );
+
+export const INK: Rgb = rgb(252, 252, 251);
+
+export const PAGE_NEUTRAL = "#0b0c0e";
+
+export const PAGE_GAIN = 1.85;
+
+export const PAGE_CHROMA = 0.065;
+
+export const PAGE_DOMAIN = {
+  lightness: [0.14, 0.18],
+  chroma: [0, 0.17],
+} as const;
+
+const toLinear = (c: number) =>
+  c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+const toGamma = (c: number) =>
+  c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+const clip = (c: number) => Math.min(1, Math.max(0, c));
+
+export function oklab(color: Rgb): Rgb {
+  const [r, g, b] = color.map(toLinear);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
+export function oklch(lightness: number, chroma: number, hue: number): Rgb {
+  const a = chroma * Math.cos((hue * Math.PI) / 180);
+  const b = chroma * Math.sin((hue * Math.PI) / 180);
+  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ].map((c) => toGamma(clip(c))) as unknown as Rgb;
+}
+
+export const over = (top: Rgb, alpha: number, ground: Rgb): Rgb =>
+  top.map((c, i) => alpha * c + (1 - alpha) * ground[i]) as unknown as Rgb;
+
+function luminance([r, g, b]: Rgb) {
+  const y = 0.2126729 * r ** 2.4 + 0.7151522 * g ** 2.4 + 0.072175 * b ** 2.4;
+  return y < 0.022 ? y + (0.022 - y) ** 1.414 : y;
+}
+
+export function contrast(text: Rgb, ground: Rgb): number {
+  const t = luminance(text);
+  const g = luminance(ground);
+  if (g < t) {
+    const sapc = (g ** 0.65 - t ** 0.62) * 1.14;
+    return sapc > -0.1 ? 0 : -(sapc + 0.027) * 100;
+  }
+  const sapc = (g ** 0.56 - t ** 0.57) * 1.14;
+  return sapc < 0.1 ? 0 : (sapc - 0.027) * 100;
+}
+
+const FLUENT = 90;
+
+export const INK_STEPS = {
+  lead: FLUENT,
+  body: FLUENT / INTERVAL.minorThird,
+  muted: FLUENT / INTERVAL.octave,
+  faint: FLUENT / INTERVAL.octave ** 2,
+} as const;
+
+export type InkStep = keyof typeof INK_STEPS;
+
+export const INK_TONES = {
+  ink: { lightness: 0.98, gain: 0.382, cap: 0.015 },
+  lead: { lightness: 0.927, gain: 1.618, cap: 0.04 },
+  body: { lightness: 0.853, gain: 2, cap: 0.055 },
+  muted: { lightness: 0.682, gain: 2.618, cap: 0.07 },
+  faint: { lightness: 0.52, gain: 2.618, cap: 0.07 },
+} as const;
+
+export type InkTone = keyof typeof INK_TONES;
+
+export const INK_YELLOW = { hue: 95, damp: 0.7 } as const;
+
+export function lch(color: Rgb): Rgb {
+  const [l, a, b] = oklab(color);
+  const hue = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+  return [l, Math.hypot(a, b), hue];
+}
+
+export function pageOf(color: Rgb): Rgb {
+  const [l, c, h] = lch(color);
+  return oklch(l, Math.min(c * PAGE_GAIN, PAGE_CHROMA), h);
+}
+
+export function inkOn(tone: InkTone, page: Rgb): Rgb {
+  const [, c, h] = lch(page);
+  const near = Math.max(0, Math.cos(((h - INK_YELLOW.hue) * Math.PI) / 180));
+  const ground = c * (1 - INK_YELLOW.damp * near * near);
+  const { lightness, gain, cap } = INK_TONES[tone];
+  return oklch(lightness, Math.min(ground * gain, cap), h);
+}
+
+export const HEAT = [3, 2, 1, 0].map((n) => fixed(100 / PHI ** n, 1));
+
+export const RIM = {
+  key: fixed(PHI ** -4, 3),
+  fill: fixed(PHI ** -5, 3),
+  shade: fixed(PHI ** -7, 3),
+} as const;
+
+export const PRESENCE = fixed(PHI, 3);
+
+function inGamut(lightness: number, chroma: number, hue: number) {
+  const a = chroma * Math.cos((hue * Math.PI) / 180);
+  const b = chroma * Math.sin((hue * Math.PI) / 180);
+  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ].every((c) => c >= -1e-6 && c <= 1 + 1e-6);
+}
+
+export function maxChroma(lightness: number, hue: number): number {
+  let low = 0;
+  let high = 0.4;
+  for (let i = 0; i < 32; i++) {
+    const mid = (low + high) / 2;
+    if (inGamut(lightness, mid, hue)) low = mid;
+    else high = mid;
+  }
+  return low;
+}
+
+export const VIVID = PAGE_DOMAIN.chroma[1];
+
+export const GRADE_L = 0.8;
+
+export const SIGNAL_LC = FLUENT / INTERVAL.fifth;
+
+export const SIGNAL_HUES = {
+  watched: 147,
+  listed: 232,
+  liked: 59,
+  rated: 84,
+  danger: 22,
+} as const;
+
+export type Signal = keyof typeof SIGNAL_HUES;
+
+export function signal(name: Signal): readonly [number, number, number] {
+  const hue = SIGNAL_HUES[name];
+  const ground = hexRgb(PAGE_NEUTRAL);
+  const chromaAt = (l: number) => Math.min(VIVID, maxChroma(l, hue));
+  let low = 0.4;
+  let high = 1;
+  for (let i = 0; i < 40; i++) {
+    const mid = (low + high) / 2;
+    if (contrast(oklch(mid, chromaAt(mid), hue), ground) < SIGNAL_LC) low = mid;
+    else high = mid;
+  }
+  return [fixed(high, 3), fixed(chromaAt(high) - 0.0005, 3), hue];
+}

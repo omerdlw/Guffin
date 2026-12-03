@@ -1,0 +1,198 @@
+# 7. Interaction
+
+How every control answers a pointer: hover, press and touch, the states it can
+be in, how links are drawn, and how an open layer holds the page.
+
+**Source of truth:** `src/design/foundations/tones.ts` (the states),
+`src/design/glass/liquid-touch.ts` (touch), `src/design/styles/interaction.css`
+(softness, no focus).
+
+## 7.1 Response
+
+Controls answer hover and press with a change of state (colour, fill, ring);
+there is no colour transition until a page or module choreographs one (chapter
+6).
+
+**Every control answers with touch.** Every `.liquid-touch` element is driven by
+`src/design/glass/liquid-touch.ts`:
+
+| Touch | Answer                                                                        |
+| ----- | ----------------------------------------------------------------------------- |
+| Hover | A mouse grows it 1px a side, without a wobble; the cursor's glass wraps it    |
+| Press | It grows 2px a side and gives towards the point pressed (a field never gives) |
+| Key   | Space and Enter press it from the centre                                      |
+
+There is no light of its own that follows the pointer: the cursor marks the
+pointer, wrapped round the control's shape (section 6.9). Reduced motion drops
+the movement; a disabled control does not answer. The modules answer the same
+way as the page: the dock's actions, commands, surface controls, media buttons
+and floating back/close, and the modal's close and switcher, all carry
+`liquid-touch`. The framework's own press (`dockMotion.variants.press`) writes
+no transform, so the glass spring is the only thing that moves them. A new control that should feel like glass
+carries `liquid-touch` (and `liquid-control` for the material, section 9.4); it
+never runs its own pointer loop.
+
+Who carries it: each `Button`, a select's trigger, a field, the segmented
+control's track, the carousel arrows (no stage scales them; they fade in on
+hover and press like a button), a surface `row` and action `groupRow`, the
+picker's list cards and toggle tiles, filter chips, and the small icon buttons
+and links of the page (diary month, diary flags and delete, a friend's review
+link). Left out: a control whose own motion writes `transform` (a toast, a
+context-menu item, which presses at 0.98), the switch (its knob is the glass:
+section below), and an image card (`cine-card`, which tilts). A field
+(`liquid-field`: a text shell, a select's trigger) swells and lights but never
+gives towards a drag, and typing keys inside it never press the glass.
+
+**Thumbs turn to glass.** The segmented control's indicator and the switch's
+knob (`glass/spring.ts`) are solid at rest. Pressed, dragged or crossing to a
+new choice, they swell into clear liquid glass that bends what lies under them
+at the rim (the labels, the track and its fill) and settle solid again. The
+glass is sized, never scaled, so its lens stays laid out for the box it bends;
+the bend is kept gentle so letters at the rim stay letters.
+
+**Dock actions move like the dock.** The buttons under a dock card (`action`
+slot, `dock-action`) press like every other button, and what they show moves the
+way the dock moves words (`action-content.tsx`):
+
+| Change         | Answer                                                                             |
+| -------------- | ---------------------------------------------------------------------------------- |
+| Label's words  | `ActionLabel`: the old label lifts 5px and fades, the new one rises 5px behind it  |
+| Label's number | Only the digits that changed roll, the same way ("117" → "97": the units stay put) |
+| Icon           | `ActionIcon`: the old glyph swells and fades, the new one settles in from 0.84     |
+| Arrival        | It rises 13px from below and settles; side by side, left to right, 55ms apart      |
+
+On a fresh page the arrival waits for the dock itself to land (`ActionArrival`).
+A dock action's icon and label use `ActionIcon` and `ActionLabel` (the label
+takes a string), never a bare `Icon` and span.
+
+**A surface's contents move the same way.** Inside a dock surface
+(`SurfaceStage`) blocks are `item`, list rows `row` (with `index`), empty and
+error states `note`; a view that a tab, filter or state replaces sits in a
+`SurfaceSwap` (`items`, or `rows` for a list). They rise from below as the glass
+opens and lift away before what replaces them. Buttons, fields and row links
+press as above: the glass clips its contents. A surface button
+whose label or icon changes (Follow → Requested, the spoiler switch, a list's
+lock) uses `ActionLabel` / `ActionIcon` too.
+
+## 7.2 States
+
+| State    | Treatment                                                                 |
+| -------- | ------------------------------------------------------------------------- |
+| Rest     | Text `ink-body` (never dimmer for a control); surface `fill`, ring `edge` |
+| Hover    | Text `ink`; surface `fill-hover`, ring `edge-hover`                       |
+| Active   | The active fill                                                           |
+| Chosen   | `TONE.chosen`: grade 15% fill, a grade-tinted ring, the chosen rim lights |
+| Disabled | `STATE.disabled`: `opacity-50`, no pointer, no press                      |
+| Busy     | `STATE.busy`: keeps its colour, wait cursor, the loader over the label    |
+| Submit   | `<Button intent="primary">`. Grade marks a chosen state, never a submit   |
+
+Each row is one tone in `src/design/foundations/tones.ts` (`TONES.neutral`,
+`outline`, `chosen`, `primary`, `danger`, `armed`, `glass`, `ghost`): a complete
+answer to rest and hover, written against roles only. `STATE.disabled` and
+`STATE.busy` are added by the recipe base.
+
+| Tone      | Rest                                            | Hover                                      |
+| --------- | ----------------------------------------------- | ------------------------------------------ |
+| `neutral` | `fill`, `edge` ring, `ink-body`                 | `fill-hover`, `edge-hover`/`-focus`, `ink` |
+| `outline` | clear, `edge-hover` ring, `ink-body`, `ui-iris` | `edge-focus`, `ink`, iris fill             |
+| `chosen`  | `chosen`, `chosen-edge`, `chosen-ink`           | `chosen-hover`, `chosen-edge-hover`        |
+| `primary` | `primary`, `on-primary`, `ui-sheen` (10%)       | `primary-hover`                            |
+| `danger`  | `danger/15`, ring `danger/25`, `text-danger`    | `20 / 30`                                  |
+| `armed`   | solid `danger`, `on-accent`                     | —                                          |
+| `glass`   | the liquid lens, `ink`                          | `--liquid-tint-hover`                      |
+| `ghost`   | clear, no ring, `ink-body`, `ui-iris`           | `ink`, iris fill                           |
+
+**No keyboard focus, no Tab.** Guffin is pointer-first and does not do keyboard
+navigation. `Tab` is swallowed globally (`src/design/components/no-tab.tsx`,
+mounted in `src/app/providers.tsx`) and nothing ever draws a focus outline, ring
+or fill: `outline: none` on every `:focus` / `:focus-visible`
+(`styles/interaction.css`). So:
+
+- no `focus-visible:`, `group-focus-visible:`, `group-has-focus-visible:`
+  classes, and no `:focus-visible` in CSS or choreography (`Moves` has no
+  `focus` beat);
+- no focus outline tokens (`--focus-*`), no skip link, no `data-own-focus`;
+- no `onFocus` handlers that light a state for the keyboard;
+- a modal closing on `Esc`, or anything that returns focus, shows nothing.
+
+This knowingly does not meet WCAG 2.2 success criteria 2.1.1 (Keyboard) and
+2.4.7 (Focus Visible): someone who cannot use a pointer cannot use Guffin. It is
+a product decision, not an oversight; do not "fix" it.
+
+The one focus state left is a field's (its shell lights while the `<input>`
+inside it has focus): it comes from
+clicking into it to type, not from the keyboard.
+
+**Inside one hover target** (`group`: a row, card or tile) the title rises to
+`ink` and its secondary parts (an icon, a meta line) take one step, `ink-muted`
+to `ink-body`, through `group-hover`. Nothing else steps by one.
+
+Fields are `<Input>` / `<Textarea>`, never a copy of their classes: a glyph goes
+in `icon` (or `start`), buttons in `end`, and `className` only places the field.
+
+## 7.3 Links and text decoration
+
+Two forms, both with `underline-offset-2`. The text of a link never dims on
+hover.
+
+| Form                | Where                          | Classes                                                     |
+| ------------------- | ------------------------------ | ----------------------------------------------------------- |
+| Always underlined   | A link inside running text     | Decoration (or border) `ink-faint`, `ink-muted` on hover    |
+| Underlined on point | A name or title that is a link | `underline decoration-transparent hover:decoration-current` |
+
+`hover:underline` is not used.
+
+## 7.4 An open layer holds the page
+
+**While a select is open, the page behind it does not scroll.** The wheel or a
+touch drag over the list moves the list, and at the end of the list it stops
+there; it never carries on to the page. Every floating layer that owns a
+scroller of its own does the same, through one hook:
+
+```tsx
+import { useScrollLock } from "@omerdlw/base-framework/hooks";
+useScrollLock(isOpen);
+```
+
+`<Select>` already calls it, so a select needs nothing from the page. The hold
+is counted (two layers may hold it; the page is released when the last lets go),
+is published as `data-scroll-lock` on `<html>`, and changes no `overflow`, so
+the scrollbar stays and nothing shifts. The smooth-scroll driver (section 6.9)
+stands down while the attribute is there. The layer's own scroller carries
+`overflow-y-auto overscroll-contain`. A new kind of floating list is not drawn
+by hand: use `<Select>`, or call the hook.
+
+## 7.5 Helper classes
+
+| Class                   | Effect                                                                                                                        |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `ui-iris`               | A fill (`--iris`, default `fill-hover`) appears behind the control on hover, `fill-active` on press; hidden on glass controls |
+| `ui-sheen`              | Clipping and isolation for `PRIMARY`                                                                                          |
+| `ui-fade`               | A marker the dock's CSS gives an opacity transition                                                                           |
+| `ui-motion`, `ui-scene` | Motion scopes (layers carry `ui-motion`; a page's `main` carries `ui-scene`)                                                  |
+| `center`                | `flex items-center justify-center`                                                                                            |
+
+## 7.6 Messages
+
+Every toast, `fail()` and `UserError` speaks in one voice. `tests/lint.test.ts`
+holds the old phrasings out.
+
+| Kind                         | Shape                                        | Example                                              |
+| ---------------------------- | -------------------------------------------- | ---------------------------------------------------- |
+| A failure worth retrying     | `Couldn't <verb> <object>. Please try again` | Couldn't save your log. Please try again             |
+| A rule the reader hit        | A plain statement, no retry                  | You can't like your own review                       |
+| A field to fix               | What to do, or the rule with its number      | Usernames need at least 3 characters                 |
+| Done                         | `<Thing> <past participle>`                  | Profile updated                                      |
+| A request the UI never sends | `BAD_REQUEST` (`src/shared/result.ts`)       | Something went wrong. Refresh the page and try again |
+
+- Contractions always (couldn't, can't, isn't); sentence case; no full stop at
+  the end; no em dash; "movie", not "film" or "title".
+- The "Please try again" tail matches the framework's own `USER_MESSAGES`
+  (offline, timeout, server), so a toast reads the same whoever wrote it.
+- A database refusal is translated once, in `src/infrastructure/db/errors.ts`
+  (trigger message, constraint name, error code). Validate in the action first
+  with the reason the reader can act on; the translation is the net.
+- The client never wraps a server's `error` in `new Error()`: `toUserMessage`
+  drops a plain `Error`'s text. Toast `result.error`, or throw `UserError`.
+- A refusal the client can know (the viewer's own review) is said at once,
+  without the round trip.

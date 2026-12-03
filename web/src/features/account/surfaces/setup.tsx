@@ -1,0 +1,155 @@
+"use client";
+
+import { type ChangeEvent, useActionState, useState } from "react";
+import { useToast } from "@omerdlw/base-framework/notification";
+import {
+  Button,
+  defineSurface,
+  Icon,
+  Input,
+  Logo,
+  SURFACE_ROW,
+  SURFACE_ROW_LABEL,
+  SURFACE_ROWS,
+  SurfacePart,
+  SurfaceStage,
+} from "@/ui";
+import { useAuth } from "@/features/auth/provider";
+import { accountHref, SITE } from "@/shared/site";
+import { updateAccountAction } from "../actions";
+import { getUsernameError, normalizeUsername } from "../model";
+
+const SETUP_SURFACE_WIDTH = 400;
+
+const SETUP_STACK = "flex w-full flex-col gap-4";
+
+const SETUP_FIELD =
+  "h-control-sm flex-1 bg-transparent pr-2 text-right type-body text-ink";
+
+function AccountSetupSurface({
+  close,
+}: {
+  close?: (result?: { success?: boolean }) => void;
+}) {
+  const auth = useAuth();
+  const toast = useToast();
+  const [fields, setFields] = useState(() => ({
+    displayName: (auth.user?.name ?? "").trim(),
+    username: "",
+  }));
+
+  const [, submit, pending] = useActionState<null, FormData>(async () => {
+    const username = normalizeUsername(fields.username);
+    const problem = getUsernameError(username);
+    if (problem) {
+      toast(problem);
+      return null;
+    }
+    const update = await updateAccountAction({
+      displayName: fields.displayName.trim() || username,
+      username,
+    });
+    if (!update.success) {
+      toast(
+        update.error ||
+          "Couldn't finish setting up your account. Please try again",
+      );
+      return null;
+    }
+    close?.({ success: true });
+    window.location.replace(accountHref(update.account.username || username));
+    return null;
+  }, null);
+
+  const bindField =
+    (name: keyof typeof fields) => (event: ChangeEvent<HTMLInputElement>) =>
+      setFields((current) => ({ ...current, [name]: event.target.value }));
+
+  const handle = fields.username.trim();
+
+  return (
+    <SurfaceStage>
+      <form action={submit}>
+        <div className={SETUP_STACK}>
+          <SurfacePart
+            className="flex w-full flex-col items-center gap-3 py-4 text-center"
+            name="item"
+          >
+            <Logo className="text-ink" size={48} />
+            <span className="type-title font-semibold text-ink">
+              {`Welcome to ${SITE.name}`}
+            </span>
+          </SurfacePart>
+
+          <SurfacePart className={SURFACE_ROWS} name="item">
+            <label className={SURFACE_ROW}>
+              <span className={SURFACE_ROW_LABEL}>
+                <Icon
+                  className={handle ? "text-ink" : "text-ink-muted"}
+                  icon="solar:user-id-linear"
+                  size={18}
+                />
+                Username
+              </span>
+              <Input
+                appearance="bare"
+                aria-label="Username"
+                autoCapitalize="none"
+                autoComplete="username"
+                className={SETUP_FIELD}
+                disabled={pending}
+                name="username"
+                onChange={bindField("username")}
+                placeholder="Required"
+                required
+                spellCheck={false}
+                value={fields.username}
+              />
+            </label>
+            <label className={SURFACE_ROW}>
+              <span className={SURFACE_ROW_LABEL}>
+                <Icon
+                  className="text-ink-muted"
+                  icon="solar:pen-linear"
+                  size={18}
+                />
+                Name
+              </span>
+              <Input
+                appearance="bare"
+                aria-label="Display name"
+                autoComplete="name"
+                className={SETUP_FIELD}
+                disabled={pending}
+                name="displayName"
+                onChange={bindField("displayName")}
+                placeholder="Optional"
+                value={fields.displayName}
+              />
+            </label>
+          </SurfacePart>
+
+          <SurfacePart className="flex w-full" name="item">
+            <Button
+              disabled={pending || !handle}
+              intent="primary"
+              loading={pending}
+              type="submit"
+              width="full"
+            >
+              Sign up
+            </Button>
+          </SurfacePart>
+        </div>
+      </form>
+    </SurfaceStage>
+  );
+}
+
+export const accountSetupSurface = defineSurface({
+  component: AccountSetupSurface,
+  description: "One step left",
+  icon: <Logo size={20} />,
+  title: "Set up account",
+  width: SETUP_SURFACE_WIDTH,
+});

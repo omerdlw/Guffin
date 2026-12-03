@@ -1,0 +1,130 @@
+"use client";
+
+import { type FormEvent, type JSX, useState } from "react";
+import { useDockActions } from "@omerdlw/base-framework/dock";
+import { globalEvents } from "@omerdlw/base-framework/events";
+import { useToast } from "@omerdlw/base-framework/notification";
+import {
+  Button,
+  defineSurface,
+  SURFACE_STACK,
+  SurfacePart,
+  SurfaceStage,
+  Textarea,
+} from "@/ui";
+import { useTask } from "@/shared/task";
+import { saveListCommentAction } from "../actions";
+import {
+  getReviewValidationError,
+  REVIEW_EVENTS,
+  REVIEW_ICON,
+  REVIEW_MAX_LENGTH,
+} from "../model";
+
+interface CommentEditorData {
+  kind: "list";
+  listId: string;
+  onSaved?: () => void;
+  review: { content: string } | null;
+  title: string;
+}
+
+const COMMENT_EDITOR_SURFACE_WIDTH = 560;
+
+export const reviewEditorSurface = defineSurface<{ data: CommentEditorData }>({
+  component: CommentEditorSurface,
+  description: ({ data }) => data.title,
+  icon: REVIEW_ICON,
+  title: ({ data }) => `${data.review !== null ? "Edit" : "Add"} Comment`,
+  width: COMMENT_EDITOR_SURFACE_WIDTH,
+});
+
+function CommentEditorSurface({
+  data,
+}: {
+  data: CommentEditorData;
+}): JSX.Element {
+  const toast = useToast();
+  const { closeSurface } = useDockActions();
+  const editing = data.review !== null;
+  const [content, setContent] = useState(data.review?.content ?? "");
+  const task = useTask({
+    fallback: "Couldn't save your comment. Please try again",
+    name: "CommentEditorSurface save",
+  });
+  const saving = task.pending;
+
+  const text = content.trim();
+  const problem = getReviewValidationError({
+    allowRating: false,
+    content,
+    rating: null,
+    requireText: true,
+    textLabel: "comment",
+  });
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (saving) return;
+    if (problem) {
+      toast(problem);
+      return;
+    }
+
+    const result = await task.run(() =>
+      saveListCommentAction(data.listId, text),
+    );
+    if (!result) return;
+    data.onSaved?.();
+    globalEvents.emit(REVIEW_EVENTS.CHANGE, {
+      rating: null,
+      reason: "save",
+      tmdbId: null,
+    });
+    closeSurface?.();
+  }
+
+  return (
+    <SurfaceStage>
+      <form onSubmit={submit}>
+        <div className={SURFACE_STACK}>
+          <SurfacePart className="w-full" name="item">
+            <label className="flex w-full cursor-text flex-col rounded-card ring-1 ring-edge-hover ring-inset hover:ring-edge-focus has-[textarea:focus]:ring-edge-focus has-[textarea:disabled]:opacity-50">
+              <Textarea
+                appearance="bare"
+                aria-label="Comment"
+                className="field-sizing-content resize-none bg-transparent px-4 pt-3.5 pb-0 text-ink scrollbar-none placeholder:text-ink-muted"
+                disabled={saving}
+                maxHeight={240}
+                maxLength={REVIEW_MAX_LENGTH}
+                minHeight={96}
+                onChange={(event) => setContent(event.target.value)}
+                placeholder={`Share your thoughts on ${data.title}`}
+                value={content}
+              />
+              <span className="flex h-9 items-center justify-end px-4 type-meta font-medium text-ink-muted tabular-nums select-none">
+                {problem && text ? (
+                  <span className="font-semibold text-danger">{problem}</span>
+                ) : text ? (
+                  `${text.length} / ${REVIEW_MAX_LENGTH}`
+                ) : null}
+              </span>
+            </label>
+          </SurfacePart>
+
+          <SurfacePart className="w-full" name="item">
+            <Button
+              disabled={Boolean(problem)}
+              intent="primary"
+              loading={saving}
+              type="submit"
+              width="full"
+            >
+              {editing ? "Update Comment" : "Publish Comment"}
+            </Button>
+          </SurfacePart>
+        </div>
+      </form>
+    </SurfaceStage>
+  );
+}
