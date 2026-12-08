@@ -271,6 +271,38 @@ function outline(r: number, side: Side, inset: number, xi: number): Command[] {
   return cmds;
 }
 
+/**
+ * SVG path commands for one corner, mapped from the vertex frame into the
+ * caller's frame by `map`. Starts with an `L` to the first point. `reversed`
+ * walks the corner from the y-edge to the x-edge, for clockwise paths.
+ */
+export function cornerSvg(
+  r: number,
+  map: (p: Pt) => Pt,
+  reversed: boolean,
+  xi = SMOOTHING,
+): string {
+  const { a, arc, b } = cornerSegments(r, xi);
+  const pt = (p: Pt) => {
+    const q = map(p);
+    return `${f(q.x)} ${f(q.y)}`;
+  };
+  const arcTo = (p: Pt) => `A${f(r)} ${f(r)} 0 0 1 ${pt(p)}`;
+  return reversed
+    ? [
+        `L${pt(b[3])}`,
+        `C${pt(b[2])} ${pt(b[1])} ${pt(b[0])}`,
+        arcTo(arc.from),
+        `C${pt(a[2])} ${pt(a[1])} ${pt(a[0])}`,
+      ].join("")
+    : [
+        `L${pt(a[0])}`,
+        `C${pt(a[1])} ${pt(a[2])} ${pt(a[3])}`,
+        arcTo(arc.to),
+        `C${pt(b[1])} ${pt(b[2])} ${pt(b[3])}`,
+      ].join("");
+}
+
 /** SVG `path()` data for a smoothed rounded rect, clockwise. */
 export function cornerPath(
   w: number,
@@ -278,14 +310,13 @@ export function cornerPath(
   r: number,
   xi = SMOOTHING,
 ): string {
-  const pt = (p: Anchor) =>
-    `${f(p.ax === "l" ? p.x : w - p.x)} ${f(p.ay === "t" ? p.y : h - p.y)}`;
-  const parts = outline(r, "all", 0, xi).map((c) => {
-    if (c.op === "C") return `C ${c.pts.map(pt).join(" ")}`;
-    if (c.op === "A") return `A ${f(c.r)} ${f(c.r)} 0 0 1 ${pt(c.pts[0])}`;
-    return `${c.op} ${pt(c.pts[0])}`;
-  });
-  return `${parts.join(" ")} Z`;
+  const d = [
+    cornerSvg(r, (p) => p, true, xi),
+    cornerSvg(r, (p) => ({ x: w - p.x, y: p.y }), false, xi),
+    cornerSvg(r, (p) => ({ x: w - p.x, y: h - p.y }), true, xi),
+    cornerSvg(r, (p) => ({ x: p.x, y: h - p.y }), false, xi),
+  ].join("");
+  return `M${d.slice(1)}Z`;
 }
 
 const far = (n: number, zero: string) =>

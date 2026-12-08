@@ -28,7 +28,7 @@ export const SURFACE_TITLE = "truncate type-body font-semibold text-ink";
 export const SURFACE_META = "truncate type-meta text-ink-muted";
 export const SURFACE_PANEL = `rounded-card ${WELL}`;
 export const SURFACE_SCROLL =
-  "overflow-y-auto overscroll-contain rounded-card [clip-path:inset(0_round_var(--radius-card))] scrollbar-none";
+  "overflow-y-auto overscroll-contain rounded-card scrollbar-none";
 
 const TILE = "flex min-w-0 items-center gap-3 rounded-card p-1.5";
 

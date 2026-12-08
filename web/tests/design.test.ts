@@ -13,7 +13,7 @@ import { describe, expect, test, vi } from "vitest";
 import { Avatar, AVATAR } from "@/design/primitives/avatar";
 import { Image, IMAGE } from "@/design/primitives/image";
 import { Button, BUTTON, linkVariants } from "@/design/primitives/button";
-import { Carousel, CAROUSEL } from "@/design/primitives/carousel";
+import { Carousel, CAROUSEL, clipPathFor } from "@/design/primitives/carousel";
 import {
   HIGHLIGHT,
   HighlightGroup,
@@ -100,6 +100,7 @@ import {
   cornerCss,
   cornerDistance,
   cornerPath,
+  cornerSvg,
   cornerPolyline,
   nestedGap,
   cornerSegments,
@@ -1868,5 +1869,30 @@ describe("continuous corners", () => {
           qx > 0 && qy > 0 ? Math.hypot(qx, qy) - r : Math.max(-p.x, -p.y);
         expect(out).toBeLessThan(1e-9);
       }
+  });
+
+  test("the carousel rack clip draws smoothed corners from the shared curve", () => {
+    const d = clipPathFor(400, 200, 20, 120, 18);
+    expect(d.startsWith('path("M0 0H400V20')).toBe(true);
+    expect(d).toContain(
+      cornerSvg(18, (p) => ({ x: 400 - p.x, y: 20 + p.y }), false),
+    );
+    expect(d).toContain(
+      cornerSvg(18, (p) => ({ x: p.x, y: 120 - p.y }), false),
+    );
+    expect(d.match(/A/g)).toHaveLength(4);
+    expect(d.match(/C/g)).toHaveLength(8);
+  });
+
+  test("cornerPath is built from cornerSvg", () => {
+    expect(cornerPath(200, 120, 18)).toContain(
+      cornerSvg(18, (p) => ({ x: 200 - p.x, y: p.y }), false),
+    );
+  });
+
+  test("the dock scroll surface no longer hand-clips with a circular inset()", async () => {
+    const { SURFACE_SCROLL } = await import("@/design/dock/surface");
+    expect(SURFACE_SCROLL).not.toContain("inset(");
+    expect(SURFACE_SCROLL).toContain("rounded-card");
   });
 });
