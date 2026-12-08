@@ -254,13 +254,13 @@
       "--rim-key": "rgb(255 255 255 / 0.146)",
       "--rim-fill": "rgb(255 255 255 / 0.09)",
       "--rim-shade": "rgb(255 255 255 / 0.034)",
-      "--glass-control-bevel": "inset 0 1px 0 rgb(255 255 255 / 0.05)",
+      "--glass-control-bevel": "linear-gradient( rgb(255 255 255 / 0.05) 1px, transparent 1px )",
       "--glass-control-lift": "0 1px 2px rgb(0 0 0 / 0.2)",
-      "--glass-control-focus": "inset 0 0 0 1px var(--edge-focus)",
+      "--glass-control-focus": "var(--edge-focus)",
       "--glass-control-lit": "oklch(from var(--page-ink) l c h / 0.1)",
       "--glass-control-lit-hover": "oklch(from var(--page-ink) l c h / 0.15)",
       "--glass-control-lit-active": "oklch(from var(--page-ink) l c h / 0.2)",
-      "--glass-control-lit-bevel": "inset 0 1px 0 rgb(255 255 255 / 0.1)",
+      "--glass-control-lit-bevel": "linear-gradient( rgb(255 255 255 / 0.1) 1px, transparent 1px )",
       "--lift": "0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -16px rgb(0 0 0 / 0.6)",
       "--font-weight-normal": "400",
       "--font-weight-medium": "500",
@@ -730,6 +730,10 @@
     "reviewSurface": {
       "file": "src/social/reviews/review.surface.tsx",
       "lazy": "src/social/surfaces.ts"
+    },
+    "seriesLogSurface": {
+      "file": "src/screen/series/log.surface.tsx",
+      "lazy": "src/screen/surfaces.ts"
     },
     "signInSurface": {
       "file": "src/social/account/auth/sign-in.surface.tsx",

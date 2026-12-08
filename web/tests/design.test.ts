@@ -1812,4 +1812,33 @@ describe("continuous corners", () => {
   test("a zero pad has no gap", () => {
     expect(nestedGap(RADIUS.card, 0)).toBeLessThan(1e-9);
   });
+
+  test("rims, rings and bevels are drawn on the curve", () => {
+    const css = cornerCss();
+    // rim: full-size ::after clipped to the ring band, no mask-xor padding
+    expect(css).toMatch(
+      /:is\(\.liquid, \.rim, \.liquid-control\):is\([^)]*\.rounded-card[^)]*\)::after \{[^}]*clip-path: var\(--corner-ring-1\)/,
+    );
+    expect(css).toMatch(
+      /\[data-reticle\][^{]*::after \{[^}]*clip-path: var\(--corner-ring-1-5\)/,
+    );
+    // ring-1 ring-inset: tailwind's box-shadow ring is zeroed, an ::after draws it
+    expect(css).toMatch(
+      /\[class~="ring-1"\]\[class~="ring-inset"\][^{]*\{[^}]*--tw-ring-shadow: 0 0 #0000/,
+    );
+    expect(css).toMatch(
+      /\[class~="ring-inset"\][^{]*::after \{[^}]*background: var\(--tw-ring-color, currentcolor\)[^}]*clip-path: var\(--corner-ring-1\)/,
+    );
+    // rim and ring hosts never lose their own ::after
+    expect(css).toContain(":not(.liquid, .rim, .liquid-control)");
+  });
+
+  test("control bevels and focus no longer use inset box-shadows", () => {
+    const glass = read("src/design/styles/themes/glass.css");
+    expect(glass).not.toMatch(/--glass-control-(lit-)?bevel:\s*inset/);
+    expect(glass).not.toMatch(/--glass-control-focus:\s*inset/);
+    const liquid = read("src/design/styles/liquid.css");
+    expect(liquid).not.toMatch(/box-shadow:[^;]*glass-control-(lit-)?bevel/);
+    expect(liquid).not.toMatch(/box-shadow:[^;]*glass-control-focus/);
+  });
 });

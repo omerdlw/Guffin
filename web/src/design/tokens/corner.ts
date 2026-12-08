@@ -339,6 +339,29 @@ const SUPPORTS = "(clip-path: shape(from 0 0, line to 0 0))";
 const utilityName = (token: string, side: Side) =>
   `rounded-${side === "all" ? "" : `${side}-`}${token}`;
 
+/**
+ * Rim and ring edges on the smoothed curve. Hosts are the `rounded-*`
+ * utilities; elsewhere (pills, `rounded-[inherit]`) the circular fallbacks stay.
+ */
+function edgesCss(): string {
+  const hosts = (Object.keys(RADIUS) as (keyof typeof RADIUS)[])
+    .flatMap((token) =>
+      sidesOf(token).map((side) => `.${utilityName(token, side)}`),
+    )
+    .join(", ");
+  const own = ".liquid, .rim, .liquid-control";
+  const ring = `[class~="ring-1"][class~="ring-inset"]:is(${hosts}):not(${own})`;
+  return [
+    `@supports ${SUPPORTS} {`,
+    `  :is(${own}):is(${hosts})::after { -webkit-mask: none; mask: none; padding: 0; clip-path: var(--corner-ring-1); }`,
+    `  [data-reticle] :is(${own}):is(${hosts})::after { clip-path: var(--corner-ring-1-5); }`,
+    `  @layer base { ${ring} { position: relative; } }`,
+    `  ${ring} { --tw-ring-shadow: 0 0 #0000; }`,
+    `  ${ring}::after { background: var(--tw-ring-color, currentcolor); clip-path: var(--corner-ring-1); content: ""; inset: 0; pointer-events: none; position: absolute; }`,
+    `}`,
+  ].join("\n");
+}
+
 /** `corner.css`: shapes per token and side, and the `rounded-*` clip utilities. */
 export function cornerCss(): string {
   const tokens = Object.keys(RADIUS) as (keyof typeof RADIUS)[];
@@ -365,6 +388,7 @@ export function cornerCss(): string {
         `@utility ${utilityName(token, side)} { --corner: var(--corner-${token}${suffix}); ${ring} @supports ${SUPPORTS} { clip-path: var(--corner); } }`,
       );
     }
+  out.push(edgesCss());
   for (const name of ["full", "none"])
     out.push(`@utility rounded-${name} { --corner: none; clip-path: none; }`);
   out.push(
