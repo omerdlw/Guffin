@@ -1,0 +1,14 @@
+{
+  "image": {
+    "{}": "h-full w-full object-cover",
+    "placed": "h-full object-cover m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "initials": {
+    "{}": "flex h-full w-full items-center justify-center type-meta font-medium uppercase",
+    "placed": "flex h-full items-center justify-center type-meta font-medium uppercase m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "root": {
+    "{}": "relative inline-flex size-9 shrink-0 items-center justify-center overflow-hidden bg-fill-hover text-ink-body select-none",
+    "placed": "relative inline-flex size-9 shrink-0 items-center justify-center overflow-hidden bg-fill-hover select-none m-2 w-auto rounded-full p-0 text-ink"
+  }
+}

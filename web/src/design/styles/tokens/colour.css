@@ -1,0 +1,65 @@
+@theme {
+  --color-*: initial;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-ink-lead: var(--ink-lead);
+  --color-ink-body: var(--ink-body);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-ink-plain: var(--ink-plain);
+  --color-role-title: var(--role-title);
+  --color-role-name: var(--role-name);
+  --color-role-quote: var(--role-quote);
+  --color-role-copy: var(--role-copy);
+  --color-role-action: var(--role-action);
+  --color-role-figure: var(--role-figure);
+  --color-role-meta: var(--role-meta);
+  --color-role-handle: var(--role-handle);
+  --color-role-note: var(--role-note);
+  --color-role-label: var(--role-label);
+  --color-role-mark: var(--role-mark);
+
+  --color-fill: var(--fill);
+  --color-fill-hover: var(--fill-hover);
+  --color-fill-active: var(--fill-active);
+  --color-edge: var(--edge);
+  --color-edge-hover: var(--edge-hover);
+  --color-edge-focus: var(--edge-focus);
+  --color-rule: var(--rule);
+  --color-line: var(--line);
+  --color-plate: var(--plate);
+
+  --color-chosen: var(--chosen);
+  --color-chosen-hover: var(--chosen-hover);
+  --color-chosen-edge: var(--chosen-edge);
+  --color-chosen-edge-hover: var(--chosen-edge-hover);
+  --color-chosen-ink: var(--chosen-ink);
+
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+
+  --color-glass: var(--glass);
+  --color-veil: var(--veil);
+  --color-dim: var(--dim);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-on-accent: var(--on-accent);
+
+  --color-danger: var(--danger);
+
+  --color-grade: var(--grade);
+
+  --color-watched: var(--watched);
+  --color-listed: var(--listed);
+  --color-liked: var(--liked);
+  --color-rated: var(--rated);
+  --color-rated-off: var(--rated-off);
+  --color-fill-lift: var(--fill-lift);
+}

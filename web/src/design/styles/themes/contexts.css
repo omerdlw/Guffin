@@ -1,0 +1,44 @@
+@layer base {
+  .dock-root {
+    --ink-ground: oklch(from var(--page-warm) l calc(c * 0.382) h);
+  }
+
+  [data-reticle] {
+    --rim-width: 1.5px;
+    --rim-key: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.618) var(--lit-share),
+      rgb(255 255 255 / 0.618)
+    );
+    --rim-fill: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.382) var(--lit-share),
+      rgb(255 255 255 / 0.382)
+    );
+    --rim-shade: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.236) var(--lit-share),
+      rgb(255 255 255 / 0.236)
+    );
+    --reticle-pane: rgb(255 255 255 / 0.056);
+    --reticle-pane-edge: 0 0 0 0.5px rgb(0 0 0 / 0.3);
+  }
+
+  .dock-root {
+    --liquid-well-edge: oklch(from var(--page-ink) l c h / 0.08);
+    --liquid-well-edge-hover: oklch(from var(--page-ink) l c h / 0.12);
+    --liquid-well-edge-focus: oklch(from var(--page-ink) l c h / 0.18);
+    --fill: var(--liquid-well);
+    --fill-hover: var(--liquid-well-hover);
+    --fill-active: var(--liquid-well-active);
+    --edge: var(--liquid-well-edge);
+    --edge-hover: var(--liquid-well-edge-hover);
+    --edge-focus: var(--liquid-well-edge-focus);
+  }
+
+  .dock-card {
+    --rim-key: var(--rim-grade-key);
+    --rim-fill: var(--rim-grade-fill);
+    --rim-shade: var(--rim-grade-shade);
+  }
+}

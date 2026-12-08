@@ -1,0 +1,370 @@
+"use client";
+
+import { type JSX, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import {
+  useDockActionClass,
+  useDockActions,
+  useDockRegistration,
+} from "@omerdlw/base-framework/dock";
+import { REGISTRY_SOURCES } from "@omerdlw/base-framework/kernel";
+import {
+  accountTip,
+  ActionIcon,
+  ActionLabel,
+  Avatar,
+  Button,
+  cn,
+  DockAction,
+  DockLink,
+  Icon,
+  MediaCard,
+  useSurfacePreload,
+} from "@/design";
+import { ShowMore } from "@/social/pagination";
+import { ACCOUNT_SHELF, ACCOUNT_SHELF_SIZES, RADIUS } from "@/design/tokens";
+import { ListCommentAction, ListLikeButton } from "./buttons";
+import { listFormSurface, reviewEditorSurface } from "@/social/surfaces";
+import { ReviewActions, ReviewBody } from "@/social/reviews/controls";
+import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
+import { formatShortDate, pluralize } from "@/lib/format";
+import { usePages } from "@/lib/hooks";
+import { accountHref, listHref, movieHref } from "@/lib/site";
+import { LOAD_MORE_FAILED } from "@/social/account/model";
+import { loadListEntries } from "./actions";
+import type {
+  EntryFilters,
+  ListComment,
+  ListDetail,
+  ListEntriesPage,
+  ListEntry,
+} from "./model";
+const STRONG =
+  "font-medium text-role-name underline decoration-transparent underline-offset-2 hover:decoration-current";
+
+function ListAction({
+  comment,
+  isOwner,
+  list,
+  signedIn,
+  username,
+}: {
+  comment: string | null;
+  isOwner: boolean;
+  list: ListDetail;
+  signedIn: boolean;
+  username: string;
+}): JSX.Element {
+  const actionClass = useDockActionClass();
+  const { openSurface } = useDockActions();
+  useSurfacePreload(listFormSurface);
+
+  if (isOwner) {
+    return (
+      <DockAction>
+        <Button
+          className={actionClass({ className: "w-full" })}
+          onClick={() =>
+            void listFormSurface.open(openSurface, {
+              data: {
+                list: {
+                  description: list.description,
+                  id: list.id,
+                  isPrivate: list.isPrivate,
+                  isRanked: list.isRanked,
+                  itemsCount: list.itemsCount,
+                  slug: list.slug,
+                  title: list.title,
+                },
+                username,
+              },
+            })
+          }
+          type="button"
+        >
+          <ActionIcon icon="solar:pen-bold" />
+          <ActionLabel>Edit list</ActionLabel>
+        </Button>
+      </DockAction>
+    );
+  }
+
+  return (
+    <DockAction>
+      <div className="flex w-full items-center gap-fib-2">
+        <ListLikeButton
+          liked={list.liked}
+          likesCount={list.likesCount}
+          listId={list.id}
+          signedIn={signedIn}
+        />
+        <div className="min-w-0 flex-1">
+          <ListCommentAction
+            target={{ content: comment, listId: list.id, title: list.title }}
+          />
+        </div>
+      </div>
+    </DockAction>
+  );
+}
+
+export function ListDock({
+  comment,
+  isOwner,
+  list,
+  signedIn,
+  username,
+}: {
+  comment: string | null;
+  isOwner: boolean;
+  list: ListDetail;
+  signedIn: boolean;
+  username: string;
+}): null {
+  const config = useMemo(
+    () => ({
+      action: (
+        <ListAction
+          comment={comment}
+          isOwner={isOwner}
+          list={list}
+          signedIn={signedIn}
+          username={username}
+        />
+      ),
+      description: [
+        pluralize(list.itemsCount, "film"),
+        list.isRanked ? "Ranked" : null,
+        `Updated ${formatShortDate(list.updatedAt)}`,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      icon:
+        tmdbImageUrl("poster", list.posterPath, "w185") ?? "solar:list-bold",
+      path: listHref(username, list.slug),
+      title: list.title,
+    }),
+    [comment, isOwner, list, signedIn, username],
+  );
+  useDockRegistration(config, {
+    priority: 270,
+    source: REGISTRY_SOURCES.DYNAMIC,
+  });
+  return null;
+}
+
+export function ListHeader({
+  list,
+  username,
+}: {
+  list: ListDetail;
+  username: string;
+}): JSX.Element {
+  return (
+    <header className="flex flex-col gap-fib-4" data-part="header">
+      <DockLink
+        className="inline-flex w-fit items-center gap-fib-1 type-meta font-medium text-role-meta hover:text-ink"
+        href={`${accountHref(username)}/lists`}
+      >
+        <Icon icon="solar:alt-arrow-left-linear" size={13} />
+        All lists
+      </DockLink>
+      <div className="flex min-w-0 flex-col gap-fib-3">
+        <h2 className="flex min-w-0 items-center gap-fib-2 type-heading font-semibold break-words text-role-title">
+          {list.title}
+          {list.isPrivate ? (
+            <Icon
+              aria-label="Private list"
+              className="shrink-0 text-role-meta"
+              icon="solar:lock-bold"
+              size={16}
+            />
+          ) : null}
+        </h2>
+        {list.description ? (
+          <p className="max-w-prose type-body leading-6 whitespace-pre-line text-pretty text-role-copy">
+            {list.description}
+          </p>
+        ) : null}
+      </div>
+    </header>
+  );
+}
+
+function EntryTile({
+  entry,
+  list,
+}: {
+  entry: ListEntry;
+  list: ListDetail;
+}): JSX.Element {
+  const label = entry.year ? `${entry.title} (${entry.year})` : entry.title;
+  return (
+    <li className="flex min-w-0 flex-col gap-fib-2" data-part="tile">
+      <MediaCard
+        fallbackIcon="solar:clapperboard-play-bold"
+        fallbackIconSize={20}
+        href={movieHref(entry.tmdbId)}
+        image={{
+          sizes: ACCOUNT_SHELF_SIZES,
+          src: tmdbImageUrl("poster", entry.posterPath, "w342"),
+          srcSet:
+            tmdbImageSrcSet("poster", entry.posterPath, ["w185", "w342"]) ??
+            undefined,
+        }}
+        label={label}
+        radius={RADIUS.card}
+        tooltip={label}
+      />
+      {list.isRanked ? (
+        <span className="text-center type-meta font-semibold text-role-figure tabular-nums">
+          {entry.place}
+        </span>
+      ) : null}
+    </li>
+  );
+}
+
+export function ListEntries({
+  empty,
+  filters,
+  list,
+  page,
+}: {
+  empty: string;
+  filters: EntryFilters;
+  list: ListDetail;
+  page: ListEntriesPage;
+}): JSX.Element {
+  const { hasMore, items, more, pending } = usePages({
+    fallback: LOAD_MORE_FAILED,
+    initial: page,
+    load: (offset) =>
+      loadListEntries({
+        filters,
+        listId: list.id,
+        offset: offset ?? 0,
+      }),
+    name: "Profile page load",
+  });
+
+  if (items.length === 0) {
+    return (
+      <p className="py-fib-6 text-center type-body text-role-note">{empty}</p>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-fib-5">
+      <ol className={ACCOUNT_SHELF}>
+        {items.map((entry) => (
+          <EntryTile entry={entry} key={entry.tmdbId} list={list} />
+        ))}
+      </ol>
+      {hasMore ? <ShowMore onClick={more} pending={pending} /> : null}
+    </div>
+  );
+}
+
+export function ListComments({
+  comments,
+  list,
+  total,
+  viewerId,
+}: {
+  comments: readonly ListComment[];
+  list: ListDetail;
+  total: number;
+  viewerId: string | null;
+}): JSX.Element {
+  const router = useRouter();
+  const { openSurface } = useDockActions();
+  useSurfacePreload(reviewEditorSurface);
+
+  return (
+    <section className="flex flex-col gap-fib-4" data-section="comments">
+      <h3
+        className="flex items-baseline gap-fib-2 type-base font-semibold text-role-title"
+        data-part="heading"
+      >
+        Comments
+        <span className="type-meta font-normal text-role-figure tabular-nums">
+          {total}
+        </span>
+      </h3>
+      {comments.length === 0 ? (
+        <p className="py-fib-5 text-center type-body text-role-note">
+          No comments yet
+        </p>
+      ) : (
+        <ul className="flex flex-col">
+          {comments.map((comment) => {
+            const profile = accountHref(comment.author.username);
+            return (
+              <li
+                className="flex gap-fib-3 border-t border-rule py-fib-4 first:border-t-0 first:pt-0"
+                data-part="row"
+                key={comment.id}
+              >
+                <DockLink
+                  className="flex shrink-0 self-start"
+                  href={profile}
+                  {...accountTip(comment.author.username)}
+                >
+                  <Avatar
+                    className="rounded-full"
+                    name={comment.author.displayName}
+                    size={36}
+                    src={comment.author.avatarUrl ?? undefined}
+                  />
+                </DockLink>
+                <article className="flex min-w-0 flex-1 flex-col gap-fib-2">
+                  <header className="flex min-w-0 flex-wrap items-baseline gap-x-fib-2">
+                    <DockLink
+                      className={cn(STRONG, "type-body")}
+                      href={profile}
+                      {...accountTip(comment.author.username)}
+                    >
+                      {comment.author.displayName}
+                    </DockLink>
+                    <time
+                      className="type-meta text-role-figure tabular-nums"
+                      dateTime={comment.createdAt}
+                    >
+                      {formatShortDate(comment.createdAt)}
+                    </time>
+                  </header>
+                  <div className="max-w-prose [&_p]:type-body [&_p]:leading-6 [&_p]:text-ink-body">
+                    <ReviewBody content={comment.content} isSpoiler={false} />
+                  </div>
+                  <footer className="-mb-2 -ml-2">
+                    <ReviewActions
+                      id={comment.id}
+                      isOwner={comment.author.id === viewerId}
+                      liked={comment.liked}
+                      likesCount={comment.likesCount}
+                      noun="comment"
+                      onEdit={() =>
+                        void reviewEditorSurface.open(openSurface, {
+                          data: {
+                            kind: "list",
+                            listId: list.id,
+                            onSaved: () => router.refresh(),
+                            review: { content: comment.content },
+                            title: list.title,
+                          },
+                        })
+                      }
+                      quietZero
+                      signedIn={viewerId !== null}
+                    />
+                  </footer>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

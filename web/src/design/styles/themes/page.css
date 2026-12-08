@@ -1,0 +1,85 @@
+@layer base {
+  :root,
+  [data-page-scope] {
+    color-scheme: dark;
+
+    --ink-rgb: 255 255 255;
+    --page: oklch(
+      from var(--ambient-page, #000000) l calc(min(c * 1.85, 0.065)) h
+    );
+    --page-ink: oklch(from var(--page) 1 calc(min(c * 0.6, 0.035)) h);
+    --page-warm: oklch(
+      from var(--page) l c calc(h - 24 * pow(max(0, cos((h - 102) * 1deg)), 16))
+    );
+    --page-tint: oklch(
+      from var(--page-warm) 0.58 clamp(0.06, calc(c * 1.85), 0.12) h
+    );
+    --page-top: color-mix(
+      in oklab,
+      color-mix(in oklab, var(--page-tint) 50%, black)
+        calc(var(--presence-lit) * 100%),
+      var(--page)
+    );
+    --page-middle: color-mix(
+      in oklab,
+      color-mix(in oklab, var(--page-tint) 38%, black)
+        calc(var(--presence-lit) * 100%),
+      var(--page)
+    );
+    --page-foot: color-mix(
+      in oklab,
+      color-mix(in oklab, var(--page-tint) 26%, black)
+        calc(var(--presence-lit) * 100%),
+      oklch(from var(--page) calc(l * 0.8) calc(c * 0.8) h)
+    );
+    --page-fall: linear-gradient(
+      to bottom,
+      var(--page-top) 0%,
+      var(--page-middle) 40%,
+      var(--page-foot) 100%
+    );
+    --page-vibrant: oklch(from var(--page) 0.8 calc(min(c * 4.236, 0.17)) h);
+    --glow: oklch(from var(--page) 0.8 calc(min(c * 2.618, 0.08)) h);
+    --presence-lit: min(1, var(--ambient-presence, 0) * 1.618);
+    --lit-share: calc(var(--presence-lit) * 61.8%);
+
+    --light: oklch(from var(--page) 0.42 calc(min(c * 2.618, 0.12)) h);
+    --light-top: oklch(
+      from var(--light) l c h / calc(0.146 * var(--presence-lit))
+    );
+    --light-left: oklch(
+      from var(--light) l c h / calc(0.09 * var(--presence-lit))
+    );
+    --light-right: oklch(
+      from var(--light) l c h / calc(0.09 * var(--presence-lit))
+    );
+    --page-light:
+      radial-gradient(
+        ellipse 90% 60vh at 50% 0%,
+        var(--light-top) 0%,
+        color-mix(in oklab, var(--light-top) 90%, transparent) 20%,
+        color-mix(in oklab, var(--light-top) 65%, transparent) 40%,
+        color-mix(in oklab, var(--light-top) 35%, transparent) 60%,
+        color-mix(in oklab, var(--light-top) 10%, transparent) 80%,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 50% 80vh at 0% 35vh,
+        var(--light-left) 0%,
+        color-mix(in oklab, var(--light-left) 90%, transparent) 20%,
+        color-mix(in oklab, var(--light-left) 65%, transparent) 40%,
+        color-mix(in oklab, var(--light-left) 35%, transparent) 60%,
+        color-mix(in oklab, var(--light-left) 10%, transparent) 80%,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 50% 80vh at 100% 35vh,
+        var(--light-right) 0%,
+        color-mix(in oklab, var(--light-right) 90%, transparent) 20%,
+        color-mix(in oklab, var(--light-right) 65%, transparent) 40%,
+        color-mix(in oklab, var(--light-right) 35%, transparent) 60%,
+        color-mix(in oklab, var(--light-right) 10%, transparent) 80%,
+        transparent 100%
+      );
+  }
+}

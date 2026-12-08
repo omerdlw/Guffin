@@ -1,0 +1,19 @@
+@layer base {
+  :root,
+  [data-page-scope] {
+    --ink-ground: var(--page-warm);
+    --fill: oklch(from var(--page-ink) l c h / 0.05);
+    --fill-hover: oklch(from var(--page-ink) l c h / 0.1);
+    --fill-active: oklch(from var(--page-ink) l c h / 0.15);
+    --fill-lift: var(--fill-hover);
+    --skeleton: oklch(from var(--page-ink) l c h / 0.08);
+    --skeleton-soft: oklch(from var(--page-ink) l c h / 0.05);
+    --skeleton-solid: color-mix(in srgb, var(--page-ink) 8%, var(--page));
+    --edge: oklch(from var(--page-ink) l c h / 0.06);
+    --edge-hover: oklch(from var(--page-ink) l c h / 0.11);
+    --edge-focus: oklch(from var(--page-ink) l c h / 0.18);
+    --rule: oklch(from var(--page-ink) l c h / 0.06);
+    --line: oklch(from var(--page-ink) l c h / 0.1);
+    --plate: color-mix(in srgb, var(--page-ink) 5%, var(--page));
+  }
+}

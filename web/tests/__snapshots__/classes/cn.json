@@ -1,0 +1,10 @@
+{
+  "rounded-card + rounded-sheet": "rounded-sheet",
+  "type-meta + type-body": "type-body",
+  "h-control-sm + h-control-md": "h-control-md",
+  "gap-fib-2 + gap-fib-3": "gap-fib-3",
+  "max-w-prose + max-w-article": "max-w-article",
+  "tracking-label + tracking-slate": "tracking-slate",
+  "aspect-poster + aspect-banner": "aspect-banner",
+  "text-ink + type-meta": "text-ink type-meta"
+}

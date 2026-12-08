@@ -1,0 +1,30 @@
+@layer base {
+  :root,
+  .dock-root,
+  [data-page-scope] {
+    --ink: oklch(from var(--ink-ground) 1 calc(min(c * 0.382, 0.015)) h);
+    --ink-lead: oklch(
+      from var(--ink-ground) 0.917 calc(min(c * 1.618, 0.04)) h
+    );
+    --ink-body: oklch(from var(--ink-ground) 0.842 calc(min(c * 2, 0.055)) h);
+    --ink-muted: oklch(
+      from var(--ink-ground) 0.669 calc(min(c * 2.618, 0.07)) h
+    );
+    --ink-faint: oklch(
+      from var(--ink-ground) 0.506 calc(min(c * 2.618, 0.07)) h
+    );
+    --ink-plain: rgb(var(--ink-rgb));
+
+    --role-title: var(--ink);
+    --role-name: var(--ink);
+    --role-quote: var(--ink);
+    --role-copy: var(--ink-body);
+    --role-action: var(--ink-body);
+    --role-figure: var(--ink-muted);
+    --role-meta: var(--ink-muted);
+    --role-handle: var(--ink-muted);
+    --role-note: var(--ink-muted);
+    --role-label: var(--ink-muted);
+    --role-mark: var(--ink-faint);
+  }
+}

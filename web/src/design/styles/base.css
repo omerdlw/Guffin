@@ -1,0 +1,43 @@
+:where(:focus, :focus-visible) {
+  outline: none;
+}
+
+@layer base {
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+
+  html {
+    background: var(--page);
+  }
+
+  html::before {
+    background: var(--page-fall);
+    content: "";
+    inset: 0;
+    pointer-events: none;
+    position: fixed;
+    z-index: -1;
+  }
+
+  body {
+    background-image: var(--page-light);
+    background-repeat: no-repeat;
+    background-size: 100% 115vh;
+  }
+
+  * {
+    outline: 0 solid transparent;
+  }
+}
+
+* {
+  -ms-overflow-style: none;
+  box-sizing: border-box;
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}

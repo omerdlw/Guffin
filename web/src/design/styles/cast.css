@@ -1,0 +1,173 @@
+@layer components {
+  .cast-stack {
+    aspect-ratio: 5 / 2;
+  }
+
+  .cast-seat {
+    flex: 1 1 0;
+  }
+
+  .cast-frame {
+    visibility: hidden;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    translate: -50% 0;
+  }
+
+  .cast-photo {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: max(100%, var(--photo));
+    translate: -50% 0;
+    scale: 1.08;
+    transform-origin: 50% 30%;
+  }
+
+  .cast-shade {
+    opacity: 0.32;
+  }
+
+  .cast-caption {
+    width: max(100%, var(--photo));
+    margin-inline-start: calc(max(100%, var(--photo)) / -2);
+  }
+
+  .cast-lines {
+    translate: 0 100%;
+  }
+
+  .cast-shelf {
+    pointer-events: none;
+  }
+
+  .cast-foot {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr) 5rem;
+    align-items: baseline;
+    column-gap: 0.625rem;
+    padding-top: 1rem;
+    font-size: var(--type-meta);
+    line-height: var(--type-meta--line-height);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-tagline);
+  }
+
+  @media (width < 40rem) {
+    .cast-foot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      row-gap: 0.75rem;
+    }
+  }
+
+  .cast-stack:not(:has(> .cast-seat:focus-within)) > .cast-seat[data-lead],
+  .cast-seat:focus-within {
+    flex-grow: var(--grow);
+    z-index: 2;
+  }
+  :is(
+    .cast-stack:not(:has(> .cast-seat:focus-within)) > .cast-seat[data-lead],
+    .cast-seat:focus-within
+  ) {
+    & .cast-photo {
+      scale: 1;
+    }
+    & .cast-shade {
+      opacity: 0;
+    }
+    & .cast-spine {
+      translate: 0 -100%;
+    }
+    & .cast-lines {
+      translate: 0 0;
+    }
+  }
+  @media (hover: hover) {
+    .cast-stack:not(:has(> .cast-seat:is(:hover, :focus-within)))
+      > .cast-seat[data-lead],
+    .cast-seat:hover {
+      flex-grow: var(--grow);
+      z-index: 2;
+    }
+    :is(
+      .cast-stack:not(:has(> .cast-seat:is(:hover, :focus-within)))
+        > .cast-seat[data-lead],
+      .cast-seat:hover
+    ) {
+      & .cast-photo {
+        scale: 1;
+      }
+      & .cast-shade {
+        opacity: 0;
+      }
+      & .cast-spine {
+        translate: 0 -100%;
+      }
+      & .cast-lines {
+        translate: 0 0;
+      }
+    }
+    .cast-stack:has(> .cast-seat:hover) > .cast-seat[data-lead]:not(:hover) {
+      flex-grow: 1;
+      z-index: auto;
+
+      & .cast-photo {
+        scale: 1.08;
+      }
+      & .cast-shade {
+        opacity: 0.32;
+      }
+      & .cast-spine {
+        translate: 0 0;
+      }
+      & .cast-lines {
+        translate: 0 100%;
+      }
+    }
+  }
+
+  @media (width < 40rem) {
+    .cast-stack {
+      aspect-ratio: 4 / 3;
+    }
+    .cast-stack:not(:has(> .cast-seat:focus-within)) > .cast-seat[data-lead],
+    .cast-seat:focus-within {
+      flex-grow: 4;
+    }
+    .cast-photo,
+    .cast-caption {
+      width: max(100%, 50cqi);
+    }
+    .cast-caption {
+      margin-inline-start: calc(max(100%, 50cqi) / -2);
+    }
+  }
+
+  .cast-seat:focus-within .cast-frame {
+    visibility: visible;
+    width: calc(100% + 2 * var(--pad));
+    height: calc(100% + 3 * var(--pad) + var(--poster) * 1.5);
+    translate: -50% calc(-1 * var(--pad));
+  }
+  .cast-seat:focus-within .cast-shelf {
+    pointer-events: auto;
+  }
+
+  @media (hover: hover) {
+    .cast-seat:hover .cast-frame {
+      visibility: visible;
+      width: calc(100% + 2 * var(--pad));
+      height: calc(100% + 3 * var(--pad) + var(--poster) * 1.5);
+      translate: -50% calc(-1 * var(--pad));
+    }
+    .cast-seat:hover .cast-shelf {
+      pointer-events: auto;
+    }
+  }
+}

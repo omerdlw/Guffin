@@ -1,0 +1,35 @@
+@layer base {
+  :root,
+  [data-page-scope] {
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+
+    --glass: color-mix(in srgb, var(--page-ink) 4%, var(--page));
+    --veil: color-mix(in srgb, var(--page) 46%, transparent);
+    --dim: color-mix(in srgb, var(--page) 30%, transparent);
+
+    --primary: color-mix(in oklab, var(--grade) 14%, var(--ink));
+    --primary-hover: color-mix(in oklab, var(--primary) 90%, transparent);
+    --on-primary: var(--page);
+    --on-accent: var(--page);
+    --sheen-primary: 0 0 0;
+
+    --selection: color-mix(in oklab, var(--grade) 30%, transparent);
+
+    --watched: oklch(0.74 0.17 147);
+    --listed: oklch(0.748 0.152 232);
+    --liked: oklch(0.769 0.164 59);
+    --rated: oklch(0.761 0.156 84);
+    --rated-off: rgb(var(--ink-rgb) / 0.15);
+    --rated-off-glass: rgb(var(--ink-rgb) / 0.32);
+    --danger: oklch(0.773 0.133 22);
+
+  }
+}
+
+@layer base {
+  body {
+    font-weight: var(--font-weight-normal);
+  }
+}

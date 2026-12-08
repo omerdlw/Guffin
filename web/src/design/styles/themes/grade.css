@@ -1,0 +1,29 @@
+@layer base {
+  :root,
+  [data-page-scope] {
+    --grade: color-mix(
+      in oklab,
+      var(--page-vibrant) calc(var(--ambient-presence, 0) * 100%),
+      var(--ink)
+    );
+
+    --chosen: color-mix(in oklab, var(--grade) 15%, transparent);
+    --chosen-hover: color-mix(in oklab, var(--grade) 20%, transparent);
+    --chosen-edge: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.22) var(--lit-share),
+      rgb(var(--ink-rgb) / 0.1)
+    );
+    --chosen-edge-hover: color-mix(
+      in oklab,
+      oklch(from var(--glow) l c h / 0.28) var(--lit-share),
+      rgb(var(--ink-rgb) / 0.14)
+    );
+    --chosen-ink: color-mix(in oklab, var(--grade) 35%, var(--ink));
+
+    --heat-1: color-mix(in oklab, var(--grade) 23.6%, transparent);
+    --heat-2: color-mix(in oklab, var(--grade) 38.2%, transparent);
+    --heat-3: color-mix(in oklab, var(--grade) 61.8%, transparent);
+    --heat-4: var(--grade);
+  }
+}

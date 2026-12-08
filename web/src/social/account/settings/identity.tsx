@@ -1,0 +1,284 @@
+"use client";
+
+import { type ReactNode, useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useToast } from "@omerdlw/base-framework/notification";
+import {
+  Button,
+  cn,
+  Icon,
+  Image,
+  Input,
+  SURFACE_META,
+  SURFACE_STACK,
+  SURFACE_TEXT,
+  SURFACE_TILE_END,
+  SURFACE_TITLE,
+  Switch,
+  Textarea,
+  tileVariants,
+} from "@/design";
+import { accountHref } from "@/lib/site";
+import { updateAccountAction } from "../actions";
+import { getUsernameError, normalizeUsername } from "../model";
+import { useAccount } from "../provider";
+import { Mark } from "./panel";
+
+export function AccountForm({ onSaved }: { onSaved: () => void }) {
+  const { account: current, refresh } = useAccount();
+  const router = useRouter();
+  const toast = useToast();
+
+  const [fields, setFields] = useState({
+    bio: current?.bio ?? "",
+    displayName: current?.displayName ?? "",
+    isPrivate: Boolean(current?.isPrivate),
+    username: current?.username ?? "",
+  });
+  const { bio, displayName, isPrivate, username } = fields;
+  const setField =
+    <K extends keyof typeof fields>(name: K) =>
+    (value: (typeof fields)[K]) =>
+      setFields((current) => ({ ...current, [name]: value }));
+
+  const [, submit, pending] = useActionState<null, FormData>(async () => {
+    const name = displayName.trim();
+    const handle = normalizeUsername(username);
+    if (!name) {
+      toast("Add your name");
+      return null;
+    }
+    const problem = getUsernameError(handle);
+    if (problem) {
+      toast(problem);
+      return null;
+    }
+
+    const previous = current?.username;
+    const update = await updateAccountAction({
+      bio: bio.trim(),
+      displayName: name,
+      isPrivate,
+      username: handle,
+    });
+    if (!update.success) {
+      toast(update.error || "Couldn't save your profile. Please try again");
+      return null;
+    }
+    await refresh();
+    toast("Profile updated");
+    router.refresh();
+    const saved = update.account.username || handle;
+    if (saved !== previous) router.replace(accountHref(saved));
+    onSaved();
+    return null;
+  }, null);
+
+  return (
+    <form action={submit} className={SURFACE_STACK}>
+      <div className="grid gap-2.5 sm:grid-cols-2">
+        <Input
+          disabled={pending}
+          maxLength={80}
+          name="displayName"
+          onChange={(event) => setField("displayName")(event.target.value)}
+          placeholder="Display Name"
+          required
+          value={displayName}
+        />
+        <Input
+          disabled={pending}
+          maxLength={30}
+          name="username"
+          onChange={(event) => setField("username")(event.target.value)}
+          pattern="[a-zA-Z0-9_\-]{3,30}"
+          placeholder="Username"
+          required
+          spellCheck={false}
+          value={username}
+        />
+      </div>
+      <Textarea
+        minHeight={144}
+        disabled={pending}
+        maxLength={500}
+        name="bio"
+        onChange={(event) => setField("bio")(event.target.value)}
+        placeholder="Bio"
+        rows={4}
+        value={bio}
+      />
+      <label
+        className={cn(
+          tileVariants(),
+          tileVariants({ interactive: true }),
+          SURFACE_TILE_END,
+          "group cursor-pointer select-none",
+        )}
+      >
+        <Mark icon={isPrivate ? "solar:lock-bold" : "solar:eye-bold"} />
+        <span className={SURFACE_TEXT}>
+          <span className={SURFACE_TITLE}>
+            {isPrivate ? "Private profile" : "Public profile"}
+          </span>
+          <span className={SURFACE_META}>
+            {isPrivate
+              ? "Only people you approve can see your activity"
+              : "Anyone can see your activity"}
+          </span>
+        </span>
+        <Switch
+          aria-label="Private profile"
+          checked={isPrivate}
+          disabled={pending}
+          onCheckedChange={setField("isPrivate")}
+        />
+      </label>
+      <Button
+        intent="primary"
+        width="full"
+        disabled={pending}
+        loading={pending}
+        type="submit"
+      >
+        Save changes
+      </Button>
+    </form>
+  );
+}
+
+function Preview({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative flex h-32 w-full items-center justify-center overflow-hidden rounded-card bg-fill ring-1 ring-inset ring-edge">
+      {children}
+    </div>
+  );
+}
+
+function UrlInput({
+  disabled,
+  onChange,
+  placeholder,
+  value,
+}: {
+  disabled: boolean;
+  onChange: (value: string) => void;
+  placeholder: string;
+  value: string;
+}) {
+  return (
+    <Input
+      disabled={disabled}
+      end={
+        value ? (
+          <Button
+            aria-label="Clear input"
+            className="rounded-tile text-role-meta"
+            icon
+            intent="ghost"
+            size="sm"
+            disabled={disabled}
+            onClick={() => onChange("")}
+          >
+            <Icon icon="solar:close-bold" size={14} />
+          </Button>
+        ) : null
+      }
+      onChange={(event) => onChange(event.target.value)}
+      placeholder={placeholder}
+      type="url"
+      value={value}
+    />
+  );
+}
+
+export function MediaForm({ onSaved }: { onSaved: () => void }) {
+  const { account: current, refresh } = useAccount();
+  const router = useRouter();
+  const toast = useToast();
+
+  const [images, setImages] = useState({
+    avatarUrl: current?.avatarUrl ?? "",
+    backgroundUrl: current?.backgroundUrl ?? "",
+  });
+  const { avatarUrl, backgroundUrl } = images;
+  const setImage = (name: keyof typeof images) => (value: string) =>
+    setImages((current) => ({ ...current, [name]: value }));
+
+  const [, submit, pending] = useActionState<null, FormData>(async () => {
+    const update = await updateAccountAction({
+      avatarUrl: avatarUrl.trim() || null,
+      backgroundUrl: backgroundUrl.trim() || null,
+    });
+    if (!update.success) {
+      toast(update.error || "Couldn't save your images. Please try again");
+      return null;
+    }
+    await refresh();
+    toast("Images updated");
+    router.refresh();
+    onSaved();
+    return null;
+  }, null);
+
+  return (
+    <form action={submit} className="flex flex-col gap-2.5">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="flex flex-col gap-2.5">
+          <Preview>
+            <div className="center relative size-20 shrink-0 overflow-hidden rounded-full bg-veil text-ink-muted">
+              {avatarUrl ? (
+                <Image
+                  alt="Avatar preview"
+                  className="size-full object-cover"
+                  src={avatarUrl}
+                />
+              ) : (
+                <Icon icon="solar:user-circle-bold" size={24} />
+              )}
+            </div>
+          </Preview>
+          <UrlInput
+            disabled={pending}
+            onChange={setImage("avatarUrl")}
+            placeholder="Avatar image URL"
+            value={avatarUrl}
+          />
+        </div>
+        <div className="flex flex-col gap-2.5">
+          <Preview>
+            {backgroundUrl ? (
+              <Image
+                alt="Page background preview"
+                className="size-full object-cover"
+                src={backgroundUrl}
+              />
+            ) : (
+              <Icon
+                className="text-role-meta"
+                icon="solar:wallpaper-bold"
+                size={24}
+              />
+            )}
+          </Preview>
+          <UrlInput
+            disabled={pending}
+            onChange={setImage("backgroundUrl")}
+            placeholder="Page background URL"
+            value={backgroundUrl}
+          />
+        </div>
+      </div>
+
+      <Button
+        intent="primary"
+        width="full"
+        disabled={pending}
+        loading={pending}
+        type="submit"
+      >
+        Save changes
+      </Button>
+    </form>
+  );
+}

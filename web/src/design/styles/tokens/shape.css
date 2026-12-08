@@ -1,0 +1,60 @@
+@theme {
+  --radius-*: initial;
+  --radius-mark: 3px;
+  --radius-thumb: 10px;
+  --radius-inset: 12px;
+  --radius-tile: 14px;
+  --radius-card: 18px;
+  --radius-panel: 24px;
+  --radius-sheet: 29px;
+  --radius-shell: 32px;
+
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+
+  --blur-*: initial;
+  --blur-wash: 24px;
+
+  --aspect-poster: 2 / 3;
+  --aspect-banner: 2 / 1;
+
+  --container-copy: 40ch;
+  --container-quote: 44ch;
+  --container-synopsis: 46ch;
+  --container-legal: 52ch;
+  --container-article: 62ch;
+  --container-prose: 65ch;
+}
+
+@theme inline {
+  --spacing-menu: min(16rem, var(--select-room));
+  --spacing-menu-tall: min(20rem, var(--select-room));
+}
+
+@theme static {
+  --spacing-control-xs: 1.5rem;
+  --spacing-control-sm: 2rem;
+  --spacing-control-chrome: 2.25rem;
+  --spacing-control-md: 2.5rem;
+  --spacing-control-lg: 3rem;
+
+
+  --spacing-fib-1: 0.3125rem;
+  --spacing-fib-2: 0.5rem;
+  --spacing-fib-3: 0.8125rem;
+  --spacing-fib-4: 1.3125rem;
+  --spacing-fib-5: 2.125rem;
+  --spacing-fib-6: 3.4375rem;
+  --spacing-fib-7: 5.5625rem;
+
+  --spacing-dock-shelf: 96px;
+  --spacing-swell: 5px;
+  --spacing-hair: 3px;
+
+  --spacing-scroll-xs: min(44dvh, 20rem);
+  --spacing-scroll-sm: min(52dvh, 24rem);
+  --spacing-scroll-md: min(56dvh, 26rem);
+  --spacing-scroll-lg: min(56dvh, 28rem);
+  --spacing-scroll-xl: min(56dvh, 34rem);
+}

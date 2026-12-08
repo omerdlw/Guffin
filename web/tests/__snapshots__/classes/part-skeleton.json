@@ -1,0 +1,13 @@
+{
+  "block": {
+    "{}": "ui-skeleton",
+    "{\"tone\":\"block\"}": "ui-skeleton",
+    "{\"tone\":\"soft\"}": "ui-skeleton-soft",
+    "{\"tone\":\"solid\"}": "ui-skeleton-solid",
+    "placed": "ui-skeleton m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "line": {
+    "{}": "flex h-lh items-center",
+    "placed": "flex h-lh items-center m-2 w-auto rounded-full p-0 text-ink"
+  }
+}

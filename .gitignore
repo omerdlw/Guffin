@@ -1,0 +1,30 @@
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Local agent tooling
+/.claude/
+/CLAUDE.md
+/AGENTS.md
+graphify-out/
+.codebase-memory/
+.mcp.json
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+node_modules/
+target/
+.next/
+out/
+*.log
+
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcuserstate
+.build/

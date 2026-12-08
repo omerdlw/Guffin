@@ -1,0 +1,608 @@
+"use client";
+
+import {
+  type JSX,
+  type ReactNode,
+  useMemo,
+  useState,
+  useTransition,
+} from "react";
+import { useRouter } from "next/navigation";
+import { accountTip, cn, DockLink, Icon, MediaCard, tipProps } from "@/design";
+import { RADIUS, TONES } from "@/design/tokens";
+import {
+  ACTIVITY_GROUPS,
+  ACTIVITY_PARAM,
+  type ActivityGroup,
+  type ActivityItem,
+  type ActivityPage,
+  formatCompactAge,
+  LOAD_MORE_FAILED,
+} from "@/social/account/model";
+import { DAY_MS, formatShortDate, pluralize } from "@/lib/format";
+import type { ActivityDays } from "@/social/account/queries";
+import { RatingStars } from "@/social/reviews/rating";
+import { REVIEW_ICON } from "@/social/reviews/model";
+import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
+import { usePages } from "@/lib/hooks";
+import {
+  accountHref,
+  listHref,
+  movieHref,
+  movieReviewsHref,
+  reviewHref,
+} from "@/lib/site";
+import { createStore } from "@/lib/store";
+import { useStore } from "@/lib/use-store";
+import { loadActivityPage } from "@/social/account/actions";
+import { ShowMore } from "@/social/pagination";
+
+const CHIP =
+  "liquid-touch center h-control-sm rounded-full px-fib-3 type-control font-medium whitespace-nowrap";
+
+export function ActivityFilters({
+  base,
+  group,
+}: {
+  base: string;
+  group: ActivityGroup;
+}): JSX.Element {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+  const [chosen, setChosen] = useState(group);
+  const [served, setServed] = useState(group);
+  if (group !== served) {
+    setServed(group);
+    setChosen(group);
+  }
+
+  const choose = (key: ActivityGroup) => {
+    if (key === chosen) return;
+    setChosen(key);
+    const href = key === "all" ? base : `${base}?${ACTIVITY_PARAM}=${key}`;
+    startTransition(() => router.replace(href, { scroll: false }));
+  };
+
+  return (
+    <nav
+      aria-label="Kinds of activity"
+      className="flex flex-wrap gap-fib-1"
+      data-part="filters"
+    >
+      {(Object.keys(ACTIVITY_GROUPS) as ActivityGroup[]).map((key) => (
+        <button
+          aria-pressed={key === chosen}
+          className={cn(
+            CHIP,
+            key === chosen
+              ? TONES.chosen
+              : "text-ink-muted hover:bg-fill hover:text-ink",
+          )}
+          key={key}
+          onClick={() => choose(key)}
+          type="button"
+        >
+          {ACTIVITY_GROUPS[key].label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+const NARROW_WEEKS = 26;
+
+const LEVELS = ["bg-fill", "bg-heat-1", "bg-heat-2", "bg-heat-3", "bg-heat-4"];
+
+const CELL = "aspect-square w-full rounded-mark";
+
+const WEEKDAYS = ["Mon", "", "Wed", "", "Fri", "", ""];
+
+const MONTH = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  timeZone: "UTC",
+});
+
+const DATE = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+  weekday: "short",
+});
+
+interface Day {
+  count: number;
+  date: Date;
+  level: number;
+}
+
+interface Week {
+  days: (Day | null)[];
+  month: string | null;
+}
+
+function leveller(counts: readonly number[]): (count: number) => number {
+  const active = counts.filter(Boolean).sort((a, b) => a - b);
+  const at = (share: number) =>
+    active[Math.floor(share * (active.length - 1))] ?? 0;
+  const steps = [at(0.25), at(0.5), at(0.75)];
+  return (count) =>
+    count === 0 ? 0 : 1 + steps.filter((step) => count > step).length;
+}
+
+function streaks(counts: readonly number[]): {
+  current: number;
+  longest: number;
+} {
+  let longest = 0;
+  let run = 0;
+  for (const count of counts) {
+    run = count > 0 ? run + 1 : 0;
+    longest = Math.max(longest, run);
+  }
+  let end = counts.length - 1;
+  if (counts[end] === 0) end -= 1;
+  let current = 0;
+  while (end >= 0 && counts[end] > 0) {
+    current += 1;
+    end -= 1;
+  }
+  return { current, longest };
+}
+
+function build(days: ActivityDays) {
+  const level = leveller(days.counts);
+  const from = Date.parse(`${days.from}T00:00:00Z`);
+  const weeks: Week[] = [];
+  let lastMonth = -1;
+
+  days.counts.forEach((count, index) => {
+    const date = new Date(from + index * DAY_MS);
+    if (index % 7 === 0) {
+      const month = date.getUTCMonth();
+      weeks.push({
+        days: [],
+        month: month !== lastMonth && index > 0 ? MONTH.format(date) : null,
+      });
+      lastMonth = month;
+    }
+    weeks[weeks.length - 1].days.push({ count, date, level: level(count) });
+  });
+  const last = weeks[weeks.length - 1];
+  while (last && last.days.length < 7) last.days.push(null);
+
+  return {
+    total: days.counts.reduce((sum, count) => sum + count, 0),
+    weeks,
+    ...streaks(days.counts),
+  };
+}
+
+function Legend(): JSX.Element {
+  return (
+    <span aria-hidden="true" className="flex items-center gap-1 max-sm:hidden">
+      <span className="mr-1">Less</span>
+      {LEVELS.map((level) => (
+        <span className={cn("size-2.5 rounded-mark", level)} key={level} />
+      ))}
+      <span className="ml-1">More</span>
+    </span>
+  );
+}
+
+export function ActivityCalendar({
+  days,
+  heading,
+}: {
+  days: ActivityDays;
+  heading?: ReactNode;
+}): JSX.Element {
+  const { current, longest, weeks } = useMemo(() => build(days), [days]);
+  const narrowFrom = weeks.length - NARROW_WEEKS;
+  return (
+    <section className="flex flex-col gap-fib-4" data-section="activity">
+      {heading}
+
+      <div>
+        <div className="grid grid-cols-[auto_repeat(26,minmax(0,1fr))] gap-hair sm:grid-cols-[auto_repeat(53,minmax(0,1fr))]">
+          <div
+            aria-hidden="true"
+            className="flex flex-col gap-hair pr-fib-1 type-micro text-role-mark"
+          >
+            <span className="h-3" />
+            {WEEKDAYS.map((label, index) => (
+              <span className="flex flex-1 items-center" key={index}>
+                {label}
+              </span>
+            ))}
+          </div>
+          {weeks.map((week, index) => (
+            <div
+              className={cn(
+                "flex min-w-0 flex-col gap-hair",
+                index < narrowFrom && "max-sm:hidden",
+              )}
+              data-part="week"
+              key={index}
+            >
+              <span className="relative h-3">
+                {week.month ? (
+                  <span className="absolute top-0 left-0 type-micro whitespace-nowrap text-role-label">
+                    {week.month}
+                  </span>
+                ) : null}
+              </span>
+              {week.days.map((day, weekday) =>
+                day ? (
+                  <span
+                    className={cn(CELL, LEVELS[day.level], "hover:bg-ink")}
+                    key={weekday}
+                    {...tipProps(
+                      day.count
+                        ? pluralize(day.count, "activity", "activities")
+                        : "No activity",
+                      { sub: DATE.format(day.date) },
+                    )}
+                  />
+                ) : (
+                  <span className={CELL} key={weekday} />
+                ),
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <footer className="flex items-center justify-between gap-fib-3 type-label text-role-label">
+        <span className="flex gap-fib-4 tabular-nums">
+          <span>
+            Longest streak{" "}
+            <span className="text-role-name">{pluralize(longest, "day")}</span>
+          </span>
+          <span>
+            Current{" "}
+            <span className="text-role-name">{pluralize(current, "day")}</span>
+          </span>
+        </span>
+        <Legend />
+      </footer>
+    </section>
+  );
+}
+
+const STRONG =
+  "font-medium text-role-name underline decoration-transparent underline-offset-2 hover:decoration-current";
+
+const KINDS: Record<string, { icon: string; label: string; tone: string }> = {
+  LIKED_ADDED: { icon: "solar:heart-bold", label: "Like", tone: "text-liked" },
+  LIST_COMMENTED: {
+    icon: "solar:chat-round-bold",
+    label: "Comment",
+    tone: "text-role-copy",
+  },
+  LIST_CREATED: { icon: "solar:list-bold", label: "List", tone: "text-listed" },
+  LIST_LIKED: {
+    icon: "solar:heart-bold",
+    label: "List like",
+    tone: "text-liked",
+  },
+  RATING_LOGGED: {
+    icon: "solar:star-bold",
+    label: "Rating",
+    tone: "text-rated",
+  },
+  REVIEW_LIKED: {
+    icon: "solar:heart-bold",
+    label: "Review like",
+    tone: "text-liked",
+  },
+  REVIEW_PUBLISHED: {
+    icon: REVIEW_ICON,
+    label: "Review",
+    tone: "text-rated",
+  },
+  WATCH_DIARY_LOGGED: {
+    icon: "solar:calendar-mark-bold",
+    label: "Diary",
+    tone: "text-watched",
+  },
+  WATCH_DIARY_REWATCHED: {
+    icon: "solar:restart-bold",
+    label: "Rewatch",
+    tone: "text-watched",
+  },
+  WATCHED_ADDED: {
+    icon: "solar:eye-bold",
+    label: "Watched",
+    tone: "text-watched",
+  },
+  WATCHLIST_ADDED: {
+    icon: "solar:bookmark-bold",
+    label: "Watchlist",
+    tone: "text-listed",
+  },
+};
+
+const FALLBACK_KIND = {
+  icon: "solar:bolt-bold",
+  label: "Activity",
+  tone: "text-role-copy",
+};
+
+function kindOf(item: ActivityItem) {
+  if (item.type === "REVIEW_LIKED" && !item.tmdbId) {
+    return { ...KINDS.REVIEW_LIKED, label: "Comment like" };
+  }
+  return KINDS[item.type] ?? FALLBACK_KIND;
+}
+
+function titleHref(item: ActivityItem, actor: string): string | null {
+  if (!item.tmdbId) return null;
+  if (item.type === "REVIEW_PUBLISHED") {
+    return reviewHref(item.tmdbId, actor);
+  }
+  if (item.type === "REVIEW_LIKED") {
+    return item.target
+      ? reviewHref(item.tmdbId, item.target.username)
+      : movieReviewsHref(item.tmdbId);
+  }
+  return movieHref(item.tmdbId);
+}
+
+function describe(item: ActivityItem, actor: string): ReactNode {
+  const href = titleHref(item, actor);
+  const fallback = "a film";
+  const title = href ? (
+    <DockLink className={STRONG} href={href}>
+      {item.title ?? fallback}
+    </DockLink>
+  ) : (
+    <span className="font-medium text-role-name">{item.title ?? fallback}</span>
+  );
+  const list =
+    item.list && item.listOwner ? (
+      <DockLink
+        className={STRONG}
+        href={listHref(item.listOwner, item.list.slug)}
+      >
+        {item.list.title}
+      </DockLink>
+    ) : (
+      <span className="font-medium text-role-name">
+        {item.list?.title ?? "a list"}
+      </span>
+    );
+  const target = item.target ? (
+    <DockLink
+      className={STRONG}
+      href={accountHref(item.target.username)}
+      {...accountTip(item.target.username)}
+    >
+      {item.target.displayName}
+    </DockLink>
+  ) : (
+    "someone"
+  );
+  const stars = item.rating ? (
+    <RatingStars className="ml-fib-1 inline-flex" rating={item.rating} />
+  ) : null;
+  const edited = item.edited ? (
+    <span className="text-role-meta"> · edited</span>
+  ) : null;
+
+  switch (item.type) {
+    case "WATCH_DIARY_LOGGED":
+      return <>logged {title}</>;
+    case "WATCH_DIARY_REWATCHED":
+      return <>rewatched {title}</>;
+    case "WATCHED_ADDED":
+      return <>marked {title} as watched</>;
+    case "WATCHLIST_ADDED":
+      return <>added {title} to the watchlist</>;
+    case "LIKED_ADDED":
+      return <>liked {title}</>;
+    case "REVIEW_PUBLISHED":
+      return (
+        <>
+          reviewed {title}
+          {stars}
+          {edited}
+        </>
+      );
+    case "RATING_LOGGED":
+      return (
+        <>
+          rated {title}
+          {stars}
+          {edited}
+        </>
+      );
+    case "REVIEW_LIKED":
+      return item.tmdbId ? (
+        <>
+          liked {target}’s review of {title}
+        </>
+      ) : (
+        <>
+          liked {target}’s comment on {list}
+        </>
+      );
+    case "LIST_CREATED":
+      return <>created the list {list}</>;
+    case "LIST_LIKED":
+      return (
+        <>
+          liked the list {list} by {target}
+        </>
+      );
+    case "LIST_COMMENTED":
+      return (
+        <>
+          commented on {list} by {target}
+          {edited}
+        </>
+      );
+    default:
+      return <>did something</>;
+  }
+}
+
+const WEEKDAY = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  weekday: "long",
+});
+const MONTH_DAY = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
+const FULL_DATE = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+  year: "numeric",
+});
+
+const clock = createStore<number | null>(() => Date.now(), {
+  server: null,
+  watch: (store) => {
+    store.set(Date.now());
+    const timer = window.setInterval(() => store.set(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  },
+});
+
+const useNow = (): number | null => useStore(clock);
+
+function Age({ value }: { value: string }): string {
+  const now = useNow();
+  return now === null ? formatShortDate(value) : formatCompactAge(value, now);
+}
+
+function DayLabel({ day }: { day: string }): string {
+  const now = useNow();
+  const date = Date.parse(day);
+  if (now === null) return FULL_DATE.format(date);
+  const ago = Math.round((now - (now % DAY_MS) - date) / DAY_MS);
+  if (ago === 0) return "Today";
+  if (ago === 1) return "Yesterday";
+  if (ago > 1 && ago < 7) return WEEKDAY.format(date);
+  const sameYear =
+    new Date(date).getUTCFullYear() === new Date(now).getUTCFullYear();
+  return (sameYear ? MONTH_DAY : FULL_DATE).format(date);
+}
+
+function byDay(items: readonly ActivityItem[]) {
+  const days: { items: ActivityItem[]; key: string }[] = [];
+  for (const item of items) {
+    const key = item.createdAt.slice(0, 10);
+    const last = days[days.length - 1];
+    if (last?.key === key) last.items.push(item);
+    else days.push({ items: [item], key });
+  }
+  return days;
+}
+
+function Row({
+  actor,
+  item,
+}: {
+  actor: { displayName: string; username: string };
+  item: ActivityItem;
+}): JSX.Element {
+  const kind = kindOf(item);
+  const href = titleHref(item, actor.username);
+
+  return (
+    <li
+      className="relative flex items-center gap-fib-3 py-fib-2"
+      data-part="row"
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "center relative size-fib-5 shrink-0 rounded-full bg-plate ring-1 ring-edge-hover ring-inset",
+          kind.tone,
+        )}
+      >
+        <Icon icon={kind.icon} size={14} />
+      </span>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-fib-1">
+        <p className="type-body text-role-copy">
+          <span className="font-medium text-role-name">
+            {actor.displayName}
+          </span>{" "}
+          {describe(item, actor.username)}
+        </p>
+        <p className="type-meta text-role-note">
+          {kind.label}
+          <span aria-hidden="true" className="mx-fib-1">
+            ·
+          </span>
+          <time className="tabular-nums" dateTime={item.createdAt}>
+            <Age value={item.createdAt} />
+          </time>
+        </p>
+      </div>
+
+      {item.tmdbId && item.posterPath ? (
+        <MediaCard
+          className="w-fib-5 shrink-0"
+          fallbackIcon="solar:clapperboard-play-bold"
+          fallbackIconSize={14}
+          href={href ?? undefined}
+          image={{
+            sizes: "34px",
+            src: tmdbImageUrl("poster", item.posterPath, "w92"),
+            srcSet:
+              tmdbImageSrcSet("poster", item.posterPath, ["w92", "w185"]) ??
+              undefined,
+          }}
+          label={item.title ?? "Poster"}
+          radius={RADIUS.mark}
+        />
+      ) : null}
+    </li>
+  );
+}
+
+export function ActivityTimeline({
+  actor,
+  group,
+  page,
+}: {
+  actor: { displayName: string; username: string };
+  group: ActivityGroup;
+  page: ActivityPage;
+}): JSX.Element {
+  const { hasMore, items, more, pending } = usePages({
+    fallback: LOAD_MORE_FAILED,
+    initial: page,
+    load: (offset) =>
+      loadActivityPage({
+        group,
+        offset: offset ?? 0,
+        username: actor.username,
+      }),
+    name: "Profile page load",
+  });
+
+  return (
+    <div className="flex flex-col gap-fib-5">
+      {byDay(items).map((day) => (
+        <section className="flex flex-col gap-fib-2" key={day.key}>
+          <h3 className="type-label tracking-label text-role-label uppercase">
+            <DayLabel day={day.key} />
+          </h3>
+          <ul className="relative before:absolute before:inset-y-fib-3 before:left-[calc(var(--spacing-fib-5)/2)] before:w-px before:bg-line">
+            {day.items.map((item) => (
+              <Row actor={actor} item={item} key={item.id} />
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      {hasMore ? <ShowMore onClick={more} pending={pending} /> : null}
+    </div>
+  );
+}

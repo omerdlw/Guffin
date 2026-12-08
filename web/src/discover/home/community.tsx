@@ -1,0 +1,199 @@
+"use client";
+
+import { type JSX, useState, useTransition } from "react";
+import { globalEvents } from "@omerdlw/base-framework/events";
+import { useToast } from "@omerdlw/base-framework/notification";
+import { accountTip, Avatar, Button, DockLink, Icon } from "@/design";
+import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
+import { PosterStack } from "@/social/lists/popular";
+import { followUserAction, unfollowUserAction } from "@/social/follows/actions";
+import { SOCIAL_EVENTS } from "@/social/follows/model";
+import { formatCompact } from "@/lib/format";
+import { accountHref, listHref } from "@/lib/site";
+import {
+  type HomeList,
+  type HomeMember,
+  LIST_LIMIT,
+  TEXT_LINK_CLASS,
+} from "./model";
+import { HomePart, HomeSection } from "./theme";
+import { Chapter, MemberLink } from "./parts";
+
+function ListCard({
+  index,
+  list,
+}: {
+  index: number;
+  list: HomeList;
+}): JSX.Element {
+  const href = listHref(list.owner.username, list.slug);
+  return (
+    <HomePart
+      as="li"
+      className="flex min-w-0 flex-col gap-4"
+      index={index}
+      name="list"
+    >
+      <DockLink
+        aria-label={list.title}
+        data-cursor-fit="snug"
+        className="block ui-fade hover:opacity-80"
+        href={href}
+      >
+        <PosterStack paths={list.previews} />
+      </DockLink>
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <h3 className="min-w-0 truncate type-title font-semibold text-role-name">
+          <DockLink className={TEXT_LINK_CLASS} href={href}>
+            {list.title}
+          </DockLink>
+        </h3>
+        {list.description ? (
+          <p className="line-clamp-2 type-body text-pretty text-role-note">
+            {list.description}
+          </p>
+        ) : null}
+      </div>
+      <div className="flex min-w-0 items-center gap-x-4 type-control text-role-meta tabular-nums">
+        <MemberLink member={list.owner} />
+        <span className="shrink-0">{list.films} films</span>
+        <span className="inline-flex shrink-0 items-center gap-1">
+          <Icon icon="solar:heart-bold" size={13} />
+          {formatCompact(list.likes)}
+        </span>
+      </div>
+    </HomePart>
+  );
+}
+
+export function HomeLists({
+  lists,
+}: {
+  lists: HomeList[];
+}): JSX.Element | null {
+  if (lists.length === 0) return null;
+  return (
+    <HomeSection className="flex w-full flex-col" cue="lists">
+      <Chapter chapter="lists" />
+      <ul className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        {lists.slice(0, LIST_LIMIT).map((list, index) => (
+          <ListCard index={index} key={list.id} list={list} />
+        ))}
+      </ul>
+    </HomeSection>
+  );
+}
+
+type MemberFollowState = "accepted" | "pending" | null;
+
+function FollowButton({ member }: { member: HomeMember }): JSX.Element {
+  const auth = useAuth();
+  const toast = useToast();
+  const openSignIn = useOpenSignIn();
+  const [status, setStatus] = useState<MemberFollowState>(null);
+  const [pending, start] = useTransition();
+
+  const toggle = () => {
+    if (!auth.isAuthenticated) {
+      openSignIn();
+      return;
+    }
+    const was = status;
+    setStatus(was ? null : "accepted");
+    start(async () => {
+      const result = was
+        ? await unfollowUserAction(member.id, member.username)
+        : await followUserAction(member.id, member.username);
+      if (!result.success) {
+        setStatus(was);
+        toast(result.error);
+        return;
+      }
+      const next: MemberFollowState = result.status;
+      setStatus(next);
+      globalEvents.emit(SOCIAL_EVENTS.FOLLOW_CHANGE, {
+        followingId: member.id,
+        status: next,
+      });
+    });
+  };
+
+  return (
+    <Button
+      aria-pressed={status !== null}
+      intent={status ? "chosen" : "neutral"}
+      shape="pill"
+      size="sm"
+      disabled={pending}
+      onClick={toggle}
+    >
+      {status === "pending" ? "Requested" : status ? "Following" : "Follow"}
+    </Button>
+  );
+}
+
+function MemberCard({
+  index,
+  member,
+}: {
+  index: number;
+  member: HomeMember;
+}): JSX.Element {
+  const href = accountHref(member.username);
+  return (
+    <HomePart
+      as="li"
+      className="flex min-w-0 flex-col items-center gap-3 text-center"
+      index={index}
+      name="member"
+    >
+      <DockLink
+        className="flex ui-fade hover:opacity-80"
+        href={href}
+        {...accountTip(member.username)}
+      >
+        <Avatar
+          className="rounded-full"
+          name={member.displayName}
+          size={72}
+          src={member.avatarUrl ?? undefined}
+        />
+      </DockLink>
+      <div className="flex w-full min-w-0 flex-col gap-0.5">
+        <DockLink
+          className={`truncate type-copy font-semibold text-role-name ${TEXT_LINK_CLASS}`}
+          href={href}
+          {...accountTip(member.username)}
+        >
+          {member.displayName}
+        </DockLink>
+        <p className="truncate type-meta text-role-note tabular-nums">
+          {member.reason}
+        </p>
+      </div>
+      <div className="mt-auto">
+        <FollowButton member={member} />
+      </div>
+    </HomePart>
+  );
+}
+
+export function HomeMembers({
+  members,
+  title,
+}: {
+  members: HomeMember[];
+  title: string;
+}): JSX.Element | null {
+  if (members.length === 0) return null;
+  return (
+    <HomeSection className="flex w-full flex-col" cue="members">
+      <Chapter chapter="follow" title={title} />
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
+        {members.map((member, index) => (
+          <MemberCard index={index} key={member.id} member={member} />
+        ))}
+      </ul>
+    </HomeSection>
+  );
+}

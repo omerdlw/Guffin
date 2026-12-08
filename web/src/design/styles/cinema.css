@@ -1,0 +1,64 @@
+@layer components {
+  [data-cinematic] .ui-slide {
+    container-type: inline-size;
+  }
+  [data-cinematic] .ui-slide .aspect-video {
+    aspect-ratio: auto;
+    height: round(100cqw * 9 / 16, 1px);
+  }
+  [data-cinematic] .ui-slide .aspect-\[2\/3\] {
+    aspect-ratio: auto;
+    height: round(100cqw * 3 / 2, 1px);
+  }
+}
+
+@layer components {
+  html:has([data-cinematic]) {
+    overflow-anchor: none;
+  }
+
+  [data-cinematic] ::selection {
+    background: var(--selection);
+  }
+
+  .cine-lens {
+    opacity: 0;
+    transition:
+      opacity var(--beat--2) var(--curve-settle),
+      visibility 0s var(--beat--2);
+    visibility: hidden;
+    --liquid-bend: 0.3;
+    --liquid-bezel: 16;
+    --liquid-bezel-share: 0.08;
+    --liquid-sheen: none;
+    --liquid-tint: transparent;
+    border-radius: inherit;
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  :is([data-cinematic], .ui-motion, .ui-scene)
+    :is(.cine-card:hover, [data-active] .cine-card)
+    .cine-lens {
+    opacity: 1;
+    transition-delay: 0s;
+    visibility: visible;
+  }
+
+  .cine-card [data-slot="frame"] {
+    transition: transform var(--beat--2) var(--curve-settle);
+  }
+  .cine-card:hover [data-slot="frame"] {
+    transform: perspective(900px) rotateX(calc(var(--tilt-y, 0) * -6deg))
+      rotateY(calc(var(--tilt-x, 0) * 6deg));
+  }
+
+  .cine-card [data-slot="dim"] {
+    transition: opacity var(--beat--2) var(--curve-settle);
+  }
+  .cine-card:hover [data-slot="dim"],
+  [data-active] .cine-card [data-slot="dim"] {
+    opacity: 0;
+  }
+}

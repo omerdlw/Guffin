@@ -1,0 +1,67 @@
+{
+  "groupRow": {
+    "{}": "group relative isolate flex w-full min-w-0 items-center gap-3 rounded-tile p-2 text-left select-none outline-none",
+    "{\"action\":false}": "group relative isolate flex w-full min-w-0 items-center gap-3 rounded-tile p-2 text-left select-none outline-none",
+    "{\"action\":true}": "group relative isolate flex w-full min-w-0 items-center gap-3 rounded-tile p-2 text-left select-none outline-none liquid-touch cursor-pointer text-ink-body hover:text-ink disabled:cursor-wait",
+    "placed": "group relative isolate flex min-w-0 items-center gap-3 text-left select-none outline-none m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "link": {
+    "{}": "cursor-pointer outline-none underline decoration-ink-faint underline-offset-2 hover:text-ink hover:decoration-ink-muted",
+    "{\"variant\":\"inline\"}": "cursor-pointer outline-none underline decoration-ink-faint underline-offset-2 hover:text-ink hover:decoration-ink-muted",
+    "{\"variant\":\"reveal\"}": "cursor-pointer outline-none underline decoration-transparent underline-offset-2 hover:text-ink hover:decoration-current",
+    "{\"variant\":\"hairline\"}": "cursor-pointer outline-none border-b border-ink-faint hover:border-ink-muted",
+    "{\"variant\":\"label\"}": "cursor-pointer outline-none type-label font-semibold tracking-label uppercase text-ink-muted hover:text-ink",
+    "{\"variant\":\"quiet\"}": "cursor-pointer outline-none text-ink-body hover:text-ink",
+    "placed": "cursor-pointer outline-none underline decoration-ink-faint underline-offset-2 hover:text-ink hover:decoration-ink-muted m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "listMark": {
+    "{}": "center size-7 shrink-0 rounded-full text-ink-muted ring-1 ring-edge-hover ring-inset group-hover:text-ink",
+    "{\"chosen\":false}": "center size-7 shrink-0 rounded-full text-ink-muted ring-1 ring-edge-hover ring-inset group-hover:text-ink",
+    "{\"chosen\":true}": "center size-7 shrink-0 rounded-full bg-grade text-on-accent shadow-(--lift)",
+    "placed": "center size-7 shrink-0 ring-1 ring-edge-hover ring-inset group-hover:text-ink m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "listRow": {
+    "{}": "liquid-touch group relative isolate flex h-auto w-full cursor-pointer items-center gap-3 rounded-card p-2 pr-3 text-left select-none outline-none disabled:cursor-wait bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active) text-ink-body hover:text-ink",
+    "{\"chosen\":false}": "liquid-touch group relative isolate flex h-auto w-full cursor-pointer items-center gap-3 rounded-card p-2 pr-3 text-left select-none outline-none disabled:cursor-wait bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active) text-ink-body hover:text-ink",
+    "{\"chosen\":true}": "liquid-touch group relative isolate flex h-auto w-full cursor-pointer items-center gap-3 rounded-card p-2 pr-3 text-left select-none outline-none disabled:cursor-wait bg-chosen text-ink ring-1 ring-chosen-edge-hover ring-inset hover:bg-chosen-hover",
+    "placed": "liquid-touch group relative isolate flex h-auto cursor-pointer items-center gap-3 text-left select-none outline-none disabled:cursor-wait bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active) hover:text-ink m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "mediaCard": {
+    "{}": "cine-card group/media flex min-w-0 flex-col gap-1.5 outline-none w-full",
+    "{\"aspect\":\"free\"}": "cine-card group/media flex min-w-0 flex-col gap-1.5 outline-none",
+    "{\"aspect\":\"poster\"}": "cine-card group/media flex min-w-0 flex-col gap-1.5 outline-none w-full",
+    "{\"aspect\":\"square\"}": "cine-card group/media flex min-w-0 flex-col gap-1.5 outline-none w-full",
+    "{\"aspect\":\"video\"}": "cine-card group/media flex min-w-0 flex-col gap-1.5 outline-none w-full",
+    "placed": "cine-card group/media flex min-w-0 flex-col gap-1.5 outline-none m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "mediaFrame": {
+    "{}": "relative isolate overflow-hidden aspect-poster bg-fill",
+    "{\"aspect\":\"free\"}": "relative isolate overflow-hidden bg-fill",
+    "{\"aspect\":\"poster\"}": "relative isolate overflow-hidden aspect-poster bg-fill",
+    "{\"aspect\":\"square\"}": "relative isolate overflow-hidden aspect-square bg-fill",
+    "{\"aspect\":\"video\"}": "relative isolate overflow-hidden aspect-video bg-fill",
+    "{\"framed\":false}": "relative isolate overflow-hidden aspect-poster",
+    "{\"framed\":true}": "relative isolate overflow-hidden aspect-poster bg-fill",
+    "{\"aspect\":\"free\",\"framed\":false}": "relative isolate overflow-hidden",
+    "{\"aspect\":\"free\",\"framed\":true}": "relative isolate overflow-hidden bg-fill",
+    "{\"aspect\":\"poster\",\"framed\":false}": "relative isolate overflow-hidden aspect-poster",
+    "{\"aspect\":\"poster\",\"framed\":true}": "relative isolate overflow-hidden aspect-poster bg-fill",
+    "{\"aspect\":\"square\",\"framed\":false}": "relative isolate overflow-hidden aspect-square",
+    "{\"aspect\":\"square\",\"framed\":true}": "relative isolate overflow-hidden aspect-square bg-fill",
+    "{\"aspect\":\"video\",\"framed\":false}": "relative isolate overflow-hidden aspect-video",
+    "{\"aspect\":\"video\",\"framed\":true}": "relative isolate overflow-hidden aspect-video bg-fill",
+    "placed": "relative isolate overflow-hidden aspect-poster bg-fill m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "row": {
+    "{}": "liquid-touch group relative isolate w-full cursor-pointer select-none outline-none disabled:cursor-wait flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) text-ink-body hover:text-ink",
+    "{\"intent\":\"neutral\"}": "liquid-touch group relative isolate w-full cursor-pointer select-none outline-none disabled:cursor-wait flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) text-ink-body hover:text-ink",
+    "{\"intent\":\"chosen\"}": "liquid-touch group relative isolate w-full cursor-pointer select-none outline-none disabled:cursor-wait flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-grade/15 text-grade ring-1 ring-grade/25 ring-inset hover:ring-grade/30",
+    "placed": "liquid-touch group relative isolate cursor-pointer select-none outline-none disabled:cursor-wait flex min-w-0 items-center gap-3 bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:text-ink m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "tile": {
+    "{}": "flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow)",
+    "{\"interactive\":false}": "flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow)",
+    "{\"interactive\":true}": "flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)",
+    "placed": "flex min-w-0 items-center gap-3 bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) m-2 w-auto rounded-full p-0 text-ink"
+  }
+}

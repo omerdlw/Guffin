@@ -1,0 +1,32 @@
+{
+  "dot": {
+    "{}": "ui-dot",
+    "placed": "ui-dot m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "dots": {
+    "{}": "ui-dots [--loader-size:14px]",
+    "placed": "ui-dots [--loader-size:14px] m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "icon": {
+    "{}": "center size-3.75 text-[15px]",
+    "placed": "center size-3.75 text-[15px] m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "label": {
+    "{}": "invisible col-start-1 row-start-1 select-none",
+    "placed": "invisible col-start-1 row-start-1 select-none m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "overlay": {
+    "{}": "center col-start-1 row-start-1",
+    "placed": "center col-start-1 row-start-1 m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "root": {
+    "{}": "pointer-events-none shrink-0 leading-none select-none inline-flex h-[1em] items-center justify-center",
+    "{\"over\":false}": "pointer-events-none shrink-0 leading-none select-none inline-flex h-[1em] items-center justify-center",
+    "{\"over\":true}": "pointer-events-none shrink-0 leading-none select-none inline-grid place-items-center",
+    "placed": "pointer-events-none shrink-0 leading-none select-none inline-flex h-[1em] items-center justify-center m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "spinner": {
+    "{}": "inline-flex items-center justify-center align-middle leading-none",
+    "placed": "inline-flex items-center justify-center align-middle leading-none m-2 w-auto rounded-full p-0 text-ink"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "arrow": {
+    "{}": "liquid-touch center absolute top-(--arrow-y,50%) z-10 size-control-chrome -translate-y-1/2 cursor-pointer sm:size-control-md liquid liquid-flat liquid-lens rounded-full text-ink scale-100 opacity-100",
+    "{\"side\":\"left\"}": "liquid-touch center absolute top-(--arrow-y,50%) z-10 size-control-chrome -translate-y-1/2 cursor-pointer sm:size-control-md liquid liquid-flat liquid-lens rounded-full text-ink left-2 sm:left-3 scale-100 opacity-100",
+    "{\"side\":\"right\"}": "liquid-touch center absolute top-(--arrow-y,50%) z-10 size-control-chrome -translate-y-1/2 cursor-pointer sm:size-control-md liquid liquid-flat liquid-lens rounded-full text-ink right-2 sm:right-3 scale-100 opacity-100",
+    "{\"visible\":false}": "liquid-touch center absolute top-(--arrow-y,50%) z-10 size-control-chrome -translate-y-1/2 cursor-pointer sm:size-control-md liquid liquid-flat liquid-lens rounded-full text-ink pointer-events-none scale-75 opacity-0",
+    "{\"visible\":true}": "liquid-touch center absolute top-(--arrow-y,50%) z-10 size-control-chrome -translate-y-1/2 cursor-pointer sm:size-control-md liquid liquid-flat liquid-lens rounded-full text-ink scale-100 opacity-100",
+    "{\"side\":\"left\",\"visible\":false}": "liquid-touch center absolute top-(--arrow-y,50%) z-10 size-control-chrome -translate-y-1/2 cursor-pointer sm:size-control-md liquid liquid-flat liquid-lens rounded-full text-ink left-2 sm:left-3 pointer-events-none scale-75 opacity-0",
+    "{\"side\":\"left\",\"visible\":true}": "liquid-touch center absolute top-(--arrow-y,50%) z-10 size-control-chrome -translate-y-1/2 cursor-pointer sm:size-control-md liquid liquid-flat liquid-lens rounded-full text-ink left-2 sm:left-3 scale-100 opacity-100",
+    "{\"side\":\"right\",\"visible\":false}": "liquid-touch center absolute top-(--arrow-y,50%) z-10 size-control-chrome -translate-y-1/2 cursor-pointer sm:size-control-md liquid liquid-flat liquid-lens rounded-full text-ink right-2 sm:right-3 pointer-events-none scale-75 opacity-0",
+    "{\"side\":\"right\",\"visible\":true}": "liquid-touch center absolute top-(--arrow-y,50%) z-10 size-control-chrome -translate-y-1/2 cursor-pointer sm:size-control-md liquid liquid-flat liquid-lens rounded-full text-ink right-2 sm:right-3 scale-100 opacity-100",
+    "placed": "liquid-touch center absolute top-(--arrow-y,50%) z-10 size-control-chrome -translate-y-1/2 cursor-pointer sm:size-control-md liquid liquid-flat liquid-lens scale-100 opacity-100 m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "icon": {
+    "{}": "center size-4.5 text-[18px]",
+    "placed": "center size-4.5 text-[18px] m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "root": {
+    "{}": "relative w-full",
+    "placed": "relative m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "slide": {
+    "{}": "shrink-0",
+    "placed": "shrink-0 m-2 w-auto rounded-full p-0 text-ink"
+  },
+  "track": {
+    "{}": "relative flex cursor-grab touch-pan-y gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain select-none data-[dragging=true]:cursor-grabbing",
+    "placed": "relative flex cursor-grab touch-pan-y gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain select-none data-[dragging=true]:cursor-grabbing m-2 w-auto rounded-full p-0 text-ink"
+  }
+}

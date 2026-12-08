@@ -1,0 +1,19 @@
+@theme {
+  --ease-*: initial;
+}
+
+@theme static {
+  --beat-1: 1.618s;
+  --beat--1: 0.618s;
+  --beat--2: 0.382s;
+  --beat--3: 0.236s;
+  --beat--4: 0.146s;
+  --beat--5: 0.09s;
+  --beat--6: 0.056s;
+  --curve-settle: cubic-bezier(0.236, 0.382, 0.146, 1);
+  --curve-develop: cubic-bezier(0.382, 0, 0.146, 1);
+  --curve-leave: cubic-bezier(0.618, 0, 0.854, 0.382);
+  --curve-touch: cubic-bezier(0.382, 0.236, 0.146, 1);
+  --stagger-item: 0.055s;
+  --glide: 0.32s;
+}

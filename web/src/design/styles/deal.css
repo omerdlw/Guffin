@@ -1,0 +1,137 @@
+.deal-poster,
+.deal-still {
+  container: deal / inline-size;
+}
+.deal-row {
+  gap: var(--deal-gap);
+}
+.deal-item {
+  flex: none;
+  width: calc((100cqw - (var(--deal-n) - 1) * var(--deal-gap)) / var(--deal-n));
+}
+.deal-fit {
+  --deal-k: min(var(--deal-n), var(--deal-fit));
+  width: calc((100cqw - (var(--deal-k) - 1) * var(--deal-gap)) / var(--deal-k));
+}
+.deal-poster > * {
+  --deal-n: 3;
+  --deal-gap: 0px;
+}
+@container deal (width >= 94px) {
+  .deal-poster > * {
+    --deal-n: 3;
+    --deal-gap: 4px;
+  }
+}
+@container deal (width >= 282px) {
+  .deal-poster > * {
+    --deal-n: 3;
+    --deal-gap: 8px;
+  }
+}
+@container deal (width >= 470px) {
+  .deal-poster > * {
+    --deal-n: 3;
+    --deal-gap: 12px;
+  }
+}
+@container deal (width >= 612px) {
+  .deal-poster > * {
+    --deal-n: 4;
+    --deal-gap: 12px;
+  }
+}
+@container deal (width >= 658px) {
+  .deal-poster > * {
+    --deal-n: 4;
+    --deal-gap: 16px;
+  }
+}
+@container deal (width >= 784px) {
+  .deal-poster > * {
+    --deal-n: 5;
+    --deal-gap: 16px;
+  }
+}
+@container deal (width >= 846px) {
+  .deal-poster > * {
+    --deal-n: 5;
+    --deal-gap: 20px;
+  }
+}
+@container deal (width >= 964px) {
+  .deal-poster > * {
+    --deal-n: 6;
+    --deal-gap: 20px;
+  }
+}
+@container deal (width >= 1034px) {
+  .deal-poster > * {
+    --deal-n: 6;
+    --deal-gap: 24px;
+  }
+}
+@container deal (width >= 1152px) {
+  .deal-poster > * {
+    --deal-n: 7;
+    --deal-gap: 24px;
+  }
+}
+.deal-still > * {
+  --deal-n: 1;
+  --deal-gap: 0px;
+}
+@container deal (width >= 94px) {
+  .deal-still > * {
+    --deal-n: 1;
+    --deal-gap: 4px;
+  }
+}
+@container deal (width >= 282px) {
+  .deal-still > * {
+    --deal-n: 1;
+    --deal-gap: 8px;
+  }
+}
+@container deal (width >= 470px) {
+  .deal-still > * {
+    --deal-n: 1;
+    --deal-gap: 12px;
+  }
+}
+@container deal (width >= 478px) {
+  .deal-still > * {
+    --deal-n: 2;
+    --deal-gap: 12px;
+  }
+}
+@container deal (width >= 658px) {
+  .deal-still > * {
+    --deal-n: 2;
+    --deal-gap: 16px;
+  }
+}
+@container deal (width >= 731px) {
+  .deal-still > * {
+    --deal-n: 3;
+    --deal-gap: 16px;
+  }
+}
+@container deal (width >= 846px) {
+  .deal-still > * {
+    --deal-n: 3;
+    --deal-gap: 20px;
+  }
+}
+@container deal (width >= 992px) {
+  .deal-still > * {
+    --deal-n: 4;
+    --deal-gap: 20px;
+  }
+}
+@container deal (width >= 1034px) {
+  .deal-still > * {
+    --deal-n: 4;
+    --deal-gap: 24px;
+  }
+}

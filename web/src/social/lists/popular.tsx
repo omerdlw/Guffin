@@ -1,0 +1,139 @@
+import type { JSX } from "react";
+import { accountTip, Avatar, cn, DockLink, Icon, Image } from "@/design";
+import { TONE } from "@/design/tokens";
+import { Header, Part, Section } from "@/motion/choreography/stage";
+import { formatCompact, pluralize } from "@/lib/format";
+import { accountHref, listHref } from "@/lib/site";
+import type { PopularList } from "@/social/lists/model";
+import { tmdbImageUrl } from "@/lib/tmdb";
+
+function PopularListItem({
+  index,
+  list,
+}: {
+  index: number;
+  list: PopularList;
+}): JSX.Element {
+  const href = listHref(list.owner.username, list.slug);
+  return (
+    <Part
+      as="li"
+      className="flex min-w-0 flex-col gap-fib-3"
+      index={index}
+      name="list"
+    >
+      <DockLink
+        aria-label={list.title}
+        data-cursor-fit="snug"
+        className="block ui-fade hover:opacity-80"
+        href={href}
+      >
+        <PosterStack paths={list.previews} />
+      </DockLink>
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <h3 className="min-w-0 truncate type-title font-semibold text-role-title">
+          <DockLink
+            className="underline decoration-transparent underline-offset-2 hover:decoration-current"
+            href={href}
+          >
+            {list.title}
+          </DockLink>
+        </h3>
+        <div className="flex min-w-0 items-center gap-x-2 type-control text-role-figure tabular-nums">
+          <DockLink
+            className="flex min-w-0 items-center gap-2 font-medium text-role-action hover:text-ink"
+            href={accountHref(list.owner.username)}
+            {...accountTip(list.owner.username)}
+          >
+            <Avatar
+              className="rounded-full"
+              name={list.owner.displayName}
+              size={16}
+              src={list.owner.avatarUrl ?? undefined}
+            />
+            <span className="truncate">{list.owner.displayName}</span>
+          </DockLink>
+          <span aria-hidden="true">·</span>
+          <span className="shrink-0">{pluralize(list.itemsCount, "film")}</span>
+        </div>
+      </div>
+      {list.description ? (
+        <p className="line-clamp-2 type-body text-pretty text-role-copy">
+          {list.description}
+        </p>
+      ) : null}
+      <div className="flex items-center gap-x-4 type-meta text-role-figure tabular-nums">
+        <span className="inline-flex items-center gap-1">
+          <Icon aria-label="Likes" icon="solar:heart-bold" size={12} />
+          {formatCompact(list.likesCount)}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Icon aria-label="Reviews" icon="solar:chat-round-bold" size={12} />
+          {formatCompact(list.reviewsCount)}
+        </span>
+      </div>
+    </Part>
+  );
+}
+
+export async function MoviePopularLists({
+  lists,
+}: {
+  lists: Promise<PopularList[]>;
+}): Promise<JSX.Element | null> {
+  const resolved = await lists;
+  if (resolved.length === 0) return null;
+
+  return (
+    <Section className="flex w-full flex-col" cue="lists">
+      <Header
+        nameClassName={`min-w-0 ${TONE.label} text-role-copy`}
+        part="header"
+        title="Popular Lists"
+      />
+      <ul className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        {resolved.map((list, index) => (
+          <PopularListItem index={index} key={list.id} list={list} />
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+export const POSTER_STACK_SLOTS = 5;
+
+export function PosterStack({
+  className,
+  paths,
+}: {
+  className?: string;
+  paths: readonly (string | null)[];
+}): JSX.Element {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn("flex w-full rounded-thumb", className)}
+    >
+      {Array.from({ length: POSTER_STACK_SLOTS }, (_, index) => {
+        const path = paths[index] ?? null;
+        return (
+          <div
+            className="relative aspect-poster w-[28%] shrink-0 overflow-hidden rounded-thumb bg-plate not-first:ml-[-10%]"
+            key={index}
+            style={{ zIndex: POSTER_STACK_SLOTS - index }}
+          >
+            {path ? (
+              <Image
+                alt=""
+                className="object-cover"
+                sizes="96px"
+                src={tmdbImageUrl("poster", path, "w185")}
+              />
+            ) : null}
+            <span className="absolute inset-0 rounded-[inherit] ring-1 ring-edge-hover ring-inset" />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
