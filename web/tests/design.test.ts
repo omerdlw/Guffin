@@ -109,6 +109,7 @@ import {
   SMOOTHING,
   TOKEN_SIDES,
 } from "@/design/tokens/corner";
+import { smoothedProbe } from "@omerdlw/liquid-glass";
 import * as tones from "@/design/tokens/tones";
 import {
   tracking,
@@ -1894,5 +1895,28 @@ describe("continuous corners", () => {
     const { SURFACE_SCROLL } = await import("@/design/dock/surface");
     expect(SURFACE_SCROLL).not.toContain("inset(");
     expect(SURFACE_SCROLL).toContain("rounded-card");
+  });
+
+  test.each([
+    [60, 60, 18],
+    [120, 44, 14],
+    [90, 90, 28],
+  ])("the glass lib's %ix%i probe (r=%i) matches cornerDistance", (w, h, r) => {
+    const probe = smoothedProbe(w, h, r, SMOOTHING);
+    const out = new Float64Array(3);
+    for (let px = -w / 2 - 3; px <= w / 2 + 3; px += 1.7)
+      for (let py = -h / 2 - 3; py <= h / 2 + 3; py += 1.3) {
+        probe(px, py, out);
+        const want = cornerDistance(r, w, h, { x: px + w / 2, y: py + h / 2 });
+        expect(out[0]).toBeCloseTo(-want.distance, 9);
+        expect(out[1]).toBeCloseTo(want.normal.x, 9);
+        expect(out[2]).toBeCloseTo(want.normal.y, 9);
+      }
+  });
+
+  test("the glass is told the corner smoothing", () => {
+    expect(read("src/design/liquid-glass.theme.ts")).toContain(
+      "smoothing: SMOOTHING",
+    );
   });
 });
