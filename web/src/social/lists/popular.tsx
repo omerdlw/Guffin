@@ -1,9 +1,10 @@
 import type { JSX } from "react";
+import { ListPreviewTrigger } from "./preview.trigger";
 import { accountTip, Avatar, cn, DockLink, Icon, Image } from "@/design";
 import { TONE } from "@/design/tokens";
 import { Header, Part, Section } from "@/motion/choreography/stage";
 import { formatCompact, pluralize } from "@/lib/format";
-import { accountHref, listHref } from "@/lib/site";
+import { accountHref } from "@/lib/site";
 import type { PopularList } from "@/social/lists/model";
 import { tmdbImageUrl } from "@/lib/tmdb";
 
@@ -14,7 +15,7 @@ function PopularListItem({
   index: number;
   list: PopularList;
 }): JSX.Element {
-  const href = listHref(list.owner.username, list.slug);
+  const preview = { ...list };
   return (
     <Part
       as="li"
@@ -22,22 +23,21 @@ function PopularListItem({
       index={index}
       name="list"
     >
-      <DockLink
+      <ListPreviewTrigger
         aria-label={list.title}
-        data-cursor-fit="snug"
-        className="block ui-fade hover:opacity-80"
-        href={href}
+        className="block w-full cursor-pointer text-left ui-fade hover:opacity-80"
+        data={preview}
       >
         <PosterStack paths={list.previews} />
-      </DockLink>
+      </ListPreviewTrigger>
       <div className="flex min-w-0 flex-col gap-1.5">
         <h3 className="min-w-0 truncate type-title font-semibold text-role-title">
-          <DockLink
-            className="underline decoration-transparent underline-offset-2 hover:decoration-current"
-            href={href}
+          <ListPreviewTrigger
+            className="max-w-full cursor-pointer truncate text-left underline decoration-transparent underline-offset-2 hover:decoration-current"
+            data={preview}
           >
             {list.title}
-          </DockLink>
+          </ListPreviewTrigger>
         </h3>
         <div className="flex min-w-0 items-center gap-x-2 type-control text-role-figure tabular-nums">
           <DockLink

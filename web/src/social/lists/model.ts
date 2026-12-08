@@ -97,6 +97,8 @@ export const LISTS_PAGE_SIZE = 24;
 
 export const LIST_ITEMS_PAGE_SIZE = 36;
 
+export const LIST_PREVIEW_SHOWN = 6;
+
 export const LIST_COMMENTS_SHOWN = 50;
 
 export const LIST_SORTS = {
@@ -172,4 +174,22 @@ export interface ListComment {
   id: string;
   liked: boolean;
   likesCount: number;
+}
+
+export const DEFAULT_ENTRY_FILTERS: EntryFilters = {
+  decade: null,
+  genre: null,
+  query: "",
+  sort: "position",
+};
+
+export interface ListPreviewData {
+  description: string;
+  id: string;
+  itemsCount: number;
+  likesCount: number;
+  owner: { avatarUrl: string | null; displayName: string; username: string };
+  reviewsCount: number | null;
+  slug: string;
+  title: string;
 }

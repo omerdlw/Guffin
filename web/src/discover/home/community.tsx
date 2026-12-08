@@ -6,10 +6,11 @@ import { useToast } from "@omerdlw/base-framework/notification";
 import { accountTip, Avatar, Button, DockLink, Icon } from "@/design";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
 import { PosterStack } from "@/social/lists/popular";
+import { ListPreviewTrigger } from "@/social/lists/preview.trigger";
 import { followUserAction, unfollowUserAction } from "@/social/follows/actions";
 import { SOCIAL_EVENTS } from "@/social/follows/model";
 import { formatCompact } from "@/lib/format";
-import { accountHref, listHref } from "@/lib/site";
+import { accountHref } from "@/lib/site";
 import {
   type HomeList,
   type HomeMember,
@@ -26,7 +27,16 @@ function ListCard({
   index: number;
   list: HomeList;
 }): JSX.Element {
-  const href = listHref(list.owner.username, list.slug);
+  const preview = {
+    description: list.description,
+    id: list.id,
+    itemsCount: list.films,
+    likesCount: list.likes,
+    owner: list.owner,
+    reviewsCount: null,
+    slug: list.slug,
+    title: list.title,
+  };
   return (
     <HomePart
       as="li"
@@ -34,19 +44,21 @@ function ListCard({
       index={index}
       name="list"
     >
-      <DockLink
+      <ListPreviewTrigger
         aria-label={list.title}
-        data-cursor-fit="snug"
-        className="block ui-fade hover:opacity-80"
-        href={href}
+        className="block w-full cursor-pointer text-left ui-fade hover:opacity-80"
+        data={preview}
       >
         <PosterStack paths={list.previews} />
-      </DockLink>
+      </ListPreviewTrigger>
       <div className="flex min-w-0 flex-col gap-1.5">
         <h3 className="min-w-0 truncate type-title font-semibold text-role-name">
-          <DockLink className={TEXT_LINK_CLASS} href={href}>
+          <ListPreviewTrigger
+            className={`${TEXT_LINK_CLASS} cursor-pointer truncate text-left`}
+            data={preview}
+          >
             {list.title}
-          </DockLink>
+          </ListPreviewTrigger>
         </h3>
         {list.description ? (
           <p className="line-clamp-2 type-body text-pretty text-role-note">

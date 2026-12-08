@@ -1,5 +1,6 @@
 import { lazySurface } from "@/design";
 import type { MovieLogData } from "./diary/log.surface";
+import type { ListPreviewData } from "./lists/model";
 import type { ReviewTarget } from "./reviews/review.surface";
 
 export const accountBioSurface = lazySurface(() =>
@@ -44,6 +45,10 @@ export const listFormSurface = lazySurface(() =>
 
 export const listOrderSurface = lazySurface(() =>
   import("./lists/order.surface").then((m) => m.listOrderSurface),
+);
+
+export const listPreviewSurface = lazySurface<{ data: ListPreviewData }>(() =>
+  import("./lists/preview.surface").then((m) => m.listPreviewSurface),
 );
 
 export const listPickerSurface = lazySurface(() =>

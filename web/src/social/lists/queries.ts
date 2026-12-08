@@ -302,10 +302,12 @@ function rankedItems(session: Session, listId: string) {
 export async function getListEntries({
   filters,
   listId,
+  limit = LIST_ITEMS_PAGE_SIZE,
   offset = 0,
   session,
 }: {
   filters: EntryFilters;
+  limit?: number;
   listId: string;
   offset?: number;
   session: Session;
@@ -337,19 +339,18 @@ export async function getListEntries({
       ),
     )
     .orderBy(order[filters.sort], asc(ranked.place))
-    .limit(LIST_ITEMS_PAGE_SIZE + 1)
+    .limit(limit + 1)
     .offset(offset);
 
   return {
-    items: rows.slice(0, LIST_ITEMS_PAGE_SIZE).map((row) => ({
+    items: rows.slice(0, limit).map((row) => ({
       place: row.place,
       posterPath: row.posterPath,
       title: row.title,
       tmdbId: row.tmdbId,
       year: row.releaseDate?.slice(0, 4) ?? null,
     })),
-    next:
-      rows.length > LIST_ITEMS_PAGE_SIZE ? offset + LIST_ITEMS_PAGE_SIZE : null,
+    next: rows.length > limit ? offset + limit : null,
   };
 }
 

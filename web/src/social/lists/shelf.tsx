@@ -2,16 +2,21 @@
 
 import type { JSX } from "react";
 import { useDockActions } from "@omerdlw/base-framework/dock";
-import { cn, DockLink, Icon, useSurfacePreload } from "@/design";
+import { cn, Icon, useSurfacePreload } from "@/design";
 import { ShowMore } from "@/social/pagination";
 import { PosterStack } from "./popular";
+import { ListPreviewTrigger } from "./preview.trigger";
 import { listFormSurface } from "@/social/surfaces";
 import { formatShortDate, pluralize } from "@/lib/format";
 import { usePages } from "@/lib/hooks";
-import { listHref } from "@/lib/site";
 import { LOAD_MORE_FAILED } from "@/social/account/model";
 import { loadListsPage } from "./actions";
-import type { ListSort, ListsPage, AccountList } from "./model";
+import type {
+  AccountList,
+  ListPreviewData,
+  ListsPage,
+  ListSort,
+} from "./model";
 const STRONG =
   "underline decoration-transparent underline-offset-2 hover:decoration-current";
 
@@ -57,28 +62,36 @@ function ListCard({
   list: AccountList;
   username: string;
 }): JSX.Element {
-  const href = listHref(username, list.slug);
+  const preview: ListPreviewData = {
+    description: list.description,
+    id: list.id,
+    itemsCount: list.itemsCount,
+    likesCount: list.likesCount,
+    owner: { avatarUrl: null, displayName: username, username },
+    reviewsCount: list.reviewsCount,
+    slug: list.slug,
+    title: list.title,
+  };
   return (
     <li className="flex min-w-0 flex-col gap-fib-3" data-part="list">
-      <DockLink
+      <ListPreviewTrigger
         aria-label={list.title}
-        className="block hover:opacity-80"
-        data-cursor-fit="snug"
-        href={href}
+        className="block w-full cursor-pointer text-left hover:opacity-80"
+        data={preview}
       >
         <PosterStack paths={list.previews} />
-      </DockLink>
+      </ListPreviewTrigger>
       <div className="flex min-w-0 flex-col gap-fib-1">
         <h3 className="flex min-w-0 items-center gap-fib-2">
-          <DockLink
+          <ListPreviewTrigger
             className={cn(
               STRONG,
-              "truncate type-base font-semibold text-role-name",
+              "cursor-pointer truncate text-left type-base font-semibold text-role-name",
             )}
-            href={href}
+            data={preview}
           >
             {list.title}
-          </DockLink>
+          </ListPreviewTrigger>
           {list.isPrivate ? (
             <Icon
               aria-label="Private"

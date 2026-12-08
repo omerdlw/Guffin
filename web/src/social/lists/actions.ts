@@ -20,7 +20,9 @@ import {
   LIST_TITLE_MAX,
   type ListOrderItem,
   type MovieListSummary,
+  DEFAULT_ENTRY_FILTERS,
   ENTRY_SORTS,
+  LIST_PREVIEW_SHOWN,
   LIST_SORTS,
 } from "./model";
 import { readListPreviews, getListEntries, getListsPage } from "./queries";
@@ -423,6 +425,17 @@ export const loadListEntries = pageLoader(
       filters,
       listId,
       offset,
+      session: await getViewerSession(),
+    }),
+);
+
+export const loadListPreview = pageLoader(
+  z.object({ listId: ID }),
+  async ({ listId }) =>
+    getListEntries({
+      filters: { ...DEFAULT_ENTRY_FILTERS },
+      limit: LIST_PREVIEW_SHOWN,
+      listId,
       session: await getViewerSession(),
     }),
 );
