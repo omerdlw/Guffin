@@ -97,12 +97,15 @@ import {
   dealGap,
 } from "@/design/tokens/deal";
 import {
+  cornerCss,
   cornerDistance,
   cornerPath,
   cornerPolyline,
   cornerSegments,
   curvatureAt,
+  shapeOf,
   SMOOTHING,
+  TOKEN_SIDES,
 } from "@/design/tokens/corner";
 import * as tones from "@/design/tokens/tones";
 import {
@@ -1671,16 +1674,19 @@ describe("continuous corners", () => {
     }
   });
 
-  test.each(radii)("curvature is 0 at the edge and 1/r on the arc, r=%i", (r) => {
-    for (const xi of smoothings) {
-      expect(curvatureAt(r, 0, xi)).toBeCloseTo(0, 9);
-      expect(curvatureAt(r, 1, xi)).toBeCloseTo(0, 9);
-      expect(curvatureAt(r, 0.5, xi)).toBeCloseTo(1 / r, 9);
-      // both cubic/arc joints, approached from the cubic side
-      expect(curvatureAt(r, 1 / 3 - 1e-12, xi)).toBeCloseTo(1 / r, 6);
-      expect(curvatureAt(r, 2 / 3 + 1e-12, xi)).toBeCloseTo(1 / r, 6);
-    }
-  });
+  test.each(radii)(
+    "curvature is 0 at the edge and 1/r on the arc, r=%i",
+    (r) => {
+      for (const xi of smoothings) {
+        expect(curvatureAt(r, 0, xi)).toBeCloseTo(0, 9);
+        expect(curvatureAt(r, 1, xi)).toBeCloseTo(0, 9);
+        expect(curvatureAt(r, 0.5, xi)).toBeCloseTo(1 / r, 9);
+        // both cubic/arc joints, approached from the cubic side
+        expect(curvatureAt(r, 1 / 3 - 1e-12, xi)).toBeCloseTo(1 / r, 6);
+        expect(curvatureAt(r, 2 / 3 + 1e-12, xi)).toBeCloseTo(1 / r, 6);
+      }
+    },
+  );
 
   test("position and tangent are continuous at the joints", () => {
     const { a, arc, b } = cornerSegments(24);
@@ -1691,23 +1697,36 @@ describe("continuous corners", () => {
     expect(a[3]).toEqual(arc.from);
     expect(b[0]).toEqual(arc.to);
     const tIn = dir(a[2], a[3]);
-    const tArc = { x: -(arc.from.y - arc.center.y), y: arc.from.x - arc.center.x };
+    const tArc = {
+      x: -(arc.from.y - arc.center.y),
+      y: arc.from.x - arc.center.x,
+    };
     const l = Math.hypot(tArc.x, tArc.y);
     // the arc's tangent at its start is parallel to the cubic's end tangent
-    expect(Math.abs(tIn.x * (tArc.y / l) - tIn.y * (tArc.x / l))).toBeLessThan(1e-9);
+    expect(Math.abs(tIn.x * (tArc.y / l) - tIn.y * (tArc.x / l))).toBeLessThan(
+      1e-9,
+    );
   });
 
   test.each(radii)("diagonal depth equals the circle's, r=%i", (r) => {
     const depth = r * (Math.SQRT2 - 1);
     const d = depth / Math.SQRT2;
-    expect(Math.abs(cornerDistance(r, 400, 400, { x: d, y: d }).distance)).toBeLessThan(2e-3);
+    expect(
+      Math.abs(cornerDistance(r, 400, 400, { x: d, y: d }).distance),
+    ).toBeLessThan(2e-3);
   });
 
   test("distance is zero on the outline and negative inside", () => {
     for (const pt of cornerPolyline(18))
-      expect(Math.abs(cornerDistance(18, 200, 200, pt).distance)).toBeLessThan(1e-9);
-    expect(cornerDistance(18, 200, 200, { x: 100, y: 100 }).distance).toBeCloseTo(-100, 9);
-    expect(cornerDistance(18, 200, 200, { x: 100, y: -5 }).distance).toBeCloseTo(5, 9);
+      expect(Math.abs(cornerDistance(18, 200, 200, pt).distance)).toBeLessThan(
+        1e-9,
+      );
+    expect(
+      cornerDistance(18, 200, 200, { x: 100, y: 100 }).distance,
+    ).toBeCloseTo(-100, 9);
+    expect(
+      cornerDistance(18, 200, 200, { x: 100, y: -5 }).distance,
+    ).toBeCloseTo(5, 9);
   });
 
   test("cornerPath closes a path through all four corners", () => {
@@ -1715,5 +1734,64 @@ describe("continuous corners", () => {
     expect(d.startsWith("M")).toBe(true);
     expect(d.endsWith("Z")).toBe(true);
     expect(d.match(/A/g)).toHaveLength(4);
+  });
+
+  test("corner.css is cornerCss()", () => {
+    const flat = (css: string) => css.replace(/\s+/g, " ").trim();
+    expect(
+      flat(
+        read("src/design/styles/tokens/corner.css").replace(
+          /^\/\*.*?\*\/\s*/s,
+          "",
+        ),
+      ),
+    ).toBe(flat(cornerCss()));
+  });
+
+  test("every radius token has an outline, a ring and a rounded utility", () => {
+    const css = cornerCss();
+    for (const token of Object.keys(RADIUS)) {
+      expect(css).toContain(`--corner-${token}: shape(from`);
+      expect(css).toContain(`--corner-${token}-ring-1: shape(evenodd from`);
+      expect(css).toContain(`@utility rounded-${token} {`);
+    }
+    for (const [token, sides] of Object.entries(TOKEN_SIDES))
+      for (const side of sides)
+        expect(css).toContain(`@utility rounded-${side}-${token} {`);
+    const used = new Set<string>();
+    const walkSrc = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walkSrc(path);
+        else if (/\.(tsx?|css)$/.test(name))
+          for (const m of readFileSync(path, "utf8").matchAll(
+            /rounded-(tl|tr|bl|br|t|b|l|r)-([a-z]+)\b/g,
+          ))
+            if (m[2] in RADIUS) used.add(`${m[1]}-${m[2]}`);
+      }
+    };
+    walkSrc(join(process.cwd(), "src"));
+    for (const u of used) expect(css, u).toContain(`@utility rounded-${u} {`);
+    expect(css).toContain(
+      "@supports (clip-path: shape(from 0 0, line to 0 0))",
+    );
+  });
+
+  test("rounded-full and rounded-none drop the corner clip", () => {
+    const css = cornerCss();
+    expect(css).toContain(
+      "@utility rounded-full { --corner: none; clip-path: none; }",
+    );
+    expect(css).toContain(
+      "@utility rounded-none { --corner: none; clip-path: none; }",
+    );
+  });
+
+  test("unsmoothed corners stay square in side variants", () => {
+    const top = shapeOf(RADIUS.shell, "t");
+    expect(top).toContain("line to 100% 100%, line to 0 100%");
+    expect(top.match(/arc to/g)).toHaveLength(2);
+    expect(shapeOf(RADIUS.shell, "tl").match(/arc to/g)).toHaveLength(1);
+    expect(shapeOf(RADIUS.shell, "all").match(/arc to/g)).toHaveLength(4);
   });
 });

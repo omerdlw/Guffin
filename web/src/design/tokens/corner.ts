@@ -8,6 +8,8 @@
  * y-edge at (0, reach).
  */
 
+import { RADIUS } from "@/design/tokens/shape";
+
 export const SMOOTHING = 0.528;
 
 export type Pt = { x: number; y: number };
@@ -48,7 +50,12 @@ export function cornerSegments(r: number, xi = SMOOTHING): CornerSegments {
   const a: Cubic = [p0, p1, p2, j];
   const jEnd = swap(j);
   const b: Cubic = [jEnd, swap(p2), swap(p1), swap(p0)];
-  const out = { reach, a, arc: { center: { x: r, y: r }, r, from: j, to: jEnd }, b };
+  const out = {
+    reach,
+    a,
+    arc: { center: { x: r, y: r }, r, from: j, to: jEnd },
+    b,
+  };
   cache.set(key, out);
   return out;
 }
@@ -65,7 +72,10 @@ const cubicAt = ([p0, p1, p2, p3]: Cubic, t: number): Pt => {
 const cubicKappa = ([p0, p1, p2, p3]: Cubic, t: number) => {
   const u = 1 - t;
   const d1 = (f: (p: Pt) => number) =>
-    3 * (u * u * (f(p1) - f(p0)) + 2 * u * t * (f(p2) - f(p1)) + t * t * (f(p3) - f(p2)));
+    3 *
+    (u * u * (f(p1) - f(p0)) +
+      2 * u * t * (f(p2) - f(p1)) +
+      t * t * (f(p3) - f(p2)));
   const d2 = (f: (p: Pt) => number) =>
     6 * (u * (f(p2) - 2 * f(p1) + f(p0)) + t * (f(p3) - 2 * f(p2) + f(p1)));
   const x = (p: Pt) => p.x;
@@ -103,7 +113,10 @@ export function cornerPolyline(r: number, xi = SMOOTHING, n = 64): Pt[] {
   const end = to < start ? to : to + Math.PI * 2;
   for (let i = 1; i < n; i++) {
     const th = start + ((end - start) * i) / n;
-    pts.push({ x: arc.center.x + r * Math.cos(th), y: arc.center.y + r * Math.sin(th) });
+    pts.push({
+      x: arc.center.x + r * Math.cos(th),
+      y: arc.center.y + r * Math.sin(th),
+    });
   }
   for (let i = 0; i <= n; i++) pts.push(cubicAt(b, i / n));
   polylines.set(key, pts);
@@ -129,8 +142,7 @@ export function cornerDistance(
   const sx = flipX ? -1 : 1;
   const sy = flipY ? -1 : 1;
 
-  if (r <= 0 || x >= reach)
-    return { distance: -y, normal: { x: 0, y: -sy } };
+  if (r <= 0 || x >= reach) return { distance: -y, normal: { x: 0, y: -sy } };
   if (y >= reach) return { distance: -x, normal: { x: -sx, y: 0 } };
 
   const line = cornerPolyline(r, xi);
@@ -143,7 +155,10 @@ export function cornerDistance(
     const dx = q.x - p.x;
     const dy = q.y - p.y;
     const len2 = dx * dx + dy * dy;
-    const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((x - p.x) * dx + (y - p.y) * dy) / len2));
+    const t =
+      len2 === 0
+        ? 0
+        : Math.max(0, Math.min(1, ((x - p.x) * dx + (y - p.y) * dy) / len2));
     const cx = p.x + t * dx;
     const cy = p.y + t * dy;
     const d = Math.hypot(x - cx, y - cy);
@@ -166,38 +181,194 @@ export function cornerDistance(
   };
 }
 
-const f = (n: number) => String(Math.round(n * 1000) / 1000);
+const f = (n: number) => String(Math.round(n * 100) / 100);
+
+export const SIDES = [
+  "all",
+  "t",
+  "b",
+  "l",
+  "r",
+  "tl",
+  "tr",
+  "bl",
+  "br",
+] as const;
+export type Side = (typeof SIDES)[number];
+
+/** Side variants generated per token (the ones the product uses). */
+export const TOKEN_SIDES: Partial<
+  Record<keyof typeof RADIUS, readonly Side[]>
+> = {
+  mark: ["t", "tl", "tr", "bl", "br"],
+  shell: ["t", "b", "l", "r"],
+};
+const sidesOf = (token: keyof typeof RADIUS): Side[] => [
+  "all",
+  ...(TOKEN_SIDES[token] ?? []),
+];
+
+/** Widths the ring/rim bands are generated for, in px. */
+export const RING_WIDTHS = [1, 1.5] as const;
+const ringKey = (w: number) => String(w).replace(".", "-");
+
+/** A point anchored to a box corner: x/y measured from the left/right and top/bottom edge. */
+type Anchor = { x: number; y: number; ax: "l" | "r"; ay: "t" | "b" };
+type Command =
+  | { op: "M" | "L"; pts: [Anchor] }
+  | { op: "C"; pts: [Anchor, Anchor, Anchor] }
+  | { op: "A"; pts: [Anchor]; r: number };
+
+const ROUNDED: Record<Side, readonly ("tl" | "tr" | "br" | "bl")[]> = {
+  all: ["tl", "tr", "br", "bl"],
+  t: ["tl", "tr"],
+  b: ["bl", "br"],
+  l: ["tl", "bl"],
+  r: ["tr", "br"],
+  tl: ["tl"],
+  tr: ["tr"],
+  bl: ["bl"],
+  br: ["br"],
+};
+
+const FRAMES = [
+  { id: "tl", ax: "l", ay: "t", reversed: true },
+  { id: "tr", ax: "r", ay: "t", reversed: false },
+  { id: "br", ax: "r", ay: "b", reversed: true },
+  { id: "bl", ax: "l", ay: "b", reversed: false },
+] as const;
+
+/**
+ * The outline of a w x h box (clockwise) as anchored commands, inset by
+ * `inset` on every side. Rounded corners use radius `r - inset`; corners not
+ * in `side` stay square. Always starts with an `M` and does not close.
+ */
+function outline(r: number, side: Side, inset: number, xi: number): Command[] {
+  const rr = r - inset;
+  const cmds: Command[] = [];
+  for (const { id, ax, ay, reversed } of FRAMES) {
+    const at = (p: Pt): Anchor => ({ x: inset + p.x, y: inset + p.y, ax, ay });
+    const lead = (to: Anchor) =>
+      cmds.push({ op: cmds.length ? "L" : "M", pts: [to] });
+    if (!ROUNDED[side].includes(id) || rr <= 0) {
+      lead(at({ x: 0, y: 0 }));
+      continue;
+    }
+    const { a, arc, b } = cornerSegments(rr, xi);
+    const arcTo = (p: Pt): Command => ({ op: "A", pts: [at(p)], r: rr });
+    if (!reversed) {
+      lead(at(a[0]));
+      cmds.push({ op: "C", pts: [at(a[1]), at(a[2]), at(a[3])] });
+      cmds.push(arcTo(arc.to));
+      cmds.push({ op: "C", pts: [at(b[1]), at(b[2]), at(b[3])] });
+    } else {
+      lead(at(b[3]));
+      cmds.push({ op: "C", pts: [at(b[2]), at(b[1]), at(b[0])] });
+      cmds.push(arcTo(arc.from));
+      cmds.push({ op: "C", pts: [at(a[2]), at(a[1]), at(a[0])] });
+    }
+  }
+  return cmds;
+}
 
 /** SVG `path()` data for a smoothed rounded rect, clockwise. */
-export function cornerPath(w: number, h: number, r: number, xi = SMOOTHING): string {
-  const { a, arc, b } = cornerSegments(r, xi);
-  const frames: Array<[(p: Pt) => Pt, boolean]> = [
-    [(p) => p, true],
-    [(p) => ({ x: w - p.x, y: p.y }), false],
-    [(p) => ({ x: w - p.x, y: h - p.y }), true],
-    [(p) => ({ x: p.x, y: h - p.y }), false],
-  ];
-  const pt = (p: Pt) => `${f(p.x)} ${f(p.y)}`;
-  const arcTo = (p: Pt) => `A ${f(r)} ${f(r)} 0 0 1 ${pt(p)}`;
-  const parts: string[] = [];
-  frames.forEach(([map, reversed], i) => {
-    const m = (p: Pt) => map(p);
-    const lead = i === 0 ? "M" : "L";
-    if (!reversed) {
-      parts.push(
-        `${lead} ${pt(m(a[0]))}`,
-        `C ${pt(m(a[1]))} ${pt(m(a[2]))} ${pt(m(a[3]))}`,
-        arcTo(m(arc.to)),
-        `C ${pt(m(b[1]))} ${pt(m(b[2]))} ${pt(m(b[3]))}`,
-      );
-    } else {
-      parts.push(
-        `${lead} ${pt(m(b[3]))}`,
-        `C ${pt(m(b[2]))} ${pt(m(b[1]))} ${pt(m(b[0]))}`,
-        arcTo(m(arc.from)),
-        `C ${pt(m(a[2]))} ${pt(m(a[1]))} ${pt(m(a[0]))}`,
-      );
-    }
+export function cornerPath(
+  w: number,
+  h: number,
+  r: number,
+  xi = SMOOTHING,
+): string {
+  const pt = (p: Anchor) =>
+    `${f(p.ax === "l" ? p.x : w - p.x)} ${f(p.ay === "t" ? p.y : h - p.y)}`;
+  const parts = outline(r, "all", 0, xi).map((c) => {
+    if (c.op === "C") return `C ${c.pts.map(pt).join(" ")}`;
+    if (c.op === "A") return `A ${f(c.r)} ${f(c.r)} 0 0 1 ${pt(c.pts[0])}`;
+    return `${c.op} ${pt(c.pts[0])}`;
   });
   return `${parts.join(" ")} Z`;
+}
+
+const cssX = (p: Anchor) =>
+  p.ax === "l"
+    ? p.x === 0
+      ? "0"
+      : `${f(p.x)}px`
+    : p.x === 0
+      ? "100%"
+      : `calc(100% - ${f(p.x)}px)`;
+const cssY = (p: Anchor) =>
+  p.ay === "t"
+    ? p.y === 0
+      ? "0"
+      : `${f(p.y)}px`
+    : p.y === 0
+      ? "100%"
+      : `calc(100% - ${f(p.y)}px)`;
+const cssPt = (p: Anchor) => `${cssX(p)} ${cssY(p)}`;
+
+const cssBody = (cmds: Command[], first: "from" | "move to") =>
+  cmds
+    .map((c) => {
+      if (c.op === "A") return `arc to ${cssPt(c.pts[0])} of ${f(c.r)}px cw`;
+      if (c.op === "C")
+        return `curve to ${cssPt(c.pts[2])} with ${cssPt(c.pts[0])} / ${cssPt(c.pts[1])}`;
+      return c.op === "M"
+        ? `${first} ${cssPt(c.pts[0])}`
+        : `line to ${cssPt(c.pts[0])}`;
+    })
+    .concat("close")
+    .join(", ");
+
+/**
+ * CSS `shape()` of a corner token's outline. With `ring` the shape is the
+ * band between the outline and the outline inset by `ring` px (evenodd).
+ */
+export function shapeOf(
+  r: number,
+  side: Side = "all",
+  ring = 0,
+  xi = SMOOTHING,
+): string {
+  const outer = cssBody(outline(r, side, 0, xi), "from");
+  if (!ring) return `shape(${outer})`;
+  return `shape(evenodd ${outer}, ${cssBody(outline(r, side, ring, xi), "move to")})`;
+}
+
+const SUPPORTS = "(clip-path: shape(from 0 0, line to 0 0))";
+
+const utilityName = (token: string, side: Side) =>
+  `rounded-${side === "all" ? "" : `${side}-`}${token}`;
+
+/** `corner.css`: shapes per token and side, and the `rounded-*` clip utilities. */
+export function cornerCss(): string {
+  const tokens = Object.keys(RADIUS) as (keyof typeof RADIUS)[];
+  const out: string[] = [];
+  const vars: string[] = [];
+  for (const token of tokens)
+    for (const side of sidesOf(token)) {
+      const suffix = side === "all" ? "" : `-${side}`;
+      vars.push(`--corner-${token}${suffix}: ${shapeOf(RADIUS[token], side)};`);
+      for (const w of RING_WIDTHS)
+        vars.push(
+          `--corner-${token}${suffix}-ring-${ringKey(w)}: ${shapeOf(RADIUS[token], side, w)};`,
+        );
+    }
+  out.push(`:root {\n${vars.map((v) => `  ${v}`).join("\n")}\n}`);
+  for (const token of tokens)
+    for (const side of sidesOf(token)) {
+      const suffix = side === "all" ? "" : `-${side}`;
+      const ring = RING_WIDTHS.map(
+        (w) =>
+          `--corner-ring-${ringKey(w)}: var(--corner-${token}${suffix}-ring-${ringKey(w)});`,
+      ).join(" ");
+      out.push(
+        `@utility ${utilityName(token, side)} { --corner: var(--corner-${token}${suffix}); ${ring} @supports ${SUPPORTS} { clip-path: var(--corner); } }`,
+      );
+    }
+  for (const name of ["full", "none"])
+    out.push(`@utility rounded-${name} { --corner: none; clip-path: none; }`);
+  out.push(
+    `.rounded-\\[inherit\\] { @supports ${SUPPORTS} { clip-path: inherit; } }`,
+  );
+  return out.join("\n");
 }
