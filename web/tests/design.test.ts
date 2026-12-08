@@ -1956,4 +1956,13 @@ describe("continuous corners", () => {
       "inset box-shadow ring",
     );
   });
+
+  test("each wedge's arc turns the way its mirrored corner does", () => {
+    // tl and br are mirrored zero or two times: their arc runs counter-clockwise
+    const [tl, tr, br, bl] = openShapeOf(70).split("move to").slice(1);
+    expect(tl).toContain(" ccw");
+    expect(tr).toMatch(/ cw[,)]/);
+    expect(br).toContain(" ccw");
+    expect(bl).toMatch(/ cw[,)]/);
+  });
 });

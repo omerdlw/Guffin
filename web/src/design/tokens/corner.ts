@@ -218,7 +218,7 @@ type Anchor = { x: number; y: number; ax: "l" | "r"; ay: "t" | "b" };
 type Command =
   | { op: "M" | "L"; pts: [Anchor] }
   | { op: "C"; pts: [Anchor, Anchor, Anchor] }
-  | { op: "A"; pts: [Anchor]; r: number };
+  | { op: "A"; pts: [Anchor]; r: number; ccw?: boolean };
 
 const ROUNDED: Record<Side, readonly ("tl" | "tr" | "br" | "bl")[]> = {
   all: ["tl", "tr", "br", "bl"],
@@ -331,7 +331,8 @@ const cssPt = (p: Anchor) => `${cssX(p)} ${cssY(p)}`;
 const cssBody = (cmds: Command[], first: "from" | "move to") =>
   cmds
     .map((c) => {
-      if (c.op === "A") return `arc to ${cssPt(c.pts[0])} of ${f(c.r)}px cw`;
+      if (c.op === "A")
+        return `arc to ${cssPt(c.pts[0])} of ${f(c.r)}px ${c.ccw ? "ccw" : "cw"}`;
       if (c.op === "C")
         return `curve to ${cssPt(c.pts[2])} with ${cssPt(c.pts[0])} / ${cssPt(c.pts[1])}`;
       return c.op === "M"
@@ -369,7 +370,8 @@ function wedges(r: number, side: Side, xi: number): Command[][] {
         { op: "M", pts: [at({ x: 0, y: 0 })] },
         { op: "L", pts: [at(a[0])] },
         { op: "C", pts: [at(a[1]), at(a[2]), at(a[3])] },
-        { op: "A", pts: [at(arc.to)], r },
+        // tl and br are mirrored zero or two times: the arc runs counter-clockwise
+        { op: "A", pts: [at(arc.to)], r, ccw: (ax === "l") === (ay === "t") },
         { op: "C", pts: [at(b[1]), at(b[2]), at(b[3])] },
       ] as Command[];
     },
