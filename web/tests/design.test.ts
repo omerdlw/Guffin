@@ -1752,7 +1752,9 @@ describe("continuous corners", () => {
   test("every radius token has an outline, a ring and a rounded utility", () => {
     const css = cornerCss();
     for (const token of Object.keys(RADIUS)) {
-      expect(css).toContain(`--corner-${token}: shape(from`);
+      expect(css).toContain(
+        `--corner-${token}: shape(evenodd from -4000px -4000px`,
+      );
       expect(css).toContain(`--corner-${token}-ring-1: shape(evenodd from`);
       expect(css).toContain(`@utility rounded-${token} {`);
     }
@@ -1840,5 +1842,31 @@ describe("continuous corners", () => {
     const liquid = read("src/design/styles/liquid.css");
     expect(liquid).not.toMatch(/box-shadow:[^;]*glass-control-(lit-)?bevel/);
     expect(liquid).not.toMatch(/box-shadow:[^;]*glass-control-focus/);
+  });
+
+  test("the clip is open outside the box: only the corner wedges are cut", () => {
+    const wedges = (css: string, name: string) => {
+      const line =
+        css.split("\n").find((l) => l.includes(`${name}: shape(`)) ?? "";
+      return line.match(/move to/g)?.length ?? 0;
+    };
+    const css = cornerCss();
+    expect(wedges(css, "--corner-shell")).toBe(4);
+    expect(wedges(css, "--corner-shell-t")).toBe(2);
+    expect(wedges(css, "--corner-mark-tl")).toBe(1);
+    // shadows and overflowing children outside the box are not clipped
+    expect(css).toContain("calc(100% + 4000px) calc(100% + 4000px)");
+    expect(css).not.toContain("- -");
+  });
+
+  test("the smoothed curve never leaves the circular corner it clips", () => {
+    for (const r of Object.values(RADIUS))
+      for (const p of cornerPolyline(r)) {
+        const qx = r - p.x;
+        const qy = r - p.y;
+        const out =
+          qx > 0 && qy > 0 ? Math.hypot(qx, qy) - r : Math.max(-p.x, -p.y);
+        expect(out).toBeLessThan(1e-9);
+      }
   });
 });

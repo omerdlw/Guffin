@@ -288,22 +288,12 @@ export function cornerPath(
   return `${parts.join(" ")} Z`;
 }
 
+const far = (n: number, zero: string) =>
+  n === 0 ? zero : n < 0 ? `calc(100% + ${f(-n)}px)` : `calc(100% - ${f(n)}px)`;
 const cssX = (p: Anchor) =>
-  p.ax === "l"
-    ? p.x === 0
-      ? "0"
-      : `${f(p.x)}px`
-    : p.x === 0
-      ? "100%"
-      : `calc(100% - ${f(p.x)}px)`;
+  p.ax === "l" ? (p.x === 0 ? "0" : `${f(p.x)}px`) : far(p.x, "100%");
 const cssY = (p: Anchor) =>
-  p.ay === "t"
-    ? p.y === 0
-      ? "0"
-      : `${f(p.y)}px`
-    : p.y === 0
-      ? "100%"
-      : `calc(100% - ${f(p.y)}px)`;
+  p.ay === "t" ? (p.y === 0 ? "0" : `${f(p.y)}px`) : far(p.y, "100%");
 const cssPt = (p: Anchor) => `${cssX(p)} ${cssY(p)}`;
 
 const cssBody = (cmds: Command[], first: "from" | "move to") =>
@@ -332,6 +322,47 @@ export function shapeOf(
   const outer = cssBody(outline(r, side, 0, xi), "from");
   if (!ring) return `shape(${outer})`;
   return `shape(evenodd ${outer}, ${cssBody(outline(r, side, ring, xi), "move to")})`;
+}
+
+/** How far the open clip reaches beyond the box (shadows, overflowing children). */
+const OPEN = 4000;
+
+/** Each rounded corner's wedge: the box corner cut off by the smoothed curve. */
+function wedges(r: number, side: Side, xi: number): Command[][] {
+  return FRAMES.filter(({ id }) => ROUNDED[side].includes(id) && r > 0).map(
+    ({ ax, ay }) => {
+      const at = (p: Pt): Anchor => ({ x: p.x, y: p.y, ax, ay });
+      const { a, arc, b } = cornerSegments(r, xi);
+      return [
+        { op: "M", pts: [at({ x: 0, y: 0 })] },
+        { op: "L", pts: [at(a[0])] },
+        { op: "C", pts: [at(a[1]), at(a[2]), at(a[3])] },
+        { op: "A", pts: [at(arc.to)], r },
+        { op: "C", pts: [at(b[1]), at(b[2]), at(b[3])] },
+      ] as Command[];
+    },
+  );
+}
+
+/**
+ * The clip a `rounded-*` host wears: everything except the four corner
+ * wedges. Open outside the box so outer shadows and overflowing children still
+ * paint; the circular `border-radius` underneath keeps shadows round.
+ */
+export function openShapeOf(
+  r: number,
+  side: Side = "all",
+  xi = SMOOTHING,
+): string {
+  const frame: Command[] = [
+    { op: "M", pts: [{ x: -OPEN, y: -OPEN, ax: "l", ay: "t" }] },
+    { op: "L", pts: [{ x: -OPEN, y: -OPEN, ax: "r", ay: "t" }] },
+    { op: "L", pts: [{ x: -OPEN, y: -OPEN, ax: "r", ay: "b" }] },
+    { op: "L", pts: [{ x: -OPEN, y: -OPEN, ax: "l", ay: "b" }] },
+  ];
+  const parts = [cssBody(frame, "from")];
+  for (const w of wedges(r, side, xi)) parts.push(cssBody(w, "move to"));
+  return `shape(evenodd ${parts.join(", ")})`;
 }
 
 const SUPPORTS = "(clip-path: shape(from 0 0, line to 0 0))";
@@ -370,7 +401,9 @@ export function cornerCss(): string {
   for (const token of tokens)
     for (const side of sidesOf(token)) {
       const suffix = side === "all" ? "" : `-${side}`;
-      vars.push(`--corner-${token}${suffix}: ${shapeOf(RADIUS[token], side)};`);
+      vars.push(
+        `--corner-${token}${suffix}: ${openShapeOf(RADIUS[token], side)};`,
+      );
       for (const w of RING_WIDTHS)
         vars.push(
           `--corner-${token}${suffix}-ring-${ringKey(w)}: ${shapeOf(RADIUS[token], side, w)};`,
