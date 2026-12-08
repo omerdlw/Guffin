@@ -96,6 +96,14 @@ import {
   dealCss,
   dealGap,
 } from "@/design/tokens/deal";
+import {
+  cornerDistance,
+  cornerPath,
+  cornerPolyline,
+  cornerSegments,
+  curvatureAt,
+  SMOOTHING,
+} from "@/design/tokens/corner";
 import * as tones from "@/design/tokens/tones";
 import {
   tracking,
@@ -1638,5 +1646,74 @@ describe("design classes", () => {
       cases.map(([a, b]) => [`${a} + ${b}`, cn(a, b)]),
     );
     await expect(json(out)).toMatchFileSnapshot(file("cn"));
+  });
+});
+
+describe("continuous corners", () => {
+  const radii = Object.values(RADIUS);
+  const smoothings = [0.5, SMOOTHING, 0.6];
+
+  test("reach is (1 + xi) * r and the arc sits on a circle of radius r", () => {
+    const seg = cornerSegments(18);
+    expect(seg.reach).toBeCloseTo((1 + SMOOTHING) * 18, 9);
+    for (const pt of [seg.arc.from, seg.arc.to])
+      expect(
+        Math.hypot(pt.x - seg.arc.center.x, pt.y - seg.arc.center.y),
+      ).toBeCloseTo(18, 9);
+  });
+
+  test.each(radii)("handles stay inside the lead-in for r=%i", (r) => {
+    for (const xi of smoothings) {
+      const { a, reach } = cornerSegments(r, xi);
+      expect(a[1].x).toBeLessThanOrEqual(reach + 1e-9);
+      expect(a[2].y).toBeCloseTo(0, 9);
+      expect(a[1].y).toBeCloseTo(0, 9);
+    }
+  });
+
+  test.each(radii)("curvature is 0 at the edge and 1/r on the arc, r=%i", (r) => {
+    for (const xi of smoothings) {
+      expect(curvatureAt(r, 0, xi)).toBeCloseTo(0, 9);
+      expect(curvatureAt(r, 1, xi)).toBeCloseTo(0, 9);
+      expect(curvatureAt(r, 0.5, xi)).toBeCloseTo(1 / r, 9);
+      // both cubic/arc joints, approached from the cubic side
+      expect(curvatureAt(r, 1 / 3 - 1e-12, xi)).toBeCloseTo(1 / r, 6);
+      expect(curvatureAt(r, 2 / 3 + 1e-12, xi)).toBeCloseTo(1 / r, 6);
+    }
+  });
+
+  test("position and tangent are continuous at the joints", () => {
+    const { a, arc, b } = cornerSegments(24);
+    const dir = (u: { x: number; y: number }, v: { x: number; y: number }) => {
+      const l = Math.hypot(v.x - u.x, v.y - u.y);
+      return { x: (v.x - u.x) / l, y: (v.y - u.y) / l };
+    };
+    expect(a[3]).toEqual(arc.from);
+    expect(b[0]).toEqual(arc.to);
+    const tIn = dir(a[2], a[3]);
+    const tArc = { x: -(arc.from.y - arc.center.y), y: arc.from.x - arc.center.x };
+    const l = Math.hypot(tArc.x, tArc.y);
+    // the arc's tangent at its start is parallel to the cubic's end tangent
+    expect(Math.abs(tIn.x * (tArc.y / l) - tIn.y * (tArc.x / l))).toBeLessThan(1e-9);
+  });
+
+  test.each(radii)("diagonal depth equals the circle's, r=%i", (r) => {
+    const depth = r * (Math.SQRT2 - 1);
+    const d = depth / Math.SQRT2;
+    expect(Math.abs(cornerDistance(r, 400, 400, { x: d, y: d }).distance)).toBeLessThan(2e-3);
+  });
+
+  test("distance is zero on the outline and negative inside", () => {
+    for (const pt of cornerPolyline(18))
+      expect(Math.abs(cornerDistance(18, 200, 200, pt).distance)).toBeLessThan(1e-9);
+    expect(cornerDistance(18, 200, 200, { x: 100, y: 100 }).distance).toBeCloseTo(-100, 9);
+    expect(cornerDistance(18, 200, 200, { x: 100, y: -5 }).distance).toBeCloseTo(5, 9);
+  });
+
+  test("cornerPath closes a path through all four corners", () => {
+    const d = cornerPath(200, 120, 18);
+    expect(d.startsWith("M")).toBe(true);
+    expect(d.endsWith("Z")).toBe(true);
+    expect(d.match(/A/g)).toHaveLength(4);
   });
 });
