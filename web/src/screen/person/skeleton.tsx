@@ -53,7 +53,7 @@ export function PersonSkeleton(): JSX.Element {
             <div className={PERSON_HERO.stats}>
               {STATS.map((label) => (
                 <div className={PERSON_HERO.stat} key={label}>
-                  <SkeletonBlock className="h-7 w-10 rounded-tile" />
+                  <SkeletonBlock className="h-7 w-10 rounded-full" />
                   <SkeletonText
                     className={PERSON_HERO.statLabel}
                     text={label}
@@ -65,8 +65,8 @@ export function PersonSkeleton(): JSX.Element {
 
           <div className={cn(PERSON_HERO.strip, "flex flex-col gap-fib-4")}>
             <div className="flex flex-col items-center gap-fib-2">
-              <SkeletonBlock className="h-4 w-20 rounded-tile" />
-              <SkeletonBlock className="h-5 w-56 rounded-tile" />
+              <SkeletonBlock className="h-4 w-20 rounded-full" />
+              <SkeletonBlock className="h-5 w-56 rounded-full" />
             </div>
             <div className="flex h-28 items-end justify-between gap-hair sm:h-36">
               {range(STRIP_TICKS).map((index) => (

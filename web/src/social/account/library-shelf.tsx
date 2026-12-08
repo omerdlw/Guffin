@@ -1,5 +1,6 @@
 "use client";
 
+import { cornerStyle } from "@/design/tokens/corner";
 import type { JSX } from "react";
 import { Button, cn, Icon, MediaCard, Tooltip } from "@/design";
 import { useConfirmedAction } from "@/social/confirm";
@@ -77,7 +78,7 @@ function PinButton({
         className={cn(item.pinned && "text-rated")}
         disabled={busy}
         intent="neutral"
-        style={{ borderRadius: BUTTON_RADIUS }}
+        style={cornerStyle(BUTTON_RADIUS)}
         width="fill"
         onClick={() =>
           run(async () => {
@@ -119,7 +120,7 @@ function RemoveButton({
         aria-label={`${words.tip}: ${item.title}`}
         disabled={busy}
         intent="neutral"
-        style={{ borderRadius: BUTTON_RADIUS }}
+        style={cornerStyle(BUTTON_RADIUS)}
         width="fill"
         onClick={() =>
           void confirmThen(
@@ -158,7 +159,7 @@ function Drawer({
       )}
       data-glass-lazy=""
       data-slot="actions"
-      style={{ borderRadius: RADIUS.card }}
+      style={cornerStyle(RADIUS.card)}
     >
       {kind === "likes" ? <PinButton item={item} onPinned={onPinned} /> : null}
       <RemoveButton item={item} kind={kind} onRemoved={onRemoved} />

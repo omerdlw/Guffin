@@ -1,5 +1,6 @@
 "use client";
 
+import { cornerStyle } from "@/design/tokens/corner";
 import { type CSSProperties, type JSX, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { cn, MediaCard, Select } from "@/design";
@@ -203,7 +204,7 @@ function RatingTile({
             style={
               {
                 "--poster": review.tint ?? undefined,
-                borderRadius: RADIUS.card,
+                ...cornerStyle(RADIUS.card),
               } as CSSProperties
             }
           >

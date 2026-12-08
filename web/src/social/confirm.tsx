@@ -39,7 +39,7 @@ function ConfirmHud({
     >
       <span
         className={cn(
-          "center size-9 shrink-0 rounded-inset",
+          "center size-9 shrink-0 rounded-thumb",
           tone === "danger"
             ? "bg-danger/15 text-danger"
             : "bg-fill text-ink-body",

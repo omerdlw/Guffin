@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import {
@@ -102,7 +103,9 @@ import {
   cornerPath,
   cornerSvg,
   cornerPolyline,
+  cornerStyle,
   nestedGap,
+  openShapeOf,
   cornerSegments,
   curvatureAt,
   shapeOf,
@@ -1918,5 +1921,23 @@ describe("continuous corners", () => {
     expect(read("src/design/liquid-glass.theme.ts")).toContain(
       "smoothing: SMOOTHING",
     );
+  });
+
+  test("cornerStyle gives inline radii the same curve as the rounded-* classes", () => {
+    const style = cornerStyle(26);
+    expect(style.borderRadius).toBe(26);
+    expect(style.clipPath).toBe(openShapeOf(26));
+    expect(style["--corner-ring-1" as keyof typeof style]).toBe(
+      shapeOf(26, "all", 1),
+    );
+  });
+
+  test("the corner sweep finds no small boxes, inline radii or layered hosts", () => {
+    expect(() =>
+      execFileSync("node", ["scripts/corner-sweep.mjs", "--strict"], {
+        cwd: process.cwd(),
+        stdio: "pipe",
+      }),
+    ).not.toThrow();
   });
 });

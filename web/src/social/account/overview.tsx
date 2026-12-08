@@ -1,3 +1,4 @@
+import { cornerStyle } from "@/design/tokens/corner";
 import type { CSSProperties, JSX, ReactNode } from "react";
 import { Carousel, cn, DockLink, Icon, MediaCard } from "@/design";
 import { DEAL_ITEM, FLOAT, ACCOUNT_HERO, RADIUS, TONE } from "@/design/tokens";
@@ -148,7 +149,7 @@ function RecentTile({
               style={
                 {
                   "--poster": item.tint ?? undefined,
-                  borderRadius: RADIUS.card,
+                  ...cornerStyle(RADIUS.card),
                 } as CSSProperties
               }
             >

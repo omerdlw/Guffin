@@ -1,5 +1,6 @@
 "use client";
 
+import { cornerStyle } from "@/design/tokens/corner";
 import { ImageModal, type ImageModalData } from "./image.modal";
 import { useEffect, useRef, useState } from "react";
 import { defineModal, useModal } from "@omerdlw/base-framework/modal";
@@ -161,7 +162,7 @@ function GalleryWall({
               <div
                 className="overflow-hidden"
                 key={picture.path}
-                style={{ borderRadius: RADIUS.card }}
+                style={cornerStyle(RADIUS.card)}
               >
                 <DetailPart index={index} name="tile">
                   <MediaCard

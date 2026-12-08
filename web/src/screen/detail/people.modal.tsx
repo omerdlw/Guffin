@@ -1,5 +1,6 @@
 "use client";
 
+import { cornerStyle } from "@/design/tokens/corner";
 import { isValidElement, type ReactNode, useState } from "react";
 import {
   defineModal,
@@ -82,7 +83,7 @@ function PersonCard({
             ? "h-14 p-1 pr-3"
             : `${DETAIL.personRow} p-1 pr-4`,
       )}
-      style={radius === undefined ? undefined : { borderRadius: radius }}
+      style={radius === undefined ? undefined : cornerStyle(radius)}
     >
       {photo}
 

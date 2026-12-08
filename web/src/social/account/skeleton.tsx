@@ -1,3 +1,4 @@
+import { cornerStyle } from "@/design/tokens/corner";
 import type { JSX, ReactNode } from "react";
 import {
   BackdropSkeleton,
@@ -63,7 +64,7 @@ function PosterTileSkeleton({
   return (
     <SkeletonBlock
       className="aspect-poster w-full"
-      style={{ borderRadius: radius }}
+      style={cornerStyle(radius)}
     />
   );
 }
@@ -575,14 +576,14 @@ function ToolbarSkeleton({ fields }: { fields: number }): JSX.Element {
     <div className="flex flex-wrap items-center gap-fib-3">
       <SkeletonBlock
         className={cn(
-          "h-control-md min-w-0 rounded-card",
+          "h-control-md min-w-0 rounded-inset",
           single ? "flex-1" : "basis-full md:basis-0 md:flex-1",
         )}
       />
       {range(fields).map((field) => (
         <SkeletonBlock
           className={cn(
-            "h-control-md rounded-card",
+            "h-control-md rounded-inset",
             single
               ? "w-44 shrink-0 sm:w-56"
               : "min-w-0 flex-1 md:w-44 md:flex-none",
@@ -747,7 +748,7 @@ function AccountHeroSkeleton(): JSX.Element {
             {STATS.map((label) => (
               <div className={ACCOUNT_HERO.statCell} key={label}>
                 <div className={ACCOUNT_HERO.stat}>
-                  <SkeletonBlock className="h-7 w-10 rounded-tile" />
+                  <SkeletonBlock className="h-7 w-10 rounded-full" />
                   <SkeletonText
                     className={ACCOUNT_HERO.statLabel}
                     text={label}

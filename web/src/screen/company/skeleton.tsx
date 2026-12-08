@@ -43,7 +43,7 @@ export function CompanySkeleton(): JSX.Element {
             <div className={COMPANY_HERO.stats}>
               {STATS.map((label) => (
                 <div className={COMPANY_HERO.stat} key={label}>
-                  <SkeletonBlock className="h-7 w-12 rounded-tile" />
+                  <SkeletonBlock className="h-7 w-12 rounded-full" />
                   <SkeletonText
                     className={COMPANY_HERO.statLabel}
                     text={label}

@@ -8,6 +8,7 @@
  * y-edge at (0, reach).
  */
 
+import type { CSSProperties } from "react";
 import { RADIUS } from "@/design/tokens/shape";
 
 export const SMOOTHING = 0.528;
@@ -480,4 +481,22 @@ export function nestedGap(outer: number, pad: number, xi = SMOOTHING): number {
     worst = Math.max(worst, Math.abs(-distance - pad));
   }
   return worst;
+}
+
+/**
+ * Inline style for a radius that is not a token (nested or computed): the
+ * same open clip and ring bands the `rounded-*` classes give, from the same
+ * generator. Browsers without `shape()` drop `clipPath` and keep the radius.
+ */
+export function cornerStyle(r: number, xi = SMOOTHING): CSSProperties {
+  return {
+    borderRadius: r,
+    clipPath: openShapeOf(r, "all", xi),
+    ...Object.fromEntries(
+      RING_WIDTHS.map((w) => [
+        `--corner-ring-${ringKey(w)}`,
+        shapeOf(r, "all", w, xi),
+      ]),
+    ),
+  } as CSSProperties;
 }

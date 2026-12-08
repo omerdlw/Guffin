@@ -1,5 +1,6 @@
 "use client";
 
+import { cornerStyle } from "@/design/tokens/corner";
 import { type CSSProperties, Fragment, type ReactNode } from "react";
 import { Image } from "@/design/primitives/image";
 import { cn, recipe, type RecipeProps } from "@/design/tokens/recipe";
@@ -61,7 +62,7 @@ interface MediaCardProps extends DataAttributes {
   onNavigated?: () => void;
   onClick?: () => void;
   overlay?: ReactNode;
-  radius?: number | string;
+  radius?: number;
   tooltip?: string;
 }
 
@@ -83,7 +84,7 @@ export function MediaCard({
   tooltip,
   ...rest
 }: MediaCardProps) {
-  const style: CSSProperties = { borderRadius: radius };
+  const style: CSSProperties = radius === undefined ? {} : cornerStyle(radius);
   const classes = cn(mediaCardVariants({ aspect }), className);
 
   const body = (
