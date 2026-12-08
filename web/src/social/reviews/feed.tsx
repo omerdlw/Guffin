@@ -1,15 +1,15 @@
 "use client";
 
-import { cornerStyle } from "@/design/tokens/corner";
 import { type CSSProperties, type JSX, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { cn, MediaCard, Select } from "@/design";
 import {
-  FLOAT,
   ACCOUNT_SHELF,
   ACCOUNT_SHELF_SIZES,
+  FLOAT,
   RADIUS,
   TONES,
+  cornerStyle,
 } from "@/design/tokens";
 import { RatingStars, Star } from "@/social/reviews/rating";
 import { REVIEW_ROW, ReviewCard, ReviewMeta } from "@/social/reviews/card";

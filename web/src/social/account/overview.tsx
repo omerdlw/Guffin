@@ -1,7 +1,13 @@
-import { cornerStyle } from "@/design/tokens/corner";
 import type { CSSProperties, JSX, ReactNode } from "react";
 import { Carousel, cn, DockLink, Icon, MediaCard } from "@/design";
-import { DEAL_ITEM, FLOAT, ACCOUNT_HERO, RADIUS, TONE } from "@/design/tokens";
+import {
+  ACCOUNT_HERO,
+  DEAL_ITEM,
+  FLOAT,
+  RADIUS,
+  TONE,
+  cornerStyle,
+} from "@/design/tokens";
 import { FAVORITES_MAX, type PublicAccount } from "@/social/account/model";
 import { MoviePosterLink } from "@/design";
 import { RatingStars, Star } from "@/social/reviews/rating";

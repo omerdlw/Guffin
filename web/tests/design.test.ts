@@ -1940,4 +1940,20 @@ describe("continuous corners", () => {
       }),
     ).not.toThrow();
   });
+
+  test("the 05 table's reach column is (1 + xi) * r", () => {
+    const table = rows(SHAPE, /^`rounded-\w+`$/).filter(([, px]) => px !== "—");
+    expect(table).toHaveLength(Object.keys(RADIUS).length);
+    for (const [name, px, , reach] of table)
+      expect(reach, name).toBe(((1 + SMOOTHING) * Number(px)).toFixed(1));
+  });
+
+  test("the docs describe the curve, the glass and the mistakes", () => {
+    expect(SHAPE).toContain(`ξ = ${SMOOTHING}`);
+    expect(SHAPE).toContain("styles/tokens/corner.css");
+    expect(read("docs/design/09-glass.md")).toContain("`smoothing`");
+    expect(read("docs/design/11-mistakes-checklist.md")).toContain(
+      "inset box-shadow ring",
+    );
+  });
 });

@@ -1,6 +1,5 @@
 "use client";
 
-import { cornerStyle } from "@/design/tokens/corner";
 import { isValidElement, type ReactNode, useState } from "react";
 import {
   defineModal,
@@ -8,7 +7,7 @@ import {
   type ModalContainerHeaderConfig,
 } from "@omerdlw/base-framework/modal";
 import { cn, DockLink, MediaCard, Segmented } from "@/design";
-import { DETAIL, nested, RADIUS, TONE } from "@/design/tokens";
+import { DETAIL, RADIUS, TONE, cornerStyle, nested } from "@/design/tokens";
 import { DetailExpose } from "@/screen/detail/theme";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { personHref } from "@/lib/site";

@@ -44,6 +44,12 @@ The layers cut from this material (`SHELL`, `FLOAT`, `TIP`,
 `TONE.glass`, `TONE.arrows`) and the fills that stand beside them are listed
 once, in section 8.2.
 
+The lens follows the corner. The lib's `smoothing` option (`GLASS.smoothing`) is the corner smoothing (5.1);
+an element that wears the continuous clip gets maps drawn from the same curve
+(`smoothedProbe`, a copy of `corner.ts` in the lib, held to it by a test), so
+refraction and edge light bend with the true curvature. Pills and circular
+hosts keep circular maps.
+
 The dock's cards are `liquid liquid-flat liquid-lens`, and a top-placed card
 gets its shadow back (`--liquid-drop: var(--liquid-shadow)`).
 

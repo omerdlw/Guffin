@@ -1,6 +1,5 @@
 "use client";
 
-import { cornerStyle } from "@/design/tokens/corner";
 import { ImageModal, type ImageModalData } from "./image.modal";
 import { useEffect, useRef, useState } from "react";
 import { defineModal, useModal } from "@omerdlw/base-framework/modal";
@@ -14,7 +13,14 @@ import {
   Segmented,
   Tooltip,
 } from "@/design";
-import { type Deal, DEAL_ITEM, DETAIL, RADIUS, TONE } from "@/design/tokens";
+import {
+  DEAL_ITEM,
+  DETAIL,
+  RADIUS,
+  TONE,
+  cornerStyle,
+  type Deal,
+} from "@/design/tokens";
 import { useDimPage } from "@/screen/detail/house-lights";
 import { useWall } from "@/motion/choreography/stage";
 import {

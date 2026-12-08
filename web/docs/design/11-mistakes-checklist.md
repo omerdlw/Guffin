@@ -17,6 +17,9 @@ the rules are enforced.
 | `cn` from the framework or `clsx` alone                                 | `cn` from `@/design`                                                                        |
 | A `transition-*` / `duration-*` class on a component                    | A role in the page's `theme.tsx`                                                            |
 | An animated `blur` outside `rise`, or on glass                          | `rise(weight)` for entrances; opacity, translate, scale elsewhere                           |
+| An inset box-shadow ring or bevel on a `rounded-*` element              | `ring-1 ring-inset ring-<colour>` (drawn on the curve) or the rim; a bevel is a gradient    |
+| `clip-path` of your own, or an outer shadow on a clip that is not open  | `rounded-<token>` or `cornerStyle(r)`; a clip of your own uses `cornerPath`                 |
+| `rounded-card` on a box under `2p` (a 32px control)                     | A smaller token or `rounded-full` (`scripts/corner-sweep.mjs`)                              |
 | `focus-visible:*`, `group-focus-visible:*`, `:focus-visible` in CSS     | Nothing: Guffin has no keyboard focus state; `hover:` alone                                 |
 | `hover:underline`                                                       | `underline decoration-transparent hover:decoration-current`                                 |
 | A link that dims to `ink-body` on hover                                 | Rest at `ink` or `ink-body`, rise to `ink`                                                  |

@@ -1,3 +1,4 @@
+export { cornerStyle } from "@/design/tokens/corner";
 export { FIB_SPACING, nested, RADIUS } from "@/design/tokens/shape";
 
 export { CHOSEN, FLOAT, SHELL } from "@/design/tokens/tones";

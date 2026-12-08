@@ -1,16 +1,16 @@
 "use client";
 
-import { cornerStyle } from "@/design/tokens/corner";
 import type { JSX } from "react";
 import { Button, cn, Icon, MediaCard, Tooltip } from "@/design";
 import { useConfirmedAction } from "@/social/confirm";
 import {
-  FIB_SPACING,
-  FLOAT,
-  nested,
   ACCOUNT_SHELF,
   ACCOUNT_SHELF_SIZES,
+  FIB_SPACING,
+  FLOAT,
   RADIUS,
+  cornerStyle,
+  nested,
 } from "@/design/tokens";
 import { setFavoriteAction } from "@/social/account/actions";
 import { setMovieLibraryAction } from "@/social/diary/actions";

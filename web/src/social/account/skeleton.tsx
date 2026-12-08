@@ -1,4 +1,3 @@
-import { cornerStyle } from "@/design/tokens/corner";
 import type { JSX, ReactNode } from "react";
 import {
   BackdropSkeleton,
@@ -12,17 +11,18 @@ import {
   SkeletonText,
 } from "@/design";
 import {
+  ACCOUNT_HERO,
+  ACCOUNT_SHELF,
   BACK_ICON_GHOST,
   DEAL_ITEM,
   FILM_CONTAINER_CLASS,
-  pageBodyClass,
-  personNameClass,
-  ACCOUNT_HERO,
-  ACCOUNT_SHELF,
   RADIUS,
   REVIEW_POSTER,
   TONE,
   Z_INDEX,
+  cornerStyle,
+  pageBodyClass,
+  personNameClass,
 } from "@/design/tokens";
 import { PosterStackSkeleton } from "@/social/lists/skeleton";
 import { STAR_GAP } from "@/social/reviews/model";
