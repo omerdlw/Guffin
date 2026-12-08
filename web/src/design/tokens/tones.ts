@@ -41,10 +41,12 @@ export const PRIMARY = TONES.primary;
 
 const PAGE_GLASS = `${FLOAT} rounded-full text-ink`;
 
+const CLEAR_GLASS = "liquid liquid-clear liquid-flat rounded-full text-ink";
+
 const PAGE_BAR = `${PAGE_GLASS} [--liquid-lens-tone:var(--liquid-lens-tone-bar)] [--liquid-tint:var(--liquid-tint-bar)]`;
 
 export const TONE = {
-  arrows: PAGE_GLASS,
+  arrows: CLEAR_GLASS,
   bar: PAGE_BAR,
   chosen: TONES.chosen,
   glass: PAGE_GLASS,

@@ -8,38 +8,38 @@ import {
 import { tone } from "@/design/tokens/motion";
 
 const BASE: Material = {
-  ior: 1.52,
-  abbe: 28,
-  bezel: { share: 0.25, min: 4, max: 20 },
-  reach: 2,
+  ior: 1.5,
+  abbe: 30,
+  bezel: { share: 0.3, min: 6, max: 28 },
+  reach: 1.6,
   dispersion: { area: 200_000 },
-  absorb: 0.12,
+  absorb: 0.1,
   bend: 1,
   frost: { small: 2, large: 4 },
-  edge: { gain: 1.45, blur: 1.5 },
+  edge: { gain: 1.6, blur: 1.5 },
 };
 
 const LENS = {
-  bezel: { share: 0.18, min: 4, max: 20 },
-  reach: 1.8,
+  bezel: { share: 0.22, min: 5, max: 24 },
+  reach: 1.5,
   frost: { small: 0, large: 0 },
-  edge: { gain: 1.25, blur: 0 },
+  edge: { gain: 1.35, blur: 0 },
 };
 
 const MATERIALS = defineMaterials({
   shell: BASE,
   float: {
     ...BASE,
-    bezel: { ...BASE.bezel, grow: { from: 80, share: 0.2, max: 40 } },
+    bezel: { ...BASE.bezel, grow: { from: 80, share: 0.22, max: 44 } },
     frost: { small: 2, large: 5 },
-    edge: { gain: 1.5, blur: 1.25 },
+    edge: { gain: 1.65, blur: 1.25 },
   },
   dock: {
     ...BASE,
-    bezel: { share: 0.25, min: 12, max: 20 },
-    bend: 1.35,
+    bezel: { share: 0.3, min: 14, max: 28 },
+    bend: 1.25,
     frost: { small: 0, large: 0 },
-    edge: { gain: 1.5, blur: 1.25 },
+    edge: { gain: 1.65, blur: 1.25 },
   },
   tip: { ...BASE, frost: { small: 0, large: 0 } },
   card: { ...BASE, frost: { small: 6, large: 12 } },

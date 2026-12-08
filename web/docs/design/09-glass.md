@@ -59,8 +59,8 @@ gets its shadow back (`--liquid-drop: var(--liquid-shadow)`).
 | `--liquid-tint-lit`        | page-vibrant (L 0.24, C × 0.7) 55% over `--liquid-tint`, by presence                            |
 | `--liquid-tint-vivid`      | page-vibrant (L 0.42) 85% over `--liquid-tint`, by presence                                     |
 | `--liquid-shadow`          | black 30% `0 1px 2px`, 50% `0 6px 16px -6px`, 70% `0 24px 56px -20px`                           |
-| `--liquid-frost`           | `blur(12px) saturate(1.6) brightness(0.85)`                                                     |
-| `--liquid-lens-tone`       | `saturate(1.35) contrast(0.96) brightness(0.6)`                                                 |
+| `--liquid-frost`           | `blur(18px) saturate(1.9) brightness(0.85)`                                                     |
+| `--liquid-lens-tone`       | `saturate(1.6) contrast(1.02) brightness(0.62)`                                                 |
 | `--liquid-well` / `-hover` | `--well-lit` 8% / 12% (16% active): white with glow ≤ 38.2% folded in                           |
 | `--liquid-well-edge`       | glow 14% / 20% hover / 32% focus over page-ink 8 / 12 / 18%, by presence                        |
 | `--liquid-well-shadow`     | `inset 0 1px 0` white 5%                                                                        |
@@ -130,13 +130,20 @@ surfaces, the lens variant for thumbs and drops.
 
 | Material    | ior / Abbe | Rim (share of short side, px)       | Reach (rims) | Frost σ (48→160px) | Edge gain / blur | For                                                                |
 | ----------- | ---------- | ----------------------------------- | ------------ | ------------------ | ---------------- | ------------------------------------------------------------------ |
-| `shell`     | 1.52 / 28  | 0.25, 4–20                          | 2            | 2 → 4              | 1.45 / 1.5       | Modal, menu, select, toast                                         |
-| `float`     | 1.52 / 28  | 0.25, 4–20; past 80px +0.2/px to 40 | 2            | 2 → 5              | 1.5 / 1.25       | Controls on a picture, the status card                             |
-| `dock`      | 1.52 / 28  | 0.25, 12–20; bend × 1.35            | 2            | 0                  | 1.5 / 1.25       | The dock's cards (`.dock-card`)                                    |
-| `tip`       | 1.52 / 28  | 0.25, 4–20                          | 2            | 0                  | 1.45 / 1.5       | Tooltips                                                           |
-| `card`      | 1.52 / 28  | 0.25, 4–20                          | 2            | 6 → 12             | 1.45 / 1.5       | Account tooltip card (`data-glass="card"`), tinted from its banner |
-| `unfrosted` | 1.52 / 28  | 0.25, 4–20                          | 2            | 0                  | 1.45 / 1.5       | A shell that bends without frost (cast)                            |
-| `clear`     | 1.52 / —   | 0.18, 4–20                          | 1.8          | 0                  | 1.25 / 0         | Thumbs, the cursor's drop                                          |
+| `shell`     | 1.5 / 30   | 0.3, 6–28                           | 1.6          | 2 → 4              | 1.6 / 1.5        | Modal, menu, select, toast                                         |
+| `float`     | 1.5 / 30   | 0.3, 6–28; past 80px +0.22/px to 44 | 1.6          | 2 → 5              | 1.65 / 1.25      | Controls on a picture, the status card                             |
+| `dock`      | 1.5 / 30   | 0.3, 14–28; bend × 1.25             | 1.6          | 0.75 → 1, rim × 4  | 1.65 / 1.25      | The dock's cards (`.dock-card`)                                    |
+| `tip`       | 1.5 / 30   | 0.3, 6–28                           | 1.6          | 0                  | 1.6 / 1.5        | Tooltips                                                           |
+| `card`      | 1.5 / 30   | 0.3, 6–28                           | 1.6          | 6 → 12             | 1.6 / 1.5        | Account tooltip card (`data-glass="card"`), tinted from its banner |
+| `unfrosted` | 1.5 / 30   | 0.3, 6–28                           | 1.6          | 0                  | 1.6 / 1.5        | A shell that bends without frost (cast)                            |
+| `clear`     | 1.5 / —    | 0.22, 5–24                          | 1.5          | 0                  | 1.35 / 0         | Thumbs, the cursor's drop                                          |
+
+- **Strength is the rim, not the pull.** The pull reaches `2 × reach × bend`
+  rims (the filter's `scale` is that × the rim). Keep it at about 3–4: past
+  that a 26px rim samples the scene 100px+ away and text in it shreds into
+  streaks (tried 2026-12-08: reach 2.4, dock bend 1.8, an 8.6 ratio). To make
+  the glass read stronger, widen the rim. The dock keeps a trace of frost
+  (σ 0.75–1, × 4 at the rim) so the compressed rim is pre-filtered.
 
 - **Rim**: narrow and strong, as iOS's. The outline shows the scene a few rims
   further in (`reach`). The pull's shape is refraction: a squircle height
@@ -185,7 +192,7 @@ The engine's cost rules (measured; keep them when changing it):
 - **Wait for hydration, unless the glass is a script's.** Server markup is
   fitted only once React owns it; glass a script builds after hydration (the
   tip, the compact dock's press lens) carries `data-glass-live` and is fitted at once.
-- **Reach stays a number** (`reach` 2, the `clear` lens 1.8). The package can
+- **Reach stays a number** (`reach` 1.6, the `clear` lens 1.5). The package can
   derive it from `ior` and `profile.thickness` (3.2 → 2 rims), but that
   squeezes the pull into a thin band: on a large surface (rim 40px) the top
   edge folds the picture over itself (seen 2026-12-08). Do not drop `reach`.

@@ -25,7 +25,7 @@ variant API every component shares, and the module themes.
 | A picture that is a target                | `<MediaCard aspect framed>` in a `<Carousel>`                                                    |
 | A label on hover                          | `<Tooltip>`                                                                                      |
 | A row or tile inside a surface            | `rowVariants({ intent })`, `tileVariants()` and the anatomy                                      |
-| Floating chrome over a picture            | `TONE.glass`; carousel arrows `TONE.arrows`                                                      |
+| Floating chrome over a picture            | `TONE.glass`; carousel arrows `TONE.arrows` (clear)                                                     |
 | A small caps label                        | `TONE.label`                                                                                     |
 | Dividers between rows                     | `TONE.rule`, `TONE.rules`                                                                        |
 | Long-form reading                         | `PROSE_CLASS` (`PROSE_TYPE`)                                                                     |

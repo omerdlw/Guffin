@@ -31,7 +31,7 @@
     },
     "TIP": "liquid liquid-lens liquid-tip text-ink-lead",
     "TONE": {
-      "arrows": "liquid liquid-flat liquid-lens rounded-full text-ink",
+      "arrows": "liquid liquid-clear liquid-flat rounded-full text-ink",
       "bar": "liquid liquid-flat liquid-lens rounded-full text-ink [--liquid-lens-tone:var(--liquid-lens-tone-bar)] [--liquid-tint:var(--liquid-tint-bar)]",
       "chosen": "rim bg-chosen text-chosen-ink ring-1 ring-chosen-edge ring-inset hover:bg-chosen-hover hover:ring-chosen-edge-hover [--rim-key:var(--rim-chosen-key)] [--rim-fill:var(--rim-chosen-fill)] [--rim-shade:var(--rim-chosen-shade)]",
       "glass": "liquid liquid-flat liquid-lens rounded-full text-ink",
