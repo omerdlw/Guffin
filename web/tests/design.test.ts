@@ -101,6 +101,7 @@ import {
   cornerDistance,
   cornerPath,
   cornerPolyline,
+  nestedGap,
   cornerSegments,
   curvatureAt,
   shapeOf,
@@ -1793,5 +1794,22 @@ describe("continuous corners", () => {
     expect(top.match(/arc to/g)).toHaveLength(2);
     expect(shapeOf(RADIUS.shell, "tl").match(/arc to/g)).toHaveLength(1);
     expect(shapeOf(RADIUS.shell, "all").match(/arc to/g)).toHaveLength(4);
+  });
+
+  test.each([
+    [RADIUS.card, 5],
+    [RADIUS.card, 6],
+    [RADIUS.card, 4],
+    [RADIUS.shell, 6],
+  ])(
+    "nested(%i, %i) stays within 0.5px of the true parallel curve",
+    (outer, pad) => {
+      expect(nestedGap(outer, pad)).toBeLessThan(0.5);
+      expect(nestedGap(outer, pad)).toBeGreaterThan(0);
+    },
+  );
+
+  test("a zero pad has no gap", () => {
+    expect(nestedGap(RADIUS.card, 0)).toBeLessThan(1e-9);
   });
 });

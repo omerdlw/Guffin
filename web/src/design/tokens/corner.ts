@@ -372,3 +372,24 @@ export function cornerCss(): string {
   );
   return out.join("\n");
 }
+
+/**
+ * How far (px, worst case) the smoothed corner of radius `outer - pad`, inset
+ * by `pad`, strays from the true parallel curve of the outer smoothed corner.
+ */
+export function nestedGap(outer: number, pad: number, xi = SMOOTHING): number {
+  const inner = outer - pad;
+  if (inner <= 0) return 0;
+  let worst = 0;
+  for (const p of cornerPolyline(inner, xi)) {
+    const { distance } = cornerDistance(
+      outer,
+      800,
+      800,
+      { x: pad + p.x, y: pad + p.y },
+      xi,
+    );
+    worst = Math.max(worst, Math.abs(-distance - pad));
+  }
+  return worst;
+}
