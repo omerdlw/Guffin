@@ -34,23 +34,54 @@ const globalPool = globalThis as typeof globalThis & { guffinPool?: pg.Pool };
 const CONNECT_TIMEOUT_MS = 10_000;
 const QUERY_TIMEOUT_MS = 15_000;
 
+// On Cloudflare Workers the database sits behind a Hyperdrive binding. A
+// connection opened by one request cannot be reused by another, so there each
+// call gets its own short-lived pool and Hyperdrive does the real pooling.
+// Elsewhere (Node, `next dev`) the module is absent and one shared pool is used.
+const WORKERS_MODULE = "cloudflare:workers";
+const hyperdriveUrl: string | null = await import(
+  /* webpackIgnore: true */ /* turbopackIgnore: true */ WORKERS_MODULE
+)
+  .then(
+    (module: { env?: { HYPERDRIVE?: { connectionString?: string } } }) =>
+      module.env?.HYPERDRIVE?.connectionString ?? null,
+  )
+  .catch(() => null);
+
+function createPool(max: number): pg.Pool {
+  const pool = new pg.Pool({
+    connectionString: hyperdriveUrl ?? requireDatabaseUrl(),
+    connectionTimeoutMillis: CONNECT_TIMEOUT_MS,
+    idleTimeoutMillis: 30_000,
+    keepAlive: true,
+    max,
+    query_timeout: QUERY_TIMEOUT_MS,
+  });
+  pool.on("error", (error) => {
+    console.warn("[db] idle client error:", error.message);
+  });
+  return pool;
+}
+
 function getPool(): pg.Pool {
-  if (!globalPool.guffinPool) {
-    const pool = new pg.Pool({
-      connectionString: requireDatabaseUrl(),
-      connectionTimeoutMillis: CONNECT_TIMEOUT_MS,
-      idleTimeoutMillis: 30_000,
-      keepAlive: true,
-      max: 10,
-      query_timeout: QUERY_TIMEOUT_MS,
-    });
-    pool.on("error", (error) => {
-      console.warn("[db] idle client error:", error.message);
-    });
-    globalPool.guffinPool = pool;
-  }
+  globalPool.guffinPool ??= createPool(10);
   return globalPool.guffinPool;
 }
+
+async function withPool<T>(work: (pool: pg.Pool) => Promise<T>): Promise<T> {
+  if (hyperdriveUrl === null) return work(getPool());
+  const pool = createPool(1);
+  try {
+    return await work(pool);
+  } finally {
+    await pool.end().catch(() => undefined);
+  }
+}
+
+const sharedClient: Queryable =
+  hyperdriveUrl === null
+    ? { query: (config, values) => getPool().query(config, values) }
+    : { query: (config, values) => withPool((pool) => pool.query(config, values)) };
 
 function bind(client: Queryable): Session {
   return {
@@ -126,29 +157,31 @@ async function inScope(
   const work = query.name
     ? null
     : inline(query.text, values ?? (query.values as unknown[] | undefined));
-  const client = await getPool().connect();
-  let broken = false;
-  try {
-    if (work !== null) {
-      const results = (await client.query({
-        rowMode: query.rowMode,
-        text: `${scope}; ${work}; commit`,
-        types: query.types,
-      } as pg.QueryConfig)) as unknown as pg.QueryResult[];
-      return results[2];
+  return withPool(async (pool) => {
+    const client = await pool.connect();
+    let broken = false;
+    try {
+      if (work !== null) {
+        const results = (await client.query({
+          rowMode: query.rowMode,
+          text: `${scope}; ${work}; commit`,
+          types: query.types,
+        } as pg.QueryConfig)) as unknown as pg.QueryResult[];
+        return results[2];
+      }
+      await client.query(scope);
+      const result = await client.query(query, values);
+      await client.query("commit");
+      return result;
+    } catch (error) {
+      await client.query("rollback").catch(() => {
+        broken = true;
+      });
+      throw error;
+    } finally {
+      client.release(broken);
     }
-    await client.query(scope);
-    const result = await client.query(query, values);
-    await client.query("commit");
-    return result;
-  } catch (error) {
-    await client.query("rollback").catch(() => {
-      broken = true;
-    });
-    throw error;
-  } finally {
-    client.release(broken);
-  }
+  });
 }
 
 async function callFunction<N extends keyof DbFunctions>(
@@ -183,7 +216,7 @@ async function callFunction<N extends keyof DbFunctions>(
 let adminSession: Session | null = null;
 
 export function admin(): Session {
-  adminSession ??= bind(getPool());
+  adminSession ??= bind(sharedClient);
   return adminSession;
 }
 

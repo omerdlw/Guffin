@@ -29,7 +29,11 @@
     "tailwind:fix": "node scripts/tailwind-canonical.mjs --fix",
     "audit:design": "npm run -s lint:css && node scripts/design-audit.mjs && node scripts/tailwind-canonical.mjs && node scripts/docs-check.mjs && vitest run tests/design.test.ts",
     "db:migrate": "drizzle-kit migrate --config scripts/db/drizzle.config.ts",
-    "db:new": "drizzle-kit generate --config scripts/db/drizzle.config.ts --custom --name"
+    "db:new": "drizzle-kit generate --config scripts/db/drizzle.config.ts --custom --name",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.25",
@@ -39,6 +43,7 @@
     "@sentry/nextjs": "11.14.0",
     "@upstash/ratelimit": "^2.2.1",
     "@upstash/redis": "^1.41.0",
+    "@vinext/cloudflare": "^1.5.1",
     "better-auth": "^1.7.25",
     "drizzle-orm": "^0.45.4",
     "iconify-icon": "3.0.5",
@@ -48,11 +53,14 @@
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
     "resend": "^6.38.1",
     "server-only": "0.0.1",
+    "vinext": "^1.4.8",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.1",
     "@iconify-json/lucide": "^1.2.160",
     "@iconify-json/mdi": "^1.2.3",
     "@iconify-json/simple-icons": "^1.2.104",
@@ -65,14 +73,19 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-rsc": "^0.5.41",
     "babel-plugin-react-compiler": "^1.0.0",
+    "cf": "^1.0.0",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10.15.0",
     "eslint-config-next": "^16.4.6",
+    "oxc-transform-react": "^0.156.0",
     "prettier": "^3.10.1",
     "stylelint": "^18.1.0",
     "tailwindcss": "4.3.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vite": "^8.3.0",
     "vitest": "^5.1.2"
   }
 }

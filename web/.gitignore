@@ -24,3 +24,6 @@ next-env.d.ts
 .mcp.json
 .vercel
 
+/dist/
+.vinext/
+.cloudflare/
