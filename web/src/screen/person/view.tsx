@@ -46,9 +46,11 @@ const SHEET_MIN_PORTRAITS = 3;
 export function PersonView({
   awards,
   person,
+  seasons = {},
 }: {
   awards: Promise<Awards | null>;
   person: PersonDetails;
+  seasons?: Readonly<Record<number, number>>;
 }): JSX.Element {
   const films = getFilms(person);
   const released = getReleased(films);
@@ -112,7 +114,9 @@ export function PersonView({
                 {chapters.length > 0 ? (
                   <PersonChapters chapters={chapters} />
                 ) : null}
-                {series.length > 0 ? <PersonSeriesRow series={series} /> : null}
+                {series.length > 0 ? (
+                  <PersonSeriesRow seasons={seasons} series={series} />
+                ) : null}
                 {portraits.length >= SHEET_MIN_PORTRAITS ? (
                   <PersonSheet name={person.name} portraits={portraits} />
                 ) : null}

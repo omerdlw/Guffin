@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readOutsideRatings } from "@/lib/mdblist";
 import { getSeries } from "@/screen/person/credits";
 import {
   airSpan,
@@ -97,7 +98,7 @@ describe("series model", () => {
       "2008–2013 · 5 seasons · 62 episodes",
     );
     expect(seriesCertification(series)).toBe("TV-MA");
-    expect(seriesStatusFact(series)).toBeNull();
+    expect(seriesStatusFact(series)).toBe("Ended");
     expect(seriesStatusFact({ ...series, status: "Canceled" })).toBe(
       "Canceled",
     );
@@ -184,5 +185,23 @@ describe("a person's series credits", () => {
         year: 2010,
       },
     ]);
+  });
+});
+
+describe("series ratings", () => {
+  const stored = [
+    { source: "imdb", value: 8.9 },
+    { source: "letterboxd", value: 4.1 },
+    { source: "trakt", score: 91 },
+    { source: "tomatoes", score: 96 },
+  ];
+
+  it("never reads Letterboxd for a series", () => {
+    expect(
+      readOutsideRatings(stored, "series").map((rating) => rating.source),
+    ).toEqual(["imdb", "tomatoes", "trakt"]);
+    expect(
+      readOutsideRatings(stored, "movie").map((rating) => rating.source),
+    ).toContain("letterboxd");
   });
 });

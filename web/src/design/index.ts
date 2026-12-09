@@ -100,6 +100,7 @@ export {
 } from "@/design/dock/surface";
 
 export { DockLink, FactLink } from "@/design/dock/link";
+export { ProgressIcon } from "@/design/dock/progress-icon";
 export { DockClear } from "@/design/dock/control";
 export { useDockCommands } from "@/design/dock/control";
 export { DockHover } from "@/design/dock/control";

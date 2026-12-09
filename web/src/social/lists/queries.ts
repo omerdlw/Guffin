@@ -33,6 +33,7 @@ import {
   type ListComment,
   type ListDetail,
   type ListEntriesPage,
+  type ListKind,
   LISTS_PAGE_SIZE,
   type ListSort,
   type ListsPage,
@@ -48,6 +49,7 @@ interface PopularListRow {
   description: string | null;
   id: string;
   items_count: number;
+  kind: ListKind;
   likes_count: number;
   owner: {
     avatar_url: string | null;
@@ -73,6 +75,7 @@ function toPopularList(
     description: row.description ?? "",
     id: row.id,
     itemsCount: row.items_count,
+    kind: row.kind,
     likesCount: row.likes_count,
     owner: {
       avatarUrl: row.owner?.avatar_url ?? null,
@@ -124,6 +127,7 @@ export async function getMoviePopularLists(
         description: lists.description,
         id: lists.id,
         items_count: lists.itemsCount,
+        kind: lists.kind,
         likes_count: lists.likesCount,
         owner: {
           avatar_url: accounts.avatarUrl,
@@ -139,6 +143,7 @@ export async function getMoviePopularLists(
       .where(
         and(
           eq(lists.isPrivate, false),
+          eq(lists.kind, "movie"),
           isNotNull(accounts.username),
           exists(
             session.db
@@ -186,6 +191,7 @@ const COLUMNS = {
   isPrivate: lists.isPrivate,
   isRanked: lists.isRanked,
   itemsCount: lists.itemsCount,
+  kind: lists.kind,
   likesCount: lists.likesCount,
   reviewsCount: lists.reviewsCount,
   slug: lists.slug,
@@ -195,12 +201,14 @@ const COLUMNS = {
 
 export async function getListsPage({
   accountId,
+  kind,
   offset = 0,
   query = "",
   session,
   sort,
 }: {
   accountId: string;
+  kind: ListKind;
   offset?: number;
   query?: string;
   session: Session;
@@ -213,6 +221,7 @@ export async function getListsPage({
     .where(
       and(
         eq(lists.accountId, accountId),
+        eq(lists.kind, kind),
         text
           ? or(
               ilike(lists.title, contains(text)),
@@ -294,7 +303,14 @@ function rankedItems(session: Session, listId: string) {
       tmdbId: listItems.tmdbId,
     })
     .from(listItems)
-    .leftJoin(filmCatalog, eq(filmCatalog.tmdbId, listItems.tmdbId))
+    .leftJoin(
+      filmCatalog,
+      and(
+        eq(filmCatalog.tmdbId, listItems.tmdbId),
+        // the catalog is films only; a series id may match an unrelated film
+        sql`exists (select 1 from ${lists} where ${lists.id} = ${listItems.listId} and ${lists.kind} = 'movie')`,
+      ),
+    )
     .where(eq(listItems.listId, listId))
     .as("ranked");
 }

@@ -3,7 +3,7 @@ import { type JSX, Suspense } from "react";
 import { notFound } from "next/navigation";
 import { cn } from "@/design";
 import { MOVIE_HERO } from "@/design/tokens";
-import { DetailStage, DetailViews } from "@/screen/detail/stage";
+import { DetailStage } from "@/screen/detail/stage";
 import { DetailPeople } from "@/screen/detail/people";
 import {
   DetailGallery,
@@ -11,6 +11,7 @@ import {
   DetailVideos,
 } from "@/screen/detail/gallery";
 import {
+  DetailAwards,
   DetailCredits,
   DetailLayout,
   DetailLogo,
@@ -18,24 +19,35 @@ import {
   textFact,
 } from "@/screen/detail/layout";
 import { DetailCompanies } from "@/screen/detail/companies";
+import { hasAwards } from "@/screen/detail/awards-data";
+import { AwardsAction } from "@/screen/movie/chrome";
+import { MovieViewProvider, MovieViews } from "@/screen/movie/context";
+import { MovieRatings } from "@/screen/movie/ratings";
+import { getPeopleKnownFor } from "@/screen/movie/queries";
 import { DetailBloom, DetailPart, DetailText } from "@/screen/detail/theme";
 import {
   type Fact,
   formatReleaseDate,
-  getGalleryImages,
-  getPosterImages,
   getVideoTypes,
   detailSwatch,
   titleClass,
-  pathsOf,
   pickEntryBackdrop,
   runtimeLabel,
   toFactName,
   toPersonEntries,
   uniqueById,
 } from "@/screen/detail/model";
-import { pickLogo, type SeriesDetails, tmdbImageUrl } from "@/lib/tmdb";
-import { getAmbientPalette, getSeriesDetails } from "@/server/tmdb/client";
+import {
+  type Awards,
+  pickLogo,
+  type SeriesDetails,
+  tmdbImageUrl,
+} from "@/lib/tmdb";
+import {
+  getAmbientPalette,
+  getSeriesAwards,
+  getSeriesDetails,
+} from "@/server/tmdb/client";
 import {
   airSpan,
   countLabel,
@@ -46,11 +58,10 @@ import {
 } from "./model";
 import { SeriesPageChrome } from "./chrome";
 import { SeriesBackdropHero, SeriesProjection } from "./hero";
-import {
-  SeasonRail,
-  SeasonRailSkeleton,
-  SeriesRecommendations,
-} from "./seasons";
+import { SeriesLogActions } from "./log-actions";
+import { SeriesLogProvider } from "./log-state";
+import { SeasonRail, SeasonRailSkeleton, SeriesNeighbourRows } from "./seasons";
+import { getSeriesGallery, type SeriesGallery } from "./queries";
 
 const MAX_VISIBLE_PEOPLE = 2;
 
@@ -69,14 +80,40 @@ function pluralLabel(count: number, one: string, many: string): string {
   return count > 1 ? many : one;
 }
 
+const REGION_NAMES = new Intl.DisplayNames("en", { type: "region" });
+
+function regionName(code: string): string {
+  try {
+    return REGION_NAMES.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+const FACT_COLUMNS = 3;
+
+function evenOut(core: Fact[], extras: Fact[]): Fact[] {
+  const facts = [...core];
+  for (const extra of extras) {
+    if (facts.length % FACT_COLUMNS === 0) break;
+    facts.push(extra);
+  }
+  const whole = facts.length - (facts.length % FACT_COLUMNS);
+  return whole >= FACT_COLUMNS ? facts.slice(0, whole) : facts;
+}
+
 function buildFacts(series: SeriesDetails): Fact[] {
   const creators = uniqueById(series.creators);
   const network = series.networks.map((entry) => entry.name).join(", ");
   const premiered = formatReleaseDate(series.firstAirDate);
   const language = languageName(series.originalLanguage);
   const status = seriesStatusFact(series);
+  const finished = status === "Ended" || status === "Canceled";
+  const lastAired = finished ? formatReleaseDate(series.lastAirDate) : null;
+  const runtime = runtimeLabel(series.runtimeMinutes);
+  const countries = series.originCountries.map(regionName);
 
-  const facts: (Fact | false | null | "")[] = [
+  const core: (Fact | false | null | "")[] = [
     creators.length > 0 &&
       namesFact(
         pluralLabel(creators.length, "Creator", "Creators"),
@@ -95,7 +132,23 @@ function buildFacts(series: SeriesDetails): Fact[] {
     language && textFact("Language", language),
     status && textFact("Status", status),
   ];
-  return facts.filter((fact): fact is Fact => Boolean(fact));
+  const extras: (Fact | false | null | "")[] = [
+    lastAired && textFact("Last aired", lastAired),
+    countries.length > 0 &&
+      textFact(
+        pluralLabel(countries.length, "Country", "Countries"),
+        countries.join(", "),
+      ),
+    runtime && textFact("Runtime", `${runtime} / episode`),
+  ];
+  const real = (facts: (Fact | false | null | "")[]) =>
+    facts.filter((fact): fact is Fact => Boolean(fact));
+  return evenOut(real(core), real(extras));
+}
+
+function hasAired(series: SeriesDetails, now = new Date()): boolean {
+  if (!series.firstAirDate) return false;
+  return Date.parse(series.firstAirDate) <= now.getTime();
 }
 
 function SeriesMeta({ series }: { series: SeriesDetails }): JSX.Element | null {
@@ -130,7 +183,34 @@ function SeriesMeta({ series }: { series: SeriesDetails }): JSX.Element | null {
   );
 }
 
-function SeriesHeader({ series }: { series: SeriesDetails }): JSX.Element {
+type AwardsRequest = Promise<Awards | null>;
+
+function SeriesAwards({ awards }: { awards: AwardsRequest }): JSX.Element {
+  return (
+    <DetailAwards
+      awards={awards}
+      groupings={["board", "organizations", "timeline"]}
+      showRecipients
+    />
+  );
+}
+
+async function SeriesAwardsAction({
+  awards,
+}: {
+  awards: AwardsRequest;
+}): Promise<JSX.Element | null> {
+  if (!hasAwards(await awards)) return null;
+  return <AwardsAction />;
+}
+
+function SeriesHeader({
+  awards,
+  series,
+}: {
+  awards: AwardsRequest;
+  series: SeriesDetails;
+}): JSX.Element {
   const logo = pickLogo(series.images.logos);
 
   return (
@@ -146,6 +226,20 @@ function SeriesHeader({ series }: { series: SeriesDetails }): JSX.Element {
           {logo ? <DetailLogo logo={logo} title={series.title} /> : null}
         </div>
         <SeriesMeta series={series} />
+        {hasAired(series) ? (
+          <MovieRatings
+            guffin={null}
+            kind="series"
+            movieId={series.id}
+            releaseDate={series.lastAirDate ?? series.firstAirDate}
+            tmdb={{ average: series.voteAverage, votes: series.voteCount }}
+          />
+        ) : null}
+        <SeriesLogActions>
+          <Suspense fallback={null}>
+            <SeriesAwardsAction awards={awards} />
+          </Suspense>
+        </SeriesLogActions>
       </div>
       {series.tagline ? (
         <DetailText
@@ -180,74 +274,102 @@ function SeriesHeader({ series }: { series: SeriesDetails }): JSX.Element {
   );
 }
 
-function SeriesView({ series }: { series: SeriesDetails }): JSX.Element {
+function SeriesView({
+  awards,
+  gallery,
+  series,
+}: {
+  awards: AwardsRequest;
+  gallery: SeriesGallery;
+  series: SeriesDetails;
+}): JSX.Element {
   const backdrop = tmdbImageUrl("backdrop", series.backdropPath, "original");
   const { cast, crew } = toPersonEntries(series);
-  const gallery = {
-    backdrops: pathsOf(getGalleryImages(series.images)),
-    posters: pathsOf(getPosterImages(series.images)),
-  };
-  const makers = uniqueById([
-    ...series.networks,
-    ...series.productionCompanies,
-  ]);
+  const knownFor = getPeopleKnownFor({ cast, crew }, series.id, "series");
+  const makers = [
+    ...uniqueById(series.networks).map((entry) => ({
+      ...entry,
+      kind: "network" as const,
+    })),
+    ...uniqueById(series.productionCompanies),
+  ];
 
   return (
-    <DetailStage>
-      <DetailLayout
-        after={<SeriesRecommendations series={series.recommendations} />}
-        backdrop={
-          backdrop ? (
-            <SeriesBackdropHero
+    <SeriesLogProvider
+      series={{
+        hasAired: hasAired(series),
+        id: series.id,
+        title: series.title,
+      }}
+    >
+      <DetailStage>
+        <DetailLayout
+          after={
+            <Suspense fallback={null}>
+              <SeriesNeighbourRows
+                recommendations={series.recommendations}
+                series={series}
+              />
+            </Suspense>
+          }
+          backdrop={
+            backdrop ? (
+              <SeriesBackdropHero
+                artwork={seriesArtworkKey(series.id)}
+                series={series}
+              />
+            ) : null
+          }
+          className="movie-page"
+          header={<SeriesHeader awards={awards} series={series} />}
+          hero
+          intermission={
+            <SeriesProjection
               artwork={seriesArtworkKey(series.id)}
               series={series}
             />
-          ) : null
-        }
-        className="movie-page"
-        header={<SeriesHeader series={series} />}
-        hero
-        intermission={
-          <SeriesProjection
-            artwork={seriesArtworkKey(series.id)}
-            series={series}
-          />
-        }
-        main={
-          <DetailViews
-            home="overview"
-            shown="overview"
-            views={{
-              overview: (
-                <>
-                  <DetailPeople cast={cast} crew={crew} />
-                  <DetailCompanies companies={makers} />
-                  <DetailGallery
-                    backdrops={gallery.backdrops}
-                    now
-                    posters={gallery.posters}
-                    title={series.title}
-                  />
-                  <DetailVideos
-                    types={getVideoTypes(series)}
-                    videos={series.videos}
-                  />
-                </>
-              ),
-            }}
-          />
-        }
-        tall
-        wall={
-          <DetailGalleryWall
-            back="Back to the series"
-            backdrops={gallery.backdrops}
-            posters={gallery.posters}
-            title={series.title}
-          />
-        }
-      />
-    </DetailStage>
+          }
+          main={
+            <MovieViews
+              views={{
+                awards: (
+                  <Suspense fallback={null}>
+                    <SeriesAwards awards={awards} />
+                  </Suspense>
+                ),
+                overview: (
+                  <>
+                    <DetailPeople cast={cast} crew={crew} knownFor={knownFor} />
+                    <Suspense fallback={null}>
+                      <DetailCompanies companies={makers} />
+                    </Suspense>
+                    <DetailGallery
+                      backdrops={gallery.backdrops}
+                      now
+                      posters={gallery.posters}
+                      title={series.title}
+                    />
+                    <DetailVideos
+                      types={getVideoTypes(series)}
+                      videos={series.videos}
+                    />
+                  </>
+                ),
+              }}
+            />
+          }
+          tall
+          wall={
+            <DetailGalleryWall
+              back="Back to the series"
+              backdrops={gallery.backdrops}
+              posters={gallery.posters}
+              title={series.title}
+            />
+          }
+        />
+      </DetailStage>
+    </SeriesLogProvider>
   );
 }
 
@@ -266,19 +388,25 @@ export async function SeriesPageContent({
     ...result.data,
     backdropPath: pickEntryBackdrop(result.data),
   };
-  const palette = await getAmbientPalette(
-    detailSwatch(series.backdropPath, series.posterPath),
+  const [palette, gallery] = await Promise.all([
+    getAmbientPalette(detailSwatch(series.backdropPath, series.posterPath)),
+    getSeriesGallery(series),
+  ]);
+
+  const awards = getSeriesAwards(id).then((outcome) =>
+    outcome.success ? outcome.data : null,
   );
 
   return (
-    <>
+    <MovieViewProvider>
       <SeriesPageChrome
         artwork={seriesArtworkKey(series.id)}
         description={seriesDescription(series)}
+        hasProviders={Object.keys(series.watchProviders).length > 0}
         palette={palette}
         series={series}
       />
-      <SeriesView series={series} />
-    </>
+      <SeriesView awards={awards} gallery={gallery} series={series} />
+    </MovieViewProvider>
   );
 }

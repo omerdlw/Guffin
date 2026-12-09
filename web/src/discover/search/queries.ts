@@ -8,6 +8,7 @@ import { getViewerSession } from "@/server/auth";
 import { admin } from "@/server/db/client";
 import {
   discoverMovies,
+  getSeasonCounts,
   searchMovies,
   searchSeries,
 } from "@/server/tmdb/client";
@@ -638,6 +639,8 @@ export async function searchMovieHits(
   return ok({ hits, page, totalPages, totalResults });
 }
 
+const SEASON_COUNT_HITS = 12;
+
 export async function searchSeriesHits(
   query: string,
   options: SearchOptions = {},
@@ -709,10 +712,19 @@ export async function searchSeriesHits(
     }),
   );
 
+  const seasons = await getSeasonCounts(
+    hits.map((hit) => hit.id),
+    SEASON_COUNT_HITS,
+  );
   const { page, totalPages, totalResults } = plain.success
     ? plain.data
     : pages[0];
-  return ok({ hits, page, totalPages, totalResults });
+  return ok({
+    hits: hits.map((hit) => ({ ...hit, seasons: seasons[hit.id] ?? null })),
+    page,
+    totalPages,
+    totalResults,
+  });
 }
 
 export async function searchPersonHits(

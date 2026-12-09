@@ -19,8 +19,7 @@ const toCursor = (entry: Aired | undefined): Cursor =>
 
 export function watchedCount(aired: readonly Aired[], cursor: Cursor): number {
   if (!cursor) return 0;
-  const index = indexOf(aired, cursor.season, cursor.episode);
-  return index + 1;
+  return aired.filter((a) => isWatched(cursor, a.season, a.episode)).length;
 }
 
 export function percent(aired: readonly Aired[], cursor: Cursor): number {
@@ -34,6 +33,18 @@ export function episodesLeft(aired: readonly Aired[], cursor: Cursor): number {
 
 export function isComplete(aired: readonly Aired[], cursor: Cursor): boolean {
   return aired.length > 0 && watchedCount(aired, cursor) === aired.length;
+}
+
+/** Ring for the dock icon; null when there is nothing to show yet. */
+export function ringState(
+  aired: readonly Aired[],
+  cursor: Cursor,
+): { done: boolean; percent: number } | null {
+  if (aired.length === 0 || watchedCount(aired, cursor) === 0) return null;
+  return {
+    done: isComplete(aired, cursor),
+    percent: percent(aired, cursor),
+  };
 }
 
 export function isWatched(
@@ -81,4 +92,18 @@ export function cursorBefore(
     throw new RangeError(`Episode S${season}·E${episode} not aired`);
   }
   return toCursor(aired[index - 1]);
+}
+
+/** What a stored row should say once the aired list is known again. */
+export function reconcile(
+  cursor: Cursor,
+  completedAt: string | null,
+  aired: readonly Aired[],
+  now: string,
+): { airedTotal: number; completedAt: string | null; watchedCount: number } {
+  return {
+    airedTotal: aired.length,
+    completedAt: isComplete(aired, cursor) ? (completedAt ?? now) : null,
+    watchedCount: watchedCount(aired, cursor),
+  };
 }

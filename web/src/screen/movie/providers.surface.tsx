@@ -24,10 +24,14 @@ import { tmdbImageUrl } from "@/lib/tmdb";
 import { useLoad } from "@/lib/hooks";
 import { createStore } from "@/lib/store";
 import { useStore } from "@/lib/use-store";
-import { getWatchProvidersAction } from "./actions";
+import {
+  getSeriesWatchProvidersAction,
+  getWatchProvidersAction,
+} from "./actions";
 import type { ProviderEntry, RegionProviders } from "./model";
 
 interface WatchProvidersData {
+  kind?: "movie" | "series";
   movieId: number;
   title: string;
 }
@@ -86,12 +90,18 @@ function providerHref(
   provider: ProviderEntry,
   title: string,
   region: RegionProviders,
+  kind: "movie" | "series" = "movie",
 ): string | null {
   const q = encodeURIComponent(title.trim());
   const match = PROVIDER_SEARCH_URLS.find(([pattern]) =>
     pattern.test(provider.name),
   );
-  if (match && q) return match[1](q);
+  if (match && q) {
+    const url = match[1](q);
+    return kind === "series"
+      ? url.replace("+full+movie", "+full+series").replace("&c=movies", "&c=tv")
+      : url;
+  }
   return region.link;
 }
 
@@ -147,7 +157,7 @@ export const watchProvidersSurface = defineSurface<{
   data: WatchProvidersData;
 }>({
   component: WatchProvidersSurface,
-  description: "Where this movie can be watched",
+  description: "Where this title can be watched",
   icon: "solar:tv-bold",
   title: "Where to Watch",
 });
@@ -225,8 +235,10 @@ function ProviderTile({
   );
 }
 
-function useWatchProviders(movieId: number) {
-  return useLoad(String(movieId), () => getWatchProvidersAction(movieId), {
+function useWatchProviders(movieId: number, kind: "movie" | "series") {
+  const read =
+    kind === "series" ? getSeriesWatchProvidersAction : getWatchProvidersAction;
+  return useLoad(`${kind}-${movieId}`, () => read(movieId), {
     fallback: "Couldn't load where to watch. Please try again",
     name: "WatchProvidersSurface load",
     stale: true,
@@ -262,7 +274,8 @@ function WatchProvidersSurface({
 }: {
   data: WatchProvidersData;
 }): JSX.Element {
-  const source = useWatchProviders(data.movieId);
+  const kind = data.kind ?? "movie";
+  const source = useWatchProviders(data.movieId, kind);
   const regions = source.status === "ready" ? source.data.regions : null;
   const [chosenCategory, setChosenCategory] = useState<ProviderCategory | null>(
     null,
@@ -325,7 +338,8 @@ function WatchProvidersSurface({
               Not available
             </p>
             <p className="type-body text-role-copy">
-              No service lists this movie right now
+              No service lists this {kind === "series" ? "series" : "movie"}{" "}
+              right now
             </p>
           </WatchProvidersNote>
         ) : (
@@ -352,7 +366,12 @@ function WatchProvidersSurface({
                         name="tile"
                       >
                         <ProviderTile
-                          href={providerHref(provider, data.title, region)}
+                          href={providerHref(
+                            provider,
+                            data.title,
+                            region,
+                            kind,
+                          )}
                           layout={
                             activeProviders.length === 1 ? "hero" : "grid"
                           }

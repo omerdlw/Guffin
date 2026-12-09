@@ -115,7 +115,7 @@ export function SeasonSkeleton(): JSX.Element {
               className="flex w-full flex-col items-center gap-fib-5"
               key={index}
             >
-              <SkeletonBlock className="h-10 w-64 rounded-inset" />
+              <SkeletonBlock className="h-10 w-64 rounded-card" />
               <SkeletonBlock className="h-5 w-56 rounded-full" />
               <SkeletonBlock className="aspect-video w-full rounded-card" />
               <SkeletonBlock className="h-4 w-full rounded-full" />

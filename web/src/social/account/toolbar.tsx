@@ -21,12 +21,15 @@ export interface ToolbarField {
 export function ListsToolbar({
   base,
   fields,
+  keep,
   label,
   placeholder,
   query,
 }: {
   base: string;
   fields: ToolbarField[];
+  /** Params the page itself owns (like `media`) that a search must not drop. */
+  keep?: Record<string, string>;
   label: string;
   placeholder: string;
   query: string;
@@ -47,7 +50,7 @@ export function ListsToolbar({
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const go = (next: typeof chosen) => {
-    const params = new URLSearchParams();
+    const params = new URLSearchParams(keep);
     const text = next.query.trim();
     if (text) params.set(QUERY_PARAM, text);
     for (const field of fields) {
@@ -108,7 +111,8 @@ export function ListsToolbar({
 const SECTIONS = [
   { key: "", label: "Overview" },
   { key: "activity", label: "Activity" },
-  { key: "watched", label: "Films" },
+  { key: "movies", label: "Movies" },
+  { key: "series", label: "Series" },
   { key: "diary", label: "Diary" },
   { key: "reviews", label: "Reviews" },
   { key: "watchlist", label: "Watchlist" },

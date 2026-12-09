@@ -16,7 +16,16 @@ import { Part } from "@/motion/choreography/stage";
 import { pluralize } from "@/lib/format";
 import { movieHref, personHref } from "@/lib/site";
 import { CRAFT_ORDER, craftOf, prestigeOf, shortName } from "./awards-data";
-import { Button, cn, DockLink, Icon, Image, Segmented, Select } from "@/design";
+import {
+  Button,
+  cn,
+  DockLink,
+  Icon,
+  Image,
+  Segmented,
+  Select,
+  tipProps,
+} from "@/design";
 
 export type AwardsGrouping = "board" | "organizations" | "timeline";
 
@@ -250,9 +259,17 @@ function countAwardTitles(items: readonly AwardItem[]): number {
   ).size;
 }
 
-function InlineLink({ children, href }: { children: ReactNode; href: string }) {
+function InlineLink({
+  children,
+  href,
+  tip,
+}: {
+  children: ReactNode;
+  href: string;
+  tip?: ReturnType<typeof tipProps>;
+}) {
   return (
-    <DockLink href={href} variant="reveal">
+    <DockLink href={href} variant="reveal" {...tip}>
       {children}
     </DockLink>
   );
@@ -460,7 +477,13 @@ function Recipients({ recipients }: { recipients: AwardRecipient[] }) {
       {names.map((recipient, index) => (
         <Fragment key={recipient.id}>
           {index > 0 ? ", " : null}
-          <InlineLink href={personHref(recipient.id)}>
+          <InlineLink
+            href={personHref(recipient.id)}
+            tip={tipProps(recipient.name, {
+              image: tmdbImageUrl("profile", recipient.profilePath, "h632"),
+              side: "bottom",
+            })}
+          >
             {recipient.name}
           </InlineLink>
         </Fragment>

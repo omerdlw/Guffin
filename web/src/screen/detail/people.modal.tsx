@@ -7,7 +7,7 @@ import {
   type ModalContainerHeaderConfig,
 } from "@omerdlw/base-framework/modal";
 import { cn, DockLink, MediaCard, Segmented } from "@/design";
-import { DETAIL, RADIUS, TONE, cornerStyle, nested } from "@/design/tokens";
+import { DETAIL, nested, RADIUS, TONE } from "@/design/tokens";
 import { DetailExpose } from "@/screen/detail/theme";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { personHref } from "@/lib/site";
@@ -82,7 +82,7 @@ function PersonCard({
             ? "h-14 p-1 pr-3"
             : `${DETAIL.personRow} p-1 pr-4`,
       )}
-      style={radius === undefined ? undefined : cornerStyle(radius)}
+      style={radius === undefined ? undefined : { borderRadius: radius }}
     >
       {photo}
 

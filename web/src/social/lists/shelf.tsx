@@ -7,15 +7,18 @@ import { ShowMore } from "@/social/pagination";
 import { PosterStack } from "./popular";
 import { ListPreviewTrigger } from "./preview.trigger";
 import { listFormSurface } from "@/social/surfaces";
-import { formatShortDate, pluralize } from "@/lib/format";
+import { formatShortDate } from "@/lib/format";
 import { usePages } from "@/lib/hooks";
 import { LOAD_MORE_FAILED } from "@/social/account/model";
 import { loadListsPage } from "./actions";
-import type {
-  AccountList,
-  ListPreviewData,
-  ListsPage,
-  ListSort,
+import {
+  type AccountList,
+  countTitles,
+  LIST_KINDS,
+  type ListKind,
+  type ListPreviewData,
+  type ListsPage,
+  type ListSort,
 } from "./model";
 const STRONG =
   "underline decoration-transparent underline-offset-2 hover:decoration-current";
@@ -23,7 +26,13 @@ const STRONG =
 const PILL =
   "center h-control-sm gap-fib-2 rounded-full px-fib-4 type-control font-medium";
 
-function NewListCard({ username }: { username: string }): JSX.Element {
+function NewListCard({
+  kind,
+  username,
+}: {
+  kind: ListKind;
+  username: string;
+}): JSX.Element {
   const { openSurface } = useDockActions();
   useSurfacePreload(listFormSurface);
   return (
@@ -32,7 +41,7 @@ function NewListCard({ username }: { username: string }): JSX.Element {
         className="group/new relative block w-full cursor-pointer text-left"
         onClick={() =>
           void listFormSurface.open(openSurface, {
-            data: { username },
+            data: { kind, username },
           })
         }
         type="button"
@@ -48,7 +57,7 @@ function NewListCard({ username }: { username: string }): JSX.Element {
       <div className="flex min-w-0 flex-col gap-fib-1">
         <span className="type-base font-semibold text-role-name">New list</span>
         <span className="type-meta text-role-meta">
-          Gather films under one title
+          {LIST_KINDS[kind].tagline}
         </span>
       </div>
     </li>
@@ -66,6 +75,7 @@ function ListCard({
     description: list.description,
     id: list.id,
     itemsCount: list.itemsCount,
+    kind: list.kind,
     likesCount: list.likesCount,
     owner: { avatarUrl: null, displayName: username, username },
     reviewsCount: list.reviewsCount,
@@ -103,7 +113,7 @@ function ListCard({
         </h3>
         <p className="flex flex-wrap items-center gap-x-fib-3 gap-y-1 type-meta text-role-figure tabular-nums">
           <span>
-            {pluralize(list.itemsCount, "film")}
+            {countTitles(list.itemsCount, list.kind)}
             {list.isRanked ? " · Ranked" : ""}
           </span>
           {list.likesCount > 0 ? (
@@ -135,6 +145,7 @@ function ListCard({
 export function ListsShelf({
   empty,
   isOwner,
+  kind,
   page,
   query,
   sort,
@@ -142,6 +153,7 @@ export function ListsShelf({
 }: {
   empty: string | null;
   isOwner: boolean;
+  kind: ListKind;
   page: ListsPage;
   query: string;
   sort: ListSort;
@@ -152,6 +164,7 @@ export function ListsShelf({
     initial: page,
     load: (offset) =>
       loadListsPage({
+        kind,
         offset: offset ?? 0,
         query,
         sort,
@@ -163,7 +176,9 @@ export function ListsShelf({
   return (
     <div className="flex flex-col gap-fib-5">
       <ul className="grid grid-cols-1 gap-x-fib-5 gap-y-fib-6 sm:grid-cols-2 lg:grid-cols-3">
-        {isOwner && !query ? <NewListCard username={username} /> : null}
+        {isOwner && !query ? (
+          <NewListCard kind={kind} username={username} />
+        ) : null}
         {items.map((list) => (
           <ListCard key={list.id} list={list} username={username} />
         ))}

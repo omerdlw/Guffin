@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type JSX, useState } from "react";
+import { type CSSProperties, type JSX, useId, useState } from "react";
 import { Button, cn } from "@/design";
 import { isRated, STAR_GAP } from "./model";
 
@@ -111,6 +111,8 @@ export function RatingSelector({
 }): JSX.Element {
   const [hover, setHover] = useState<number | null>(null);
   const shown = hover ?? value;
+  // clip ids are document-wide: two selectors on one page must not share them
+  const clip = useId();
 
   const choose = (score: number) => onChange(value === score ? null : score);
 
@@ -132,7 +134,7 @@ export function RatingSelector({
             viewBox="0 0 24 24"
           >
             <defs>
-              <clipPath id={`rating-star-${star}`}>
+              <clipPath id={`${clip}-star-${star}`}>
                 <rect
                   height="24"
                   style={{ width: starFillWidth(star, shown) }}
@@ -144,7 +146,7 @@ export function RatingSelector({
             <path className="fill-rated-off" d={STAR_PATH} />
             <path
               className="fill-rated"
-              clipPath={`url(#rating-star-${star})`}
+              clipPath={`url(#${clip}-star-${star})`}
               d={STAR_PATH}
             />
           </svg>

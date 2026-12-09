@@ -2,7 +2,7 @@ import "server-only";
 import { type JSX, Suspense } from "react";
 import { notFound } from "next/navigation";
 import { cn, DockLink, MediaCard } from "@/design";
-import { MOVIE_HERO, PROSE_CLASS, RADIUS } from "@/design/tokens";
+import { MOVIE_HERO, RADIUS } from "@/design/tokens";
 import { DetailStage, DetailViews } from "@/screen/detail/stage";
 import { DetailCredits, DetailLayout, textFact } from "@/screen/detail/layout";
 import {
@@ -36,17 +36,36 @@ import { countLabel, seasonArtworkKey } from "./model";
 import { SeriesPageChrome } from "./chrome";
 import { SeriesBackdropHero, SeriesProjection } from "./hero";
 import { SeasonRail, SeasonRailSkeleton } from "./seasons";
+import { EpisodeMark } from "./episode-controls";
+import { SeasonLogButton } from "./log-actions";
+import { SeriesLogProvider } from "./log-state";
 import { backdropAttributes } from "@/lib/backdrop-store";
 
 const COVER_SIZES = "(min-width: 768px) 48rem, 100vw";
 
 const COVER_WIDTHS = ["w780", "w1280", "original"] as const;
 
+const EPISODE_ROW =
+  "flex w-full flex-col items-center gap-fib-5 text-center not-first:border-t not-first:border-rule not-first:pt-fib-7";
+
 const EPISODE_TITLE =
-  "font-serif type-display-xs font-semibold text-balance wrap-anywhere text-role-title uppercase sm:type-display-sm";
+  "font-zuume type-display-sm leading-none font-bold text-balance wrap-anywhere text-role-title uppercase";
 
 const EPISODE_LINE =
-  "font-serif type-title tracking-label text-role-meta uppercase tabular-nums";
+  "font-sans type-label font-medium tracking-label text-role-meta uppercase tabular-nums";
+
+const EPISODE_BODY =
+  "w-full font-sans type-base text-justify text-pretty hyphens-auto text-role-copy [text-align-last:center] sm:type-prose";
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+const airedEpisodes = (season: SeasonDetails) =>
+  season.episodes.filter(isAired).sort((a, b) => a.number - b.number);
+
+const isAired = (episode: { airDate: string | null; number: number }) =>
+  episode.number >= 1 &&
+  Boolean(episode.airDate) &&
+  episode.airDate! <= today();
 
 function seasonRuntime(season: SeasonDetails): string | null {
   return runtimeLabel(
@@ -59,7 +78,7 @@ function seasonRuntime(season: SeasonDetails): string | null {
 
 function seasonDescription(season: SeasonDetails): string {
   return [
-    season.airYear,
+    season.name,
     season.episodes.length > 0
       ? countLabel(season.episodes.length, "episode")
       : null,
@@ -125,6 +144,12 @@ function SeasonHeader({
             ))}
           </DetailPart>
         ) : null}
+        {season.number >= 1 && airedEpisodes(season).length > 0 ? (
+          <SeasonLogButton
+            episodes={airedEpisodes(season).map((episode) => episode.number)}
+            season={season.number}
+          />
+        ) : null}
       </div>
       {season.overview ? (
         <DetailText
@@ -148,14 +173,16 @@ function SeasonHeader({
 
 function SeasonEpisodes({
   episodes,
+  season,
 }: {
   episodes: SeasonDetails["episodes"];
+  season: number;
 }): JSX.Element | null {
   if (episodes.length === 0) return null;
 
   return (
     <DetailSection className="flex w-full flex-col" cue="shelf">
-      <ol className="flex flex-col gap-fib-7">
+      <ol className="mx-auto flex w-full max-w-article flex-col gap-fib-7">
         {episodes.map((episode, index) => {
           const src = tmdbImageUrl("backdrop", episode.stillPath, "original");
           const line = [
@@ -168,7 +195,7 @@ function SeasonEpisodes({
           return (
             <DetailPart
               as="li"
-              className="flex w-full flex-col items-center gap-fib-5 text-center"
+              className={EPISODE_ROW}
               index={index}
               key={episode.id}
               name="row"
@@ -176,7 +203,7 @@ function SeasonEpisodes({
               <h3 className={EPISODE_TITLE}>{episode.name}</h3>
               <p className={EPISODE_LINE}>{line}</p>
               {src ? (
-                <div className="mt-fib-3 w-full max-w-article">
+                <div className="w-full">
                   <MediaCard
                     {...backdropAttributes(episode.stillPath)}
                     aspect="video"
@@ -192,14 +219,21 @@ function SeasonEpisodes({
                         ) ?? undefined,
                     }}
                     label={episode.name}
+                    overlay={
+                      season >= 1 && isAired(episode) ? (
+                        <EpisodeMark
+                          episode={episode.number}
+                          name={episode.name}
+                          season={season}
+                        />
+                      ) : null
+                    }
                     radius={RADIUS.card}
                   />
                 </div>
               ) : null}
               {episode.overview ? (
-                <p className={cn(PROSE_CLASS, "w-full text-role-copy")}>
-                  {episode.overview}
-                </p>
+                <p className={EPISODE_BODY}>{episode.overview}</p>
               ) : null}
             </DetailPart>
           );
@@ -223,32 +257,48 @@ function SeasonView({
   );
 
   return (
-    <DetailStage>
-      <DetailLayout
-        backdrop={
-          backdrop ? (
-            <SeriesBackdropHero artwork={artwork} series={series} />
-          ) : null
-        }
-        className="movie-page"
-        header={
-          <SeasonHeader others={others} season={season} series={series} />
-        }
-        hero
-        intermission={<SeriesProjection artwork={artwork} series={series} />}
-        main={
-          <DetailViews
-            home="overview"
-            shown="overview"
-            views={{
-              overview: <SeasonEpisodes episodes={season.episodes} />,
-            }}
-          />
-        }
-        tall
-        wall={null}
-      />
-    </DetailStage>
+    <SeriesLogProvider
+      series={{
+        hasAired: Boolean(
+          series.firstAirDate && series.firstAirDate <= today(),
+        ),
+        id: series.id,
+        season: season.number,
+        title: series.title,
+      }}
+    >
+      <DetailStage>
+        <DetailLayout
+          backdrop={
+            backdrop ? (
+              <SeriesBackdropHero artwork={artwork} series={series} />
+            ) : null
+          }
+          className="movie-page"
+          header={
+            <SeasonHeader others={others} season={season} series={series} />
+          }
+          hero
+          intermission={<SeriesProjection artwork={artwork} series={series} />}
+          main={
+            <DetailViews
+              home="overview"
+              shown="overview"
+              views={{
+                overview: (
+                  <SeasonEpisodes
+                    episodes={season.episodes}
+                    season={season.number}
+                  />
+                ),
+              }}
+            />
+          }
+          tall
+          wall={null}
+        />
+      </DetailStage>
+    </SeriesLogProvider>
   );
 }
 
@@ -285,13 +335,16 @@ export async function SeasonPageContent({
   return (
     <>
       <SeriesPageChrome
+        aired={season.episodes.filter(isAired).map((episode) => ({
+          airDate: episode.airDate!,
+          episode: episode.number,
+          season: season.number,
+        }))}
         artwork={seasonArtworkKey(series.id, season.number)}
         description={seasonDescription(season)}
         name={`series-${series.id}-season-${season.number}`}
         palette={palette}
-        poster={season.posterPath}
         series={series}
-        title={`${series.title} · ${season.name}`}
       />
       <SeasonView season={season} series={series} />
     </>

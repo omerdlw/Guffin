@@ -15,6 +15,27 @@
       "when": 1796207388611,
       "tag": "0001_movie_ratings",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796751066193,
+      "tag": "0002_series_ratings",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796837466000,
+      "tag": "0003_series_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796923866000,
+      "tag": "0004_series_lists",
+      "breakpoints": true
     }
   ]
 }

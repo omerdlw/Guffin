@@ -27,17 +27,19 @@ import { ListCommentAction, ListLikeButton } from "./buttons";
 import { listFormSurface, reviewEditorSurface } from "@/social/surfaces";
 import { ReviewActions, ReviewBody } from "@/social/reviews/controls";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
-import { formatShortDate, pluralize } from "@/lib/format";
+import { formatShortDate } from "@/lib/format";
 import { usePages } from "@/lib/hooks";
-import { accountHref, listHref, movieHref } from "@/lib/site";
+import { accountHref, listHref } from "@/lib/site";
 import { LOAD_MORE_FAILED } from "@/social/account/model";
 import { loadListEntries } from "./actions";
-import type {
-  EntryFilters,
-  ListComment,
-  ListDetail,
-  ListEntriesPage,
-  ListEntry,
+import {
+  countTitles,
+  type EntryFilters,
+  LIST_KINDS,
+  type ListComment,
+  type ListDetail,
+  type ListEntriesPage,
+  type ListEntry,
 } from "./model";
 const STRONG =
   "font-medium text-role-name underline decoration-transparent underline-offset-2 hover:decoration-current";
@@ -73,6 +75,7 @@ function ListAction({
                   isPrivate: list.isPrivate,
                   isRanked: list.isRanked,
                   itemsCount: list.itemsCount,
+                  kind: list.kind,
                   slug: list.slug,
                   title: list.title,
                 },
@@ -133,7 +136,7 @@ export function ListDock({
         />
       ),
       description: [
-        pluralize(list.itemsCount, "film"),
+        countTitles(list.itemsCount, list.kind),
         list.isRanked ? "Ranked" : null,
         `Updated ${formatShortDate(list.updatedAt)}`,
       ]
@@ -164,7 +167,7 @@ export function ListHeader({
     <header className="flex flex-col gap-fib-4" data-part="header">
       <DockLink
         className="inline-flex w-fit items-center gap-fib-1 type-meta font-medium text-role-meta hover:text-ink"
-        href={`${accountHref(username)}/lists`}
+        href={`${accountHref(username)}/lists${list.kind === "series" ? "?media=series" : ""}`}
       >
         <Icon icon="solar:alt-arrow-left-linear" size={13} />
         All lists
@@ -202,9 +205,9 @@ function EntryTile({
   return (
     <li className="flex min-w-0 flex-col gap-fib-2" data-part="tile">
       <MediaCard
-        fallbackIcon="solar:clapperboard-play-bold"
+        fallbackIcon={LIST_KINDS[list.kind].fallbackIcon}
         fallbackIconSize={20}
-        href={movieHref(entry.tmdbId)}
+        href={LIST_KINDS[list.kind].href(entry.tmdbId)}
         image={{
           sizes: ACCOUNT_SHELF_SIZES,
           src: tmdbImageUrl("poster", entry.posterPath, "w342"),

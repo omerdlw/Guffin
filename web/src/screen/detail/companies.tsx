@@ -3,13 +3,21 @@ import { cn, DockLink, Image } from "@/design";
 import { FILL, TILE_GRID, tileGridItem, DETAIL, STUDIO } from "@/design/tokens";
 import { Heading } from "./layout";
 import { DetailPart, DetailSection } from "./theme";
-import { type MovieDetails, tmdbImageUrl, type LogoInk } from "@/lib/tmdb";
+import { tmdbImageUrl, type LogoInk } from "@/lib/tmdb";
 import { getLogoInk } from "@/server/tmdb/client";
-import { companyHref } from "@/lib/site";
+import { companyHref, networkHref } from "@/lib/site";
+
+export interface DetailCompany {
+  id: number;
+  kind?: "company" | "network";
+  logoPath: string | null;
+  name: string;
+}
+
 export async function DetailCompanies({
   companies,
 }: {
-  companies: MovieDetails["productionCompanies"];
+  companies: readonly DetailCompany[];
 }): Promise<JSX.Element | null> {
   const shown = companies.slice(0, COMPANY_LIMIT);
   if (shown.length === 0) return null;
@@ -28,7 +36,7 @@ export async function DetailCompanies({
               as="li"
               className={tileGridItem(index, shown.length)}
               index={index}
-              key={company.id}
+              key={`${company.kind ?? "company"}-${company.id}`}
               name="tile"
             >
               <DockLink
@@ -36,7 +44,11 @@ export async function DetailCompanies({
                   FILL,
                   "ui-fade flex h-28 flex-col items-center justify-center rounded-card px-4 text-center",
                 )}
-                href={companyHref(company.id)}
+                href={
+                  company.kind === "network"
+                    ? networkHref(company.id)
+                    : companyHref(company.id)
+                }
               >
                 {logo ? (
                   <CompanyLogo

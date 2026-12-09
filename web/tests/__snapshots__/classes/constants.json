@@ -8,7 +8,7 @@
     "SURFACE_ROW": "flex h-control-lg w-full items-center gap-3 pr-2 pl-4 text-left",
     "SURFACE_ROWS": "flex w-full flex-col divide-y divide-line rounded-card bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow)",
     "SURFACE_ROW_LABEL": "flex min-w-0 flex-1 items-center gap-3 type-body font-medium text-ink",
-    "SURFACE_SCROLL": "overflow-y-auto overscroll-contain rounded-card scrollbar-none",
+    "SURFACE_SCROLL": "overflow-y-auto overscroll-contain rounded-card [clip-path:inset(0_round_var(--radius-card))] scrollbar-none",
     "SURFACE_STACK": "flex w-full flex-col gap-2.5",
     "SURFACE_TEXT": "flex min-w-0 flex-1 flex-col justify-center text-left",
     "SURFACE_TILE_END": "pr-5",

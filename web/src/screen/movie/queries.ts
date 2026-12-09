@@ -2,7 +2,7 @@ import { unstable_rethrow } from "next/navigation";
 import { report } from "@omerdlw/base-framework/utils";
 import { eq } from "drizzle-orm";
 import { getViewerSession } from "@/server/auth";
-import { getKnownFor } from "@/screen/person/credits";
+import { getKnownFor, getSeriesKnownFor } from "@/screen/person/credits";
 import { filmStats } from "@/server/db/schema";
 import {
   type MovieDetails,
@@ -68,7 +68,9 @@ export async function getFilmStats(tmdbId: number): Promise<FilmStats | null> {
 export async function getPeopleKnownFor(
   people: { cast: readonly PersonEntry[]; crew: readonly PersonEntry[] },
   skipId: number,
+  of: "movie" | "series" = "movie",
 ): Promise<KnownForMap> {
+  const pick = of === "series" ? getSeriesKnownFor : getKnownFor;
   const load = async (kind: "cast" | "crew") => {
     const featured = people[kind].slice(0, FEATURED_PEOPLE);
     const entries = await Promise.all(
@@ -77,7 +79,7 @@ export async function getPeopleKnownFor(
         if (!result.success) return [person.id, []] as const;
         return [
           person.id,
-          getKnownFor(result.data, kind, skipId, CAST_KNOWN_FOR),
+          pick(result.data, kind, skipId, CAST_KNOWN_FOR),
         ] as const;
       }),
     );

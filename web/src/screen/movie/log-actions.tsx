@@ -200,7 +200,7 @@ export function MovieLogActions({
   const openLists = () => {
     if (!ready) return;
     if (signedIn) {
-      void listPickerSurface.open(openSurface, { data: { movieId } });
+      void listPickerSurface.open(openSurface, { data: { kind: "movie", tmdbId: movieId } });
     } else openSignIn();
   };
 
@@ -272,7 +272,7 @@ function WatchedLabel({ log }: { log: MovieLog }): JSX.Element {
   const reviewed = Boolean(log.review?.content.trim());
   const { watched } = log.library;
 
-  if (!watched) return <ActionLabel>Watched</ActionLabel>;
+  if (!watched) return <ActionLabel>Watched…</ActionLabel>;
   if (rating === null && !reviewed) return <ActionLabel>Watched…</ActionLabel>;
   return (
     <span className="flex items-center gap-3">

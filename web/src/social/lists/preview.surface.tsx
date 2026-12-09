@@ -18,12 +18,15 @@ import {
   SurfaceSwap,
 } from "@/design";
 import { TONE } from "@/design/tokens";
-import { formatCompact, pluralize } from "@/lib/format";
+import { formatCompact } from "@/lib/format";
 import { accountHref, listHref } from "@/lib/site";
 import { loadListPreview } from "./actions";
 import {
+  countTitles,
+  LIST_KINDS,
   LIST_PREVIEW_SHOWN,
   type ListEntry,
+  type ListKind,
   type ListPreviewData,
 } from "./model";
 
@@ -42,13 +45,16 @@ export const listPreviewSurface = defineSurface<{ data: ListPreviewData }>({
 
 function Poster({
   entry,
+  kind,
   onNavigate,
 }: {
   entry: ListEntry;
+  kind: ListKind;
   onNavigate?: () => void;
 }): JSX.Element {
   return (
     <MoviePosterLink
+      href={LIST_KINDS[kind].href(entry.tmdbId)}
       movie={{
         id: entry.tmdbId,
         posterPath: entry.posterPath,
@@ -64,9 +70,11 @@ function Poster({
 
 function Posters({
   entries,
+  kind,
   onNavigate,
 }: {
   entries: Entries;
+  kind: ListKind;
   onNavigate?: () => void;
 }): JSX.Element {
   if (entries.status === "loading") return <SurfaceLoading />;
@@ -88,7 +96,7 @@ function Posters({
     <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
       {entries.items.map((entry, index) => (
         <SurfacePart as="li" index={index} key={entry.tmdbId} name="row">
-          <Poster entry={entry} onNavigate={onNavigate} />
+          <Poster entry={entry} kind={kind} onNavigate={onNavigate} />
         </SurfacePart>
       ))}
     </ul>
@@ -156,7 +164,7 @@ function ListPreviewSurface({
                 </DockLink>
                 <span aria-hidden="true">·</span>
                 <span className="shrink-0 tabular-nums">
-                  {pluralize(data.itemsCount, "film")}
+                  {countTitles(data.itemsCount, data.kind)}
                 </span>
               </span>
             </span>
@@ -181,7 +189,7 @@ function ListPreviewSurface({
           ) : null}
 
           <SurfaceSwap cue="rows" id={entries.status} now>
-            <Posters entries={entries} onNavigate={close} />
+            <Posters entries={entries} kind={data.kind} onNavigate={close} />
           </SurfaceSwap>
 
           <footer className="flex items-center justify-between gap-3">
@@ -191,7 +199,7 @@ function ListPreviewSurface({
                 : ""}
             </span>
             <DockLink className={TONE.link} href={href} onNavigated={close}>
-              {hasMore ? "All films" : "Open list"}
+              {hasMore ? LIST_KINDS[data.kind].all : "Open list"}
             </DockLink>
           </footer>
         </article>

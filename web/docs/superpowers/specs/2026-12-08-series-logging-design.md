@@ -1,6 +1,6 @@
 # Series logging
 
-Status: awaiting approval · Date: 2026-12-08
+Status: approved · Date: 2026-12-08
 
 ## Intent
 Movies can be logged (watched, diary, rewatch, like, watchlist, rating, review). Series pages have no equivalent. Add a log system shaped for TV: the show, its seasons and its episodes can be watched, rated at all three levels, and the show can be reviewed. Account pages gain a Series library next to Movies.
@@ -50,6 +50,11 @@ Movies can be logged (watched, diary, rewatch, like, watchlist, rating, review).
 - Hero button: `(◔) 6% Watched · 15 episodes left ⋯` / `(✓) 100% Watched ⋯`; before any progress: `Watching…`. Opens a series log surface (progress, date, like, rating, review, restart/remove).
 - Season rail and season page: per-season check and rating; per-episode check and rating. Marking shows a brief "Marked through S3·E4" confirmation with undo.
 - Account: `/movies`, `/series` (shared library view parameterised by kind; "films" copy becomes "movies"/"series"), Series segmented Watching/Completed, diary and reviews gain a kind filter.
+
+## Implementation deviation (decided during build)
+Adding `kind` to `reviews` and `account_diary` would make about 40 existing SQL readers and many TS queries (all film-shaped) return series rows. Series therefore get their own tables, `account_series_reviews` and `account_series_diary` (same shape plus season/episode on the diary), and `reviews`, `account_diary`, `account_stats`, their triggers and `film_stats` are untouched. Series counts for the account tabs are counted on read. Series reviews are not likeable or commentable and write no activity (already a non-goal). The intent is unchanged: a series row can never touch film data.
+
+Also changed during build: the series log surface offers rating, like and review only once every aired episode is watched (or "All seasons" is chosen in the same save), and a series score no longer marks the series watched. Season and episode scores still mark their scope watched.
 
 ## Phasing (for the plan)
 1. DB migration, schema, series model and server actions (with tests for the cursor rules).

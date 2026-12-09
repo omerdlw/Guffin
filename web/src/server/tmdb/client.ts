@@ -30,6 +30,7 @@ import {
 import {
   createSeriesApi,
   type SeriesApi,
+  type SeriesDiscoverOptions,
   type SeriesSearchOptions,
 } from "./series";
 import {
@@ -87,6 +88,35 @@ export const getSeasonDetails = cache((id: number, number: number) =>
   getTmdb().series.getSeason(id, number),
 );
 
+export const getSeriesImages = cache((id: number) =>
+  getTmdb().series.getImages(id),
+);
+
+export const getSeriesSeasonCount = cache((id: number) =>
+  getTmdb().series.getSeasonCount(id),
+);
+
+export function discoverSeries(options?: SeriesDiscoverOptions) {
+  return getTmdb().series.discover(options);
+}
+
+const SEASON_COUNT_LIMIT = 24;
+
+export async function getSeasonCounts(
+  ids: readonly number[],
+  limit = SEASON_COUNT_LIMIT,
+): Promise<Record<number, number>> {
+  const found = await Promise.all(
+    [...new Set(ids)].slice(0, limit).map(async (id) => {
+      const result = await getSeriesSeasonCount(id).catch(() => null);
+      return result?.success && result.data > 0
+        ? ([id, result.data] as const)
+        : null;
+    }),
+  );
+  return Object.fromEntries(found.filter((entry) => entry !== null));
+}
+
 export function searchSeries(query: string, options?: SeriesSearchOptions) {
   return getTmdb().series.search(query, options);
 }
@@ -105,6 +135,10 @@ export function searchMovies(query: string, options?: MovieSearchOptions) {
 
 export const getPersonAwards = cache((id: number) =>
   getTmdb().awards.forPerson(id),
+);
+
+export const getSeriesAwards = cache((id: number) =>
+  getTmdb().awards.forSeries(id),
 );
 
 export const getMovieAwards = cache((id: number) =>

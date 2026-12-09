@@ -7,7 +7,7 @@ import {
   ListEntries,
   ListHeader,
 } from "@/social/lists/detail";
-import { ENTRY_SORTS } from "@/social/lists/model";
+import { ENTRY_SORTS, LIST_KINDS } from "@/social/lists/model";
 import {
   getListComments,
   getListDetail,
@@ -63,7 +63,7 @@ export default async function AccountListPage({
   ]);
   const narrowed = isNarrowed(filters);
 
-  const noun = "films";
+  const noun = LIST_KINDS[list.kind].nouns;
 
   return (
     <section className="flex flex-col gap-fib-6" data-section="list">
@@ -98,7 +98,7 @@ export default async function AccountListPage({
                 ? `No ${noun} match “${text}”`
                 : `No ${noun} match these filters`
               : isOwner
-                ? "Add films from any film page with “Add to list”"
+                ? LIST_KINDS[list.kind].emptyHint
                 : "This list is empty"
           }
           filters={filters}

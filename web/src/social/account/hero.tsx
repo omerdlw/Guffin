@@ -64,8 +64,8 @@ function Figures({
 
   const links = [
     {
-      href: `${base}/watched`,
-      label: counts.watched === 1 ? "Film" : "Films",
+      href: `${base}/movies`,
+      label: counts.watched === 1 ? "Movie" : "Movies",
       value: counts.watched,
     },
     { href: `${base}/watchlist`, label: "Watchlist", value: counts.watchlist },

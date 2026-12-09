@@ -11,18 +11,17 @@ import {
   SkeletonText,
 } from "@/design";
 import {
-  ACCOUNT_HERO,
-  ACCOUNT_SHELF,
   BACK_ICON_GHOST,
   DEAL_ITEM,
   FILM_CONTAINER_CLASS,
+  pageBodyClass,
+  personNameClass,
+  ACCOUNT_HERO,
+  ACCOUNT_SHELF,
   RADIUS,
   REVIEW_POSTER,
   TONE,
   Z_INDEX,
-  cornerStyle,
-  pageBodyClass,
-  personNameClass,
 } from "@/design/tokens";
 import { PosterStackSkeleton } from "@/social/lists/skeleton";
 import { STAR_GAP } from "@/social/reviews/model";
@@ -64,7 +63,7 @@ function PosterTileSkeleton({
   return (
     <SkeletonBlock
       className="aspect-poster w-full"
-      style={cornerStyle(radius)}
+      style={{ borderRadius: radius }}
     />
   );
 }
@@ -576,14 +575,14 @@ function ToolbarSkeleton({ fields }: { fields: number }): JSX.Element {
     <div className="flex flex-wrap items-center gap-fib-3">
       <SkeletonBlock
         className={cn(
-          "h-control-md min-w-0 rounded-inset",
+          "h-control-md min-w-0 rounded-card",
           single ? "flex-1" : "basis-full md:basis-0 md:flex-1",
         )}
       />
       {range(fields).map((field) => (
         <SkeletonBlock
           className={cn(
-            "h-control-md rounded-inset",
+            "h-control-md rounded-card",
             single
               ? "w-44 shrink-0 sm:w-56"
               : "min-w-0 flex-1 md:w-44 md:flex-none",
@@ -748,7 +747,7 @@ function AccountHeroSkeleton(): JSX.Element {
             {STATS.map((label) => (
               <div className={ACCOUNT_HERO.statCell} key={label}>
                 <div className={ACCOUNT_HERO.stat}>
-                  <SkeletonBlock className="h-7 w-10 rounded-full" />
+                  <SkeletonBlock className="h-7 w-10 rounded-tile" />
                   <SkeletonText
                     className={ACCOUNT_HERO.statLabel}
                     text={label}

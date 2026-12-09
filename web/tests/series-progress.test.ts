@@ -7,6 +7,7 @@ import {
   isComplete,
   isWatched,
   percent,
+  ringState,
   watchedCount,
 } from "@/screen/series/progress";
 
@@ -66,5 +67,33 @@ describe("series progress", () => {
     expect(percent([], null)).toBe(0);
     expect(episodesLeft([], null)).toBe(0);
     expect(isComplete([], null)).toBe(false);
+  });
+});
+
+describe("ringState", () => {
+  const season1 = aired.filter((a) => a.season === 1);
+
+  it("is null with no aired episodes or nothing watched", () => {
+    expect(ringState([], { season: 1, episode: 1 })).toBeNull();
+    expect(ringState(season1, null)).toBeNull();
+  });
+
+  it("is null when the cursor is before the season", () => {
+    const season2 = aired.filter((a) => a.season === 2);
+    expect(ringState(season2, { season: 1, episode: 3 })).toBeNull();
+  });
+
+  it("reports a percent while partway", () => {
+    expect(ringState(season1, { season: 1, episode: 1 })).toEqual({
+      done: false,
+      percent: 33,
+    });
+  });
+
+  it("is done at 100 when the cursor is past the season", () => {
+    expect(ringState(season1, { season: 2, episode: 1 })).toEqual({
+      done: true,
+      percent: 100,
+    });
   });
 });

@@ -43,7 +43,7 @@ export async function LibraryView({
     <section className="flex flex-col gap-fib-5" data-section={kind}>
       {facets ? (
         <ListsToolbar
-          base={`${accountHref(account.username)}/${kind}`}
+          base={`${accountHref(account.username)}/${kind === "watched" ? "movies" : kind}`}
           fields={titleFields({
             facets,
             fallback: "added_desc",

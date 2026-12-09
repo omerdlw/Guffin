@@ -13,14 +13,7 @@ import {
   Segmented,
   Tooltip,
 } from "@/design";
-import {
-  DEAL_ITEM,
-  DETAIL,
-  RADIUS,
-  TONE,
-  cornerStyle,
-  type Deal,
-} from "@/design/tokens";
+import { type Deal, DEAL_ITEM, DETAIL, RADIUS, TONE } from "@/design/tokens";
 import { useDimPage } from "@/screen/detail/house-lights";
 import { useWall } from "@/motion/choreography/stage";
 import {
@@ -168,7 +161,7 @@ function GalleryWall({
               <div
                 className="overflow-hidden"
                 key={picture.path}
-                style={cornerStyle(RADIUS.card)}
+                style={{ borderRadius: RADIUS.card }}
               >
                 <DetailPart index={index} name="tile">
                   <MediaCard

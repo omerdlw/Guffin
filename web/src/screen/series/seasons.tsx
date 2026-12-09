@@ -9,15 +9,20 @@ import {
   tmdbImageSrcSet,
   tmdbImageUrl,
 } from "@/lib/tmdb";
-import { getSeasonDetails } from "@/server/tmdb/client";
+import { getSeasonCounts, getSeasonDetails } from "@/server/tmdb/client";
 import { seasonHref, seriesHref } from "@/lib/site";
 import { countLabel, SERIES_FALLBACK_ICON } from "./model";
 import { SeriesPosterLink } from "./poster";
+import { SeasonBadge } from "./episode-controls";
+import { getSeriesNeighbours } from "./queries";
 import { backdropAttributes } from "@/lib/backdrop-store";
 
 type Season = SeriesDetails["seasons"][number];
 
 type Stills = Readonly<Record<number, string | null>>;
+
+/** The last aired episode number per season (0 when none has aired). */
+type AiredThrough = Readonly<Record<number, number>>;
 
 const POSTER_SIZES = "(min-width: 768px) 22vw, 30vw";
 
@@ -38,31 +43,46 @@ function bestStill(season: Pick<SeasonDetails, "episodes">): string | null {
   return best?.stillPath ?? null;
 }
 
-async function readSeasonStills(
+const lastAired = (season: Pick<SeasonDetails, "episodes">): number => {
+  const today = new Date().toISOString().slice(0, 10);
+  return season.episodes
+    .filter((e) => e.number >= 1 && e.airDate && e.airDate <= today)
+    .reduce((last, e) => Math.max(last, e.number), 0);
+};
+
+async function readSeasons(
   seriesId: number,
   seasons: readonly Season[],
-): Promise<Stills> {
+): Promise<{ aired: AiredThrough; stills: Stills }> {
   const shown = seasons.slice(0, RAIL_LIMIT);
   const found = await Promise.all(
     shown.map(async (season) => {
       const result = await getSeasonDetails(seriesId, season.number).catch(
         () => null,
       );
-      if (!result?.success) return [season.number, null] as const;
-      const best = bestStill(result.data);
-      return [season.number, best] as const;
+      if (!result?.success) return [season.number, null, 0] as const;
+      return [
+        season.number,
+        bestStill(result.data),
+        lastAired(result.data),
+      ] as const;
     }),
   );
-  return Object.fromEntries(found);
+  return {
+    aired: Object.fromEntries(found.map(([n, , aired]) => [n, aired])),
+    stills: Object.fromEntries(found.map(([n, still]) => [n, still])),
+  };
 }
 
 function SeasonCard({
+  aired,
   fallback,
   season,
   seriesId,
   sizes,
   still,
 }: {
+  aired: number;
   fallback: string | null;
   season: Season;
   sizes: string;
@@ -94,6 +114,7 @@ function SeasonCard({
             className="pointer-events-none absolute inset-0 bg-page/20"
             data-slot="dim"
           />
+          <SeasonBadge last={aired} season={season.number} />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 bg-linear-to-t from-page/80 via-page/40 to-transparent p-2.5 pt-8 text-left">
             <span className="type-meta font-semibold text-ink">{label}</span>
             {count ? (
@@ -113,11 +134,13 @@ function SeasonCard({
 const CENTERED = "justify-center-safe";
 
 function SeasonCarousel({
+  aired,
   seasons,
   series,
   stills,
   title,
 }: {
+  aired: AiredThrough;
   seasons: readonly Season[];
   series: Pick<SeriesDetails, "backdropPath" | "id">;
   stills: Stills;
@@ -134,6 +157,7 @@ function SeasonCarousel({
     >
       {seasons.map((season) => (
         <SeasonCard
+          aired={aired[season.number] ?? 0}
           fallback={series.backdropPath}
           key={season.id}
           season={season}
@@ -154,11 +178,12 @@ export async function SeasonRail({
   series: Pick<SeriesDetails, "backdropPath" | "id">;
 }): Promise<JSX.Element | null> {
   if (seasons.length === 0) return null;
-  const stills = await readSeasonStills(series.id, seasons);
+  const { aired, stills } = await readSeasons(series.id, seasons);
 
   return (
     <div className="w-full">
       <SeasonCarousel
+        aired={aired}
         seasons={seasons.slice(0, RAIL_LIMIT)}
         series={series}
         stills={stills}
@@ -182,39 +207,90 @@ export function SeasonRailSkeleton({ count }: { count: number }): JSX.Element {
   );
 }
 
-export function SeriesRecommendations({
-  series,
-}: {
-  series: SeriesDetails["recommendations"];
-}): JSX.Element | null {
-  const shown = series.filter((entry) => entry.posterPath);
-  if (shown.length === 0) return null;
+interface RowSeries {
+  firstAirYear?: number | null;
+  id: number;
+  posterPath: string | null;
+  releaseYear?: number | null;
+  title: string;
+}
 
+function SeriesPosterRow({
+  entries,
+  seasons,
+  title,
+}: {
+  entries: readonly RowSeries[];
+  seasons: Readonly<Record<number, number>>;
+  title: string;
+}): JSX.Element {
   return (
     <DetailSection className="flex w-full flex-col" cue="row">
-      <Heading title="More like this" />
+      <Heading title={title} />
       <Carousel
         arrowClassName={TONE.arrows}
         deal="poster"
         itemClassName={DEAL_ITEM}
-        label="More like this"
+        label={title}
         part="slide"
       >
-        {shown.map((entry) => (
+        {entries.map((entry) => (
           <SeriesPosterLink
             href={seriesHref(entry.id)}
             key={entry.id}
             radius={RADIUS.card}
+            seasons={seasons[entry.id] ?? null}
             series={{
               id: entry.id,
               posterPath: entry.posterPath,
               title: entry.title,
-              year: entry.firstAirYear,
+              year: entry.firstAirYear ?? entry.releaseYear ?? null,
             }}
             sizes={POSTER_SIZES}
           />
         ))}
       </Carousel>
     </DetailSection>
+  );
+}
+
+export async function SeriesNeighbourRows({
+  recommendations,
+  series,
+}: {
+  recommendations: SeriesDetails["recommendations"];
+  series: SeriesDetails;
+}): Promise<JSX.Element | null> {
+  const similar = recommendations.filter((entry) => entry.posterPath);
+  const [{ creator, star }, counts] = await Promise.all([
+    getSeriesNeighbours(series),
+    getSeasonCounts(similar.map((entry) => entry.id)),
+  ]);
+  if (!creator && !star && similar.length === 0) return null;
+
+  return (
+    <>
+      {creator ? (
+        <SeriesPosterRow
+          entries={creator.films}
+          seasons={creator.seasons}
+          title={`More from ${creator.names.join(" & ")}`}
+        />
+      ) : null}
+      {star ? (
+        <SeriesPosterRow
+          entries={star.films}
+          seasons={star.seasons}
+          title={`More with ${star.names.join(" & ")}`}
+        />
+      ) : null}
+      {similar.length > 0 ? (
+        <SeriesPosterRow
+          entries={similar}
+          seasons={counts}
+          title="More like this"
+        />
+      ) : null}
+    </>
   );
 }

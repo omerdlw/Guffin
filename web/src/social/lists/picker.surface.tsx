@@ -30,16 +30,18 @@ import {
   SurfaceSwap,
 } from "@/design";
 import { tmdbImageUrl } from "@/lib/tmdb";
-import { pluralize } from "@/lib/format";
 import { useTask } from "@/lib/hooks";
 import {
-  createMovieListAction,
-  getMovieListsAction,
-  setMovieListMembershipAction,
+  createTitleListAction,
+  getTitleListsAction,
+  setListMembershipAction,
 } from "./actions";
 import {
+  countTitles,
+  LIST_KINDS,
   LIST_PICKER,
   LIST_TITLE_MAX,
+  type ListKind,
   listMarkVariants,
   listRowVariants,
   type MovieListSummary,
@@ -53,7 +55,9 @@ interface ListPickerLibrary {
 }
 
 interface ListPickerData {
-  movieId: number;
+  kind: ListKind;
+  /** The TMDB id of the film or series being filed. */
+  tmdbId: number;
 }
 
 const FAN_POSTERS = 3;
@@ -66,7 +70,10 @@ const FAN: Record<number, readonly number[]> = {
 
 export const listPickerSurface = defineSurface<{ data: ListPickerData }>({
   component: ListPickerSurface,
-  description: "Choose the lists this movie belongs to",
+  description: ({ data }) =>
+    data.kind === "series"
+      ? "Choose the lists this series belongs to"
+      : "Choose the lists this movie belongs to",
   icon: "solar:list-plus-bold",
   title: "Your Lists",
 });
@@ -130,11 +137,13 @@ function ListMark({
 
 const ListRow = memo(function ListRow({
   inList,
+  kind,
   list,
   onToggle,
   pending,
 }: {
   inList: boolean;
+  kind: ListKind;
   list: MovieListSummary;
   onToggle: () => void;
   pending: boolean;
@@ -152,7 +161,7 @@ const ListRow = memo(function ListRow({
         <span className={SURFACE_TITLE}>{list.title}</span>
         <span className={cn(SURFACE_META, "flex items-center gap-1.5")}>
           {list.isPrivate ? <Icon icon="solar:lock-bold" size={12} /> : null}
-          {pluralize(list.itemsCount, "film")}
+          {countTitles(list.itemsCount, kind)}
         </span>
       </span>
       <ListMark inList={inList} pending={pending} />
@@ -175,10 +184,12 @@ function PickerNote({
 }
 
 function ListShelf({
+  kind,
   library,
   onToggle,
   pending,
 }: {
+  kind: ListKind;
   library: ListPickerLibrary;
   onToggle: (list: MovieListSummary) => void;
   pending: (listId: string) => boolean;
@@ -209,7 +220,8 @@ function ListShelf({
         <div className="flex flex-col gap-0.5">
           <p className="type-body font-medium text-role-copy">No lists yet</p>
           <p className="type-meta text-role-note">
-            Name one above to start it with this movie
+            Name one above to start it with this{" "}
+            {kind === "series" ? "series" : "movie"}
           </p>
         </div>
       </PickerNote>
@@ -229,6 +241,7 @@ function ListShelf({
         <SurfacePart index={index} key={list.id} name="row">
           <ListRow
             inList={library.memberships.has(list.id)}
+            kind={kind}
             list={list}
             onToggle={() => onToggle(list)}
             pending={pending(list.id)}
@@ -265,7 +278,7 @@ const CREATE = "create";
 
 function ListPickerSurface({ data }: { data: ListPickerData }): JSX.Element {
   const toast = useToast();
-  const movieId = data.movieId;
+  const { kind, tmdbId } = data;
 
   const [library, setLibrary] = useState<ListPickerLibrary>({
     lists: [],
@@ -281,7 +294,7 @@ function ListPickerSurface({ data }: { data: ListPickerData }): JSX.Element {
 
   useEffect(() => {
     let cancelled = false;
-    getMovieListsAction(movieId)
+    getTitleListsAction(kind, tmdbId)
       .then((result) => {
         if (cancelled) return;
         if (result.success) {
@@ -304,7 +317,7 @@ function ListPickerSurface({ data }: { data: ListPickerData }): JSX.Element {
     return () => {
       cancelled = true;
     };
-  }, [movieId, toast]);
+  }, [kind, tmdbId, toast]);
 
   const remember = (list: MovieListSummary, inList: boolean) =>
     setLibrary((current) => ({
@@ -318,8 +331,9 @@ function ListPickerSurface({ data }: { data: ListPickerData }): JSX.Element {
   async function toggle(list: MovieListSummary) {
     const result = await task.run(
       () =>
-        setMovieListMembershipAction(
-          movieId,
+        setListMembershipAction(
+          kind,
+          tmdbId,
           list.id,
           !library.memberships.has(list.id),
         ),
@@ -333,7 +347,7 @@ function ListPickerSurface({ data }: { data: ListPickerData }): JSX.Element {
     const name = draft.title.trim();
     if (!name) return;
     const result = await task.run(
-      () => createMovieListAction(movieId, name, draft.isPrivate),
+      () => createTitleListAction(kind, tmdbId, name, draft.isPrivate),
       {
         fallback: "Couldn't create your list. Please try again",
         key: CREATE,
@@ -382,7 +396,7 @@ function ListPickerSurface({ data }: { data: ListPickerData }): JSX.Element {
                     />
                   </Button>
                   <Button
-                    aria-label="Create list and add this movie"
+                    aria-label={`Create list and add this ${LIST_KINDS[kind].noun === "film" ? "movie" : "series"}`}
                     intent="primary"
                     icon
                     shape="pill"
@@ -411,6 +425,7 @@ function ListPickerSurface({ data }: { data: ListPickerData }): JSX.Element {
         <div className={cn(SURFACE_SCROLL, "flex max-h-scroll-md flex-col")}>
           <SurfaceSwap cue="rows" id={shelfKeyOf(library)} now>
             <ListShelf
+              kind={kind}
               library={library}
               onToggle={(list) => void toggle(list)}
               pending={task.busy}

@@ -11,7 +11,7 @@ import {
   DetailSwap,
 } from "@/screen/detail/theme";
 import { tmdbImageUrl } from "@/lib/tmdb";
-import { movieHref, personHref } from "@/lib/site";
+import { movieHref, personHref, seriesHref } from "@/lib/site";
 import {
   CAST,
   CAST_SEATS,
@@ -66,7 +66,9 @@ function KnownForLeaves({
         data-cursor="card"
         data-cursor-label=""
         data-slot="leaf"
-        href={movieHref(title.id)}
+        href={
+          title.kind === "series" ? seriesHref(title.id) : movieHref(title.id)
+        }
         style={{ "--i": index } as CSSProperties}
       >
         <Image

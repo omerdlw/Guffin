@@ -4,7 +4,7 @@
 
 **Goal:** Let an account log a series (progress cursor, ratings at episode/season/series level, series review, diary, like, watchlist) and browse a Series library.
 
-**Architecture:** One `account_series` row per account+series stores a cursor ("watched up to S·E") and a denormalised count. All cursor rules live in one pure module (`src/screen/series/progress.ts`) shared by server actions and UI. Shared tables (`reviews`, `account_diary`) gain a `kind` column and film triggers are guarded by it.
+**Architecture:** One `account_series` row per account+series stores a cursor ("watched up to S·E") and a denormalised count. All cursor rules live in one pure module (`src/screen/series/progress.ts`) shared by server actions and UI. Series get their own tables (including `account_series_reviews` and `account_series_diary`); film tables and triggers are untouched (see the spec's deviation note).
 
 **Tech Stack:** Next.js (read `node_modules/next/dist/docs/` before routes), Drizzle + Postgres (SQL migrations in `scripts/db/migrations`), Vitest, zod, server actions via `src/server/action.ts` (`readAction`/`writeAction`).
 
@@ -15,7 +15,7 @@
 - Specials (season 0) and unaired episodes are not markable and not counted.
 - Ratings: 0.5–5 in half steps. Series rating lives in `reviews` (kind `series`); season/episode ratings in `account_series_ratings`.
 - Review text belongs only to the series.
-- Film tables key on `tmdb_id` alone: anything shared needs `kind` (`'movie'` default | `'series'`); series rows must never touch `film_stats` or film counts.
+- Film tables key on `tmdb_id` alone and a film and series can share an id: series data lives in separate tables and never touches `film_stats`, `account_watched`, `account_diary`, `reviews` or `account_stats`.
 - Hero label: `Watching…` (no progress) / `%N Watched` + `N episodes left` / 100% shows a check. Movie button `Watched` → `Watched…`.
 - Account routes: `/account/[username]/movies`, `/series`; tab "Films" → "Movies"; old `/watched` redirects to `/movies`.
 - Never run `db:migrate` against `.env`'s DATABASE_URL (remote Neon). Verify SQL on a throwaway local Postgres (docker) only.

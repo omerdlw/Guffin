@@ -12,12 +12,17 @@ import {
 } from "@/server/action";
 import { pgErrorCode, pick, type Session } from "@/server/db/client";
 import { listItems, listLikes, lists } from "@/server/db/schema";
-import type { MovieDetails } from "@/lib/tmdb";
-import { getMovieDetails, movieSnapshot } from "@/server/tmdb/client";
+import {
+  getMovieDetails,
+  getSeriesDetails,
+  movieSnapshot,
+} from "@/server/tmdb/client";
+import { seriesSnapshot } from "@/server/tmdb/series-log";
 import { type ActionResult, fail, ok } from "@/lib/result";
 import {
   LIST_DESCRIPTION_MAX,
   LIST_TITLE_MAX,
+  type ListKind,
   type ListOrderItem,
   type MovieListSummary,
   DEFAULT_ENTRY_FILTERS,
@@ -28,12 +33,12 @@ import {
 import { readListPreviews, getListEntries, getListsPage } from "./queries";
 import { loadAccountPage, TITLE_FILTERS } from "@/social/account/queries";
 import { getViewerSession } from "@/server/auth";
-type MovieListsResult = ActionResult<{
+type TitleListsResult = ActionResult<{
   lists: MovieListSummary[];
   memberships: string[];
 }>;
 
-type MovieListChangeResult = ActionResult<{
+type TitleListChangeResult = ActionResult<{
   inList: boolean;
   list: MovieListSummary;
 }>;
@@ -43,6 +48,7 @@ interface ListRecord {
   id: string;
   is_private: boolean;
   items_count: number;
+  kind: ListKind;
   poster_path: string | null;
   title: string;
 }
@@ -53,6 +59,7 @@ const LIST_COLUMNS = pick(lists, [
   "description",
   "is_private",
   "items_count",
+  "kind",
   "poster_path",
 ]);
 
@@ -79,10 +86,13 @@ const NAME_THE_LIST = "Give the list a name of up to 120 characters";
 
 const LIST_TITLE = z.string().trim().min(1).max(LIST_TITLE_MAX);
 
+const LIST_KIND = z.enum(["movie", "series"]);
+
 const LIST_DRAFT = z.object({
   description: z.string().trim().max(LIST_DESCRIPTION_MAX).default(""),
   isPrivate: z.boolean().default(false),
   isRanked: z.boolean().default(false),
+  kind: LIST_KIND.default("movie"),
   title: LIST_TITLE,
 });
 
@@ -93,25 +103,45 @@ const LIST_CHANGE = {
   scope: "lists",
 } as const;
 
-async function loadMovie(tmdbId: number): Promise<MovieDetails | null> {
+interface ListItemSnapshot {
+  backdropPath: string | null;
+  payload: Record<string, unknown>;
+  posterPath: string | null;
+  releaseDate: string | null;
+  title: string;
+}
+
+/** What a list stores about a title, read from TMDB for the list's kind. */
+async function loadTitle(
+  kind: ListKind,
+  tmdbId: number,
+): Promise<ListItemSnapshot | null> {
+  if (kind === "series") {
+    const result = await getSeriesDetails(tmdbId);
+    if (!result.success) return null;
+    const { firstAirDate, ...rest } = seriesSnapshot(result.data);
+    return { ...rest, releaseDate: firstAirDate };
+  }
   const result = await getMovieDetails(tmdbId);
-  return result.success ? result.data : null;
+  return result.success ? movieSnapshot(result.data) : null;
 }
 
 async function addItem(
   session: Session,
   listId: string,
   tmdbId: number,
-  movie: MovieDetails,
+  snapshot: ListItemSnapshot,
 ): Promise<void> {
-  const { payload, ...snapshot } = movieSnapshot(movie);
   await session.db
     .insert(listItems)
-    .values({ listId, payload, tmdbId, ...snapshot })
+    .values({ listId, tmdbId, ...snapshot })
     .onConflictDoNothing({ target: [listItems.listId, listItems.tmdbId] });
 }
 
-const loadFailure = () => fail("Couldn't load this movie. Please try again");
+const loadFailure = (kind: ListKind) =>
+  fail(
+    `Couldn't load this ${kind === "series" ? "series" : "movie"}. Please try again`,
+  );
 
 async function readList(
   session: Session,
@@ -165,18 +195,18 @@ async function getListPreviews(session: Session, listId: string) {
   return data.map((item) => item.posterPath).filter(Boolean);
 }
 
-export const getMovieListsAction = writeAction(
+export const getTitleListsAction = writeAction(
   {
     fallback: "Couldn't load your lists. Please try again",
-    input: [TMDB_ID],
-    name: "MovieLists read",
+    input: [LIST_KIND, TMDB_ID],
+    name: "TitleLists read",
     perMinute: null,
   },
-  async ([tmdbId], { session, userId }): Promise<MovieListsResult> => {
+  async ([kind, tmdbId], { session, userId }): Promise<TitleListsResult> => {
     const rows = await session.db
       .select(LIST_COLUMNS)
       .from(lists)
-      .where(eq(lists.accountId, userId))
+      .where(and(eq(lists.accountId, userId), eq(lists.kind, kind)))
       .orderBy(desc(lists.updatedAt))
       .limit(MAX_LISTS);
 
@@ -192,25 +222,31 @@ export const getMovieListsAction = writeAction(
   },
 );
 
-export const setMovieListMembershipAction = writeAction(
+export const setListMembershipAction = writeAction(
   {
     ...LIST_CHANGE,
     fallback: "Couldn't update your list. Please try again",
-    input: [TMDB_ID, ID, z.boolean()],
-    name: "MovieLists write",
+    input: [LIST_KIND, TMDB_ID, ID, z.boolean()],
+    name: "TitleLists write",
   },
   async (
-    [tmdbId, listId, active],
+    [kind, tmdbId, listId, active],
     { session, userId },
-  ): Promise<MovieListChangeResult> => {
-    if (!(await readList(session, listId, userId))) {
-      return fail("That list no longer exists");
+  ): Promise<TitleListChangeResult> => {
+    const found = await readList(session, listId, userId);
+    if (!found) return fail("That list no longer exists");
+    if (found.kind !== kind) {
+      return fail(
+        kind === "series"
+          ? "Series can only go in a series list"
+          : "Films can only go in a film list",
+      );
     }
 
     if (active) {
-      const movie = await loadMovie(tmdbId);
-      if (!movie) return loadFailure();
-      await addItem(session, listId, tmdbId, movie);
+      const title = await loadTitle(kind, tmdbId);
+      if (!title) return loadFailure(kind);
+      await addItem(session, listId, tmdbId, title);
     } else {
       await session.db
         .delete(listItems)
@@ -224,28 +260,28 @@ export const setMovieListMembershipAction = writeAction(
   },
 );
 
-export const createMovieListAction = writeAction(
+export const createTitleListAction = writeAction(
   {
     ...LIST_CHANGE,
     fallback: "Couldn't create your list. Please try again",
-    input: [TMDB_ID, LIST_TITLE, z.boolean()],
+    input: [LIST_KIND, TMDB_ID, LIST_TITLE, z.boolean()],
     invalid: NAME_THE_LIST,
-    name: "MovieLists create",
+    name: "TitleLists create",
   },
   async (
-    [tmdbId, title, isPrivate],
+    [kind, tmdbId, title, isPrivate],
     { session, userId },
-  ): Promise<MovieListChangeResult> => {
-    const movie = await loadMovie(tmdbId);
-    if (!movie) return loadFailure();
+  ): Promise<TitleListChangeResult> => {
+    const entry = await loadTitle(kind, tmdbId);
+    if (!entry) return loadFailure(kind);
 
     const [created] = await session.db
       .insert(lists)
-      .values({ accountId: userId, isPrivate, title })
+      .values({ accountId: userId, isPrivate, kind, title })
       .returning(LIST_COLUMNS);
     if (!created) throw new Error("List insert returned no row");
 
-    await addItem(session, created.id, tmdbId, movie);
+    await addItem(session, created.id, tmdbId, entry);
 
     const list = await readList(session, created.id, userId);
     const previews = await getListPreviews(session, created.id);
@@ -300,15 +336,16 @@ export const saveListAction = writeAction(
     [id, list],
     { session, userId },
   ): Promise<ActionResult<{ slug: string }>> => {
+    const { kind, ...edits } = list;
     const [saved] = id
       ? await session.db
           .update(lists)
-          .set(list)
+          .set(edits)
           .where(and(eq(lists.id, id), eq(lists.accountId, userId)))
           .returning({ slug: lists.slug })
       : await session.db
           .insert(lists)
-          .values({ ...list, accountId: userId })
+          .values({ ...edits, accountId: userId, kind })
           .returning({ slug: lists.slug });
     if (!saved) return fail("That list no longer exists");
     return ok({ slug: saved.slug });
@@ -394,15 +431,17 @@ export const reorderListAction = writeAction(
 
 export const loadListsPage = pageLoader(
   z.object({
+    kind: LIST_KIND.catch("movie"),
     offset: OFFSET,
     query: TITLE_FILTERS.query,
     sort: oneOf(LIST_SORTS, "updated"),
     username: z.string(),
   }),
-  async ({ offset, query, sort, username }) => {
+  async ({ kind, offset, query, sort, username }) => {
     const { account, session } = await loadAccountPage(username);
     return getListsPage({
       accountId: account.id,
+      kind,
       offset,
       query,
       session,

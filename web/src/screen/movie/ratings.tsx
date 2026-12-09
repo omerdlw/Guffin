@@ -3,7 +3,11 @@ import { type JSX, Suspense } from "react";
 import { Icon, Image, LOGO } from "@/design";
 import { MOVIE_HERO } from "@/design/tokens";
 import { DetailPart } from "@/screen/detail/theme";
-import { type OutsideRating, type TomatoTier } from "@/lib/mdblist";
+import {
+  type OutsideRating,
+  type RatedKind,
+  type TomatoTier,
+} from "@/lib/mdblist";
 import { getOutsideRatings } from "@/server/mdblist";
 
 interface Mark {
@@ -124,11 +128,12 @@ function Score({
 
 async function RatingsList({
   guffin,
+  kind = "movie",
   movieId,
   releaseDate,
   tmdb,
 }: RatingsProps): Promise<JSX.Element> {
-  const outside = await getOutsideRatings(movieId, releaseDate);
+  const outside = await getOutsideRatings(movieId, releaseDate, kind);
   const own =
     guffin?.average && guffin.rated > 0 ? guffin.average.toFixed(1) : null;
   const tmdbScore =
@@ -161,6 +166,7 @@ async function RatingsList({
 
 interface RatingsProps {
   guffin: { average: number | null; rated: number } | null;
+  kind?: RatedKind;
   movieId: number;
   releaseDate: string | null;
   tmdb: { average: number | null; votes: number | null };

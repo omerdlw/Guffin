@@ -9,7 +9,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { cornerSvg, SMOOTHING } from "@/design/tokens/corner";
 import type { Deal } from "@/design/tokens/deal";
 import { TONE } from "@/design/tokens/tones";
 import { cn, recipe } from "@/design/tokens/recipe";
@@ -186,20 +185,23 @@ function offsetTopWithin(frame: HTMLElement, track: HTMLElement): number {
   return offset;
 }
 
-export function clipPathFor(
+function clipPathFor(
   width: number,
   height: number,
   top: number,
   bottom: number,
   r: number,
 ): string {
+  const arc = (x: number, y: number) => `A${r} ${r} 0 0 1 ${x} ${y}`;
   return `path("${[
-    `M0 0H${width}V${top}`,
-    cornerSvg(r, (p) => ({ x: width - p.x, y: top + p.y }), false),
-    cornerSvg(r, (p) => ({ x: width - p.x, y: bottom - p.y }), true),
-    `L${width} ${bottom}V${height}H0V${bottom}`,
-    cornerSvg(r, (p) => ({ x: p.x, y: bottom - p.y }), false),
-    cornerSvg(r, (p) => ({ x: p.x, y: top + p.y }), true),
+    `M0 0H${width}V${top}L${width - r} ${top}`,
+    arc(width, top + r),
+    `V${bottom - r}`,
+    arc(width - r, bottom),
+    `L${width} ${bottom}V${height}H0V${bottom}L${r} ${bottom}`,
+    arc(0, bottom - r),
+    `V${top + r}`,
+    arc(r, top),
     `L0 ${top}Z`,
   ].join("")}")`;
 }
@@ -214,8 +216,7 @@ function rackClip(track: HTMLElement, selector: string): string | null {
   const offset = offsetTopWithin(frame, track);
   const top = Math.max(0, offset);
   const bottom = Math.min(height, offset + frame.offsetHeight);
-  const room = 2 * (1 + SMOOTHING);
-  const r = Math.min(radius, (bottom - top) / room, width / room);
+  const r = Math.min(radius, (bottom - top) / 2, width / 2);
   if (!(r > 0) || width === 0) return null;
   return clipPathFor(width, height, top, bottom, r);
 }

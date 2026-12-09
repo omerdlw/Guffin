@@ -1,13 +1,6 @@
 import type { CSSProperties, JSX, ReactNode } from "react";
 import { Carousel, cn, DockLink, Icon, MediaCard } from "@/design";
-import {
-  ACCOUNT_HERO,
-  DEAL_ITEM,
-  FLOAT,
-  RADIUS,
-  TONE,
-  cornerStyle,
-} from "@/design/tokens";
+import { DEAL_ITEM, FLOAT, ACCOUNT_HERO, RADIUS, TONE } from "@/design/tokens";
 import { FAVORITES_MAX, type PublicAccount } from "@/social/account/model";
 import { MoviePosterLink } from "@/design";
 import { RatingStars, Star } from "@/social/reviews/rating";
@@ -155,7 +148,7 @@ function RecentTile({
               style={
                 {
                   "--poster": item.tint ?? undefined,
-                  ...cornerStyle(RADIUS.card),
+                  borderRadius: RADIUS.card,
                 } as CSSProperties
               }
             >
@@ -400,6 +393,7 @@ export function AccountOverviewView({
           <ListsShelf
             empty={null}
             isOwner={false}
+            kind="movie"
             page={{ items: lists, next: null }}
             query=""
             sort="updated"

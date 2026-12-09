@@ -15,6 +15,7 @@ import type {
   MovieDetails,
 } from "@/lib/tmdb";
 import { pickLogo } from "@/lib/tmdb";
+import { readListKind } from "@/social/lists/model";
 import {
   getMovieDetails,
   getMovieList,
@@ -75,6 +76,7 @@ interface PulseRow {
     description: string;
     id: string;
     items_count: number;
+    kind?: string;
     likes_count: number;
     owner: MemberRow;
     previews: (string | null)[];
@@ -418,6 +420,7 @@ function toPulseShelves(pulse: PulseRow): PulseShelves {
       description: row.description,
       films: row.items_count,
       id: row.id,
+      kind: readListKind(row.kind),
       likes: row.likes_count,
       owner: toMember(row.owner),
       previews: row.previews,

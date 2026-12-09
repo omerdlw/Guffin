@@ -7,6 +7,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
+import { useLoadingRegistration } from "@omerdlw/base-framework/loading";
 import { report } from "@omerdlw/base-framework/utils";
 import { Button } from "@/design";
 import { ghost } from "@/app/_route/handoff";
@@ -45,11 +46,14 @@ export function RouteError({
   );
 }
 
+const DOCK_LOADING = { isLoading: true, showOverlay: false } as const;
+
 export function RouteLoading({
   children,
 }: {
   children: ReactNode;
 }): JSX.Element {
+  useLoadingRegistration(DOCK_LOADING);
   const root = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const element = root.current;

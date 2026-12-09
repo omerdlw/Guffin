@@ -5,7 +5,6 @@ import {
   type Material,
   type TouchOptions,
 } from "@omerdlw/liquid-glass";
-import { SMOOTHING } from "@/design/tokens/corner";
 import { tone } from "@/design/tokens/motion";
 
 const BASE: Material = {
@@ -203,7 +202,6 @@ export function showGlass(glass: HTMLElement, g: number) {
 
 export const GLASS: GlassOptions = {
   selector: ".liquid",
-  smoothing: SMOOTHING,
   materials: MATERIALS,
   material: materialOf,
   skip: ".liquid-fluid",

@@ -72,7 +72,7 @@ export const dockThemeConfig = defineTheme(dockTheme, {
 
     icon: "relative size-12 shrink-0",
     iconMotion: "size-full",
-    iconImage: `size-12 shrink-0 ${INNER} bg-cover bg-center bg-no-repeat ring-1 ring-inset ring-edge`,
+    iconImage: `size-12 shrink-0 ${INNER} bg-cover bg-center bg-no-repeat`,
     iconGlyph: `center size-12 shrink-0 ${INNER} text-ink ${WELL}`,
     iconGlyphInner: "center shrink-0",
     iconButton: "size-full cursor-pointer p-0 focus:outline-none select-none",

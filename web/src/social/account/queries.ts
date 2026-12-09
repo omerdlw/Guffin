@@ -646,7 +646,7 @@ export async function getAccountOverview({
         viewerId,
       }),
       getReviewSummary({ accountId, session }),
-      getListsPage({ accountId, session, sort: "updated" }),
+      getListsPage({ accountId, kind: "movie", session, sort: "updated" }),
     ]);
 
   const tints = await Promise.all(

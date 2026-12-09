@@ -30,7 +30,7 @@ import { tmdbImageUrl } from "@/lib/tmdb";
 import { Reorder, useDragControls } from "@/motion";
 import { useTask } from "@/lib/hooks";
 import { getListOrderAction, reorderListAction } from "./actions";
-import type { ListOrderItem } from "./model";
+import type { ListKind, ListOrderItem } from "./model";
 
 interface ListOrderState {
   order: ListOrderItem[];
@@ -39,6 +39,7 @@ interface ListOrderState {
 }
 
 interface ListOrderData {
+  kind?: ListKind;
   listId: string;
   title: string;
 }
@@ -73,7 +74,7 @@ export const listOrderSurface = defineSurface<{ data: ListOrderData }>({
   component: ListOrderSurface,
   description: ({ data }) => data.title,
   icon: "solar:sort-vertical-bold",
-  title: "Film Order",
+  title: ({ data }) => (data.kind === "series" ? "Series Order" : "Film Order"),
 });
 
 const OrderRow = memo(function OrderRow({

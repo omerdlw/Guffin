@@ -2,10 +2,18 @@ import { Fragment, type JSX } from "react";
 import { notFound } from "next/navigation";
 import { PersonPageChrome } from "@/screen/person/chrome";
 import { PersonView } from "@/screen/person/view";
-import { getBackdropPath, personSwatch } from "@/screen/person/credits";
+import {
+  getBackdropPath,
+  getSeries,
+  personSwatch,
+} from "@/screen/person/credits";
 import { describePerson, parsePersonId } from "@/screen/person/model";
 import { tmdbImageUrl } from "@/lib/tmdb";
-import { getAmbientPalette, getPersonAwards } from "@/server/tmdb/client";
+import {
+  getAmbientPalette,
+  getPersonAwards,
+  getSeasonCounts,
+} from "@/server/tmdb/client";
 import { getPersonDetails } from "@/screen/person/queries";
 import { entityMetadata, SITE } from "@/lib/site";
 
@@ -42,14 +50,17 @@ export default async function PersonPage({
   const awards = getPersonAwards(id).then((outcome) =>
     outcome.success ? outcome.data : null,
   );
-  const palette = await getAmbientPalette(
-    personSwatch(getBackdropPath(result.data), result.data.profilePath),
-  );
+  const [palette, seasons] = await Promise.all([
+    getAmbientPalette(
+      personSwatch(getBackdropPath(result.data), result.data.profilePath),
+    ),
+    getSeasonCounts(getSeries(result.data).map((show) => show.id)),
+  ]);
 
   return (
     <Fragment key={id}>
       <PersonPageChrome palette={palette} person={result.data} />
-      <PersonView awards={awards} person={result.data} />
+      <PersonView awards={awards} person={result.data} seasons={seasons} />
     </Fragment>
   );
 }

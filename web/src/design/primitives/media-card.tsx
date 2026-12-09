@@ -1,6 +1,5 @@
 "use client";
 
-import { cornerStyle } from "@/design/tokens/corner";
 import { type CSSProperties, Fragment, type ReactNode } from "react";
 import { Image } from "@/design/primitives/image";
 import { cn, recipe, type RecipeProps } from "@/design/tokens/recipe";
@@ -62,7 +61,7 @@ interface MediaCardProps extends DataAttributes {
   onNavigated?: () => void;
   onClick?: () => void;
   overlay?: ReactNode;
-  radius?: number;
+  radius?: number | string;
   tooltip?: string;
 }
 
@@ -84,7 +83,7 @@ export function MediaCard({
   tooltip,
   ...rest
 }: MediaCardProps) {
-  const style: CSSProperties = radius === undefined ? {} : cornerStyle(radius);
+  const style: CSSProperties = { borderRadius: radius };
   const classes = cn(mediaCardVariants({ aspect }), className);
 
   const body = (
@@ -196,6 +195,8 @@ interface MoviePosterLinkProps {
   };
   caption?: ReactNode;
   detail?: string | null;
+  /** Where the poster leads; a film's page unless the caller says otherwise. */
+  href?: string;
   onNavigated?: () => void;
   overlay?: ReactNode;
   radius?: number;
@@ -211,6 +212,7 @@ export function MoviePosterPlaceholder() {
 export function MoviePosterLink({
   caption,
   detail = null,
+  href,
   movie,
   onNavigated,
   overlay,
@@ -225,7 +227,7 @@ export function MoviePosterLink({
     <MediaCard
       caption={caption}
       fallbackIcon="solar:clapperboard-play-bold"
-      href={movieHref(movie.id)}
+      href={href ?? movieHref(movie.id)}
       image={{
         sizes,
         src: tmdbImageUrl("poster", posterPath, "w342"),

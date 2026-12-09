@@ -240,9 +240,14 @@ export interface AwardsApi {
     id: number,
     options?: AwardsOptions,
   ): Promise<Result<Awards, TmdbError>>;
+  forSeries(
+    id: number,
+    options?: AwardsOptions,
+  ): Promise<Result<Awards, TmdbError>>;
 }
 
-const NOUNS = { movie: "Movie", person: "Person" } as const;
+/** The kind is also TMDB's own path segment: series live under `/tv/`. */
+const NOUNS = { movie: "Movie", person: "Person", tv: "Series" } as const;
 
 export function createAwardsApi(
   onError?: (error: TmdbError, path: string) => void,
@@ -325,5 +330,6 @@ export function createAwardsApi(
   return {
     forMovie: (id, options = {}) => load("movie", id, options),
     forPerson: (id, options = {}) => load("person", id, options),
+    forSeries: (id, options = {}) => load("tv", id, options),
   };
 }

@@ -6,6 +6,7 @@ import { useToast } from "@omerdlw/base-framework/notification";
 import { accountTip, Avatar, Button, DockLink, Icon } from "@/design";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
 import { PosterStack } from "@/social/lists/popular";
+import { countTitles } from "@/social/lists/model";
 import { ListPreviewTrigger } from "@/social/lists/preview.trigger";
 import { followUserAction, unfollowUserAction } from "@/social/follows/actions";
 import { SOCIAL_EVENTS } from "@/social/follows/model";
@@ -31,6 +32,7 @@ function ListCard({
     description: list.description,
     id: list.id,
     itemsCount: list.films,
+    kind: list.kind,
     likesCount: list.likes,
     owner: list.owner,
     reviewsCount: null,
@@ -68,7 +70,7 @@ function ListCard({
       </div>
       <div className="flex min-w-0 items-center gap-x-4 type-control text-role-meta tabular-nums">
         <MemberLink member={list.owner} />
-        <span className="shrink-0">{list.films} films</span>
+        <span className="shrink-0">{countTitles(list.films, list.kind)}</span>
         <span className="inline-flex shrink-0 items-center gap-1">
           <Icon icon="solar:heart-bold" size={13} />
           {formatCompact(list.likes)}

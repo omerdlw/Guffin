@@ -3,9 +3,9 @@ import { ListPreviewTrigger } from "./preview.trigger";
 import { accountTip, Avatar, cn, DockLink, Icon, Image } from "@/design";
 import { TONE } from "@/design/tokens";
 import { Header, Part, Section } from "@/motion/choreography/stage";
-import { formatCompact, pluralize } from "@/lib/format";
+import { formatCompact } from "@/lib/format";
 import { accountHref } from "@/lib/site";
-import type { PopularList } from "@/social/lists/model";
+import { countTitles, type PopularList } from "@/social/lists/model";
 import { tmdbImageUrl } from "@/lib/tmdb";
 
 function PopularListItem({
@@ -54,7 +54,7 @@ function PopularListItem({
             <span className="truncate">{list.owner.displayName}</span>
           </DockLink>
           <span aria-hidden="true">·</span>
-          <span className="shrink-0">{pluralize(list.itemsCount, "film")}</span>
+          <span className="shrink-0">{countTitles(list.itemsCount, list.kind)}</span>
         </div>
       </div>
       {list.description ? (

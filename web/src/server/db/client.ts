@@ -238,7 +238,7 @@ const CONSTRAINTS: Readonly<Record<string, string>> = {
   accounts_username_key: "That username is already taken",
   auth_users_email_key: "That email is already linked to another account",
   chk_no_self_follow: "You can't follow yourself",
-  list_items_position_check: "A list can hold up to 2,000 movies",
+  list_items_position_check: "A list can hold up to 2,000 titles",
   lists_description_check: "A list description can be up to 2,000 characters",
   lists_title_check: "Give the list a name of up to 120 characters",
   reviews_content_check: "A review can be up to 8,000 characters",

@@ -7,6 +7,7 @@ import {
   jsonb,
   numeric,
   pgTable,
+  primaryKey,
   real,
   smallint,
   text,
@@ -311,6 +312,7 @@ export const lists = pgTable("lists", {
   backdropPath: text("backdrop_path"),
   isRanked: boolean("is_ranked").notNull().default(DB_DEFAULT),
   isPrivate: boolean("is_private").notNull().default(DB_DEFAULT),
+  kind: text("kind").$type<"movie" | "series">().notNull().default(DB_DEFAULT),
   itemsCount: integer("items_count").notNull().default(DB_DEFAULT),
   likesCount: integer("likes_count").notNull().default(DB_DEFAULT),
   reviewsCount: integer("reviews_count").notNull().default(DB_DEFAULT),
@@ -318,14 +320,19 @@ export const lists = pgTable("lists", {
   updatedAt: timestamptz("updated_at").notNull().default(DB_DEFAULT),
 });
 
-export const movieRatings = pgTable("movie_ratings", {
-  tmdbId: integer("tmdb_id").primaryKey(),
-  ratings: jsonb("ratings"),
-  fetchedAt: timestamptz("fetched_at"),
-  attemptedAt: timestamptz("attempted_at").notNull().default(DB_DEFAULT),
-  refreshAt: timestamptz("refresh_at"),
-  lastStatus: smallint("last_status"),
-});
+export const movieRatings = pgTable(
+  "movie_ratings",
+  {
+    tmdbId: integer("tmdb_id").notNull(),
+    kind: text("kind").notNull().default("movie"),
+    ratings: jsonb("ratings"),
+    fetchedAt: timestamptz("fetched_at"),
+    attemptedAt: timestamptz("attempted_at").notNull().default(DB_DEFAULT),
+    refreshAt: timestamptz("refresh_at"),
+    lastStatus: smallint("last_status"),
+  },
+  (table) => [primaryKey({ columns: [table.tmdbId, table.kind] })],
+);
 
 export const notifications = pgTable("notifications", {
   id: uuid("id").primaryKey().default(DB_DEFAULT),
@@ -363,3 +370,92 @@ export const reviews = pgTable("reviews", {
   createdAt: timestamptz("created_at").notNull().default(DB_DEFAULT),
   updatedAt: timestamptz("updated_at").notNull().default(DB_DEFAULT),
 });
+
+const seriesSnapshotColumns = () => ({
+  title: text("title").notNull(),
+  posterPath: text("poster_path"),
+  backdropPath: text("backdrop_path"),
+  firstAirDate: date("first_air_date", { mode: "string" }),
+});
+
+export const accountSeries = pgTable(
+  "account_series",
+  {
+    accountId: uuid("account_id").notNull(),
+    tmdbId: integer("tmdb_id").notNull(),
+    ...seriesSnapshotColumns(),
+    payload: jsonb("payload").notNull().default(DB_DEFAULT),
+    cursorSeason: integer("cursor_season"),
+    cursorEpisode: integer("cursor_episode"),
+    watchedCount: integer("watched_count").notNull().default(DB_DEFAULT),
+    airedTotal: integer("aired_total").notNull().default(DB_DEFAULT),
+    rewatchCount: integer("rewatch_count").notNull().default(DB_DEFAULT),
+    startedAt: timestamptz("started_at"),
+    lastWatchedAt: timestamptz("last_watched_at"),
+    completedAt: timestamptz("completed_at"),
+    createdAt: timestamptz("created_at").notNull().default(DB_DEFAULT),
+    updatedAt: timestamptz("updated_at").notNull().default(DB_DEFAULT),
+  },
+  (table) => [primaryKey({ columns: [table.accountId, table.tmdbId] })],
+);
+
+export const accountSeriesRatings = pgTable("account_series_ratings", {
+  accountId: uuid("account_id").notNull(),
+  tmdbId: integer("tmdb_id").notNull(),
+  seasonNumber: integer("season_number").notNull(),
+  episodeNumber: integer("episode_number"),
+  rating: numeric("rating", { mode: "number" }).notNull(),
+  createdAt: timestamptz("created_at").notNull().default(DB_DEFAULT),
+  updatedAt: timestamptz("updated_at").notNull().default(DB_DEFAULT),
+});
+
+export const accountSeriesReviews = pgTable(
+  "account_series_reviews",
+  {
+    accountId: uuid("account_id").notNull(),
+    tmdbId: integer("tmdb_id").notNull(),
+    ...seriesSnapshotColumns(),
+    content: text("content").notNull().default(DB_DEFAULT),
+    rating: numeric("rating", { mode: "number" }),
+    isSpoiler: boolean("is_spoiler").notNull().default(DB_DEFAULT),
+    createdAt: timestamptz("created_at").notNull().default(DB_DEFAULT),
+    updatedAt: timestamptz("updated_at").notNull().default(DB_DEFAULT),
+  },
+  (table) => [primaryKey({ columns: [table.accountId, table.tmdbId] })],
+);
+
+export const accountSeriesDiary = pgTable("account_series_diary", {
+  id: uuid("id").primaryKey().default(DB_DEFAULT),
+  accountId: uuid("account_id").notNull(),
+  tmdbId: integer("tmdb_id").notNull(),
+  ...seriesSnapshotColumns(),
+  seasonNumber: integer("season_number").notNull(),
+  episodeNumber: integer("episode_number").notNull(),
+  watchedOn: date("watched_on", { mode: "string" })
+    .notNull()
+    .default(DB_DEFAULT),
+  watchedAt: timestamptz("watched_at").notNull().default(DB_DEFAULT),
+  isRewatch: boolean("is_rewatch").notNull().default(DB_DEFAULT),
+  createdAt: timestamptz("created_at").notNull().default(DB_DEFAULT),
+});
+
+const seriesShelfColumns = () => ({
+  accountId: uuid("account_id").notNull(),
+  tmdbId: integer("tmdb_id").notNull(),
+  ...seriesSnapshotColumns(),
+  payload: jsonb("payload").notNull().default(DB_DEFAULT),
+  createdAt: timestamptz("created_at").notNull().default(DB_DEFAULT),
+  updatedAt: timestamptz("updated_at").notNull().default(DB_DEFAULT),
+});
+
+export const accountSeriesLikes = pgTable(
+  "account_series_likes",
+  seriesShelfColumns(),
+  (table) => [primaryKey({ columns: [table.accountId, table.tmdbId] })],
+);
+
+export const accountSeriesWatchlist = pgTable(
+  "account_series_watchlist",
+  seriesShelfColumns(),
+  (table) => [primaryKey({ columns: [table.accountId, table.tmdbId] })],
+);

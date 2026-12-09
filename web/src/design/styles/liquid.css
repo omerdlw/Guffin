@@ -144,15 +144,14 @@
 
 .liquid-control:not(:where(.dock-root, .liquid, [role="dialog"]) *) {
   background-color: var(--glass-control);
-  background-image: var(--glass-control-bevel);
-  box-shadow: var(--glass-control-lift);
+  box-shadow: var(--glass-control-lift), var(--glass-control-bevel);
 
   &.liquid-control-clear {
     background-color: transparent;
   }
   &.liquid-control-lit {
     background-color: var(--glass-control-lit);
-    background-image: var(--glass-control-lit-bevel);
+    box-shadow: var(--glass-control-lit-bevel);
   }
   &.ui-iris::before {
     display: none;
@@ -166,9 +165,9 @@
   &[aria-expanded="true"],
   &:has(:is(input, textarea):focus) {
     background-color: var(--glass-control-hover);
-    --rim-key: var(--glass-control-focus);
-    --rim-fill: var(--glass-control-focus);
-    --rim-shade: var(--glass-control-focus);
+    box-shadow:
+      var(--glass-control-lift), var(--glass-control-bevel),
+      var(--glass-control-focus);
   }
   &:is(button, a[href], [role="button"]):active {
     background-color: var(--glass-control-active);
@@ -182,9 +181,7 @@
     }
     &[aria-expanded="true"] {
       background-color: var(--glass-control-lit-hover);
-      --rim-key: var(--glass-control-focus);
-      --rim-fill: var(--glass-control-focus);
-      --rim-shade: var(--glass-control-focus);
+      box-shadow: var(--glass-control-lit-bevel), var(--glass-control-focus);
     }
     &:is(button, a[href], [role="button"]):active {
       background-color: var(--glass-control-lit-active);

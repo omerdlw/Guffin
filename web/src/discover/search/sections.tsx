@@ -203,6 +203,7 @@ export const Section = memo(function Section({
               detail={hit.originalTitle}
               onNavigated={onNavigated}
               radius={RADIUS.tile}
+              seasons={hit.seasons}
               series={hit}
               sizes="110px"
             />,

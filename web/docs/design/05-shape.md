@@ -15,20 +15,17 @@ the TypeScript mirror is `RADIUS` in `tokens/shape.ts` (for props that
 take a number and inline styles). `npm test` fails when the two, or this table,
 drift apart.
 
-| Token           | px  | Pitch | p    | For                                                  |
-| --------------- | --- | ----- | ---- | ---------------------------------------------------- |
-| `rounded-mark`  | 3   | −29   | 4.6  | A data mark: chart bar, calendar cell                |
-| `rounded-thumb` | 10  | −8    | 15.3 | Thumbnails, logos, small posters; a row's end button |
-| `rounded-inset` | 12  | −5    | 18.3 | A card (18) less a tile's 6px padding                |
-| `rounded-tile`  | 14  | −2    | 21.4 | List rows; a select's small option                   |
-| `rounded-card`  | 18  | +2    | 27.5 | Cards, carousels, menu options, tooltips, buttons    |
-| `rounded-panel` | 24  | +7    | 36.7 | Cast cards, review cards                             |
-| `rounded-sheet` | 29  | +10   | 44.3 | The poster, the context menu, a pill select's menu   |
-| `rounded-shell` | 32  | +12   | 48.9 | The dock and the modal                               |
-| `rounded-full`  | —   | —     | —    | Pills, tabs, avatars, round buttons                  |
-
-`p` is how far a corner reaches along an edge (see the curve below). A box needs
-at least `2p` on each side; `scripts/corner-sweep.mjs` finds the ones that do not.
+| Token             | px  | Pitch | For                                                   |
+| ----------------- | --- | ----- | ----------------------------------------------------- |
+| `rounded-mark`    | 3   | −29   | A data mark: chart bar, calendar cell                 |
+| `rounded-thumb`   | 10  | −8    | Thumbnails, logos, small posters; a row's end button  |
+| `rounded-inset`   | 12  | −5    | A card (18) less a tile's 6px padding                 |
+| `rounded-tile`    | 14  | −2    | List rows; a select's small option                    |
+| `rounded-card`    | 18  | +2    | Cards, carousels, menu options, tooltips, buttons     |
+| `rounded-panel`   | 24  | +7    | Cast cards, review cards                              |
+| `rounded-sheet`   | 29  | +10   | The poster, the context menu, a pill select's menu    |
+| `rounded-shell`   | 32  | +12   | The dock and the modal                                |
+| `rounded-full`    | —   | —     | Pills, tabs, avatars, round buttons                   |
 
 **Corners are pitches.** A radius is the type scale's 16px root moved n
 semitones, `16 · 2^(n/12)`, to the pixel (`RADIUS_PITCH` in `shape.ts`), the
@@ -39,45 +36,6 @@ sits in tune with the text and controls it holds. `inset` (−5) still is
 
 Tailwind's radii and arbitrary ones are off; `rounded-none` and
 `rounded-[inherit]` remain.
-
-**Corners are continuous.** Every `rounded-*` corner is a continuous-curvature
-corner (iOS `.continuous`, Figma corner smoothing): curvature ramps from zero
-along the edge, holds `1/r` on a short circular arc, and ramps back. One
-formula, in `tokens/corner.ts`, per corner of radius `r` and smoothing
-ξ = 0.528:
-
-```
-p = (1 + ξ) · r        the corner reaches p back along each edge
-θ = 90° · (1 − ξ)      the circular arc's sweep (radius r, centred as the circle's was)
-β = 45° · ξ            the tangent angle where the cubic meets the arc
-```
-
-Each side is a cubic whose first three points are collinear (κ = 0 where the
-edge ends) and whose last handle is solved so κ = `1/r` where it meets the arc:
-G2 at every joint. The arc keeps the circle's diagonal depth, so token values
-do not change, and the smoothed corner lies inside the circle everywhere.
-`nested` stays `outer − padding` (`nestedGap` in `corner.ts`: under 0.05px for
-every pair in use).
-
-`npx tsx scripts/gen-corner-css.ts` writes `styles/tokens/corner.css` from
-`cornerCss()` (a test holds the two together). Per token and side it defines
-`--corner-<token>`, an open `clip-path: shape()` that cuts only the four
-corner wedges, and `--corner-<token>-ring-<w>`, the band between the outline
-and the outline inset by `w` (1 and 1.5px, the rim widths). `rounded-<token>`
-keeps its `border-radius` (the fallback, and what shadows and the glass read)
-and adds the clip under `@supports (clip-path: shape(...))`. Browsers without
-`shape()` (before Safari 18.4, Chrome 135, Firefox 148) keep circular corners.
-A radius that is not a token (nested, computed) uses `cornerStyle(r)`; a
-hand-drawn clip uses `cornerPath` or `cornerSvg`. `rounded-full` stays a true
-semicircle.
-
-**Edges follow the same curve.** Because the clip trims the element and its
-pseudo-elements: the rim (`.liquid::after`, `.rim`) is a full-size `::after`
-clipped to the ring band; `ring-1 ring-inset` on a `rounded-*` host is painted
-by an `::after` on the same band (its colour is still `ring-<colour>`); the
-control bevel is a 1px top gradient the clip trims, and focus tints the rim.
-Outer shadows are still `box-shadow`: the clip is open outside the box, so they
-paint, round, under the glass.
 
 **Nested frames keep their curves parallel.** The inner radius is the outer one
 minus the padding between them: `nested(outer, padding)`. A card of 18 with

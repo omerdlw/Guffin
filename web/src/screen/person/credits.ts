@@ -405,8 +405,35 @@ export function getGalleryImages(
 
 export interface KnownTitle {
   id: number;
+  kind?: "movie" | "series";
   posterPath: string;
   title: string;
+}
+
+export function getSeriesKnownFor(
+  person: PersonDetails,
+  kind: "cast" | "crew",
+  skipId: number,
+  limit: number,
+): KnownTitle[] {
+  const best = new Map<number, KnownTitle & { score: number }>();
+  for (const credit of person.seriesCredits[kind]) {
+    if (!credit.posterPath || credit.id === skipId) continue;
+    const score = credit.voteCount * (credit.episodes >= 3 ? 1 : 0.4);
+    const known = best.get(credit.id);
+    if (known && known.score >= score) continue;
+    best.set(credit.id, {
+      id: credit.id,
+      kind: "series",
+      posterPath: credit.posterPath,
+      score,
+      title: credit.title,
+    });
+  }
+  return [...best.values()]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(({ score: _score, ...title }) => title);
 }
 
 export function getKnownFor(

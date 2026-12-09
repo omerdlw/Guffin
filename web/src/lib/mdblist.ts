@@ -11,6 +11,18 @@ const OUTSIDE_SOURCES = [
 
 type OutsideSource = (typeof OUTSIDE_SOURCES)[number];
 
+export type RatedKind = "movie" | "series";
+
+const SERIES_SOURCES: readonly OutsideSource[] = [
+  "imdb",
+  "tomatoes",
+  "metacritic",
+  "trakt",
+];
+
+export const sourcesOf = (kind: RatedKind): readonly OutsideSource[] =>
+  kind === "series" ? SERIES_SOURCES : OUTSIDE_SOURCES;
+
 export type TomatoTier = "certified" | "fresh" | "rotten";
 
 export interface OutsideRating {
@@ -77,12 +89,15 @@ function tomatoTier(raw: RawRating, percent: number): TomatoTier {
     : "fresh";
 }
 
-export function readOutsideRatings(stored: unknown): OutsideRating[] {
+export function readOutsideRatings(
+  stored: unknown,
+  kind: RatedKind = "movie",
+): OutsideRating[] {
   const raw = mdblistRatingsSchema.parse(stored ?? []).flatMap((entry) => {
     const parsed = ratingSchema.safeParse(entry);
     return parsed.success ? [parsed.data] : [];
   });
-  return OUTSIDE_SOURCES.flatMap((source): OutsideRating[] => {
+  return sourcesOf(kind).flatMap((source): OutsideRating[] => {
     const entry = raw.find((rating) => rating.source === source);
     const value = entry ? printed(source, entry) : null;
     if (!entry || value === null) return [];
@@ -99,8 +114,9 @@ export function nextRefresh(
   ratings: readonly OutsideRating[],
   releaseDate: string | null,
   now: Date,
+  kind: RatedKind = "movie",
 ): Date | null {
-  if (ratings.length === OUTSIDE_SOURCES.length) return null;
+  if (ratings.length === sourcesOf(kind).length) return null;
   const released = releaseDate ? Date.parse(releaseDate) : Number.NaN;
   if (Number.isNaN(released)) return null;
   if (now.getTime() - released > YOUNG_FOR_MS) return null;

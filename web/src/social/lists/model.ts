@@ -1,6 +1,58 @@
 import { recipe } from "@/design";
 import { WELL, WELL_HOVER } from "@/design/tokens";
 import type { TitleFilters } from "@/social/account/model";
+import { pluralize } from "@/lib/format";
+import { movieHref, seriesHref } from "@/lib/site";
+
+/**
+ * A list holds films or series, never both: TMDB ids repeat across the two, so
+ * the kind is fixed when the list is made.
+ */
+export type ListKind = "movie" | "series";
+
+export const LIST_KINDS: Record<
+  ListKind,
+  {
+    all: string;
+    emptyHint: string;
+    fallbackIcon: string;
+    href: (id: number) => string;
+    label: string;
+    noun: string;
+    nouns: string;
+    tagline: string;
+  }
+> = {
+  movie: {
+    all: "All films",
+    emptyHint: "Add films from any film page with “Add to list”",
+    fallbackIcon: "solar:clapperboard-play-bold",
+    href: movieHref,
+    label: "Films",
+    noun: "film",
+    nouns: "films",
+    tagline: "Gather films under one title",
+  },
+  series: {
+    all: "All series",
+    emptyHint: "Add series from any series page with “Add to list”",
+    fallbackIcon: "solar:tv-bold",
+    href: seriesHref,
+    label: "Series",
+    noun: "series",
+    nouns: "series",
+    tagline: "Gather series under one title",
+  },
+};
+
+export function countTitles(count: number, kind: ListKind): string {
+  const { noun, nouns } = LIST_KINDS[kind];
+  return pluralize(count, noun, nouns);
+}
+
+export function readListKind(value: unknown): ListKind {
+  return value === "series" ? "series" : "movie";
+}
 
 export interface MovieListSummary {
   description?: string | null;
@@ -16,6 +68,7 @@ export interface ListDraft {
   description: string;
   isPrivate: boolean;
   isRanked: boolean;
+  kind: ListKind;
   title: string;
 }
 
@@ -23,6 +76,7 @@ export interface PopularList {
   description: string;
   id: string;
   itemsCount: number;
+  kind: ListKind;
   likesCount: number;
   owner: { avatarUrl: string | null; displayName: string; username: string };
   previews: (string | null)[];
@@ -39,12 +93,15 @@ export interface ListOrderItem {
 }
 
 export interface ListFormData {
+  /** The kind a new list starts as; an existing list keeps its own. */
+  kind?: ListKind;
   list?: {
     description: string;
     id: string;
     isPrivate: boolean;
     isRanked: boolean;
     itemsCount?: number;
+    kind: ListKind;
     slug: string;
     title: string;
   };
@@ -130,6 +187,7 @@ export interface AccountList {
   id: string;
   isPrivate: boolean;
   isRanked: boolean;
+  kind: ListKind;
   itemsCount: number;
   likesCount: number;
   previews: (string | null)[];
@@ -187,6 +245,7 @@ export interface ListPreviewData {
   description: string;
   id: string;
   itemsCount: number;
+  kind: ListKind;
   likesCount: number;
   owner: { avatarUrl: string | null; displayName: string; username: string };
   reviewsCount: number | null;

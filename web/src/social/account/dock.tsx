@@ -27,7 +27,7 @@ const SETTINGS_ORDER = 10;
 const FILMS_ITEM = {
   icon: "solar:clapperboard-play-bold",
   key: "films" as AccountTab,
-  label: "Films",
+  label: "Movies",
 };
 
 function AccountSwitch({
@@ -44,7 +44,7 @@ function AccountSwitch({
   return (
     <DockAction>
       <Segmented
-        ariaLabel="Films or inbox"
+        ariaLabel="Movies or inbox"
         className="h-control-md"
         items={[
           FILMS_ITEM,

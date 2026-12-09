@@ -15,6 +15,7 @@ interface SeriesSearchHit {
   match: number;
   originalTitle: string | null;
   score: number;
+  seasons?: number | null;
   posterPath: string | null;
   title: string;
   year: number | null;

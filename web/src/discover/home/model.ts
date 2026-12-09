@@ -1,5 +1,6 @@
 import { HOME, MASK_KEEP, shade } from "@/design/tokens";
 import { tmdbImageUrl } from "@/lib/tmdb";
+import type { ListKind } from "@/social/lists/model";
 
 export interface HomeFilm {
   backdropPath: string | null;
@@ -61,6 +62,7 @@ export interface HomeList {
   description: string;
   id: string;
   films: number;
+  kind: ListKind;
   likes: number;
   owner: Member;
   previews: (string | null)[];

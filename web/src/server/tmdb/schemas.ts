@@ -437,6 +437,7 @@ const seriesSummarySchema = z
     id: id,
     name: z.string(),
     original_name: text,
+    overview: text,
     first_air_date: calendarDate,
     poster_path: text,
     backdrop_path: text,
@@ -448,6 +449,7 @@ const seriesSummarySchema = z
     id: s.id,
     title: s.name,
     originalTitle: s.original_name,
+    overview: s.overview,
     firstAirYear: yearOf(s.first_air_date),
     posterPath: s.poster_path,
     backdropPath: s.backdrop_path,
@@ -457,6 +459,10 @@ const seriesSummarySchema = z
   }));
 
 export const seriesSearchPageSchema = pageSchema(seriesSummarySchema);
+
+export const seriesSeasonCountSchema = z
+  .object({ number_of_seasons: countOrZero })
+  .transform((s) => s.number_of_seasons);
 
 const seriesSeason = z
   .object({
@@ -548,6 +554,7 @@ export const seriesDetailsSchema = z
     name: z.string(),
     original_name: text,
     original_language: text,
+    origin_country: z.array(z.string()).nullish(),
     tagline: text,
     overview: text,
     status: z.enum(SERIES_STATUSES).catch("Ended"),
@@ -587,12 +594,14 @@ export const seriesDetailsSchema = z
     recommendations: z
       .object({ results: lenientList(seriesSummarySchema) })
       .nullish(),
+    "watch/providers": z.object({ results: providersByRegion }).nullish(),
   })
   .transform((s) => ({
     id: s.id,
     title: s.name,
     originalTitle: s.original_name,
     originalLanguage: s.original_language,
+    originCountries: s.origin_country ?? [],
     tagline: s.tagline,
     overview: s.overview,
     status: s.status,
@@ -622,6 +631,7 @@ export const seriesDetailsSchema = z
     videos: s.videos?.results ?? [],
     contentRatings: s.content_ratings?.results ?? [],
     recommendations: s.recommendations?.results ?? [],
+    watchProviders: s["watch/providers"]?.results ?? {},
   }));
 
 const personSummarySchema = z
@@ -928,6 +938,28 @@ export const companyDetailsSchema = z
     originCountry: c.origin_country,
     parent: c.parent_company ?? null,
   }));
+
+export const networkDetailsSchema = z
+  .object({
+    id: id,
+    name: z.string(),
+    headquarters: text,
+    homepage: text,
+    logo_path: text,
+    origin_country: text,
+  })
+  .transform((n): z.output<typeof companyDetailsSchema> => ({
+    id: n.id,
+    name: n.name,
+    description: null,
+    headquarters: n.headquarters,
+    homepage: n.homepage,
+    logoPath: n.logo_path,
+    originCountry: n.origin_country,
+    parent: null,
+  }));
+
+export const seriesImagesSchema = movieImagesSchema;
 
 export const collectionDetailsSchema = z
   .object({

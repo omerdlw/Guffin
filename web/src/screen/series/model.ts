@@ -69,6 +69,8 @@ export function seriesStatusFact(
       return "Returning";
     case "Canceled":
       return "Canceled";
+    case "Ended":
+      return "Ended";
     case "Planned":
     case "In Production":
     case "Pilot":

@@ -67,6 +67,10 @@ export function companyHref(id: number): string {
   return `/company/${id}`;
 }
 
+export function networkHref(id: number): string {
+  return `/network/${id}`;
+}
+
 export function movieReviewsHref(
   movieId: number,
   { sort, user }: { sort?: string; user?: string } = {},

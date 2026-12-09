@@ -18,6 +18,7 @@ import {
   SURFACE_TILE_INNER,
   SURFACE_TITLE,
   SurfacePart,
+  SurfaceSegmented,
   SurfaceStage,
   Switch,
   Textarea,
@@ -33,9 +34,11 @@ import { useTask } from "@/lib/hooks";
 import { deleteListAction, saveListAction } from "./actions";
 import {
   LIST_DESCRIPTION_MAX,
+  LIST_KINDS,
   LIST_TITLE_MAX,
   type ListDraft,
   type ListFormData,
+  type ListKind,
 } from "./model";
 import { listOrderSurface } from "@/social/surfaces";
 const LIST_TILE_CLASS = cn(
@@ -136,11 +139,35 @@ function Option({
   );
 }
 
-function FilmOrderLink({
+function KindChoice({
   disabled,
+  kind,
+  onChange,
+}: {
+  disabled: boolean;
+  kind: ListKind;
+  onChange: (kind: ListKind) => void;
+}): JSX.Element {
+  return (
+    <SurfaceSegmented
+      ariaLabel="What the list holds"
+      items={[
+        { key: "movie" as const, label: LIST_KINDS.movie.label },
+        { key: "series" as const, label: LIST_KINDS.series.label },
+      ]}
+      onChange={disabled ? () => {} : onChange}
+      value={kind}
+    />
+  );
+}
+
+function OrderLink({
+  disabled,
+  kind,
   onOpen,
 }: {
   disabled: boolean;
+  kind: ListKind;
   onOpen: () => void;
 }): JSX.Element {
   const highlight = useHighlight("film-order");
@@ -159,8 +186,8 @@ function FilmOrderLink({
       {highlight.node}
       <TileMark icon="solar:sort-vertical-bold" />
       <TileText
-        description="Drag the films into the order you keep them"
-        label="Film order"
+        description={`Drag the ${LIST_KINDS[kind].nouns} into the order you keep them`}
+        label={kind === "series" ? "Series order" : "Film order"}
       />
       <Icon
         className="center relative z-10 shrink-0 text-ink-muted group-hover:translate-x-0.5 group-hover:text-ink-body"
@@ -182,6 +209,7 @@ function ListFormSurface({ data }: { data: ListFormData }): JSX.Element {
     description: list?.description ?? "",
     isPrivate: list?.isPrivate ?? false,
     isRanked: list?.isRanked ?? false,
+    kind: list?.kind ?? data.kind ?? "movie",
     title: list?.title ?? "",
   });
   const task = useTask({
@@ -263,6 +291,15 @@ function ListFormSurface({ data }: { data: ListFormData }): JSX.Element {
                 {...resetHighlight}
               />
             </SurfacePart>
+            {list ? null : (
+              <SurfacePart name="item">
+                <KindChoice
+                  disabled={disabled}
+                  kind={draft.kind}
+                  onChange={(kind) => updateDraft({ kind })}
+                />
+              </SurfacePart>
+            )}
             <div className="grid grid-cols-2 gap-2.5">
               <SurfacePart name="item">
                 <Option
@@ -287,13 +324,15 @@ function ListFormSurface({ data }: { data: ListFormData }): JSX.Element {
             </div>
             {canOrder ? (
               <SurfacePart name="item">
-                <FilmOrderLink
+                <OrderLink
                   disabled={disabled}
+                  kind={list.kind}
                   onOpen={() =>
                     void (
                       openSurface &&
                       listOrderSurface.open(openSurface, {
                         data: {
+                          kind: list.kind,
                           listId: list.id,
                           title: list.title,
                         },

@@ -17,6 +17,7 @@ export interface PersonSeries {
   id: number;
   impact: number;
   posterPath: string | null;
+  seasons?: number | null;
   title: string;
   year: number | null;
 }

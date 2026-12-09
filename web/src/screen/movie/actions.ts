@@ -1,7 +1,7 @@
 "use server";
 import "server-only";
 import { action, TMDB_ID } from "@/server/action";
-import { getMovieDetails } from "@/server/tmdb/client";
+import { getMovieDetails, getSeriesDetails } from "@/server/tmdb/client";
 import { type ActionResult, fail, ok } from "@/lib/result";
 import type { ProviderEntry, RegionProviders } from "./model";
 
@@ -34,6 +34,43 @@ const providerEntries = (
     .map((p) => ({ id: p.providerId, logoPath: p.logoPath, name: p.name }));
 };
 
+type RegionalSource = Record<
+  string,
+  {
+    ads: readonly Provider[];
+    buy: readonly Provider[];
+    flatrate: readonly Provider[];
+    free: readonly Provider[];
+    link: string | null;
+    rent: readonly Provider[];
+  }
+>;
+
+function toRegions(source: RegionalSource): Record<string, RegionProviders> {
+  const regions: Record<string, RegionProviders> = {};
+  for (const [code, value] of Object.entries(source)) {
+    if (!REGION_CODE_PATTERN.test(code)) continue;
+    const region: RegionProviders = {
+      buy: providerEntries(value.buy),
+      free: providerEntries(value.free, value.ads),
+      link: sanitizeProviderLink(value.link),
+      rent: providerEntries(value.rent),
+      stream: providerEntries(value.flatrate),
+    };
+    if (
+      region.buy.length +
+        region.free.length +
+        region.rent.length +
+        region.stream.length >
+      0
+    ) {
+      regions[code] = region;
+    }
+  }
+
+  return regions;
+}
+
 export const getWatchProvidersAction = action(
   {
     fallback: "Couldn't load where to watch. Please try again",
@@ -44,28 +81,20 @@ export const getWatchProvidersAction = action(
     const result = await getMovieDetails(tmdbId);
     if (!result.success)
       return fail("Couldn't load this movie. Please try again");
+    return ok({ regions: toRegions(result.data.watchProviders) });
+  },
+);
 
-    const regions: Record<string, RegionProviders> = {};
-    for (const [code, value] of Object.entries(result.data.watchProviders)) {
-      if (!REGION_CODE_PATTERN.test(code)) continue;
-      const region: RegionProviders = {
-        buy: providerEntries(value.buy),
-        free: providerEntries(value.free, value.ads),
-        link: sanitizeProviderLink(value.link),
-        rent: providerEntries(value.rent),
-        stream: providerEntries(value.flatrate),
-      };
-      if (
-        region.buy.length +
-          region.free.length +
-          region.rent.length +
-          region.stream.length >
-        0
-      ) {
-        regions[code] = region;
-      }
-    }
-
-    return ok({ regions });
+export const getSeriesWatchProvidersAction = action(
+  {
+    fallback: "Couldn't load where to watch. Please try again",
+    input: [TMDB_ID],
+    name: "SeriesWatchProviders read",
+  },
+  async ([tmdbId]): Promise<WatchProvidersResult> => {
+    const result = await getSeriesDetails(tmdbId);
+    if (!result.success)
+      return fail("Couldn't load this series. Please try again");
+    return ok({ regions: toRegions(result.data.watchProviders) });
   },
 );

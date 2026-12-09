@@ -267,8 +267,10 @@ export function PersonChapters({ chapters }: { chapters: readonly Chapter[] }) {
 }
 
 export function PersonSeriesRow({
+  seasons = {},
   series,
 }: {
+  seasons?: Readonly<Record<number, number>>;
   series: readonly PersonSeries[];
 }) {
   return (
@@ -293,6 +295,7 @@ export function PersonSeriesRow({
             detail={show.detail}
             key={show.id}
             radius={RADIUS.card}
+            seasons={seasons[show.id] ?? null}
             series={show}
             sizes="(min-width: 768px) 22vw, 30vw"
           />

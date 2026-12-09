@@ -368,6 +368,7 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
         autoCapitalize="off"
         autoComplete="off"
         autoCorrect="off"
+        className="[&_input]:placeholder:text-ink-body"
         end={
           input ? (
             <Button
@@ -392,7 +393,10 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
         role="combobox"
         start={
           <Icon
-            className={cn(INPUT.glyph(), input ? "text-grade" : undefined)}
+            className={cn(
+              INPUT.glyph(),
+              input ? "text-grade" : "text-ink-body",
+            )}
             icon="solar:magnifer-linear"
             size={16}
           />

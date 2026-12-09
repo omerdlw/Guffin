@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { MediaCard } from "@/design";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { seriesHref } from "@/lib/site";
-import { SERIES_FALLBACK_ICON } from "./model";
+import { countLabel, SERIES_FALLBACK_ICON } from "./model";
 
 const POSTER_WIDTHS = ["w185", "w342", "w500", "w780", "original"] as const;
 
@@ -13,6 +13,7 @@ export function SeriesPosterLink({
   onNavigated,
   overlay,
   radius,
+  seasons = null,
   series,
   sizes = "110px",
 }: {
@@ -22,6 +23,7 @@ export function SeriesPosterLink({
   onNavigated?: () => void;
   overlay?: ReactNode;
   radius?: number;
+  seasons?: number | null;
   series: {
     id: number;
     posterPath: string | null;
@@ -31,7 +33,10 @@ export function SeriesPosterLink({
   sizes?: string;
 }) {
   const title = series.year ? `${series.title} (${series.year})` : series.title;
-  const label = detail ? `${title}, ${detail}` : title;
+  const note = [detail, seasons ? countLabel(seasons, "season") : null]
+    .filter(Boolean)
+    .join(" · ");
+  const label = note ? `${title}, ${note}` : title;
 
   return (
     <MediaCard

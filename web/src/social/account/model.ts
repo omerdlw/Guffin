@@ -204,6 +204,8 @@ const RESERVED_USERNAMES: ReadonlySet<string> = new Set([
   "undefined",
   "watched",
   "watchlist",
+  "movies",
+  "series",
 ]);
 
 export function normalizeUsername(value: unknown): string {

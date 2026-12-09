@@ -3,6 +3,8 @@ import { DiaryMonthView } from "@/social/diary/months";
 import { DIARY_PARAM, readDiaryMonth, shiftMonth } from "@/social/diary/model";
 import { getDiaryMonth } from "@/social/diary/queries";
 import { loadAccountPage } from "@/social/account/queries";
+import { MediaSegments } from "@/social/account/media-segments";
+import { readMedia, SeriesDiaryList } from "@/social/account/series-activity";
 import type { SearchParams } from "@/lib/http";
 import { accountHref } from "@/lib/site";
 
@@ -17,6 +19,19 @@ export default async function AccountDiaryPage({
   const { account, isOwner, session, visible } =
     await loadAccountPage(username);
   if (!visible) return null;
+  const root = `${accountHref(account.username)}/diary`;
+  if (readMedia(query) === "series") {
+    return (
+      <section className="flex flex-col gap-fib-5" data-section="diary">
+        <MediaSegments base={root} media="series" />
+        <SeriesDiaryList
+          accountId={account.id}
+          isOwner={isOwner}
+          session={session}
+        />
+      </section>
+    );
+  }
   const diary = await getDiaryMonth({
     accountId: account.id,
     month: readDiaryMonth(query),
@@ -40,14 +55,17 @@ export default async function AccountDiaryPage({
       : "Nothing in the diary yet";
 
   return (
-    <DiaryMonthView
-      empty={empty}
-      entries={diary.entries}
-      isOwner={isOwner}
-      month={diary.month}
-      next={next}
-      previous={previous}
-      username={account.username}
-    />
+    <section className="flex flex-col gap-fib-5" data-section="diary">
+      <MediaSegments base={root} media="movies" />
+      <DiaryMonthView
+        empty={empty}
+        entries={diary.entries}
+        isOwner={isOwner}
+        month={diary.month}
+        next={next}
+        previous={previous}
+        username={account.username}
+      />
+    </section>
   );
 }
