@@ -33,6 +33,7 @@
     "dev:vinext": "vite dev --port 3001",
     "build:vinext": "vite build",
     "start:vinext": "vite preview",
+    "deploy:prod": "NEXT_PUBLIC_SITE_URL=https://guffin.fun NEXT_PUBLIC_SEED_LOGIN= SEED_LOGIN= SMTP_URL= vinext-cloudflare deploy",
     "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
