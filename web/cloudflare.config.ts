@@ -6,6 +6,7 @@ export default defineConfig({
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-09",
     compatibilityFlags: ["nodejs_compat"],
+    domains: ["guffin.fun", "www.guffin.fun"],
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
