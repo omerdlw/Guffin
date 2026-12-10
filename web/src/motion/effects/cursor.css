@@ -13,12 +13,6 @@ html.reticle nextjs-portal {
   }
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  [data-reticle] .liquid {
-    background-color: transparent;
-  }
-}
-
 @layer components {
   .ticker-in {
     animation: ticker-in 220ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;

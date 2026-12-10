@@ -123,6 +123,7 @@
       --liquid-tint-card: var(--color-surface-overlay);
       --liquid-tint-bar: var(--color-surface-overlay);
       --liquid-tint-vivid: var(--color-surface-overlay);
+      --liquid-tint-pure: var(--color-surface-overlay);
       --liquid-poster-alpha: 1;
     }
   }

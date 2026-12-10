@@ -116,7 +116,7 @@ from the same constants (`CONTENT`, `CONTENT_ON_GLASS`) by a test.
 "On the page" is the surface and a resting `fill`. "On glass" is the glass over
 a white picture, and a filled row inside it. On a hovered fill (10%) tertiary
 falls under 4.5:1 on some pages, so text on a hovered or pressed fill, or on a
-row a `HighlightGroup` lights, rises one rank (`hover:text-…`, or
+row a `HighlightGroup` lights under the pointer, rises one rank (`hover:text-…`, or
 `group-hover:text-content-secondary` for a caption inside a hovered row). A
 test holds both halves: tertiary misses 4.5:1 there, secondary reaches it.
 

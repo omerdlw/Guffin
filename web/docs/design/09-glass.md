@@ -68,7 +68,7 @@ gets its shadow back (`--liquid-drop: var(--liquid-shadow)`).
 
 Under `prefers-reduced-transparency: reduce` and under `prefers-contrast: more`
 the tints that carry text (`--liquid-tint`, `-hover`, `-dock`, `-deep`, `-card`,
-`-bar`, `-vivid`) become `--color-surface-overlay`, where they are declared, and
+`-bar`, `-vivid`, `-pure`) become `--color-surface-overlay`, where they are declared, and
 a poster's tint turns opaque. Glass that sets its own tint (a lens, a thumb,
 the cursor reticle, a cinema lens) keeps it, so clear glass stays clear over
 what it covers. Under more contrast the colour contexts of section 3.1 also take

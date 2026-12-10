@@ -141,15 +141,46 @@ const THEMES = [
 const COLOUR_DOC = read("docs/design/03-colour.md");
 const COLOUR_TOKENS = read("src/design/styles/tokens/colour.css");
 
+// Every rule of a stylesheet with the @media conditions it sits in. Media
+// blocks are kept apart: a value under a visitor's setting is never the
+// theme's value.
+function rulesOf(css: string) {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const out: { media: string; selector: string; body: string }[] = [];
+  const open: (string | null)[] = [];
+  let start = 0;
+  for (let at = 0; at < text.length; at++) {
+    if (text[at] === "}") {
+      open.pop();
+      start = at + 1;
+    } else if (text[at] === "{") {
+      const prelude = text.slice(start, at).replace(/\s+/g, " ").trim();
+      if (/^@(media|layer)\b/.test(prelude)) {
+        open.push(prelude.startsWith("@media") ? prelude : null);
+        start = at + 1;
+        continue;
+      }
+      const end = text.indexOf("}", at);
+      out.push({
+        media: open.filter(Boolean).join(" and "),
+        selector: prelude,
+        body: text.slice(at + 1, end),
+      });
+      at = end;
+      start = end + 1;
+    }
+  }
+  return out;
+}
+
 // The custom properties valued in themes/ under a selector list, which must
-// hold every selector of `scope`.
+// hold every selector of `scope`. Rules under a media condition are not the
+// theme's values and are left out.
 function valuesIn(scope: string): Record<string, string> {
   const wanted = scope.split(",").map((part) => part.trim());
   const found: Record<string, string> = {};
-  for (const [, selector, body] of THEMES.replace(
-    /\/\*[\s\S]*?\*\//g,
-    "",
-  ).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  for (const { media, selector, body } of rulesOf(THEMES)) {
+    if (media) continue;
     const have = selector.split(",").map((part) => part.trim());
     if (!wanted.every((part) => have.includes(part))) continue;
     for (const [, name, value] of body.matchAll(/(--[\w-]+):\s*([^;]+);/g))
@@ -440,6 +471,7 @@ describe("page and content", () => {
         "--liquid-tint-card",
         "--liquid-tint-bar",
         "--liquid-tint-vivid",
+        "--liquid-tint-pure",
       ])("%s is solid surface-overlay where it is declared", (name) => {
         expect(solid().comma).toContain(`(${query})`);
         expect(flat(solid().body)).toContain(
@@ -450,6 +482,27 @@ describe("page and content", () => {
       test("a poster's tint turns opaque", () => {
         expect(flat(solid().body)).toContain("--liquid-poster-alpha: 1;");
       });
+    });
+
+    test("the base scope keeps the 60% tint and the poster's alpha", () => {
+      const base = valuesIn(":root, [data-page-scope]");
+      expect(flat(base["--liquid-tint"])).toBe(
+        `color-mix(in oklab, oklch(from var(--color-surface) calc(l - 0.03) c h) ${GLASS_TINT * 100}%, transparent)`,
+      );
+      expect(base["--liquid-poster-alpha"]).toBe("0.62");
+      expect(base["--liquid-tint-pure"]).toBe("transparent");
+    });
+
+    test("the manifest keeps a visitor's setting apart from the theme", () => {
+      const manifest = JSON.parse(read("docs/design/manifest.json")).theme;
+      expect(manifest[":root, [data-page-scope]"]["--liquid-tint-pure"]).toBe(
+        "transparent",
+      );
+      expect(
+        manifest[
+          "@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) { :root, [data-page-scope] }"
+        ]["--liquid-tint-pure"],
+      ).toBe("var(--color-surface-overlay)");
     });
 
     test("glass is never painted solid by element: clear glass stays clear", () => {
@@ -1313,12 +1366,12 @@ function walk(dir: string, out: string[] = []): string[] {
 
 function variables(css: string) {
   const out: Record<string, Record<string, string>> = {};
-  for (const [, selector, body] of css.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
+  for (const { media, selector, body } of rulesOf(css)) {
     const props = [...body.matchAll(/(--[\w-]+(?:\*)?):\s*([^;]+);/g)]
       .filter(([, , value]) => value.trim() !== "initial")
       .map(([, name, value]) => [name, value.replace(/\s+/g, " ").trim()]);
     if (!props.length) continue;
-    const key = selector.replace(/\s+/g, " ").trim();
+    const key = media ? `${media} { ${selector} }` : selector;
     out[key] = { ...out[key], ...Object.fromEntries(props) };
   }
   return out;
