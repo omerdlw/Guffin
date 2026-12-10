@@ -17,7 +17,7 @@ const BUTTON_TONES = {
   ...TONES,
   neutral: `${TONES.neutral} liquid-control`,
   outline: `${TONES.outline} liquid-control liquid-control-clear`,
-  lit: `${TONES.neutral} liquid-control liquid-control-lit text-content hover:text-content`,
+  lit: `${TONES.neutral} liquid-control liquid-control-lit text-content`,
 } as const;
 
 const BUTTON_SIZES = {

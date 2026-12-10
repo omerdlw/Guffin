@@ -101,7 +101,7 @@ answer to rest and hover, written against roles only. `STATE.disabled` and
 | `chosen`  | `accent-fill`, `accent-border`, `accent-content`            | `accent-fill-hover`                      |
 | `primary` | `action`, `content-inverse`, `ui-sheen` (10%)               | `action-hover`                           |
 | `danger`  | `danger/15`, ring `danger/25`, `text-danger`                | `20 / 30`                                |
-| `armed`   | solid `danger`, `on-accent`                                 | —                                        |
+| `armed`   | solid `danger`, `content-inverse`                           | —                                        |
 | `glass`   | the liquid lens, `content`                                  | `--liquid-tint-hover`                    |
 | `ghost`   | clear, no ring, `content-secondary`, `ui-iris`              | `content`, iris fill                     |
 
@@ -166,13 +166,13 @@ by hand: use `<Select>`, or call the hook.
 
 ## 7.5 Helper classes
 
-| Class                   | Effect                                                                                                                        |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `ui-iris`               | A fill (`--iris`, default `fill-hover`) appears behind the control on hover, `fill-active` on press; hidden on glass controls |
-| `ui-sheen`              | Clipping and isolation for `PRIMARY`                                                                                          |
-| `ui-fade`               | A marker the dock's CSS gives an opacity transition                                                                           |
-| `ui-motion`, `ui-scene` | Motion scopes (layers carry `ui-motion`; a page's `main` carries `ui-scene`)                                                  |
-| `center`                | `flex items-center justify-center`                                                                                            |
+| Class                   | Effect                                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `ui-iris`               | A fill (`--iris`, default `fill-hover`) appears behind the control on hover, `fill-pressed` on press; hidden on glass controls |
+| `ui-sheen`              | Clipping and isolation for `PRIMARY`                                                                                           |
+| `ui-fade`               | A marker the dock's CSS gives an opacity transition                                                                            |
+| `ui-motion`, `ui-scene` | Motion scopes (layers carry `ui-motion`; a page's `main` carries `ui-scene`)                                                   |
+| `center`                | `flex items-center justify-center`                                                                                             |
 
 ## 7.6 Messages
 

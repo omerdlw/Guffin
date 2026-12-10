@@ -25,9 +25,6 @@ No `transition-*`, `duration-*`, `ease-*` or `animate-*` class exists
 - **A page writes its choreography in its own `theme.tsx`** with `defineStage`
   (`src/motion/choreography/stage.tsx`; types in
   `src/motion/choreography/choreo.ts`). A role left out renders still.
-  The same file is the page's whole theme: its `ink` binds the text roles
-  (chapter 3, "Text roles") for the stage, a section or a part, compiled into
-  the same stylesheet.
 - **It compiles to CSS, not JavaScript.** One stylesheet per page, scoped to
   `[data-choreo=scope]` and hoisted into the server-rendered head as a React 19
   `<style href precedence>`. JavaScript only sets the triggers.

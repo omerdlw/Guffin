@@ -15,7 +15,7 @@ it.
   and controls over a picture are all liquid glass: a thin tint, refraction at
   the bezel, frost behind. Never glass on glass: a control inside glass is a
   fill (a well).
-- **Light, not weight.** Hierarchy comes from ink steps and type, never from
+- **Light, not weight.** Hierarchy comes from content ranks and type, never from
   heavy shadows or borders. Surfaces are fills and 1px rings; layers are glass
   that falls on a shadow cut from the page's own hue.
 - **One answer to a touch.** Every control answers the same way: its state steps

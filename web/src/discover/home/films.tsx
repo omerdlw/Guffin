@@ -215,7 +215,7 @@ function Crown({ film }: { film: RatedTitle }): JSX.Element {
       <div className="flex min-w-0 flex-col items-start gap-fib-3">
         <span className={`${TONE.label} text-accent`}>No. 1 with members</span>
         <DockLink
-          className="line-clamp-3 font-zuume type-display-sm leading-none font-bold text-balance text-content uppercase hover:text-content sm:type-display-md"
+          className="line-clamp-3 font-zuume type-display-sm leading-none font-bold text-balance text-content uppercase underline decoration-transparent underline-offset-2 hover:decoration-current sm:type-display-md"
           href={titleHref(film.media, film.id)}
         >
           {film.title}

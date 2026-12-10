@@ -143,5 +143,5 @@ headlineClass(title, TITLE_LIMITS); // movie: TITLE_LIMITS = [26, 37, 49]
   adds `tracking-label` itself. A centred label pulls back its last letter's
   tracking with `-mr-(--tracking-label)`.
 - **`TONE.link`** is a label-sized action ("More", "Read more"): the label,
-  `ink-muted` rising to `ink`.
+  `content-tertiary` rising to `content`.
 - **Prose** is `PROSE_CLASS`: `max-w-article text-left font-serif type-prose text-pretty`.

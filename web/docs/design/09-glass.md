@@ -53,18 +53,18 @@ gets its shadow back (`--liquid-drop: var(--liquid-shadow)`).
 | Token                                          | Value                                                                                                    |
 | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `--liquid-stain`                               | 0                                                                                                        |
-| `--liquid-tint` / `-hover`                     | page (L − 0.03) 44% / page 36% with page-ink 8%                                                          |
+| `--liquid-tint` / `-hover`                     | surface (L − 0.03) 44% / surface 36% with near-white 8%                                                  |
 | `--liquid-tint-dock`                           | `--color-surface` 56%, the same open or closed                                                           |
 | `--liquid-tint-deep`                           | `--color-surface` 80%: clear glass that must stay legible over any poster (the library tile drawer)      |
 | `--liquid-tint-card`                           | `--color-surface` at L 0.22, chroma ×φ² ≤ 0.08, 60%: the account tooltip card, in its own picture's page |
-| `--liquid-tint-vivid`                          | page-vibrant (L 0.42) 85% over `--liquid-tint`, by presence                                              |
+| `--liquid-tint-vivid`                          | `--_light-vivid` (L 0.42) 85% over `--liquid-tint`, by presence                                          |
 | `--liquid-shadow`                              | black 30% `0 1px 2px`, 50% `0 6px 16px -6px`, 70% `0 24px 56px -20px`                                    |
 | `--liquid-frost`                               | `blur(18px) saturate(1.9) brightness(0.85)`                                                              |
 | `--liquid-lens-tone`                           | `saturate(1.6) contrast(1.02) brightness(0.62)`                                                          |
 | `--liquid-lens-tone-bar` / `--liquid-tint-bar` | `saturate(1.9) contrast(0.95) brightness(0.82)` / page 22%: a page's fixed section nav (`TONE.bar`)      |
-| `--liquid-tint-chosen`                         | glow 20% over ink 3%, by presence: a chosen glass thumb or pill (`CHOSEN`)                               |
+| `--liquid-tint-chosen`                         | `--_light-glow` 20% over white 3%, by presence: a chosen glass thumb or pill (`CHOSEN`)                  |
 | `--liquid-well` / `-hover`                     | `--well-lit` 8% / 12% (16% active): white with glow ≤ 38.2% folded in                                    |
-| `--liquid-well-edge`                           | glow 14% / 20% hover / 32% focus over page-ink 8 / 12 / 18%, by presence                                 |
+| `--liquid-well-edge`                           | `--_light-glow` 14% / 20% hover / 32% focus over near-white 8 / 12 / 18%, by presence                    |
 | `--liquid-well-shadow`                         | `inset 0 1px 0` white 5%                                                                                 |
 
 Under `prefers-reduced-transparency: reduce`, `.liquid` is `--color-surface-raised` (solid).
@@ -77,20 +77,20 @@ bend, so no lens and no frost; a light glass, the lit rim (9.8) and a soft lift.
 
 | Token                                        | Value                              |
 | -------------------------------------------- | ---------------------------------- |
-| `--glass-control` / `-hover` / `-active`     | page-ink 6 / 10 / 14%              |
+| `--glass-control` / `-hover` / `-active`     | near-white 6 / 10 / 14%            |
 | `--glass-control-bevel`                      | `inset 0 1px 0` white 5%           |
 | `--glass-control-lift`                       | `0 1px 2px` black 20%              |
 | `--glass-control-focus`                      | inset 1px `--color-border-control` |
-| `--glass-control-lit` / `-hover` / `-active` | page-ink 10 / 15 / 20%             |
+| `--glass-control-lit` / `-hover` / `-active` | near-white 10 / 15 / 20%           |
 | `--glass-control-lit-bevel`                  | `inset 0 1px 0` white 10%, no lift |
 
-| Tone / part                                                | Material                                                                                  |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `neutral` button, select trigger, `Input`, segmented track | Glass (`liquid-control`)                                                                  |
-| `outline` button                                           | Clear (`liquid-control-clear`): bevel and lift, tint on touch                             |
-| `lit` button (a film hero's actions, over the picture)     | Lit glass (`liquid-control-lit`): a step brighter, full ink, lit top edge, no drop shadow |
-| `ghost`, `primary`, `chosen`, `danger`, `armed`            | Their own fill; touch only                                                                |
-| `glass` (over a picture)                                   | The full lens                                                                             |
+| Tone / part                                                | Material                                                                                            |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `neutral` button, select trigger, `Input`, segmented track | Glass (`liquid-control`)                                                                            |
+| `outline` button                                           | Clear (`liquid-control-clear`): bevel and lift, tint on touch                                       |
+| `lit` button (a film hero's actions, over the picture)     | Lit glass (`liquid-control-lit`): a step brighter, full-strength text, lit top edge, no drop shadow |
+| `ghost`, `primary`, `chosen`, `danger`, `armed`            | Their own fill; touch only                                                                          |
+| `glass` (over a picture)                                   | The full lens                                                                                       |
 
 A component takes the material from its intent; the call site adds nothing
 (`src/discover/home/reel.tsx`, over the hero picture):
