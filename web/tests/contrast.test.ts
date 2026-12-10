@@ -2,7 +2,11 @@ import { expect, test } from "vitest";
 import {
   type ContentRank,
   contentOn,
+  GLASS_FILL,
   glassGround,
+  lch,
+  PAGE_CHROMA,
+  PAGE_DOMAIN,
   hexRgb,
   oklch,
   over,
@@ -27,7 +31,8 @@ const NEEDS = {
 
 function* darkPages(): Generator<Rgb> {
   for (let hue = 0; hue < 360; hue += 5)
-    for (const lightness of [0.14, 0.18]) yield oklch(lightness, 0.065, hue);
+    for (const lightness of PAGE_DOMAIN.lightness)
+      yield oklch(lightness, PAGE_CHROMA, hue);
 }
 
 test("ratio matches WCAG's own anchors", () => {
@@ -57,9 +62,33 @@ test.each(RANKS)("%s reads on glass over a white picture", (rank) => {
     ).toBeGreaterThanOrEqual(NEEDS[rank].glass);
 });
 
+test.each(RANKS)("%s reads on a filled row inside glass", (rank) => {
+  for (const page of darkPages())
+    expect(
+      ratio(
+        contentOn(rank, page, "glass"),
+        over(WHITE, GLASS_FILL, glassGround(page)),
+      ),
+    ).toBeGreaterThanOrEqual(NEEDS[rank].glass);
+});
+
 test("the ranks never cross", () => {
   for (const ground of pageGrounds()) {
     const r = RANKS.map((rank) => ratio(contentOn(rank, ground), ground));
     expect([...r].sort((a, b) => b - a)).toEqual(r);
   }
+  for (const page of darkPages()) {
+    const ground = glassGround(page);
+    const r = RANKS.map((rank) =>
+      ratio(contentOn(rank, page, "glass"), ground),
+    );
+    expect([...r].sort((a, b) => b - a)).toEqual(r);
+  }
+});
+
+test("text on glass takes a cut share of the ground's chroma", () => {
+  const page = oklch(0.14, 0.02, 250);
+  const [, ground] = lch(page);
+  const [, chroma] = lch(contentOn("content-quaternary", page, "glass"));
+  expect(chroma).toBeCloseTo(ground * 0.382 * 2.618, 2);
 });

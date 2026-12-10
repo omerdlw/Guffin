@@ -186,16 +186,15 @@ export const CONTENT: Record<ContentRank, ContentTone> = {
   "content-quaternary": { lightness: 0.58, gain: 2.618, cap: 0.07 },
 };
 
-export const CONTENT_ON_GLASS: Record<
-  "content-tertiary" | "content-quaternary",
-  ContentTone
-> = {
+export const CONTENT_ON_GLASS: Partial<Record<ContentRank, ContentTone>> = {
+  "content-secondary": { lightness: 0.88, gain: 2, cap: 0.055 },
   "content-tertiary": { lightness: 0.8, gain: 2.618, cap: 0.07 },
   "content-quaternary": { lightness: 0.68, gain: 2.618, cap: 0.07 },
 };
 
 export const GLASS_TINT = 0.6;
-export const GLASS_TONE = 0.62;
+export const GLASS_TONE = 0.5;
+export const GLASS_FILL = 0.06;
 export const GLASS_CHROMA = 0.382;
 
 export function contentOn(
@@ -206,9 +205,7 @@ export function contentOn(
   const [, c, h] = lch(page);
   const onGlass = context === "glass";
   const { lightness, gain, cap } =
-    onGlass && rank in CONTENT_ON_GLASS
-      ? CONTENT_ON_GLASS[rank as keyof typeof CONTENT_ON_GLASS]
-      : CONTENT[rank];
+    (onGlass && CONTENT_ON_GLASS[rank]) || CONTENT[rank];
   const chroma = onGlass ? c * GLASS_CHROMA : c;
   return oklch(lightness, Math.min(chroma * gain, cap), warmed(h));
 }
@@ -220,11 +217,13 @@ export function ratio(a: Rgb, b: Rgb): number {
   return (high + 0.05) / (low + 0.05);
 }
 
+const LIT_TOP = { lightness: 0.29, chroma: 0.06 } as const;
+
 export function* pageGrounds(): Generator<Rgb> {
   for (let hue = 0; hue < 360; hue += 5) {
-    yield oklch(0.14, PAGE_CHROMA, hue);
-    yield oklch(0.18, PAGE_CHROMA, hue);
-    yield oklch(0.29, 0.06, hue);
+    for (const lightness of PAGE_DOMAIN.lightness)
+      yield oklch(lightness, PAGE_CHROMA, hue);
+    yield oklch(LIT_TOP.lightness, LIT_TOP.chroma, hue);
   }
 }
 
