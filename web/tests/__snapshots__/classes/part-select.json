@@ -56,8 +56,8 @@
     "placed": "relative z-10 flex min-w-0 items-center gap-2.5 m-2 w-auto rounded-full p-0 text-content"
   },
   "placeholder": {
-    "{}": "truncate text-content-tertiary",
-    "placed": "truncate m-2 w-auto rounded-full p-0 text-content"
+    "{}": "truncate text-content-tertiary group-hover:text-content-secondary group-aria-expanded:text-content-secondary",
+    "placed": "truncate group-hover:text-content-secondary group-aria-expanded:text-content-secondary m-2 w-auto rounded-full p-0 text-content"
   },
   "root": {
     "{}": "relative inline-flex w-full flex-col gap-1.5",

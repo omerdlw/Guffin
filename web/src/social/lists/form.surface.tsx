@@ -133,7 +133,9 @@ function Option({
       </span>
       <span className="flex min-w-0 flex-col px-0.5">
         <span className={SURFACE_TITLE}>{label}</span>
-        <span className="type-meta text-content-tertiary">{description}</span>
+        <span className="type-meta text-content-tertiary group-hover:text-content-secondary">
+          {description}
+        </span>
       </span>
     </label>
   );

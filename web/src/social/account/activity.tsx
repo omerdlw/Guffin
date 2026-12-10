@@ -212,7 +212,7 @@ export function ActivityCalendar({
         <div className="grid grid-cols-[auto_repeat(26,minmax(0,1fr))] gap-hair sm:grid-cols-[auto_repeat(53,minmax(0,1fr))]">
           <div
             aria-hidden="true"
-            className="flex flex-col gap-hair pr-fib-1 type-micro text-content-quaternary"
+            className="flex flex-col gap-hair pr-fib-1 type-micro text-content-tertiary"
           >
             <span className="h-3" />
             {WEEKDAYS.map((label, index) => (

@@ -96,9 +96,27 @@ on a golden frame), so the film hero's separators and its rating plate are
 the content colour at an opacity instead (`bg-content/35`, `ring-content/30`, `MOVIE_HERO`):
 they take the picture's own colour through them.
 
-`content-quaternary` is never a date or a count: it sits under APCA's Lc 30
-floor for any text, so it never carries words someone has to read.
-`content-tertiary` holds labels and short meta.
+`content-quaternary` is for marks, never words: a separator, an icon, a
+placeholder glyph, the underline of a link, a disabled or outside-month day,
+and a display numeral of 24px or more. A date, a count, a year or a label is
+`content-tertiary` at the least.
+
+Each rank is solved against the worst ground it can sit on, over every hue the
+page can take, as a WCAG 2 ratio (APCA stays as a second check on order and
+spacing). `tests/contrast.test.ts` proves the numbers; the table below is read
+from the same constants (`CONTENT`, `CONTENT_ON_GLASS`) by a test.
+
+| Rank                 | Needs on the page | Needs on glass | Page L | Glass L |
+| -------------------- | ----------------- | -------------- | -----: | ------: |
+| `content`            | 7:1               | 7:1            |      1 |       1 |
+| `content-secondary`  | 7:1               | 4.5:1          |  0.842 |    0.88 |
+| `content-tertiary`   | 4.5:1             | 4.5:1          |   0.72 |    0.80 |
+| `content-quaternary` | 3:1               | 3:1            |   0.58 |    0.68 |
+
+"On the page" is the surface and a resting `fill`. "On glass" is the glass over
+a white picture, and a filled row inside it. On a hovered fill tertiary falls to
+about 4.2:1, so text on a hovered or pressed fill rises one rank (`hover:text-…`,
+or `group-hover:text-content-secondary` for a caption inside a hovered row).
 
 Text and surfaces name their role and nothing else (the legal page's eyebrow,
 `src/app/(legal)/_content/view.tsx`, and a surface at rest):
@@ -128,13 +146,50 @@ import { TONE } from "@/design/tokens";
 | `bg-surface-overlay`  | white-ish 8% in surface | An opaque loading block; a stand-in for glass |
 
 "White-ish" is `--_light-white`: the page's hue at L 1, near white. Surfaces
-are light breathed onto the dark page, in the page's own hue. Inside the dock,
-fills and borders become the liquid wells (`.dock-root`, section 8.2). The dock
-is glass over the picture, so it carries less of it: its content colours are
-drawn from the page's colour at φ^−2 (`--_content-ground` re-declared on
-`.dock-root`, the ranks recomputed there), and its well edges are the plain
-white-ish at 8 / 12 / 18%, without the picture's glow. The page keeps its own
-tinted content and accent rims.
+are light breathed onto the dark page, in the page's own hue.
+
+### Elevation
+
+| Level | What                       | Surface                                        | Edge     | Shadow            |
+| ----- | -------------------------- | ---------------------------------------------- | -------- | ----------------- |
+| 0     | Page                       | `surface`                                      | none     | none              |
+| 1     | Card, row, control         | `fill`, or `surface-raised` over another frame | `border` | none              |
+| 2     | Dock, menu, tooltip, toast | glass                                          | lit rim  | `shadow-floating` |
+| 3     | Modal                      | glass over `scrim`                             | lit rim  | `shadow-floating` |
+
+Depth reads from light. `shadow-raised` (`--lift`) is for pictures only.
+
+### Contexts
+
+A custom property resolves where it is declared, so each context declares, in
+`src/design/styles/themes/contexts.css`, everything it changes. The order of the file is the
+order of precedence: the page's values, then glass, then media, then more
+contrast. A context on an inner element wins by being declared on that element;
+on one element the later rule wins.
+
+- **Glass** is `:is(.dock-root, .liquid)`, and a `[data-page-scope]` inside it.
+  It needs no class: the dock, a `.liquid` layer and a `.liquid` control all
+  take it.
+- **`on-media`** is text and controls on a picture: home's reel and its
+  covers. It takes the page's values with tertiary raised and fills a step up.
+- **`prefers-contrast: more`** wins over all of them: tertiary takes
+  secondary's value, every control gets a visible edge, and a `.liquid` layer
+  is solid (`surface-overlay`).
+
+| Role                              | Page         | Glass                        | `on-media`            | `prefers-contrast: more` |
+| --------------------------------- | ------------ | ---------------------------- | --------------------- | ------------------------ |
+| `content-secondary` L             | 0.842        | 0.88                         | page's                | page's                   |
+| `content-tertiary` L              | 0.72         | 0.80                         | = `content-secondary` | = `content-secondary`    |
+| `content-quaternary` L            | 0.58         | 0.68                         | = page's tertiary     | = page's tertiary        |
+| `fill` / `-hover` / `-pressed`    | 5 / 10 / 15% | 6 / 10 / 14% of `--well-lit` | 10 / 15 / 20%         | page's                   |
+| `border` / `-strong` / `-control` | 6 / 11 / 35% | 8 / 12 / 35%                 | page's                | 35 / 35 / 50%            |
+| `--_content-ground` chroma        | × 1          | × 0.382                      | × 1                   | × 1                      |
+
+Glass is glass over the picture, so its content carries less of the picture's
+colour (`--_content-ground` at φ^−2 of the page's chroma) and its edges are the
+plain white-ish, without the picture's glow. A control lying on the page
+(`liquid-control`, section 9.4) keeps its own `--glass-control*` values in every
+context.
 
 ### Page, layers and the primary action
 

@@ -121,7 +121,9 @@ export function AccountForm({ onSaved }: { onSaved: () => void }) {
           <span className={SURFACE_TITLE}>
             {isPrivate ? "Private profile" : "Public profile"}
           </span>
-          <span className={SURFACE_META}>
+          <span
+            className={`${SURFACE_META} group-hover:text-content-secondary`}
+          >
             {isPrivate
               ? "Only people you approve can see your activity"
               : "Anyone can see your activity"}

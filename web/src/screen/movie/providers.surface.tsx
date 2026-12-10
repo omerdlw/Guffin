@@ -199,7 +199,13 @@ function ProviderTile({
         <span className={SURFACE_TEXT}>
           <span className={SURFACE_TITLE}>{provider.name}</span>
           {href ? (
-            <span className={SURFACE_META} data-slot="caption">
+            <span
+              className={cn(
+                SURFACE_META,
+                "group-hover/tile:text-content-secondary",
+              )}
+              data-slot="caption"
+            >
               Open in {provider.name}
             </span>
           ) : null}

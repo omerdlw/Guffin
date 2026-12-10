@@ -163,7 +163,12 @@ const ListRow = memo(function ListRow({
       <ListFan list={list} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={SURFACE_TITLE}>{list.title}</span>
-        <span className={cn(SURFACE_META, "flex items-center gap-1.5")}>
+        <span
+          className={cn(
+            SURFACE_META,
+            "flex items-center gap-1.5 group-hover:text-content-secondary",
+          )}
+        >
           {list.isPrivate ? <Icon icon="solar:lock-bold" size={12} /> : null}
           {countTitles(list.itemsCount, kind)}
         </span>

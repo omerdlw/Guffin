@@ -118,7 +118,7 @@ function Eyebrow({ film }: { film: Feature }): JSX.Element {
   const social = film.social;
   return (
     <HomePart
-      className="flex flex-wrap items-center gap-x-3 gap-y-2"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 on-media"
       name="eyebrow"
     >
       <span className={`${TONE.label} text-accent`}>
@@ -160,7 +160,7 @@ function Facts({ film }: { film: Feature }): JSX.Element {
   ].filter(Boolean);
 
   return (
-    <HomePart as="ul" className={HOME.reelFacts} name="meta">
+    <HomePart as="ul" className={`${HOME.reelFacts} on-media`} name="meta">
       {facts.map((fact) => (
         <li className={MOVIE_HERO.fact} key={String(fact)}>
           {fact}
@@ -265,7 +265,7 @@ function Picks({
         return (
           <HomePart
             as="li"
-            className="shrink-0 lg:shrink"
+            className="shrink-0 on-media lg:shrink"
             index={index}
             key={featureKey(film)}
             name="pick"

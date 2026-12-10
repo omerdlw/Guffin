@@ -53,21 +53,26 @@ gets its shadow back (`--liquid-drop: var(--liquid-shadow)`).
 | Token                                          | Value                                                                                                    |
 | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `--liquid-stain`                               | 0                                                                                                        |
-| `--liquid-tint` / `-hover`                     | surface (L − 0.03) 44% / surface 36% with near-white 8%                                                  |
-| `--liquid-tint-dock`                           | `--color-surface` 56%, the same open or closed                                                           |
+| `--liquid-tint` / `-hover`                     | surface (L − 0.03) 60% / surface 52% with near-white 8%                                                  |
+| `--liquid-tint-dock`                           | `--color-surface` 60%, the same open or closed                                                           |
 | `--liquid-tint-deep`                           | `--color-surface` 80%: clear glass that must stay legible over any poster (the library tile drawer)      |
 | `--liquid-tint-card`                           | `--color-surface` at L 0.22, chroma ×φ² ≤ 0.08, 60%: the account tooltip card, in its own picture's page |
 | `--liquid-tint-vivid`                          | `--_light-vivid` (L 0.42) 85% over `--liquid-tint`, by presence                                          |
 | `--liquid-shadow`                              | black 30% `0 1px 2px`, 50% `0 6px 16px -6px`, 70% `0 24px 56px -20px`                                    |
-| `--liquid-frost`                               | `blur(18px) saturate(1.9) brightness(0.85)`                                                              |
-| `--liquid-lens-tone`                           | `saturate(1.6) contrast(1.02) brightness(0.62)`                                                          |
-| `--liquid-lens-tone-bar` / `--liquid-tint-bar` | `saturate(1.9) contrast(0.95) brightness(0.82)` / page 22%: a page's fixed section nav (`TONE.bar`)      |
+| `--liquid-frost`                               | `blur(18px) saturate(1.9) brightness(0.5)`                                                               |
+| `--liquid-lens-tone`                           | `saturate(1.6) contrast(1.02) brightness(0.5)`                                                           |
+| `--liquid-lens-tone-bar` / `--liquid-tint-bar` | `saturate(1.9) contrast(0.95) brightness(0.82)` / surface 22%: a page's fixed section nav (`TONE.bar`)   |
 | `--liquid-tint-chosen`                         | `--_light-glow` 20% over white 3%, by presence: a chosen glass thumb or pill (`CHOSEN`)                  |
-| `--liquid-well` / `-hover`                     | `--well-lit` 8% / 12% (16% active): white with glow ≤ 38.2% folded in                                    |
-| `--liquid-well-edge`                           | `--_light-glow` 14% / 20% hover / 32% focus over near-white 8 / 12 / 18%, by presence                    |
+| `--well-lit`                                   | white with glow ≤ 38.2% folded in: the glass's `fill` / `-hover` / `-pressed` take 6 / 10 / 14% of it    |
 | `--liquid-well-shadow`                         | `inset 0 1px 0` white 5%                                                                                 |
 
 Under `prefers-reduced-transparency: reduce`, `.liquid` is `--color-surface-raised` (solid).
+Under `prefers-contrast: more` it is `--color-surface-overlay` (solid), and the
+colour contexts of section 3.1 take their more-contrast column.
+
+The tint, the frost and the lens tone are the glass the text contrast was
+solved on (`GLASS_TINT` 60%, `GLASS_TONE` 0.5 in `tokens/colour.ts`): every
+content rank passes over pure white on the glass, and on a filled row inside it.
 
 ## 9.4 Controls on the page
 
@@ -110,7 +115,7 @@ The rule is unlayered and scoped
 `.liquid-control:not(:where(.dock-root, .liquid, [role="dialog"]) *)`: on the
 page it replaces the tone's fill and ring; inside a layer the tone's fill stays.
 **Never glass on glass**: inside the dock a control is a `WELL`
-(`bg-(--liquid-well)`) with `WELL_HOVER`.
+(`bg-fill ring-border`, which the glass context values) with `WELL_HOVER`.
 
 ## 9.5 The glass engine (`src/design/liquid-glass.theme.ts`)
 

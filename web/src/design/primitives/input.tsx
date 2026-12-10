@@ -30,10 +30,10 @@ export const INPUT = {
     defaultVariants: { appearance: "field", shape: "card" },
   }),
   control: recipe({
-    base: "h-full min-w-0 flex-1 bg-transparent text-inherit outline-none placeholder:text-content-tertiary disabled:cursor-not-allowed",
+    base: "h-full min-w-0 flex-1 bg-transparent text-inherit outline-none placeholder:text-content-tertiary group-hover/input:placeholder:text-content-secondary group-has-[input:focus]/input:placeholder:text-content-secondary disabled:cursor-not-allowed",
   }),
   glyph: recipe({
-    base: "pointer-events-none shrink-0 text-content-tertiary group-has-[input:focus]/input:text-content",
+    base: "pointer-events-none shrink-0 text-content-tertiary group-hover/input:text-content-secondary group-has-[input:focus]/input:text-content",
   }),
   end: recipe({
     base: "flex shrink-0 items-center gap-1",

@@ -33,6 +33,11 @@ import { FloatTipProvider, placeTooltip } from "@/design/primitives/tooltip";
 import { TOOLTIP_PARTS } from "@/design/primitives/tip";
 import {
   CONTENT as CONTENT_TONES,
+  CONTENT_ON_GLASS,
+  GLASS_CHROMA,
+  GLASS_FILL,
+  GLASS_TINT,
+  GLASS_TONE,
   type ContentRank,
   contrast,
   glare,
@@ -44,6 +49,10 @@ import {
   maxChroma,
   oklab,
   oklch,
+  contentOn,
+  glassGround,
+  pageGrounds,
+  ratio,
   over,
   PAGE_CHROMA,
   PAGE_DOMAIN,
@@ -236,6 +245,219 @@ describe("page and content", () => {
       )?.slice(1, 3),
       rank,
     ).toEqual([String(gain), String(cap)]);
+  });
+
+  test.each(Object.entries(CONTENT_TONES))(
+    "--color-%s is CONTENT's lightness and tint",
+    (rank, { lightness, gain, cap }) => {
+      expect(FLAT_THEMES).toContain(
+        `--color-${rank}: oklch(from var(--_content-ground) ${lightness} calc(min(c * ${gain}, ${cap})) h);`,
+      );
+    },
+  );
+
+  test.each(Object.entries(CONTENT_ON_GLASS))(
+    "glass raises --color-%s",
+    (rank, { lightness }) => {
+      expect(valuesIn(":is(.dock-root, .liquid)")[`--color-${rank}`]).toContain(
+        `var(--_content-ground) ${lightness} `,
+      );
+    },
+  );
+
+  test("the glass in CSS is the glass the contrast was solved on", () => {
+    expect(FLAT_THEMES).toMatch(
+      new RegExp(
+        `--liquid-tint: color-mix\\(in oklab, [^;]* ${GLASS_TINT * 100}%, transparent\\)`,
+      ),
+    );
+    expect(FLAT_THEMES).toContain(
+      `--liquid-frost: blur(18px) saturate(1.9) brightness(${GLASS_TONE});`,
+    );
+    expect(FLAT_THEMES).toMatch(
+      new RegExp(`--liquid-lens-tone: [^;]*brightness\\(${GLASS_TONE}\\)`),
+    );
+    expect(FLAT_THEMES).toContain(
+      "--liquid-tint-hover: color-mix(in oklab, var(--color-surface) 52%, oklch(from var(--_light-white) l c h / 0.08));",
+    );
+    expect(FLAT_THEMES).toContain(
+      `--liquid-tint-dock: oklch(from var(--color-surface) l c h / ${GLASS_TINT});`,
+    );
+  });
+
+  test("more contrast is honoured", () => {
+    expect(THEMES).toContain("@media (prefers-contrast: more)");
+  });
+
+  describe("contexts", () => {
+    const glass = () => valuesIn(":is(.dock-root, .liquid)");
+    const media = () => {
+      const block =
+        THEMES.split("@media (prefers-contrast: more)")[0].match(
+          /\.on-media \{([^}]*)\}/,
+        )?.[1] ?? "";
+      const found: Record<string, string> = {};
+      for (const [, name, value] of block.matchAll(/(--[\w-]+):\s*([^;]+);/g))
+        found[name] = value.trim();
+      return found;
+    };
+    const more = () => {
+      const block = THEMES.split("@media (prefers-contrast: more)")[1] ?? "";
+      const found: Record<string, string> = {};
+      for (const [, name, value] of block.matchAll(/(--[\w-]+):\s*([^;]+);/g))
+        found[name] = value.trim();
+      return found;
+    };
+    const flat = (value: string | undefined) =>
+      (value ?? "")
+        .replace(/\s+/g, " ")
+        .replace(/\( /g, "(")
+        .replace(/ \)/g, ")");
+    const ranked = (lightness: number, rank: ContentRank) => {
+      const { gain, cap } = CONTENT_TONES[rank];
+      return `oklch(from var(--_content-ground) ${lightness} calc(min(c * ${gain}, ${cap})) h)`;
+    };
+    const secondary = ranked(
+      CONTENT_TONES["content-secondary"].lightness,
+      "content-secondary",
+    );
+    const tertiary = ranked(
+      CONTENT_TONES["content-tertiary"].lightness,
+      "content-tertiary",
+    );
+    const ink = (n: number) => `oklch(from var(--_light-white) l c h / ${n})`;
+
+    test("glass cuts the ground's chroma by GLASS_CHROMA", () => {
+      expect(flat(glass()["--_content-ground"])).toBe(
+        `oklch(from var(--_light-ground) l calc(c * ${GLASS_CHROMA}) h)`,
+      );
+    });
+
+    test("glass redeclares all four ranks, each as the code solved it", () => {
+      for (const rank of RANKS) {
+        const { lightness } = CONTENT_ON_GLASS[rank] ?? CONTENT_TONES[rank];
+        expect(flat(glass()[`--color-${rank}`]), rank).toBe(
+          ranked(lightness, rank),
+        );
+      }
+    });
+
+    test("glass fills are GLASS_FILL of --well-lit, 6 / 10 / 14%", () => {
+      const share = (n: number) =>
+        `color-mix(in oklab, var(--well-lit) ${Math.round(n * 100)}%, transparent)`;
+      expect(flat(glass()["--color-fill"])).toBe(share(GLASS_FILL));
+      expect(flat(glass()["--color-fill-hover"])).toBe(share(0.1));
+      expect(flat(glass()["--color-fill-pressed"])).toBe(share(0.14));
+    });
+
+    test("glass edges are 8 / 12 / 35% of the page's ink", () => {
+      expect(flat(glass()["--color-border"])).toBe(ink(0.08));
+      expect(flat(glass()["--color-border-strong"])).toBe(ink(0.12));
+      expect(flat(glass()["--color-border-control"])).toBe(ink(0.35));
+    });
+
+    test("glass reaches a page scope inside it", () => {
+      expect(FLAT_THEMES).toContain(
+        ":is(.dock-root, .liquid), :where(.dock-root, .liquid) [data-page-scope] {",
+      );
+    });
+
+    test("glass leaves the page controls' own variables alone", () => {
+      for (const name of Object.keys(glass()))
+        expect(name).not.toMatch(/^--(glass-control|_light-white)/);
+    });
+
+    test("on-media lifts tertiary to secondary and quaternary to the page's tertiary", () => {
+      expect(flat(media()["--color-content-tertiary"])).toBe(secondary);
+      expect(flat(media()["--color-content-quaternary"])).toBe(tertiary);
+    });
+
+    test("on-media is the page's ground, secondary and edges, with fills 10 / 15 / 20%", () => {
+      expect(flat(media()["--_content-ground"])).toBe("var(--_light-ground)");
+      expect(flat(media()["--color-content-secondary"])).toBe(secondary);
+      for (const [name, n] of [
+        ["fill", 0.1],
+        ["fill-hover", 0.15],
+        ["fill-pressed", 0.2],
+        ["border", 0.06],
+        ["border-strong", 0.11],
+        ["border-control", 0.35],
+      ] as const)
+        expect(flat(media()[`--color-${name}`]), name).toBe(ink(n));
+    });
+
+    test("more contrast: page's ground, tertiary = secondary, quaternary = tertiary, page fills, strong edges", () => {
+      const v = more();
+      expect(flat(v["--_content-ground"])).toBe("var(--_light-ground)");
+      expect(flat(v["--color-content-secondary"])).toBe(secondary);
+      expect(flat(v["--color-content-tertiary"])).toBe(secondary);
+      expect(flat(v["--color-content-quaternary"])).toBe(tertiary);
+      for (const [name, n] of [
+        ["fill", 0.05],
+        ["fill-hover", 0.1],
+        ["fill-pressed", 0.15],
+        ["border", 0.35],
+        ["border-strong", 0.35],
+        ["border-control", 0.5],
+      ] as const)
+        expect(flat(v[`--color-${name}`]), name).toBe(ink(n));
+    });
+
+    test("contexts come last, in the order glass, media, more contrast", () => {
+      const at = (needle: string) => THEMES.indexOf(needle);
+      expect(at(":is(.dock-root, .liquid)")).toBeGreaterThan(
+        at("--color-content-quaternary:"),
+      );
+      expect(at(".on-media {")).toBeGreaterThan(at(":is(.dock-root, .liquid)"));
+      expect(at("@media (prefers-contrast: more)")).toBeGreaterThan(
+        at(".on-media {"),
+      );
+    });
+
+    test("the six well colours are gone, the well's shadow stays", () => {
+      expect(THEMES).not.toMatch(
+        /--liquid-well(-hover|-active|-edge|-edge-hover|-edge-focus)?:/,
+      );
+      expect(THEMES).toContain("--liquid-well-shadow:");
+    });
+
+    test("more contrast makes glass solid", () => {
+      expect(read("src/design/styles/liquid.css")).toMatch(
+        /@media \(prefers-contrast: more\) \{\s*\.liquid,[^{]*\{[^}]*surface-overlay/,
+      );
+    });
+  });
+
+  function* darkPages() {
+    for (let hue = 0; hue < 360; hue += 5)
+      for (const lightness of PAGE_DOMAIN.lightness)
+        yield oklch(lightness, PAGE_CHROMA, hue);
+  }
+
+  test("the 03 contrast table is read from CONTENT and holds", () => {
+    const table = rows(
+      COLOUR_DOC,
+      /^`content(-(secondary|tertiary|quaternary))?`$/,
+    );
+    expect(table.map(([name]) => name.slice(1, -1))).toEqual(RANKS);
+    const ratioOf = (cell: string) => Number(cell.replace(":1", ""));
+    for (const [name, onPage, onGlass, pageL, glassL] of table) {
+      const rank = name.slice(1, -1) as ContentRank;
+      expect(Number(pageL), rank).toBe(CONTENT_TONES[rank].lightness);
+      expect(Number(glassL), rank).toBe(
+        (CONTENT_ON_GLASS[rank] ?? CONTENT_TONES[rank]).lightness,
+      );
+      for (const ground of pageGrounds())
+        expect(
+          ratio(contentOn(rank, ground), ground),
+          `${rank} on the page`,
+        ).toBeGreaterThanOrEqual(ratioOf(onPage));
+      for (const page of darkPages())
+        expect(
+          ratio(contentOn(rank, page, "glass"), glassGround(page)),
+          `${rank} on glass`,
+        ).toBeGreaterThanOrEqual(ratioOf(onGlass));
+    }
   });
 
   test("the 03 table lists each content rank", () => {

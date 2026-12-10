@@ -82,7 +82,7 @@
       "icon": "relative size-12 shrink-0",
       "iconMotion": "size-full",
       "iconImage": "size-12 shrink-0 rounded-card bg-cover bg-center bg-no-repeat",
-      "iconGlyph": "center size-12 shrink-0 rounded-card text-content bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)",
+      "iconGlyph": "center size-12 shrink-0 rounded-card text-content bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow) hover:bg-fill-hover active:bg-fill-pressed",
       "iconGlyphInner": "center shrink-0",
       "iconButton": "size-full cursor-pointer p-0 focus:outline-none select-none",
       "iconBadge": "center absolute -inset-e-1 -bottom-1 size-6 overflow-hidden rounded-full bg-surface type-label leading-none font-bold tabular-nums text-content",
@@ -134,11 +134,11 @@
       "scrubberTooltip": "pointer-events-none absolute top-3 -translate-x-1/2 tabular-nums rounded-full px-3 py-1.5 type-meta font-medium liquid liquid-lens liquid-tip text-content",
       "media": "flex w-full items-center justify-between gap-2 select-none",
       "mediaGroup": "flex items-center gap-1.5",
-      "mediaSpeed": "liquid-touch center h-control-sm cursor-pointer rounded-full px-3.5 type-meta font-medium tabular-nums text-content-secondary select-none hover:text-content data-[active=true]:bg-accent/15 data-[active=true]:text-accent data-[active=true]:ring-accent/25 data-[active=true]:hover:bg-accent/20 data-[active=true]:hover:text-accent data-[active=true]:hover:ring-accent/30 bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)",
-      "mediaSkip": "liquid-touch ui-iris center relative size-control-sm cursor-pointer rounded-full text-content-secondary hover:text-content bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)",
-      "mediaToggle": "liquid-touch flex size-control-sm cursor-pointer items-center justify-center rounded-full text-content-secondary select-none hover:text-content data-[active=true]:bg-accent/15 data-[active=true]:text-accent data-[active=true]:ring-accent/25 data-[active=true]:hover:bg-accent/20 data-[active=true]:hover:text-accent data-[active=true]:hover:ring-accent/30 bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)",
+      "mediaSpeed": "liquid-touch center h-control-sm cursor-pointer rounded-full px-3.5 type-meta font-medium tabular-nums text-content-secondary select-none hover:text-content data-[active=true]:bg-accent/15 data-[active=true]:text-accent data-[active=true]:ring-accent/25 data-[active=true]:hover:bg-accent/20 data-[active=true]:hover:text-accent data-[active=true]:hover:ring-accent/30 bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow) hover:bg-fill-hover active:bg-fill-pressed",
+      "mediaSkip": "liquid-touch ui-iris center relative size-control-sm cursor-pointer rounded-full text-content-secondary hover:text-content bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow) hover:bg-fill-hover active:bg-fill-pressed",
+      "mediaToggle": "liquid-touch flex size-control-sm cursor-pointer items-center justify-center rounded-full text-content-secondary select-none hover:text-content data-[active=true]:bg-accent/15 data-[active=true]:text-accent data-[active=true]:ring-accent/25 data-[active=true]:hover:bg-accent/20 data-[active=true]:hover:text-accent data-[active=true]:hover:ring-accent/30 bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow) hover:bg-fill-hover active:bg-fill-pressed",
       "mediaMute": "center size-5 cursor-pointer p-0 text-content-secondary hover:text-content",
-      "mediaVolume": "group flex h-control-sm items-center gap-1.5 rounded-full px-3 select-none data-[active=true]:bg-(--liquid-well-hover) bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)",
+      "mediaVolume": "group flex h-control-sm items-center gap-1.5 rounded-full px-3 select-none data-[active=true]:bg-fill-hover bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow) hover:bg-fill-hover active:bg-fill-pressed",
       "mediaVolumeTrack": "group/track relative flex h-6 w-16 cursor-pointer touch-none items-center select-none sm:w-20",
       "mediaVolumeRail": "relative h-1.5 w-full overflow-hidden rounded-full bg-border-strong",
       "mediaVolumeFill": "h-full origin-left rounded-full bg-content-secondary",
@@ -160,10 +160,10 @@
       "actionActive": "ui-sheen bg-action text-content-inverse ring-1 ring-action ring-inset [--sheen-ink:0_0_0] [--sheen:0.1] hover:bg-action-hover disabled:not-aria-busy:bg-fill-hover disabled:not-aria-busy:text-content disabled:not-aria-busy:ring-border aria-disabled:not-aria-busy:bg-fill-hover aria-disabled:not-aria-busy:text-content aria-disabled:not-aria-busy:ring-border",
       "actionFill": "min-w-0 flex-1 justify-center whitespace-nowrap",
       "actionLabel": "truncate",
-      "actionMuted": "text-content-secondary hover:text-content bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)",
+      "actionMuted": "text-content-secondary hover:text-content bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow) hover:bg-fill-hover active:bg-fill-pressed",
       "actionRow": "flex w-full items-center gap-2.5",
       "actionStack": "flex flex-col gap-2.5",
-      "actionSurface": "bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)"
+      "actionSurface": "bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow) hover:bg-fill-hover active:bg-fill-pressed"
     },
     "styles": {
       "stack": {

@@ -175,7 +175,7 @@ function LegalIndex({ document }: { document: LegalDocument }): JSX.Element {
       <ol className="flex flex-col gap-2.5">
         {document.sections.map((section, index) => (
           <li className="flex gap-3 type-body" key={section.title}>
-            <span className="w-5 shrink-0 text-content-quaternary tabular-nums">
+            <span className="w-5 shrink-0 text-content-tertiary tabular-nums">
               {String(index + 1).padStart(2, "0")}
             </span>
             <a
@@ -275,7 +275,7 @@ export function LegalPage({
                       className="flex items-baseline gap-4 type-heading font-semibold text-content"
                     >
                       <span
-                        className={`${TONE.label} text-content-quaternary tabular-nums`}
+                        className={`${TONE.label} text-content-tertiary tabular-nums`}
                       >
                         {String(index + 1).padStart(2, "0")}
                       </span>

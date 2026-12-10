@@ -58,7 +58,9 @@ export const SELECT = {
     base: "flex min-w-0 items-center gap-2 truncate",
   }),
   label: recipe({ base: "truncate" }),
-  placeholder: recipe({ base: "truncate text-content-tertiary" }),
+  placeholder: recipe({
+    base: "truncate text-content-tertiary group-hover:text-content-secondary group-aria-expanded:text-content-secondary",
+  }),
   chevron: recipe({
     base: [
       "shrink-0 text-content-tertiary group-hover:text-content-secondary group-aria-expanded:text-content",

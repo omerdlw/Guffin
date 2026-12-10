@@ -426,9 +426,7 @@ function SocialProofSurface({
               >
                 {group.label}
                 {group.range ? (
-                  <span className="text-content-quaternary">
-                    · {group.range}
-                  </span>
+                  <span className="text-content-tertiary">· {group.range}</span>
                 ) : null}
               </p>
               <HighlightGroup className={SURFACE_GROUP}>

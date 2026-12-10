@@ -99,7 +99,7 @@ function SeenStat({ index, total }: { index: number; total: number }) {
             className="size-1.5 rounded-full bg-watched"
           />
           {watched.size}
-          <span className="text-content-quaternary">/{total}</span>
+          <span className="text-content-tertiary">/{total}</span>
         </>
       }
     />

@@ -10,7 +10,7 @@
     --liquid-stain: 0;
     --liquid-tint: color-mix(
       in oklab,
-      oklch(from var(--color-surface) calc(l - 0.03) c h) 44%,
+      oklch(from var(--color-surface) calc(l - 0.03) c h) 60%,
       transparent
     );
     --liquid-tint-vivid: color-mix(
@@ -18,7 +18,7 @@
       oklch(from var(--_light-vivid) 0.42 c h / 0.85) var(--_light-share),
       var(--liquid-tint)
     );
-    --liquid-tint-dock: oklch(from var(--color-surface) l c h / 0.56);
+    --liquid-tint-dock: oklch(from var(--color-surface) l c h / 0.6);
     --liquid-tint-deep: oklch(from var(--color-surface) l c h / 0.8);
     --liquid-tint-card: oklch(
       from var(--color-surface) 0.22 calc(min(c * 2.618, 0.08)) h / 0.6
@@ -65,7 +65,7 @@
     );
     --liquid-tint-hover: color-mix(
       in oklab,
-      var(--color-surface) 36%,
+      var(--color-surface) 52%,
       oklch(from var(--_light-white) l c h / 0.08)
     );
     --well-lit: color-mix(
@@ -73,27 +73,9 @@
       var(--_light-glow) calc(var(--_light-presence) * 38.2%),
       white
     );
-    --liquid-well: color-mix(in oklab, var(--well-lit) 8%, transparent);
-    --liquid-well-hover: color-mix(in oklab, var(--well-lit) 12%, transparent);
-    --liquid-well-active: color-mix(in oklab, var(--well-lit) 16%, transparent);
-    --liquid-well-edge: color-mix(
-      in oklab,
-      oklch(from var(--_light-glow) l c h / 0.14) var(--_light-share),
-      oklch(from var(--_light-white) l c h / 0.08)
-    );
-    --liquid-well-edge-hover: color-mix(
-      in oklab,
-      oklch(from var(--_light-glow) l c h / 0.2) var(--_light-share),
-      oklch(from var(--_light-white) l c h / 0.12)
-    );
-    --liquid-well-edge-focus: color-mix(
-      in oklab,
-      oklch(from var(--_light-glow) l c h / 0.32) var(--_light-share),
-      oklch(from var(--_light-white) l c h / 0.18)
-    );
     --liquid-well-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
-    --liquid-frost: blur(18px) saturate(1.9) brightness(0.85);
-    --liquid-lens-tone: saturate(1.6) contrast(1.02) brightness(0.62);
+    --liquid-frost: blur(18px) saturate(1.9) brightness(0.5);
+    --liquid-lens-tone: saturate(1.6) contrast(1.02) brightness(0.5);
     --liquid-lens-tone-bar: saturate(1.9) contrast(0.95) brightness(0.82);
     --liquid-tint-bar: color-mix(
       in oklab,

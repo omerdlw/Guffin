@@ -33,9 +33,8 @@ export const FILL =
   "bg-fill ring-1 ring-border ring-inset hover:bg-fill-hover hover:ring-border-strong";
 
 export const WELL =
-  "bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow)";
-export const WELL_HOVER =
-  "hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)";
+  "bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow)";
+export const WELL_HOVER = "hover:bg-fill-hover active:bg-fill-pressed";
 
 export const PRIMARY = TONES.primary;
 

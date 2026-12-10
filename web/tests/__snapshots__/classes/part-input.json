@@ -8,8 +8,8 @@
     "placed": "block min-h-control-lg resize-none type-body leading-6 m-2 w-auto rounded-full p-0 text-content"
   },
   "control": {
-    "{}": "h-full min-w-0 flex-1 bg-transparent text-inherit outline-none placeholder:text-content-tertiary disabled:cursor-not-allowed",
-    "placed": "h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-content-tertiary disabled:cursor-not-allowed m-2 w-auto rounded-full p-0 text-content"
+    "{}": "h-full min-w-0 flex-1 bg-transparent text-inherit outline-none placeholder:text-content-tertiary group-hover/input:placeholder:text-content-secondary group-has-[input:focus]/input:placeholder:text-content-secondary disabled:cursor-not-allowed",
+    "placed": "h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-content-tertiary group-hover/input:placeholder:text-content-secondary group-has-[input:focus]/input:placeholder:text-content-secondary disabled:cursor-not-allowed m-2 w-auto rounded-full p-0 text-content"
   },
   "end": {
     "{}": "flex shrink-0 items-center gap-1 -mr-3",
@@ -46,7 +46,7 @@
     "placed": "min-w-0 outline-none disabled:cursor-not-allowed ui-fade liquid-control liquid-touch liquid-field relative flex cursor-text items-center gap-2 bg-fill ring-1 ring-border ring-inset hover:bg-fill-hover hover:ring-border-strong has-[:is(input,textarea):focus]:bg-fill-hover has-[:is(input,textarea):focus]:ring-border-control aria-disabled:cursor-not-allowed aria-disabled:opacity-50 m-2 w-auto rounded-full p-0 text-content"
   },
   "glyph": {
-    "{}": "pointer-events-none shrink-0 text-content-tertiary group-has-[input:focus]/input:text-content",
-    "placed": "pointer-events-none shrink-0 group-has-[input:focus]/input:text-content m-2 w-auto rounded-full p-0 text-content"
+    "{}": "pointer-events-none shrink-0 text-content-tertiary group-hover/input:text-content-secondary group-has-[input:focus]/input:text-content",
+    "placed": "pointer-events-none shrink-0 group-hover/input:text-content-secondary group-has-[input:focus]/input:text-content m-2 w-auto rounded-full p-0 text-content"
   }
 }

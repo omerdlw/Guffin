@@ -38,20 +38,20 @@ material, liquid glass (chapter 9). The named layers live once, in
 `tokens/tones.ts`; tones, recipes and module themes build on those names
 and never spell the glass classes again:
 
-| Name                        | Classes                                            | For                                       |
-| --------------------------- | -------------------------------------------------- | ----------------------------------------- |
-| `SHELL`                     | `liquid liquid-lens`                               | Modal, context menu, select menu, toasts  |
-| `FLOAT`                     | `liquid liquid-flat liquid-lens`                   | Dock controls, the dock's status card     |
-| `TIP`                       | `liquid liquid-lens liquid-tip text-content`       | Tooltips (`TOOLTIP.content`), dock tips   |
-| `TONES.glass`, `TONE.glass` | `FLOAT` + `text-content` (+ `rounded-full`)        | A control over a picture                  |
-| `TONE.arrows`               | `liquid liquid-clear liquid-flat` + `text-content` | Carousel arrows: clear glass              |
-| `TONE.bar`                  | `TONE.glass` with a lighter tint and lens tone     | A page's fixed section nav                |
-| `CHOSEN`                    | the chosen tint and rims on a glass element        | A glass thumb or pill that is chosen      |
-| `BACKDROP`                  | `bg-scrim`                                         | What veils the page behind a layer        |
-| `DIM`                       | `bg-scrim`                                         | A layer left under the top one            |
-| `FILL`                      | `fill` / `border`, one step up on hover            | A control inside a layer outside the dock |
-| `WELL` + `WELL_HOVER`       | `--liquid-well(-hover)`, `--liquid-well-shadow`    | A control or tile inside the dock         |
-| `PRIMARY`                   | `TONES.primary`                                    | The one action a layer exists for         |
+| Name                        | Classes                                                | For                                       |
+| --------------------------- | ------------------------------------------------------ | ----------------------------------------- |
+| `SHELL`                     | `liquid liquid-lens`                                   | Modal, context menu, select menu, toasts  |
+| `FLOAT`                     | `liquid liquid-flat liquid-lens`                       | Dock controls, the dock's status card     |
+| `TIP`                       | `liquid liquid-lens liquid-tip text-content`           | Tooltips (`TOOLTIP.content`), dock tips   |
+| `TONES.glass`, `TONE.glass` | `FLOAT` + `text-content` (+ `rounded-full`)            | A control over a picture                  |
+| `TONE.arrows`               | `liquid liquid-clear liquid-flat` + `text-content`     | Carousel arrows: clear glass              |
+| `TONE.bar`                  | `TONE.glass` with a lighter tint and lens tone         | A page's fixed section nav                |
+| `CHOSEN`                    | the chosen tint and rims on a glass element            | A glass thumb or pill that is chosen      |
+| `BACKDROP`                  | `bg-scrim`                                             | What veils the page behind a layer        |
+| `DIM`                       | `bg-scrim`                                             | A layer left under the top one            |
+| `FILL`                      | `fill` / `border`, one step up on hover                | A control inside a layer outside the dock |
+| `WELL` + `WELL_HOVER`       | `fill` / `border` of the glass, `--liquid-well-shadow` | A control or tile inside the dock         |
+| `PRIMARY`                   | `TONES.primary`                                        | The one action a layer exists for         |
 
 Shells hold content on the card scale: the dock card is `rounded-shell` (32,
 12px padding), the context menu `rounded-sheet` (29), and what sits inside is
@@ -61,14 +61,14 @@ select's menu: `rounded-panel`).
 Controls lying on the page are glass too (`liquid-control`, section 9.4); inside
 a layer they keep their fill. Never glass on glass.
 
-**Inside the dock there is one control tone.** `.dock-root` (styles/themes/) points
-`--color-fill`, `--color-fill-hover`, `--color-border`, `--color-border-strong` and `--color-border-control` at the
-well (`--liquid-well`, `--liquid-well-hover`, `--liquid-well-edge(-hover,
--focus)`), so a field, a segmented track, a select, a sheet of rows and a tile
-are the same lit white behind the same hairline. Both carry the picture's
-light (section 9.3), and the card has one tint and the accent rim
-(`.dock-card`), so opening a surface never changes the dock's colour.
-Don't give a dock control its own tone.
+**Inside the dock there is one control tone.** The glass context (section 3.1,
+`src/design/styles/themes/contexts.css`) declares `--color-fill`, `--color-fill-hover`,
+`--color-border`, `--color-border-strong` and `--color-border-control` for
+the dock and every `.liquid` layer (6 / 10 / 14% of `--well-lit`, and white-ish
+8 / 12 / 35%), so a field, a segmented track, a select, a sheet of rows and a
+tile are the same lit white behind the same hairline. The card has one tint
+and the accent rim (`.dock-card`), so opening a surface never changes the
+dock's colour. Don't give a dock control its own tone.
 
 **Layer motion**: the dock, its surfaces, modal, menu and toast are all
 choreographed (section 6.8).

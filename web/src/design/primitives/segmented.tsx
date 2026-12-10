@@ -386,8 +386,8 @@ export function Segmented<K extends string>({
                 className={cn(
                   "font-medium tabular-nums",
                   index === shown
-                    ? "text-content-tertiary"
-                    : "text-content-quaternary",
+                    ? "text-content-secondary"
+                    : "text-content-tertiary",
                 )}
               >
                 {item.count}

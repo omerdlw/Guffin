@@ -55,7 +55,7 @@ function Lead({ review }: { review: HomeReview }): JSX.Element {
 
   return (
     <article className="flex min-w-0 flex-col gap-8">
-      <HomePart name="cover">
+      <HomePart className="on-media" name="cover">
         {still ? (
           <DockLink
             aria-label={subject.title}

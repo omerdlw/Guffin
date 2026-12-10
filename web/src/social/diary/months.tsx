@@ -197,7 +197,7 @@ function PosterCalendar({
     <div className="flex flex-col gap-fib-2" data-part="calendar">
       <div
         aria-hidden="true"
-        className="grid grid-cols-7 gap-1 type-micro text-content-quaternary"
+        className="grid grid-cols-7 gap-1 type-micro text-content-tertiary"
       >
         {WEEKDAYS.map((weekday, at) => (
           <span className="text-center" key={at}>
@@ -222,7 +222,7 @@ function PosterCalendar({
                   "center aspect-poster rounded-mark type-micro tabular-nums",
                   date > today
                     ? "text-content-quaternary/50"
-                    : "bg-fill text-content-quaternary",
+                    : "bg-fill text-content-tertiary",
                   date === today &&
                     "text-content ring-1 ring-border-control ring-inset",
                 )}

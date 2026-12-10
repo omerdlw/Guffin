@@ -14,7 +14,8 @@ it.
 - **One material for what floats.** The dock, modals, menus, tooltips, toasts
   and controls over a picture are all liquid glass: a thin tint, refraction at
   the bezel, frost behind. Never glass on glass: a control inside glass is a
-  fill (a well).
+  fill (a well): glass declares its own fills, edges and text ranks, so the
+  same classes read right inside it.
 - **Light, not weight.** Hierarchy comes from content ranks and type, never from
   heavy shadows or borders. Surfaces are fills and 1px rings; layers are glass
   that falls on a shadow cut from the page's own hue.
