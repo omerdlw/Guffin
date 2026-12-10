@@ -339,6 +339,7 @@ test("no retired colour name is left in src", () => {
   - `reviews/feed.tsx:198` and `account/overview.tsx:143` set `[--rated-off:…]` so stars over a poster stay visible. Give the star components in `reviews/rating.tsx` an `offClassName` prop, default `bg-fill-pressed`, and pass `bg-content/30` there.
   - `GLASS.vars.paper` becomes `--color-surface`; `glare()` becomes `rgb(255 255 255 / a)`.
   - `home/scrim.tsx` keeps its own `--scrim-*` variables.
+  - Where rest and hover now name the same border (`tones.ts` outline and chosen, `overview.tsx:98`, `lists/form.surface.tsx:112`), drop the hover class; text or fill still answers. `reviews/editor.surface.tsx:92` has no other answer: give it `hover:bg-fill`.
 - [ ] **Step 6:** Prove the rename changed nothing else. For each file in `tests/__snapshots__/classes` and `render`, `rename(git show HEAD:<file>, "colour")` must equal the regenerated file. List every line that differs and why in the report.
 - [ ] **Step 7:** Rewrite the parts of `tests/design.test.ts` that read old names (`ink`, `surfaces`, `heat`, `the grade`, `ink` table); drop `heat` and the text-role tests. Rename in the docs; chapter 3's "Text roles" section becomes a short table of the four ranks and what each is for.
 - [ ] **Step 8:** `npm run manifest`, `npm test`, `npm run typecheck`, `npm run lint`, `npm run audit:design`: nothing beyond the baseline.
@@ -521,6 +522,7 @@ test("no retired spacing name is left in src", () => {
   - `control-chrome` in `dock/theme.ts` becomes `size-9` and `h-9` through one constant `CHROME`, with a comment that 36px belongs to the dock and modal only.
   - The carousel's arrows, `cover.tsx`'s button and the four `size="chrome"` buttons become `md`. A row must not grow: if one does, use `sm` there and report it.
   - `account/theme.tsx:165` becomes `calc(100% - 3.5rem + 0.25rem + 3px)`, the same three parts under their new sizes.
+  - `account/skeleton.tsx:110` passes `extra="2rem"`: the prop goes into a runtime `calc()`, where `--spacing()` does not exist.
   - The three `[overflow-clip-margin:var(--spacing-swell)]` use `SWELL_CLIP`; `dock.css` writes `6rem` for the shelf.
 - [ ] **Step 4:** Update chapter 5's tables and the tests that read them. `npm run manifest`; all checks at baseline or better.
 - [ ] **Step 5 [controller]:** Compare with `before/`. No block moves more than 2px per gap; the profile's drawer still lands flush.
