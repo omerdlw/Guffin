@@ -174,6 +174,63 @@ export function inkOn(tone: InkTone, page: Rgb): Rgb {
   return oklch(lightness, Math.min(c * gain, cap), warmed(h));
 }
 
+export type ContentRank =
+  "content" | "content-secondary" | "content-tertiary" | "content-quaternary";
+
+type ContentTone = { lightness: number; gain: number; cap: number };
+
+export const CONTENT: Record<ContentRank, ContentTone> = {
+  content: { lightness: 1, gain: 0.382, cap: 0.015 },
+  "content-secondary": { lightness: 0.842, gain: 2, cap: 0.055 },
+  "content-tertiary": { lightness: 0.72, gain: 2.618, cap: 0.07 },
+  "content-quaternary": { lightness: 0.58, gain: 2.618, cap: 0.07 },
+};
+
+export const CONTENT_ON_GLASS: Record<
+  "content-tertiary" | "content-quaternary",
+  ContentTone
+> = {
+  "content-tertiary": { lightness: 0.8, gain: 2.618, cap: 0.07 },
+  "content-quaternary": { lightness: 0.68, gain: 2.618, cap: 0.07 },
+};
+
+export const GLASS_TINT = 0.6;
+export const GLASS_TONE = 0.62;
+export const GLASS_CHROMA = 0.382;
+
+export function contentOn(
+  rank: ContentRank,
+  page: Rgb,
+  context: "page" | "glass" = "page",
+): Rgb {
+  const [, c, h] = lch(page);
+  const onGlass = context === "glass";
+  const { lightness, gain, cap } =
+    onGlass && rank in CONTENT_ON_GLASS
+      ? CONTENT_ON_GLASS[rank as keyof typeof CONTENT_ON_GLASS]
+      : CONTENT[rank];
+  const chroma = onGlass ? c * GLASS_CHROMA : c;
+  return oklch(lightness, Math.min(chroma * gain, cap), warmed(h));
+}
+
+export function ratio(a: Rgb, b: Rgb): number {
+  const wcag = ([r, g, bl]: Rgb) =>
+    0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(bl);
+  const [high, low] = [wcag(a), wcag(b)].sort((x, y) => y - x);
+  return (high + 0.05) / (low + 0.05);
+}
+
+export function* pageGrounds(): Generator<Rgb> {
+  for (let hue = 0; hue < 360; hue += 5) {
+    yield oklch(0.14, PAGE_CHROMA, hue);
+    yield oklch(0.18, PAGE_CHROMA, hue);
+    yield oklch(0.29, 0.06, hue);
+  }
+}
+
+export const glassGround = (page: Rgb, scene: Rgb = [1, 1, 1]): Rgb =>
+  over(page, GLASS_TINT, scene.map((c) => c * GLASS_TONE) as unknown as Rgb);
+
 export const HEAT = [3, 2, 1, 0].map((n) => fixed(100 / PHI ** n, 1));
 
 export const RIM = {
