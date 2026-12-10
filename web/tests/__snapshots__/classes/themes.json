@@ -81,7 +81,7 @@
       "descriptionText": "text-ink-body data-[multiline=false]:truncate data-[multiline=true]:wrap-break-word data-[multiline=true]:whitespace-normal",
       "icon": "relative size-12 shrink-0",
       "iconMotion": "size-full",
-      "iconImage": "size-12 shrink-0 rounded-card bg-cover bg-center bg-no-repeat ring-1 ring-inset ring-edge",
+      "iconImage": "size-12 shrink-0 rounded-card bg-cover bg-center bg-no-repeat",
       "iconGlyph": "center size-12 shrink-0 rounded-card text-ink bg-(--liquid-well) ring-1 ring-(--liquid-well-edge) ring-inset shadow-(--liquid-well-shadow) hover:bg-(--liquid-well-hover) active:bg-(--liquid-well-active)",
       "iconGlyphInner": "center shrink-0",
       "iconButton": "size-full cursor-pointer p-0 focus:outline-none select-none",
