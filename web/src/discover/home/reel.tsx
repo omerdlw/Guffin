@@ -34,7 +34,7 @@ const SCRIM_FADE = "mask-b-from-40%";
 const original = (path: string) => tmdbImageUrl("backdrop", path, "original")!;
 
 const PICK_LINE =
-  "relative mt-2 block h-0.5 overflow-hidden rounded-full bg-line";
+  "relative mt-2 block h-0.5 overflow-hidden rounded-full bg-border-strong";
 
 const REEL_CUT = beat(1);
 
@@ -121,11 +121,11 @@ function Eyebrow({ film }: { film: Feature }): JSX.Element {
       className="flex flex-wrap items-center gap-x-3 gap-y-2"
       name="eyebrow"
     >
-      <span className={`${TONE.label} text-grade`}>
+      <span className={`${TONE.label} text-accent`}>
         {film.trending ? `Trending · No. ${film.trending}` : "Members’ pick"}
       </span>
       {social && social.watchers > 0 ? (
-        <span className="inline-flex items-center gap-2 type-meta font-medium text-role-meta tabular-nums">
+        <span className="inline-flex items-center gap-2 type-meta font-medium text-content-tertiary tabular-nums">
           {social.faces.length > 0 ? (
             <AvatarStack
               people={social.faces
@@ -137,7 +137,7 @@ function Eyebrow({ film }: { film: Feature }): JSX.Element {
           ) : null}
           {formatCompact(social.watchers)} members have seen it
           {social.rating ? (
-            <span className="inline-flex items-center gap-1 text-role-figure">
+            <span className="inline-flex items-center gap-1 text-content-tertiary">
               <Icon className="text-rated" icon="solar:star-bold" size={12} />
               {social.rating.toFixed(1)}
             </span>
@@ -281,7 +281,7 @@ function Picks({
               type="button"
             >
               <span
-                className="relative block aspect-video w-20 shrink-0 overflow-hidden rounded-thumb bg-plate"
+                className="relative block aspect-video w-20 shrink-0 overflow-hidden rounded-thumb bg-surface-raised"
                 data-cursor-frame=""
                 data-slot="frame"
               >
@@ -294,10 +294,10 @@ function Picks({
                 />
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate type-control font-semibold text-role-name">
+                <span className="truncate type-control font-semibold text-content">
                   {film.title}
                 </span>
-                <span className="truncate type-meta text-role-meta tabular-nums">
+                <span className="truncate type-meta text-content-tertiary tabular-nums">
                   {[film.year, film.genres[0]].filter(Boolean).join(" · ")}
                 </span>
               </span>
@@ -305,7 +305,7 @@ function Picks({
             <span className={PICK_LINE}>
               {active && playing ? (
                 <span
-                  className="absolute inset-0 block rounded-full bg-ink"
+                  className="absolute inset-0 block rounded-full bg-content"
                   data-part="tick"
                   key={`${featureKey(film)}-${round}`}
                   onAnimationEnd={(event) => {
@@ -313,7 +313,7 @@ function Picks({
                   }}
                 />
               ) : active ? (
-                <span className="absolute inset-0 block rounded-full bg-ink" />
+                <span className="absolute inset-0 block rounded-full bg-content" />
               ) : null}
             </span>
           </HomePart>
@@ -333,11 +333,11 @@ function Welcome({ mode }: { mode: HomeMode }): JSX.Element {
     >
       <HomeText
         as="p"
-        className={`${TONE.label} text-grade`}
+        className={`${TONE.label} text-accent`}
         part="eyebrow"
         text={mode === "series" ? "Series" : "Films"}
       />
-      <h2 className="mt-5 text-balance text-role-title">
+      <h2 className="mt-5 text-balance text-content">
         <HomeText
           as="span"
           className={`block ${HOME.reelTitle}`}
@@ -443,7 +443,7 @@ export function HomeReel({
         className={cn(
           BLEED,
           SCRIM_FADE,
-          "-bottom-24 bg-linear-to-r from-page/80 via-page/25 to-transparent",
+          "-bottom-24 bg-linear-to-r from-surface/80 via-surface/25 to-transparent",
         )}
       />
       <div
@@ -451,7 +451,7 @@ export function HomeReel({
         className={cn(
           BLEED,
           SCRIM_FADE,
-          "-bottom-24 bg-linear-to-t from-page via-page/70 via-45% to-transparent to-85% sm:via-page/50 sm:via-30% sm:to-70%",
+          "-bottom-24 bg-linear-to-t from-surface via-surface/70 via-45% to-transparent to-85% sm:via-surface/50 sm:via-30% sm:to-70%",
         )}
       />
 

@@ -24,8 +24,8 @@ export const SURFACE_TILE_END = "pr-5";
 export const SURFACE_POSTER = "h-15 w-10 shrink-0 overflow-hidden";
 export const SURFACE_TEXT =
   "flex min-w-0 flex-1 flex-col justify-center text-left";
-export const SURFACE_TITLE = "truncate type-body font-semibold text-ink";
-export const SURFACE_META = "truncate type-meta text-ink-muted";
+export const SURFACE_TITLE = "truncate type-body font-semibold text-content";
+export const SURFACE_META = "truncate type-meta text-content-tertiary";
 export const SURFACE_PANEL = `rounded-card ${WELL}`;
 export const SURFACE_SCROLL =
   "overflow-y-auto overscroll-contain rounded-card [clip-path:inset(0_round_var(--radius-card))] scrollbar-none";
@@ -33,11 +33,11 @@ export const SURFACE_SCROLL =
 const TILE = "flex min-w-0 items-center gap-3 rounded-card p-1.5";
 
 export const SURFACE_GROUP = `flex w-full flex-col rounded-card p-1 ${WELL}`;
-export const SURFACE_ROWS = `flex w-full flex-col divide-y divide-line rounded-card ${WELL}`;
+export const SURFACE_ROWS = `flex w-full flex-col divide-y divide-border-strong rounded-card ${WELL}`;
 export const SURFACE_ROW =
   "flex h-control-lg w-full items-center gap-3 pr-2 pl-4 text-left";
 export const SURFACE_ROW_LABEL =
-  "flex min-w-0 flex-1 items-center gap-3 type-body font-medium text-ink";
+  "flex min-w-0 flex-1 items-center gap-3 type-body font-medium text-content";
 export const GROUP_HIGHLIGHT = "rounded-tile";
 
 export const groupRowVariants = recipe({
@@ -45,7 +45,7 @@ export const groupRowVariants = recipe({
   variants: {
     action: {
       false: "",
-      true: "liquid-touch cursor-pointer text-ink-body hover:text-ink disabled:cursor-wait",
+      true: "liquid-touch cursor-pointer text-content-secondary hover:text-content disabled:cursor-wait",
     },
   },
   defaultVariants: { action: false },
@@ -58,9 +58,9 @@ export const rowVariants = recipe({
   ],
   variants: {
     intent: {
-      neutral: `${WELL} text-ink-body hover:text-ink`,
+      neutral: `${WELL} text-content-secondary hover:text-content`,
       chosen:
-        "bg-grade/15 text-grade ring-1 ring-grade/25 ring-inset hover:ring-grade/30",
+        "bg-accent/15 text-accent ring-1 ring-accent/25 ring-inset hover:ring-accent/30",
     },
   },
   defaultVariants: { intent: "neutral" },
@@ -84,7 +84,7 @@ export function SurfaceProse({ text }: { text: string }) {
     .filter(Boolean);
   return (
     <div className={cn(SURFACE_PANEL, SURFACE_SCROLL, "max-h-scroll-sm p-4")}>
-      <div className="flex flex-col gap-3 type-body leading-6 text-pretty wrap-anywhere text-ink-body select-text">
+      <div className="flex flex-col gap-3 type-body leading-6 text-pretty wrap-anywhere text-content-secondary select-text">
         {paragraphs.map((paragraph, index) => (
           <p className="whitespace-pre-line" key={index}>
             {paragraph}

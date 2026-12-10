@@ -42,21 +42,21 @@ function ConfirmHud({
           "center size-9 shrink-0 rounded-inset",
           tone === "danger"
             ? "bg-danger/15 text-danger"
-            : "bg-fill text-ink-body",
+            : "bg-fill text-content-secondary",
         )}
       >
         <Icon className="ui-glyph center" icon={icon} size={18} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col text-left">
         <span
-          className="truncate type-body font-semibold text-ink"
+          className="truncate type-body font-semibold text-content"
           id="confirm-hud-title"
         >
           {title}
         </span>
         {description ? (
           <span
-            className="truncate type-meta text-ink-muted"
+            className="truncate type-meta text-content-tertiary"
             id="confirm-hud-description"
           >
             {description}

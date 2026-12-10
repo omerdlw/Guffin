@@ -18,8 +18,9 @@ type MarkTone = "danger" | "lit" | "plain";
 
 const MARK_TONE_CLASS: Record<MarkTone, string> = {
   danger: "bg-danger/15 text-danger",
-  lit: "bg-grade/15 text-grade",
-  plain: "bg-fill text-ink-body group-hover:bg-fill-hover group-hover:text-ink",
+  lit: "bg-accent/15 text-accent",
+  plain:
+    "bg-fill text-content-secondary group-hover:bg-fill-hover group-hover:text-content",
 };
 
 export function Mark({
@@ -52,8 +53,10 @@ export function PanelNotice({ icon, text }: { icon: string; text: string }) {
         "flex flex-col items-center gap-2 p-6 text-center",
       )}
     >
-      <Icon className="text-ink-muted" icon={icon} size={22} />
-      <span className="type-meta font-medium text-role-meta">{text}</span>
+      <Icon className="text-content-tertiary" icon={icon} size={22} />
+      <span className="type-meta font-medium text-content-tertiary">
+        {text}
+      </span>
     </div>
   );
 }

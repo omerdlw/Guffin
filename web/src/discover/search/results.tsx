@@ -87,10 +87,10 @@ function ResultRow({
         {thumb}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate type-body font-semibold text-role-name">
+        <span className="truncate type-body font-semibold text-content">
           {title}
         </span>
-        <span className="flex min-w-0 items-center gap-1.5 type-meta text-role-meta group-hover:text-ink-body in-data-active:text-ink-body">
+        <span className="flex min-w-0 items-center gap-1.5 type-meta text-content-tertiary group-hover:text-content-secondary in-data-active:text-content-secondary">
           {meta}
         </span>
       </span>
@@ -263,7 +263,10 @@ export function ReviewResultRow({
         <>
           <Highlight query={query} text={review.title} />
           {review.year ? (
-            <span className="font-medium text-role-meta"> {review.year}</span>
+            <span className="font-medium text-content-tertiary">
+              {" "}
+              {review.year}
+            </span>
           ) : null}
         </>
       }
@@ -363,7 +366,7 @@ export function ResultSheet({
     <span
       {...part}
       aria-hidden="true"
-      className="pointer-events-none absolute top-0 left-0 z-0 rounded-tile bg-grade/15 data-[kind=tile]:rounded-card opacity-0 ring-1 ring-grade/25 ring-inset data-[kind=tile]:ring-grade/50"
+      className="pointer-events-none absolute top-0 left-0 z-0 rounded-tile bg-accent/15 data-[kind=tile]:rounded-card opacity-0 ring-1 ring-accent/25 ring-inset data-[kind=tile]:ring-accent/50"
       ref={sheet}
     />
   );

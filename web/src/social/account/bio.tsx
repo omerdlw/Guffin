@@ -7,7 +7,7 @@ import { accountBioSurface } from "@/social/surfaces";
 const LINES = 3;
 const MORE = "read more";
 const TEXT =
-  "type-body text-justify hyphens-auto wrap-anywhere whitespace-pre-line text-role-copy";
+  "type-body text-justify hyphens-auto wrap-anywhere whitespace-pre-line text-content-secondary";
 const FITTED = "mx-auto max-w-full [text-align-last:center]";
 
 function fitFor(probe: HTMLElement, full: number): number {
@@ -124,7 +124,7 @@ export function AccountBio({
           <>
             {`${bio.slice(0, shape.cut).trimEnd()}… `}
             <TextButton
-              className="font-medium text-role-name"
+              className="font-medium text-content"
               onClick={open}
               variant="inline"
             >

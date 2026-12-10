@@ -18,7 +18,7 @@ import {
   type AmbientPalette,
   useAmbientTheme,
 } from "@omerdlw/base-framework/ambient";
-import { type InkMap, inkRules, PAGE_NEUTRAL } from "@/design/tokens/colour";
+import { PAGE_NEUTRAL } from "@/design/tokens/colour";
 import { PHI } from "@/design/tokens/harmony";
 import { useEngine } from "@/motion/core/react";
 import {
@@ -36,33 +36,11 @@ interface StageRoles<P extends string, S extends string> {
   sections?: readonly S[];
   scope?: string;
   motion?: Choreography<P, S>;
-  ink?: StageInk<P, S>;
   glide?: Glide;
   opening?: number;
   inset?: number;
   tempo?: number;
   reach?: number;
-}
-
-interface StageInk<P extends string, S extends string> {
-  stage?: InkMap;
-  parts?: Partial<Record<P, InkMap>>;
-  sections?: Partial<Record<S, InkMap>>;
-}
-
-function inkCss(scope: string, ink: StageInk<string, string>) {
-  const root = `[data-choreo="${scope}"]`;
-  const rule = (select: string, map: InkMap | undefined) =>
-    map ? `${select}{${inkRules(map)}}` : "";
-  return [
-    rule(root, ink.stage),
-    ...Object.entries(ink.sections ?? {}).map(([key, map]) =>
-      rule(`${root} [data-section="${key}"]`, map),
-    ),
-    ...Object.entries(ink.parts ?? {}).map(([key, map]) =>
-      rule(`${root} [data-part="${key}"]`, map),
-    ),
-  ].join("");
 }
 
 interface Glide {
@@ -347,13 +325,13 @@ export function Header({
             <div
               className={
                 meter === null
-                  ? "absolute inset-x-0 top-1/2 h-px bg-grade/20"
-                  : "absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-grade/20"
+                  ? "absolute inset-x-0 top-1/2 h-px bg-accent/20"
+                  : "absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-accent/20"
               }
             >
               {meter === null ? null : (
                 <div
-                  className="h-full rounded-full bg-grade/75"
+                  className="h-full rounded-full bg-accent/75"
                   style={{ width: `${(meter * 100).toFixed(2)}%` }}
                 />
               )}
@@ -986,10 +964,7 @@ export function defineStage<
     tick: PULSE.tick * tempo,
     span: longestReveal(motion) || PULSE.span * tempo,
   };
-  const css =
-    scope && motion
-      ? compile(scope, motion) + (roles.ink ? inkCss(scope, roles.ink) : "")
-      : "";
+  const css = scope && motion ? compile(scope, motion) : "";
   const cued = viewRoles(motion);
   const texts = Object.fromEntries(
     Object.entries(motion?.parts ?? {}).map(([key, moves]) => [

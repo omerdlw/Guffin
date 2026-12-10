@@ -76,7 +76,7 @@ export function ActivityFilters({
             CHIP,
             key === chosen
               ? TONES.chosen
-              : "text-ink-muted hover:bg-fill hover:text-ink",
+              : "text-content-tertiary hover:bg-fill hover:text-content",
           )}
           key={key}
           onClick={() => choose(key)}
@@ -91,7 +91,13 @@ export function ActivityFilters({
 
 const NARROW_WEEKS = 26;
 
-const LEVELS = ["bg-fill", "bg-heat-1", "bg-heat-2", "bg-heat-3", "bg-heat-4"];
+const LEVELS = [
+  "bg-fill",
+  "bg-accent/25",
+  "bg-accent/40",
+  "bg-accent/60",
+  "bg-accent",
+];
 
 const CELL = "aspect-square w-full rounded-mark";
 
@@ -206,7 +212,7 @@ export function ActivityCalendar({
         <div className="grid grid-cols-[auto_repeat(26,minmax(0,1fr))] gap-hair sm:grid-cols-[auto_repeat(53,minmax(0,1fr))]">
           <div
             aria-hidden="true"
-            className="flex flex-col gap-hair pr-fib-1 type-micro text-role-mark"
+            className="flex flex-col gap-hair pr-fib-1 type-micro text-content-quaternary"
           >
             <span className="h-3" />
             {WEEKDAYS.map((label, index) => (
@@ -226,7 +232,7 @@ export function ActivityCalendar({
             >
               <span className="relative h-3">
                 {week.month ? (
-                  <span className="absolute top-0 left-0 type-micro whitespace-nowrap text-role-label">
+                  <span className="absolute top-0 left-0 type-micro whitespace-nowrap text-content-tertiary">
                     {week.month}
                   </span>
                 ) : null}
@@ -234,7 +240,7 @@ export function ActivityCalendar({
               {week.days.map((day, weekday) =>
                 day ? (
                   <span
-                    className={cn(CELL, LEVELS[day.level], "hover:bg-ink")}
+                    className={cn(CELL, LEVELS[day.level], "hover:bg-content")}
                     key={weekday}
                     {...tipProps(
                       day.count
@@ -252,15 +258,15 @@ export function ActivityCalendar({
         </div>
       </div>
 
-      <footer className="flex items-center justify-between gap-fib-3 type-label text-role-label">
+      <footer className="flex items-center justify-between gap-fib-3 type-label text-content-tertiary">
         <span className="flex gap-fib-4 tabular-nums">
           <span>
             Longest streak{" "}
-            <span className="text-role-name">{pluralize(longest, "day")}</span>
+            <span className="text-content">{pluralize(longest, "day")}</span>
           </span>
           <span>
             Current{" "}
-            <span className="text-role-name">{pluralize(current, "day")}</span>
+            <span className="text-content">{pluralize(current, "day")}</span>
           </span>
         </span>
         <Legend />
@@ -270,14 +276,14 @@ export function ActivityCalendar({
 }
 
 const STRONG =
-  "font-medium text-role-name underline decoration-transparent underline-offset-2 hover:decoration-current";
+  "font-medium text-content underline decoration-transparent underline-offset-2 hover:decoration-current";
 
 const KINDS: Record<string, { icon: string; label: string; tone: string }> = {
   LIKED_ADDED: { icon: "solar:heart-bold", label: "Like", tone: "text-liked" },
   LIST_COMMENTED: {
     icon: "solar:chat-round-bold",
     label: "Comment",
-    tone: "text-role-copy",
+    tone: "text-content-secondary",
   },
   LIST_CREATED: { icon: "solar:list-bold", label: "List", tone: "text-listed" },
   LIST_LIKED: {
@@ -325,7 +331,7 @@ const KINDS: Record<string, { icon: string; label: string; tone: string }> = {
 const FALLBACK_KIND = {
   icon: "solar:bolt-bold",
   label: "Activity",
-  tone: "text-role-copy",
+  tone: "text-content-secondary",
 };
 
 function kindOf(item: ActivityItem) {
@@ -356,7 +362,7 @@ function describe(item: ActivityItem, actor: string): ReactNode {
       {item.title ?? fallback}
     </DockLink>
   ) : (
-    <span className="font-medium text-role-name">{item.title ?? fallback}</span>
+    <span className="font-medium text-content">{item.title ?? fallback}</span>
   );
   const list =
     item.list && item.listOwner ? (
@@ -367,7 +373,7 @@ function describe(item: ActivityItem, actor: string): ReactNode {
         {item.list.title}
       </DockLink>
     ) : (
-      <span className="font-medium text-role-name">
+      <span className="font-medium text-content">
         {item.list?.title ?? "a list"}
       </span>
     );
@@ -386,7 +392,7 @@ function describe(item: ActivityItem, actor: string): ReactNode {
     <RatingStars className="ml-fib-1 inline-flex" rating={item.rating} />
   ) : null;
   const edited = item.edited ? (
-    <span className="text-role-meta"> · edited</span>
+    <span className="text-content-tertiary"> · edited</span>
   ) : null;
 
   switch (item.type) {
@@ -520,7 +526,7 @@ function Row({
       <span
         aria-hidden="true"
         className={cn(
-          "center relative size-fib-5 shrink-0 rounded-full bg-plate ring-1 ring-edge-hover ring-inset",
+          "center relative size-fib-5 shrink-0 rounded-full bg-surface-raised ring-1 ring-border-strong ring-inset",
           kind.tone,
         )}
       >
@@ -528,13 +534,11 @@ function Row({
       </span>
 
       <div className="flex min-w-0 flex-1 flex-col gap-fib-1">
-        <p className="type-body text-role-copy">
-          <span className="font-medium text-role-name">
-            {actor.displayName}
-          </span>{" "}
+        <p className="type-body text-content-secondary">
+          <span className="font-medium text-content">{actor.displayName}</span>{" "}
           {describe(item, actor.username)}
         </p>
-        <p className="type-meta text-role-note">
+        <p className="type-meta text-content-tertiary">
           {kind.label}
           <span aria-hidden="true" className="mx-fib-1">
             ·
@@ -591,10 +595,10 @@ export function ActivityTimeline({
     <div className="flex flex-col gap-fib-5">
       {byDay(items).map((day) => (
         <section className="flex flex-col gap-fib-2" key={day.key}>
-          <h3 className="type-label tracking-label text-role-label uppercase">
+          <h3 className="type-label tracking-label text-content-tertiary uppercase">
             <DayLabel day={day.key} />
           </h3>
-          <ul className="relative before:absolute before:inset-y-fib-3 before:left-[calc(var(--spacing-fib-5)/2)] before:w-px before:bg-line">
+          <ul className="relative before:absolute before:inset-y-fib-3 before:left-[calc(var(--spacing-fib-5)/2)] before:w-px before:bg-border-strong">
             {day.items.map((item) => (
               <Row actor={actor} item={item} key={item.id} />
             ))}

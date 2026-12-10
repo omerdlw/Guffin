@@ -21,7 +21,7 @@ export function SeasonBadge({
   const rating = log.ratings.season[season] ?? null;
   if (!watched && rating === null) return null;
   return (
-    <span className="pointer-events-none absolute top-2 right-2 flex items-center gap-1.5 rounded-full bg-page/70 px-2 py-1 text-ink">
+    <span className="pointer-events-none absolute top-2 right-2 flex items-center gap-1.5 rounded-full bg-surface/70 px-2 py-1 text-content">
       {rating === null ? null : <RatingStars rating={rating} size={11} />}
       {watched ? (
         <Icon
@@ -58,7 +58,7 @@ export function EpisodeMark({
         className={cn(
           TONE.arrows,
           "pointer-events-auto flex h-11 cursor-pointer items-center justify-center gap-2 px-5 type-control font-medium ui-fade disabled:cursor-default disabled:opacity-60",
-          !watched && "text-ink-plain/80",
+          !watched && "text-content/80",
         )}
         disabled={!ready || !isLoaded || busy}
         onClick={() =>

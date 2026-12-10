@@ -54,7 +54,7 @@ function ListCard({
         <PosterStack paths={list.previews} />
       </ListPreviewTrigger>
       <div className="flex min-w-0 flex-col gap-1.5">
-        <h3 className="min-w-0 truncate type-title font-semibold text-role-name">
+        <h3 className="min-w-0 truncate type-title font-semibold text-content">
           <ListPreviewTrigger
             className={`${TEXT_LINK_CLASS} cursor-pointer truncate text-left`}
             data={preview}
@@ -63,12 +63,12 @@ function ListCard({
           </ListPreviewTrigger>
         </h3>
         {list.description ? (
-          <p className="line-clamp-2 type-body text-pretty text-role-note">
+          <p className="line-clamp-2 type-body text-pretty text-content-tertiary">
             {list.description}
           </p>
         ) : null}
       </div>
-      <div className="flex min-w-0 items-center gap-x-4 type-control text-role-meta tabular-nums">
+      <div className="flex min-w-0 items-center gap-x-4 type-control text-content-tertiary tabular-nums">
         <MemberLink member={list.owner} />
         <span className="shrink-0">{countTitles(list.films, list.kind)}</span>
         <span className="inline-flex shrink-0 items-center gap-1">
@@ -175,13 +175,13 @@ function MemberCard({
       </DockLink>
       <div className="flex w-full min-w-0 flex-col gap-0.5">
         <DockLink
-          className={`truncate type-copy font-semibold text-role-name ${TEXT_LINK_CLASS}`}
+          className={`truncate type-copy font-semibold text-content ${TEXT_LINK_CLASS}`}
           href={href}
           {...accountTip(member.username)}
         >
           {member.displayName}
         </DockLink>
-        <p className="truncate type-meta text-role-note tabular-nums">
+        <p className="truncate type-meta text-content-tertiary tabular-nums">
           {member.reason}
         </p>
       </div>

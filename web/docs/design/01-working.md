@@ -22,7 +22,7 @@ src/design/
   tokens/                  no React; index.ts is @/design/tokens
     harmony.ts               the seeds: PHI, fib(), semitone(), INTERVAL, snap()
     type.ts                  the type scale computed from them
-    colour.ts                OKLab, APCA, the ink ladder, HEAT, RIM; colours for
+    colour.ts                OKLab, APCA, the content ranks, RIM; colours for
                              places a class cannot reach
     shape.ts                 RADIUS, nested(), RADIUS_PITCH, CONTROL_PITCH,
                              Z_INDEX (the only stacking values)
@@ -41,11 +41,12 @@ src/design/
                            CSS variable); Tailwind's own palette, sizes, radii,
                            shadows and easings are off
     themes/                the values: one dark theme on :root, by family:
-                           page.css (ground, light), surfaces.css (fills,
-                           edges), grade.css (grade, chosen, heat), glass.css
-                           (liquid, rims, controls), palette.css (weights,
-                           status colours), ink.css (ink ladder, text roles),
-                           contexts.css (dock, reticle overrides)
+                           page.css (surface, light), surfaces.css (raised
+                           and overlay surfaces, fills, borders), accent.css
+                           (accent, its fill, border and text), glass.css
+                           (liquid, rims, controls), palette.css (action,
+                           status colours), content.css (the four text
+                           ranks), contexts.css (dock, reticle overrides)
     base.css               the page ground and light fall, outline: none on
                            every focus, no scrollbars
     type.css               the type-* utilities
@@ -174,8 +175,8 @@ components to import.
 9. **A glass control is one `liquid liquid-lens` element.** Never blur or fade a
    liquid ancestor; no new refraction or mask system.
 10. **`primary` is the submit action and nothing else.** A control rests at
-    `ink-body` or brighter and rises to `ink`; a chosen control is never
-    primary.
+    `content-secondary` or brighter and rises to `content`; a chosen control is
+    never primary.
 
 Keyboard focus is deliberately absent: Tab is blocked and nothing draws a focus
 outline or a `focus-visible:` state (section 7.2).

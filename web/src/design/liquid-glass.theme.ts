@@ -141,7 +141,7 @@ export function motionTint(speed: number, reference: number) {
 export function tintFor(amount: number) {
   if (amount < 0.005) return "";
   const percent = Math.round(amount * 100);
-  return `color-mix(in oklab, var(--liquid-tint), var(--plate) ${percent}%)`;
+  return `color-mix(in oklab, var(--liquid-tint), var(--color-surface-raised) ${percent}%)`;
 }
 
 export {
@@ -219,7 +219,7 @@ export const GLASS: GlassOptions = {
     bezel: "--liquid-bezel",
     bezelShare: "--liquid-bezel-share",
     stain: "--liquid-stain",
-    paper: "--page",
+    paper: "--color-surface",
     lightTurn: "--liquid-light-turn",
     lightX: "--liquid-light-x",
     lightY: "--liquid-light-y",

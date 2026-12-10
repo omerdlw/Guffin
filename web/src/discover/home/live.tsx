@@ -36,7 +36,7 @@ function ActivityCaption({ entry }: { entry: ActivityEntry }): JSX.Element {
           src={entry.author.avatarUrl ?? undefined}
         />
         <span className="min-w-0 truncate">
-          <span className="text-role-handle">{firstName(entry)}</span>{" "}
+          <span className="text-content-tertiary">{firstName(entry)}</span>{" "}
           {VERB[entry.action]}
         </span>
       </span>

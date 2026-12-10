@@ -108,7 +108,7 @@ const OrderRow = memo(function OrderRow({
       className={cn(
         tileVariants(),
         "relative isolate pr-1.5",
-        dragging && "z-10 bg-fill-active",
+        dragging && "z-10 bg-fill-pressed",
       )}
       dragControls={controls}
       dragListener={false}
@@ -118,13 +118,13 @@ const OrderRow = memo(function OrderRow({
       {...highlight.props}
     >
       {dragging ? null : highlight.node}
-      <span className="w-7 shrink-0 text-center type-meta font-medium text-role-figure tabular-nums">
+      <span className="w-7 shrink-0 text-center type-meta font-medium text-content-tertiary tabular-nums">
         {index + 1}
       </span>
       <div
         className={cn(
           SURFACE_POSTER,
-          "bg-fill ring-1 ring-edge ring-inset",
+          "bg-fill ring-1 ring-border ring-inset",
           SURFACE_TILE_INNER,
         )}
       >
@@ -139,7 +139,7 @@ const OrderRow = memo(function OrderRow({
             wrapperClassName="size-full"
           />
         ) : (
-          <div className="center size-full text-ink-muted">
+          <div className="center size-full text-content-tertiary">
             <Icon icon="solar:clapperboard-play-bold" size={14} />
           </div>
         )}
@@ -153,7 +153,7 @@ const OrderRow = memo(function OrderRow({
       <Button
         aria-label={`Move ${item.title}, place ${index + 1} of ${total}`}
         className={cn(
-          "center size-control-md shrink-0 cursor-grab touch-none text-ink-body outline-none hover:bg-fill-hover hover:text-ink active:cursor-grabbing",
+          "center size-control-md shrink-0 cursor-grab touch-none text-content-secondary outline-none hover:bg-fill-hover hover:text-content active:cursor-grabbing",
           SURFACE_TILE_INNER,
         )}
         onKeyDown={onKeyDown}
@@ -235,7 +235,7 @@ function ListOrderSurface({ data }: { data: ListOrderData }): JSX.Element {
   if (status !== "ready" || saved === null) {
     return status === "failed" ? (
       <div className={cn(SURFACE_PANEL, "center min-h-28 flex-col gap-2 p-4")}>
-        <p className="type-body text-role-copy">
+        <p className="type-body text-content-secondary">
           This list could not be loaded
         </p>
       </div>

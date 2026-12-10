@@ -318,7 +318,7 @@ export function Segmented<K extends string>({
     <div
       aria-label={ariaLabel}
       className={cn(
-        "choreo-segmented liquid-control liquid-touch relative h-control-sm max-w-full items-stretch gap-0.5 rounded-full bg-fill p-0.5 ring-1 ring-edge ring-inset select-none",
+        "choreo-segmented liquid-control liquid-touch relative h-control-sm max-w-full items-stretch gap-0.5 rounded-full bg-fill p-0.5 ring-1 ring-border ring-inset select-none",
         width === "fill" ? "flex w-full" : "inline-flex w-fit",
         overflow
           ? "touch-pan-x touch-pan-y overflow-x-auto scrollbar-none"
@@ -336,7 +336,7 @@ export function Segmented<K extends string>({
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-full bg-chosen shadow-(--liquid-well-shadow)"
+        className="pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-full bg-accent-fill shadow-(--liquid-well-shadow)"
         ref={pill}
         style={{ visibility: "hidden" }}
       />
@@ -348,8 +348,12 @@ export function Segmented<K extends string>({
             className={cn(
               width === "fill" && "flex-1",
               "ui-fade relative inline-flex min-w-fit cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 type-meta font-medium whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50",
-              index === shown ? "font-semibold text-ink" : "text-ink-body",
-              active && !ready && "bg-chosen shadow-(--liquid-well-shadow)",
+              index === shown
+                ? "font-semibold text-content"
+                : "text-content-secondary",
+              active &&
+                !ready &&
+                "bg-accent-fill shadow-(--liquid-well-shadow)",
             )}
             data-cursor="point"
             disabled={item.disabled}
@@ -381,7 +385,9 @@ export function Segmented<K extends string>({
               <span
                 className={cn(
                   "font-medium tabular-nums",
-                  index === shown ? "text-ink-muted" : "text-ink-faint",
+                  index === shown
+                    ? "text-content-tertiary"
+                    : "text-content-quaternary",
                 )}
               >
                 {item.count}

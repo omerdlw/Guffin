@@ -50,25 +50,24 @@ gets its shadow back (`--liquid-drop: var(--liquid-shadow)`).
 
 ## 9.3 Tokens
 
-| Token                                          | Value                                                                                               |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `--liquid-stain`                               | 0                                                                                                   |
-| `--liquid-tint` / `-hover`                     | page (L − 0.03) 44% / page 36% with page-ink 8%                                                     |
-| `--liquid-tint-dock`                           | `--page` 56%, the same open or closed                                                               |
-| `--liquid-tint-deep`                           | `--page` 80%: clear glass that must stay legible over any poster (the library tile drawer)          |
-| `--liquid-tint-card`                           | `--page` at L 0.22, chroma ×φ² ≤ 0.08, 60%: the account tooltip card, in its own picture's page     |
-| `--liquid-tint-lit`                            | page-vibrant (L 0.24, C × 0.7) 55% over `--liquid-tint`, by presence                                |
-| `--liquid-tint-vivid`                          | page-vibrant (L 0.42) 85% over `--liquid-tint`, by presence                                         |
-| `--liquid-shadow`                              | black 30% `0 1px 2px`, 50% `0 6px 16px -6px`, 70% `0 24px 56px -20px`                               |
-| `--liquid-frost`                               | `blur(18px) saturate(1.9) brightness(0.85)`                                                         |
-| `--liquid-lens-tone`                           | `saturate(1.6) contrast(1.02) brightness(0.62)`                                                     |
-| `--liquid-lens-tone-bar` / `--liquid-tint-bar` | `saturate(1.9) contrast(0.95) brightness(0.82)` / page 22%: a page's fixed section nav (`TONE.bar`) |
-| `--liquid-tint-chosen`                         | glow 20% over ink 3%, by presence: a chosen glass thumb or pill (`CHOSEN`)                          |
-| `--liquid-well` / `-hover`                     | `--well-lit` 8% / 12% (16% active): white with glow ≤ 38.2% folded in                               |
-| `--liquid-well-edge`                           | glow 14% / 20% hover / 32% focus over page-ink 8 / 12 / 18%, by presence                            |
-| `--liquid-well-shadow`                         | `inset 0 1px 0` white 5%                                                                            |
+| Token                                          | Value                                                                                                    |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `--liquid-stain`                               | 0                                                                                                        |
+| `--liquid-tint` / `-hover`                     | page (L − 0.03) 44% / page 36% with page-ink 8%                                                          |
+| `--liquid-tint-dock`                           | `--color-surface` 56%, the same open or closed                                                           |
+| `--liquid-tint-deep`                           | `--color-surface` 80%: clear glass that must stay legible over any poster (the library tile drawer)      |
+| `--liquid-tint-card`                           | `--color-surface` at L 0.22, chroma ×φ² ≤ 0.08, 60%: the account tooltip card, in its own picture's page |
+| `--liquid-tint-vivid`                          | page-vibrant (L 0.42) 85% over `--liquid-tint`, by presence                                              |
+| `--liquid-shadow`                              | black 30% `0 1px 2px`, 50% `0 6px 16px -6px`, 70% `0 24px 56px -20px`                                    |
+| `--liquid-frost`                               | `blur(18px) saturate(1.9) brightness(0.85)`                                                              |
+| `--liquid-lens-tone`                           | `saturate(1.6) contrast(1.02) brightness(0.62)`                                                          |
+| `--liquid-lens-tone-bar` / `--liquid-tint-bar` | `saturate(1.9) contrast(0.95) brightness(0.82)` / page 22%: a page's fixed section nav (`TONE.bar`)      |
+| `--liquid-tint-chosen`                         | glow 20% over ink 3%, by presence: a chosen glass thumb or pill (`CHOSEN`)                               |
+| `--liquid-well` / `-hover`                     | `--well-lit` 8% / 12% (16% active): white with glow ≤ 38.2% folded in                                    |
+| `--liquid-well-edge`                           | glow 14% / 20% hover / 32% focus over page-ink 8 / 12 / 18%, by presence                                 |
+| `--liquid-well-shadow`                         | `inset 0 1px 0` white 5%                                                                                 |
 
-Under `prefers-reduced-transparency: reduce`, `.liquid` is `--plate` (solid).
+Under `prefers-reduced-transparency: reduce`, `.liquid` is `--color-surface-raised` (solid).
 
 ## 9.4 Controls on the page
 
@@ -81,7 +80,7 @@ bend, so no lens and no frost; a light glass, the lit rim (9.8) and a soft lift.
 | `--glass-control` / `-hover` / `-active`     | page-ink 6 / 10 / 14%              |
 | `--glass-control-bevel`                      | `inset 0 1px 0` white 5%           |
 | `--glass-control-lift`                       | `0 1px 2px` black 20%              |
-| `--glass-control-focus`                      | inset 1px `--edge-focus`           |
+| `--glass-control-focus`                      | inset 1px `--color-border-control` |
 | `--glass-control-lit` / `-hover` / `-active` | page-ink 10 / 15 / 20%             |
 | `--glass-control-lit-bevel`                  | `inset 0 1px 0` white 10%, no lift |
 
@@ -281,19 +280,19 @@ The ring stays on lensed glass too: the lens's edge light only lifts the
 scene's own colours plus `--liquid-glint`, so over a dark scene it cannot draw
 the outline by itself (tried 2026-12-05: the dock lost its edge).
 
-| Token                 | Value                                                                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------- |
-| `--rim-width`         | 1px (the reticle 1.5px)                                                                           |
-| `--rim-key`           | white φ⁻⁴, 14.6% (the reticle φ⁻¹ 61.8% in the page's vibrant tone; `chosen` tinted by the grade) |
-| `--rim-fill`          | white φ⁻⁵, 9% (the reticle φ⁻² 38.2%, page-tinted)                                                |
-| `--rim-shade`         | white φ⁻⁷, 3.4% (the reticle φ⁻³ 23.6%, page-tinted)                                              |
-| `--reticle-pane`      | white φ⁻⁶, 5.6%: the fill of the cursor's wrapping glass                                          |
-| `--reticle-pane-edge` | 0.5px black 30%: its contour on bright pictures                                                   |
+| Token                 | Value                                                                                              |
+| --------------------- | -------------------------------------------------------------------------------------------------- |
+| `--rim-width`         | 1px (the reticle 1.5px)                                                                            |
+| `--rim-key`           | white φ⁻⁴, 14.6% (the reticle φ⁻¹ 61.8% in the page's vibrant tone; `chosen` tinted by the accent) |
+| `--rim-fill`          | white φ⁻⁵, 9% (the reticle φ⁻² 38.2%, page-tinted)                                                 |
+| `--rim-shade`         | white φ⁻⁷, 3.4% (the reticle φ⁻³ 23.6%, page-tinted)                                               |
+| `--reticle-pane`      | white φ⁻⁶, 5.6%: the fill of the cursor's wrapping glass                                           |
+| `--reticle-pane-edge` | 0.5px black 30%: its contour on bright pictures                                                    |
 
 The white rim is a series (`RIM`, `src/design/tokens/colour.ts`): the fill
 falls a golden section under the key, the shade two more. Where a picture tints
-a rim (`--rim-grade-*`, `--rim-chosen-*`) its light is `--glow`, the page's
-own hue, folded in at 61.8% of φ × `--ambient-presence` (`--lit-share`). `tests/design.test.ts` holds `styles/themes/` to both.
+a rim (`--rim-grade-*`, `--rim-chosen-*`) its light is `--_light-glow`, the page's
+own hue, folded in at 61.8% of φ × `--ambient-presence` (`--_light-share`). `tests/design.test.ts` holds `styles/themes/` to both.
 
 In Chromium the lens adds its own edge light in the scene's colours, from the
 same two directions. Never light an edge from one side only, and never give
@@ -356,5 +355,5 @@ swell by changing a container's overflow.
 
 **Motion tint**: moving glass thickens, still glass clears. `motionTint`
 maps speed to 0–0.3 and `tintFor` writes it as the element's own
-`background-color` (`--liquid-tint` mixed toward `--plate`); "" hands the
+`background-color` (`--liquid-tint` mixed toward `--color-surface-raised`); "" hands the
 fill back to the class. The filter is never rebuilt for it.

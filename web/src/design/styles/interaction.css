@@ -95,7 +95,7 @@
   }
   .ui-iris:active::before {
     opacity: 1;
-    --iris: var(--color-fill-active);
+    --iris: var(--color-fill-pressed);
   }
   .ui-iris:is(:hover, :active)::before {
     transition-duration: var(--soft-in);

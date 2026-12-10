@@ -28,11 +28,11 @@ export function ProgressIcon({
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url("${src}")` }}
       />
-      <div className="absolute inset-0 bg-veil" />
+      <div className="absolute inset-0 bg-scrim" />
       {!done && (
         <svg
           aria-hidden
-          className="absolute inset-0 size-full -rotate-90 text-ink"
+          className="absolute inset-0 size-full -rotate-90 text-content"
           viewBox={`0 0 ${SIZE} ${SIZE}`}
         >
           <circle
@@ -61,7 +61,7 @@ export function ProgressIcon({
           />
         </svg>
       )}
-      <span className="center absolute inset-0 type-label text-ink tabular-nums">
+      <span className="center absolute inset-0 type-label text-content tabular-nums">
         {done ? <Icon icon="solar:check-read-linear" size={16} /> : `${value}%`}
       </span>
     </div>

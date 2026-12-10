@@ -136,10 +136,10 @@ function SessionRow({
         <span className={SURFACE_META}>{describeSession(session)}</span>
       </span>
       {session.is_current ? (
-        <span className="flex shrink-0 items-center gap-2 px-3 type-meta font-medium text-role-meta">
+        <span className="flex shrink-0 items-center gap-2 px-3 type-meta font-medium text-content-tertiary">
           <span
             aria-hidden="true"
-            className="size-1.5 rounded-full bg-ink-body"
+            className="size-1.5 rounded-full bg-content-secondary"
           />
           This device
         </span>

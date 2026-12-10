@@ -80,77 +80,7 @@ export function contrast(text: Rgb, ground: Rgb): number {
 
 const FLUENT = 90;
 
-export const INK_STEPS = {
-  lead: FLUENT,
-  body: FLUENT / INTERVAL.minorThird,
-  muted: FLUENT / INTERVAL.octave,
-  faint: FLUENT / INTERVAL.octave ** 2,
-} as const;
-
-export type InkStep = keyof typeof INK_STEPS;
-
 export const AMBER = { hue: 102, shift: 24, sharpness: 16 } as const;
-
-const INK_TOP = 1;
-
-const INK_TINT = {
-  ink: { gain: 0.382, cap: 0.015 },
-  lead: { gain: 1.618, cap: 0.04 },
-  body: { gain: 2, cap: 0.055 },
-  muted: { gain: 2.618, cap: 0.07 },
-  faint: { gain: 2.618, cap: 0.07 },
-} as const;
-
-function solveInk(step: InkStep) {
-  const page = pageOf(hexRgb(PAGE_NEUTRAL));
-  const [, c, h] = lch(page);
-  const { gain, cap } = INK_TINT[step];
-  let low = 0.3;
-  let high = 1;
-  for (let i = 0; i < 40; i++) {
-    const mid = (low + high) / 2;
-    const ink = oklch(mid, Math.min(c * gain, cap), warmed(h));
-    if (contrast(ink, page) < INK_STEPS[step]) low = mid;
-    else high = mid;
-  }
-  return { lightness: fixed(high, 3), gain, cap };
-}
-
-export const INK_TONES = {
-  ink: { lightness: INK_TOP, ...INK_TINT.ink },
-  lead: solveInk("lead"),
-  body: solveInk("body"),
-  muted: solveInk("muted"),
-  faint: solveInk("faint"),
-};
-
-export type InkTone = keyof typeof INK_TONES;
-
-export const TEXT_ROLES = {
-  title: "ink",
-  name: "ink",
-  quote: "ink",
-  copy: "body",
-  action: "body",
-  figure: "muted",
-  meta: "muted",
-  handle: "muted",
-  note: "muted",
-  label: "muted",
-  mark: "faint",
-} as const satisfies Record<string, InkTone>;
-
-type TextRole = keyof typeof TEXT_ROLES;
-
-export type InkMap = Partial<Record<TextRole, InkTone>>;
-
-export const inkVar = (tone: InkTone) =>
-  tone === "ink" ? "var(--ink)" : `var(--ink-${tone})`;
-
-export const inkRules = (map: InkMap) =>
-  Object.entries(map)
-    .map(([role, tone]) => `--role-${role}:${inkVar(tone as InkTone)};`)
-    .join("");
 
 export function warmed(hue: number): number {
   const near = Math.max(0, Math.cos(((hue - AMBER.hue) * Math.PI) / 180));
@@ -166,12 +96,6 @@ export function lch(color: Rgb): Rgb {
 export function pageOf(color: Rgb): Rgb {
   const [l, c, h] = lch(color);
   return oklch(l, Math.min(c * PAGE_GAIN, PAGE_CHROMA), h);
-}
-
-export function inkOn(tone: InkTone, page: Rgb): Rgb {
-  const [, c, h] = lch(page);
-  const { lightness, gain, cap } = INK_TONES[tone];
-  return oklch(lightness, Math.min(c * gain, cap), warmed(h));
 }
 
 export type ContentRank =
@@ -229,8 +153,6 @@ export function* pageGrounds(): Generator<Rgb> {
 
 export const glassGround = (page: Rgb, scene: Rgb = [1, 1, 1]): Rgb =>
   over(page, GLASS_TINT, scene.map((c) => c * GLASS_TONE) as unknown as Rgb);
-
-export const HEAT = [3, 2, 1, 0].map((n) => fixed(100 / PHI ** n, 1));
 
 export const RIM = {
   key: fixed(PHI ** -4, 3),
@@ -303,8 +225,7 @@ export const MASK_KEEP = "#000";
 
 export const shade = (alpha: number): string => `rgb(0 0 0 / ${alpha})`;
 
-export const glare = (alpha: number): string =>
-  `rgb(var(--ink-rgb) / ${alpha})`;
+export const glare = (alpha: number): string => `rgb(255 255 255 / ${alpha})`;
 
 export const channels = ([r, g, b]: readonly number[], alpha: number): string =>
   `rgb(${r} ${g} ${b} / ${alpha})`;

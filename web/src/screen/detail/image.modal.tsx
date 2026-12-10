@@ -27,7 +27,7 @@ function ImageModalView({ data }: ModalProps<ImageModalData>) {
       layout="intrinsic"
       priority
       src={data.src}
-      wrapperClassName="rounded-sheet ring-1 ring-edge-hover"
+      wrapperClassName="rounded-sheet ring-1 ring-border-strong"
     />
   );
 }

@@ -368,7 +368,7 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
         autoCapitalize="off"
         autoComplete="off"
         autoCorrect="off"
-        className="[&_input]:placeholder:text-ink-body"
+        className="[&_input]:placeholder:text-content-secondary"
         end={
           input ? (
             <Button
@@ -395,7 +395,7 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
           <Icon
             className={cn(
               INPUT.glyph(),
-              input ? "text-grade" : "text-ink-body",
+              input ? "text-accent" : "text-content-secondary",
             )}
             icon="solar:magnifer-linear"
             size={16}
@@ -448,7 +448,7 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
               className="flex flex-col items-center gap-2.5"
               name="note"
             >
-              <p className="px-1 py-2 text-center type-body text-role-note">
+              <p className="px-1 py-2 text-center type-body text-content-tertiary">
                 {failure.message}
               </p>
               {failure.code !== "invalid_query" ? (
@@ -501,8 +501,8 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
                     disabled={view.page === 0}
                     onClick={() => setPage(view.page - 1)}
                   />
-                  <span className="flex flex-col items-center type-meta text-role-figure tabular-nums">
-                    <span className="font-semibold text-role-name">{`${from}–${to}`}</span>
+                  <span className="flex flex-col items-center type-meta text-content-tertiary tabular-nums">
+                    <span className="font-semibold text-content">{`${from}–${to}`}</span>
                     <span>of {view.total}</span>
                   </span>
                   <PagerButton
@@ -522,10 +522,10 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
               className="flex flex-col items-center gap-1 px-1 py-3 text-center"
               name="note"
             >
-              <p className="type-body text-role-copy">
+              <p className="type-body text-content-secondary">
                 No {SEARCH_NOUNS[scope]} for “{query}”
               </p>
-              <p className="type-meta text-role-note">
+              <p className="type-meta text-content-tertiary">
                 {SEARCH_EMPTY_HINTS[scope]}
               </p>
             </SearchPart>

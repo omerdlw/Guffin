@@ -111,14 +111,16 @@ function SeasonCard({
         <>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-page/20"
+            className="pointer-events-none absolute inset-0 bg-surface/20"
             data-slot="dim"
           />
           <SeasonBadge last={aired} season={season.number} />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 bg-linear-to-t from-page/80 via-page/40 to-transparent p-2.5 pt-8 text-left">
-            <span className="type-meta font-semibold text-ink">{label}</span>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 bg-linear-to-t from-surface/80 via-surface/40 to-transparent p-2.5 pt-8 text-left">
+            <span className="type-meta font-semibold text-content">
+              {label}
+            </span>
             {count ? (
-              <span className="type-micro font-medium text-ink-plain/80 tabular-nums">
+              <span className="type-micro font-medium text-content/80 tabular-nums">
                 {count}
               </span>
             ) : null}

@@ -30,7 +30,9 @@ function Slate({ title }: { title: string }) {
         TONE.glass,
       )}
     >
-      <span className={cn("px-3 text-role-label", TONE.label)}>Still</span>
+      <span className={cn("px-3 text-content-tertiary", TONE.label)}>
+        Still
+      </span>
       <Button
         aria-label="View this still"
         icon

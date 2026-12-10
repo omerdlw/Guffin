@@ -206,7 +206,7 @@ function AccountReviewSkeleton({
   stretch?: number;
 }): JSX.Element {
   return (
-    <li className="flex gap-fib-3 border-t border-rule py-fib-4 first:border-t-0 first:pt-0 sm:gap-fib-4">
+    <li className="flex gap-fib-3 border-t border-border py-fib-4 first:border-t-0 first:pt-0 sm:gap-fib-4">
       <div className={`shrink-0 self-start ${REVIEW_POSTER}`}>
         <PosterTileSkeleton radius={RADIUS.tile} />
       </div>
@@ -386,7 +386,7 @@ function EventSkeleton({ index }: { index: number }): JSX.Element {
       <span
         className={cn(
           SKELETON.solid,
-          "relative size-fib-5 shrink-0 rounded-full ring-1 ring-edge-hover ring-inset",
+          "relative size-fib-5 shrink-0 rounded-full ring-1 ring-border-strong ring-inset",
         )}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-fib-1">
@@ -411,7 +411,7 @@ function TimelineSkeleton(): JSX.Element {
       {ACTIVITY_DAYS.map((count, day) => (
         <section className="flex flex-col gap-fib-2" key={day}>
           <SkeletonText as="h3" className={HEADING} text="Yesterday" />
-          <ul className="relative before:absolute before:inset-y-fib-3 before:left-[calc(var(--spacing-fib-5)/2)] before:w-px before:bg-line">
+          <ul className="relative before:absolute before:inset-y-fib-3 before:left-[calc(var(--spacing-fib-5)/2)] before:w-px before:bg-border-strong">
             {range(count).map(() => (
               <EventSkeleton index={index++} key={index} />
             ))}
@@ -463,7 +463,7 @@ function DiaryEntrySkeleton({
       className={cn(
         DIARY_LEDGER,
         "py-fib-2",
-        first && "border-t border-rule first:border-t-0",
+        first && "border-t border-border first:border-t-0",
       )}
     >
       {first ? (

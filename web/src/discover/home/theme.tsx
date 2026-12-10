@@ -65,14 +65,6 @@ const HOME = defineStage({
   opening: OPENING,
   inset: 0.05,
   glide: { duration: beat(-1), ease: SWEEP },
-  ink: {
-    parts: {
-      eyebrow: { meta: "body", figure: "ink" },
-      meta: { meta: "body" },
-      pick: { meta: "body" },
-      cover: { label: "body", meta: "body" },
-    },
-  },
   motion: {
     parts: {
       backdrop: {

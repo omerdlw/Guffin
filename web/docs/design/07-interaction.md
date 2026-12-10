@@ -79,31 +79,31 @@ lock) uses `ActionLabel` / `ActionIcon` too.
 
 ## 7.2 States
 
-| State    | Treatment                                                                 |
-| -------- | ------------------------------------------------------------------------- |
-| Rest     | Text `ink-body` (never dimmer for a control); surface `fill`, ring `edge` |
-| Hover    | Text `ink`; surface `fill-hover`, ring `edge-hover`                       |
-| Active   | The active fill                                                           |
-| Chosen   | `TONE.chosen`: grade 15% fill, a grade-tinted ring, the chosen rim lights |
-| Disabled | `STATE.disabled`: `opacity-50`, no pointer, no press                      |
-| Busy     | `STATE.busy`: keeps its colour, wait cursor, the loader over the label    |
-| Submit   | `<Button intent="primary">`. Grade marks a chosen state, never a submit   |
+| State    | Treatment                                                                            |
+| -------- | ------------------------------------------------------------------------------------ |
+| Rest     | Text `content-secondary` (never dimmer for a control); surface `fill`, ring `border` |
+| Hover    | Text `content`; surface `fill-hover`, ring `border-strong`                           |
+| Active   | The active fill                                                                      |
+| Chosen   | `TONE.chosen`: accent 15% fill, an accent-tinted ring, the chosen rim lights         |
+| Disabled | `STATE.disabled`: `opacity-50`, no pointer, no press                                 |
+| Busy     | `STATE.busy`: keeps its colour, wait cursor, the loader over the label               |
+| Submit   | `<Button intent="primary">`. The accent marks a chosen state, never a submit         |
 
 Each row is one tone in `src/design/tokens/tones.ts` (`TONES.neutral`,
 `outline`, `chosen`, `primary`, `danger`, `armed`, `glass`, `ghost`): a complete
 answer to rest and hover, written against roles only. `STATE.disabled` and
 `STATE.busy` are added by the recipe base.
 
-| Tone      | Rest                                            | Hover                                      |
-| --------- | ----------------------------------------------- | ------------------------------------------ |
-| `neutral` | `fill`, `edge` ring, `ink-body`                 | `fill-hover`, `edge-hover`/`-focus`, `ink` |
-| `outline` | clear, `edge-hover` ring, `ink-body`, `ui-iris` | `edge-focus`, `ink`, iris fill             |
-| `chosen`  | `chosen`, `chosen-edge`, `chosen-ink`           | `chosen-hover`, `chosen-edge-hover`        |
-| `primary` | `primary`, `on-primary`, `ui-sheen` (10%)       | `primary-hover`                            |
-| `danger`  | `danger/15`, ring `danger/25`, `text-danger`    | `20 / 30`                                  |
-| `armed`   | solid `danger`, `on-accent`                     | —                                          |
-| `glass`   | the liquid lens, `ink`                          | `--liquid-tint-hover`                      |
-| `ghost`   | clear, no ring, `ink-body`, `ui-iris`           | `ink`, iris fill                           |
+| Tone      | Rest                                                        | Hover                                    |
+| --------- | ----------------------------------------------------------- | ---------------------------------------- |
+| `neutral` | `fill`, `border` ring, `content-secondary`                  | `fill-hover`, `border-strong`, `content` |
+| `outline` | clear, `border-strong` ring, `content-secondary`, `ui-iris` | `content`, iris fill                     |
+| `chosen`  | `accent-fill`, `accent-border`, `accent-content`            | `accent-fill-hover`                      |
+| `primary` | `action`, `content-inverse`, `ui-sheen` (10%)               | `action-hover`                           |
+| `danger`  | `danger/15`, ring `danger/25`, `text-danger`                | `20 / 30`                                |
+| `armed`   | solid `danger`, `on-accent`                                 | —                                        |
+| `glass`   | the liquid lens, `content`                                  | `--liquid-tint-hover`                    |
+| `ghost`   | clear, no ring, `content-secondary`, `ui-iris`              | `content`, iris fill                     |
 
 **No keyboard focus, no Tab.** Guffin is pointer-first and does not do keyboard
 navigation. `Tab` is swallowed globally (`src/design/provider.tsx`,
@@ -127,8 +127,8 @@ inside it has focus): it comes from
 clicking into it to type, not from the keyboard.
 
 **Inside one hover target** (`group`: a row, card or tile) the title rises to
-`ink` and its secondary parts (an icon, a meta line) take one step, `ink-muted`
-to `ink-body`, through `group-hover`. Nothing else steps by one.
+`content` and its secondary parts (an icon, a meta line) take one step,
+`content-tertiary` to `content-secondary`, through `group-hover`. Nothing else steps by one.
 
 Fields are `<Input>` / `<Textarea>`, never a copy of their classes: a glyph goes
 in `icon` (or `start`), buttons in `end`, and `className` only places the field.
@@ -138,10 +138,10 @@ in `icon` (or `start`), buttons in `end`, and `className` only places the field.
 Two forms, both with `underline-offset-2`. The text of a link never dims on
 hover.
 
-| Form                | Where                          | Classes                                                     |
-| ------------------- | ------------------------------ | ----------------------------------------------------------- |
-| Always underlined   | A link inside running text     | Decoration (or border) `ink-faint`, `ink-muted` on hover    |
-| Underlined on point | A name or title that is a link | `underline decoration-transparent hover:decoration-current` |
+| Form                | Where                          | Classes                                                                  |
+| ------------------- | ------------------------------ | ------------------------------------------------------------------------ |
+| Always underlined   | A link inside running text     | Decoration (or border) `content-quaternary`, `content-tertiary` on hover |
+| Underlined on point | A name or title that is a link | `underline decoration-transparent hover:decoration-current`              |
 
 `hover:underline` is not used.
 

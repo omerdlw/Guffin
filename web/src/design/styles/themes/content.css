@@ -1,0 +1,19 @@
+@layer base {
+  :root,
+  .dock-root,
+  [data-page-scope] {
+    --color-content: oklch(
+      from var(--_content-ground) 1 calc(min(c * 0.382, 0.015)) h
+    );
+    --color-content-secondary: oklch(
+      from var(--_content-ground) 0.842 calc(min(c * 2, 0.055)) h
+    );
+    --color-content-tertiary: oklch(
+      from var(--_content-ground) 0.669 calc(min(c * 2.618, 0.07)) h
+    );
+    --color-content-quaternary: oklch(
+      from var(--_content-ground) 0.506 calc(min(c * 2.618, 0.07)) h
+    );
+    --color-content-inverse: var(--color-surface);
+  }
+}

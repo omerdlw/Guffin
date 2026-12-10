@@ -89,21 +89,21 @@ function PersonCard({
       {compact ? (
         text(
           person.name,
-          "min-w-0 truncate type-meta font-semibold text-role-name",
+          "min-w-0 truncate type-meta font-semibold text-content",
         )
       ) : (
         <div className={cn("flex min-w-0 flex-col", dense && "gap-0.5")}>
           {text(
             person.name,
             dense
-              ? "truncate type-body font-medium text-role-name"
-              : "truncate type-body font-semibold text-role-name",
+              ? "truncate type-body font-medium text-content"
+              : "truncate type-body font-semibold text-content",
           )}
           {text(
             person.subtitle,
             dense
-              ? "truncate type-meta text-role-meta"
-              : `truncate ${TONE.label} text-role-label`,
+              ? "truncate type-meta text-content-tertiary"
+              : `truncate ${TONE.label} text-content-tertiary`,
           )}
         </div>
       )}

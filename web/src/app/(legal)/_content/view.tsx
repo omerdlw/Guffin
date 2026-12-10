@@ -109,7 +109,7 @@ function AppLink({
 function LegalToken({ token }: { token: string }): JSX.Element {
   if (token.startsWith("**") && token.endsWith("**")) {
     return (
-      <strong className="font-semibold text-role-name">
+      <strong className="font-semibold text-content">
         {token.slice(2, -2)}
       </strong>
     );
@@ -171,11 +171,11 @@ function LegalBlockView({
 function LegalIndex({ document }: { document: LegalDocument }): JSX.Element {
   return (
     <nav aria-label="On this page" className="flex flex-col gap-4">
-      <p className={`${TONE.label} text-role-label`}>On this page</p>
+      <p className={`${TONE.label} text-content-tertiary`}>On this page</p>
       <ol className="flex flex-col gap-2.5">
         {document.sections.map((section, index) => (
           <li className="flex gap-3 type-body" key={section.title}>
-            <span className="w-5 shrink-0 text-role-mark tabular-nums">
+            <span className="w-5 shrink-0 text-content-quaternary tabular-nums">
               {String(index + 1).padStart(2, "0")}
             </span>
             <a
@@ -214,7 +214,7 @@ export function LegalPage({
             <LegalPart
               name="eyebrow"
               as="p"
-              className={`${TONE.label} text-role-label`}
+              className={`${TONE.label} text-content-tertiary`}
             >
               Legal · Updated {LEGAL_LAST_UPDATED}
             </LegalPart>
@@ -223,14 +223,17 @@ export function LegalPage({
                 part="title"
                 text={document.title}
                 as="h1"
-                className={`${HEADLINE_BOX} font-zuume type-display-lg leading-none font-bold text-balance text-role-title uppercase sm:type-display-xl lg:type-display-2xl`}
+                className={`${HEADLINE_BOX} font-zuume type-display-lg leading-none font-bold text-balance text-content uppercase sm:type-display-xl lg:type-display-2xl`}
               />
             </div>
             <div className="mt-8 grid grid-cols-1 gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
               <LegalPart
                 name="intro"
                 as="p"
-                className={cn(PROSE_CLASS, "max-w-legal text-role-copy")}
+                className={cn(
+                  PROSE_CLASS,
+                  "max-w-legal text-content-secondary",
+                )}
               >
                 {document.intro}
               </LegalPart>
@@ -241,7 +244,7 @@ export function LegalPage({
           </header>
 
           <LegalPart
-            className="mt-14 h-px w-full bg-line sm:mt-20"
+            className="mt-14 h-px w-full bg-border-strong sm:mt-20"
             name="rule"
           />
 
@@ -269,10 +272,10 @@ export function LegalPage({
                     <LegalPart
                       name="heading"
                       as="h2"
-                      className="flex items-baseline gap-4 type-heading font-semibold text-role-title"
+                      className="flex items-baseline gap-4 type-heading font-semibold text-content"
                     >
                       <span
-                        className={`${TONE.label} text-role-mark tabular-nums`}
+                        className={`${TONE.label} text-content-quaternary tabular-nums`}
                       >
                         {String(index + 1).padStart(2, "0")}
                       </span>
@@ -281,7 +284,7 @@ export function LegalPage({
                     <div
                       className={cn(
                         PROSE_CLASS,
-                        "flex flex-col gap-4 text-role-copy",
+                        "flex flex-col gap-4 text-content-secondary",
                       )}
                     >
                       {section.blocks.map((block, blockIndex) => (

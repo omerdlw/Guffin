@@ -59,7 +59,7 @@ function TileMark({ icon }: { icon: string }): JSX.Element {
   return (
     <span
       className={cn(
-        "center relative z-10 size-control-md shrink-0 bg-fill text-ink-body group-hover:bg-fill-hover group-hover:text-ink",
+        "center relative z-10 size-control-md shrink-0 bg-fill text-content-secondary group-hover:bg-fill-hover group-hover:text-content",
         SURFACE_TILE_INNER,
       )}
     >
@@ -109,7 +109,7 @@ function Option({
       className={cn(
         "liquid-touch group relative flex h-full cursor-pointer flex-col gap-3 rounded-card p-3 select-none",
         checked
-          ? "bg-chosen ring-1 ring-chosen-edge ring-inset hover:bg-chosen-hover hover:ring-chosen-edge-hover"
+          ? "bg-accent-fill ring-1 ring-accent-border ring-inset hover:bg-accent-fill-hover"
           : `${WELL} ${WELL_HOVER}`,
       )}
     >
@@ -118,8 +118,8 @@ function Option({
           className={cn(
             "center size-control-md rounded-full",
             checked
-              ? "bg-chosen-hover text-chosen-ink"
-              : "bg-fill text-ink-body",
+              ? "bg-accent-fill-hover text-accent-content"
+              : "bg-fill text-content-secondary",
           )}
         >
           <Icon className="ui-glyph center" icon={icon} size={18} />
@@ -133,7 +133,7 @@ function Option({
       </span>
       <span className="flex min-w-0 flex-col px-0.5">
         <span className={SURFACE_TITLE}>{label}</span>
-        <span className="type-meta text-role-meta">{description}</span>
+        <span className="type-meta text-content-tertiary">{description}</span>
       </span>
     </label>
   );
@@ -190,7 +190,7 @@ function OrderLink({
         label={kind === "series" ? "Series order" : "Film order"}
       />
       <Icon
-        className="center relative z-10 shrink-0 text-ink-muted group-hover:translate-x-0.5 group-hover:text-ink-body"
+        className="center relative z-10 shrink-0 text-content-tertiary group-hover:translate-x-0.5 group-hover:text-content-secondary"
         icon="solar:alt-arrow-right-linear"
         size={16}
       />
@@ -266,7 +266,7 @@ function ListFormSurface({ data }: { data: ListFormData }): JSX.Element {
               <Input
                 aria-label="List name"
                 appearance="bare"
-                className="h-13 bg-transparent px-4 type-title font-semibold text-ink placeholder:font-medium placeholder:text-ink-faint"
+                className="h-13 bg-transparent px-4 type-title font-semibold text-content placeholder:font-medium placeholder:text-content-quaternary"
                 disabled={disabled}
                 maxLength={LIST_TITLE_MAX}
                 onChange={(event) => updateDraft({ title: event.target.value })}
@@ -274,11 +274,11 @@ function ListFormSurface({ data }: { data: ListFormData }): JSX.Element {
                 value={draft.title}
                 {...resetHighlight}
               />
-              <span aria-hidden="true" className="mx-4 h-px bg-rule" />
+              <span aria-hidden="true" className="mx-4 h-px bg-border" />
               <Textarea
                 aria-label="Description"
                 appearance="bare"
-                className="w-full resize-none bg-transparent px-4 py-3 type-body leading-6 text-ink-body placeholder:text-ink-muted"
+                className="w-full resize-none bg-transparent px-4 py-3 type-body leading-6 text-content-secondary placeholder:text-content-tertiary"
                 disabled={disabled}
                 maxHeight={180}
                 maxLength={LIST_DESCRIPTION_MAX}

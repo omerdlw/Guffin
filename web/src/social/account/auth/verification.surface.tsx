@@ -167,13 +167,13 @@ function OtpBoxes({
                 !isFilled &&
                   !isActive &&
                   !invalid &&
-                  "bg-fill text-ink-body ring-1 ring-edge ring-inset hover:bg-fill-hover hover:text-ink hover:ring-edge-hover",
+                  "bg-fill text-content-secondary ring-1 ring-border ring-inset hover:bg-fill-hover hover:text-content hover:ring-border-strong",
                 isActive &&
                   !invalid &&
-                  "bg-fill-hover text-ink ring-1 ring-edge-focus ring-inset",
+                  "bg-fill-hover text-content ring-1 ring-border-control ring-inset",
                 isFilled &&
                   !invalid &&
-                  "bg-fill-active text-ink ring-1 ring-edge-focus ring-inset",
+                  "bg-fill-pressed text-content ring-1 ring-border-control ring-inset",
                 invalid &&
                   "bg-fill-hover text-danger ring-1 ring-danger/40 ring-inset",
               )}
@@ -199,7 +199,7 @@ function OtpBoxes({
                     }}
                     className={cn(
                       "select-none font-semibold type-title tabular-nums",
-                      invalid ? "text-danger" : "text-role-title",
+                      invalid ? "text-danger" : "text-content",
                     )}
                   >
                     {digit}
@@ -207,7 +207,7 @@ function OtpBoxes({
                 ) : isActive ? (
                   <span
                     aria-hidden="true"
-                    className="h-4.5 w-0.5 rounded-full bg-ink-body"
+                    className="h-4.5 w-0.5 rounded-full bg-content-secondary"
                   />
                 ) : null}
               </AnimatePresence>

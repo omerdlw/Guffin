@@ -73,12 +73,14 @@ export function StatusTile({
 }) {
   return (
     <div className="flex min-h-44 w-full flex-col items-center justify-center gap-3 px-6 py-8 text-center">
-      <div className="center size-12 rounded-full bg-fill text-ink-muted ring-1 ring-edge ring-inset">
+      <div className="center size-12 rounded-full bg-fill text-content-tertiary ring-1 ring-border ring-inset">
         <Icon icon={icon} size={22} />
       </div>
       <div className="flex flex-col gap-0.5">
-        <p className="type-body font-semibold text-role-name">{title}</p>
-        <p className="type-meta text-role-note text-balance">{description}</p>
+        <p className="type-body font-semibold text-content">{title}</p>
+        <p className="type-meta text-content-tertiary text-balance">
+          {description}
+        </p>
       </div>
     </div>
   );

@@ -57,7 +57,7 @@ export async function DetailCompanies({
                     src={logo}
                   />
                 ) : (
-                  <span className="line-clamp-2 type-meta font-medium text-role-name">
+                  <span className="line-clamp-2 type-meta font-medium text-content">
                     {company.name}
                   </span>
                 )}

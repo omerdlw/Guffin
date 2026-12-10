@@ -24,7 +24,7 @@ const SETUP_SURFACE_WIDTH = 400;
 const SETUP_STACK = "flex w-full flex-col gap-4";
 
 const SETUP_FIELD =
-  "h-control-sm flex-1 bg-transparent pr-2 text-right type-body text-ink";
+  "h-control-sm flex-1 bg-transparent pr-2 text-right type-body text-content";
 
 function AccountSetupSurface({
   close,
@@ -75,8 +75,8 @@ function AccountSetupSurface({
             className="flex w-full flex-col items-center gap-3 py-4 text-center"
             name="item"
           >
-            <Icon className="text-role-title" size={48} svg={LOGO} />
-            <span className="type-title font-semibold text-role-title">
+            <Icon className="text-content" size={48} svg={LOGO} />
+            <span className="type-title font-semibold text-content">
               {`Welcome to ${SITE.name}`}
             </span>
           </SurfacePart>
@@ -85,7 +85,7 @@ function AccountSetupSurface({
             <label className={SURFACE_ROW}>
               <span className={SURFACE_ROW_LABEL}>
                 <Icon
-                  className={handle ? "text-role-name" : "text-role-handle"}
+                  className={handle ? "text-content" : "text-content-tertiary"}
                   icon="solar:user-id-linear"
                   size={18}
                 />
@@ -109,7 +109,7 @@ function AccountSetupSurface({
             <label className={SURFACE_ROW}>
               <span className={SURFACE_ROW_LABEL}>
                 <Icon
-                  className="text-role-meta"
+                  className="text-content-tertiary"
                   icon="solar:pen-linear"
                   size={18}
                 />

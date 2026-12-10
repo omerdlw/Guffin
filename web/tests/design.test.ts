@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import {
@@ -31,20 +32,15 @@ import { SELECT } from "@/design/primitives/select";
 import { FloatTipProvider, placeTooltip } from "@/design/primitives/tooltip";
 import { TOOLTIP_PARTS } from "@/design/primitives/tip";
 import {
+  CONTENT as CONTENT_TONES,
+  type ContentRank,
   contrast,
+  glare,
   GRADE_L,
-  HEAT,
   hexRgb,
   INK,
-  INK_STEPS,
-  INK_TONES,
-  inkVar,
-  type InkTone,
-  TEXT_ROLES,
   AMBER,
   warmed,
-  inkOn,
-  type InkStep,
   maxChroma,
   oklab,
   oklch,
@@ -53,7 +49,6 @@ import {
   PAGE_DOMAIN,
   PAGE_GAIN,
   PAGE_NEUTRAL,
-  pageOf,
   PRESENCE,
   RIM,
   signal,
@@ -126,16 +121,34 @@ const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 const THEMES = [
   "page",
   "surfaces",
-  "grade",
+  "accent",
   "glass",
   "palette",
-  "ink",
+  "content",
   "contexts",
 ]
   .map((n) => read(`src/design/styles/themes/${n}.css`))
   .join("\n");
 const COLOUR_DOC = read("docs/design/03-colour.md");
-const STEPS = Object.keys(INK_STEPS) as InkStep[];
+const COLOUR_TOKENS = read("src/design/styles/tokens/colour.css");
+
+// The custom properties valued in themes/ under a selector list, which must
+// hold every selector of `scope`.
+function valuesIn(scope: string): Record<string, string> {
+  const wanted = scope.split(",").map((part) => part.trim());
+  const found: Record<string, string> = {};
+  for (const [, selector, body] of THEMES.replace(
+    /\/\*[\s\S]*?\*\//g,
+    "",
+  ).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const have = selector.split(",").map((part) => part.trim());
+    if (!wanted.every((part) => have.includes(part))) continue;
+    for (const [, name, value] of body.matchAll(/(--[\w-]+):\s*([^;]+);/g))
+      found[name] = value.trim();
+  }
+  return found;
+}
+const RANKS = Object.keys(CONTENT_TONES) as ContentRank[];
 
 const alphaIn = (name: string) =>
   Number(THEMES.match(new RegExp(`${name}:[^;]*/\\s*([\\d.]+)\\)`))?.[1]);
@@ -151,6 +164,24 @@ function* pages() {
     for (let c = c0; c <= c1 + 1e-9; c += 0.017)
       for (let h = 0; h < 360; h += 15) yield oklch(l, c, h);
 }
+
+test("every colour has one name, registered once and valued on every page scope", () => {
+  const registered = [
+    ...COLOUR_TOKENS.matchAll(/--color-([a-z-]+): var\(--color-\1\);/g),
+  ].map((m) => m[1]);
+  expect(registered).toHaveLength(28);
+  for (const name of registered)
+    expect(valuesIn(":root, [data-page-scope]"), name).toHaveProperty(
+      `--color-${name}`,
+    );
+});
+
+test("no retired colour name is left in src", () => {
+  expect(
+    spawnSync("node", ["scripts/rename-tokens.mjs", "colour", "--check"])
+      .status,
+  ).toBe(0);
+});
 
 describe("the maths", () => {
   test.each([
@@ -176,86 +207,45 @@ describe("the maths", () => {
   });
 });
 
-describe("ink", () => {
+describe("page and content", () => {
   test("styles/themes' page is PAGE_NEUTRAL pushed by PAGE_GAIN", () => {
-    expect(THEMES).toContain(
-      `--ink-rgb: ${INK.map((c) => Math.round(c * 255)).join(" ")};`,
+    expect(glare(0.5)).toBe(
+      `rgb(${INK.map((c) => Math.round(c * 255)).join(" ")} / 0.5)`,
     );
     expect(THEMES).toContain(`var(--ambient-page, ${PAGE_NEUTRAL})`);
     expect(THEMES).toContain(`min(c * ${PAGE_GAIN}, ${PAGE_CHROMA})`);
   });
 
-  test("--page-warm turns the page's yellows to amber by AMBER", () => {
+  test("--_light-ground turns the page's yellows to amber by AMBER", () => {
     expect(FLAT_THEMES).toContain(
       `calc(h - ${AMBER.shift} * pow(max(0, cos((h - ${AMBER.hue}) * 1deg)), ${AMBER.sharpness}))`,
     );
-    expect(FLAT_THEMES).toContain("--ink-ground: var(--page-warm);");
+    expect(FLAT_THEMES).toContain("--_content-ground: var(--_light-ground);");
     expect(warmed(AMBER.hue)).toBe(AMBER.hue - AMBER.shift);
     expect(Math.abs(warmed(240) - 240)).toBeLessThan(0.01);
     expect(Math.abs(warmed(30) - 30)).toBeLessThan(0.01);
   });
 
-  test.each(Object.entries(INK_TONES))(
-    "--%s is its INK_TONES lightness and chroma",
-    (tone, { lightness, gain, cap }) => {
-      const name = tone === "ink" ? "--ink" : `--ink-${tone}`;
-      expect(FLAT_THEMES).toContain(
-        `${name}: oklch(from var(--ink-ground) ${lightness} calc(min(c * ${gain}, ${cap})) h);`,
-      );
-    },
-  );
-
-  test.each(STEPS)(
-    "--ink-%s is solved to its Lc on the neutral page",
-    (step) => {
-      const page = pageOf(hexRgb(PAGE_NEUTRAL));
-      const lc = contrast(inkOn(step, page), page);
-      expect(Math.abs(lc - INK_STEPS[step])).toBeLessThan(0.5);
-    },
-  );
-
-  test.each(Object.entries(TEXT_ROLES))(
-    "the %s text role defaults to ink %s and is a colour token",
-    (role, tone) => {
-      expect(FLAT_THEMES).toContain(
-        `--role-${role}: ${inkVar(tone as InkTone)};`,
-      );
-      expect(TOKENS).toContain(`--color-role-${role}: var(--role-${role});`);
-    },
-  );
-
-  test("the ladder holds on every page a picture can give", () => {
-    let pagesSeen = 0;
-    for (const picture of pages()) {
-      pagesSeen++;
-      const page = pageOf(picture);
-      const lcs = STEPS.map((step) => contrast(inkOn(step, page), page));
-      STEPS.forEach((step, i) => {
-        expect(Math.abs(lcs[i] - INK_STEPS[step]), step).toBeLessThan(3.5);
-        if (i) expect(lcs[i], step).toBeLessThan(lcs[i - 1]);
-      });
-      expect(contrast(inkOn("ink", page), page)).toBeGreaterThan(lcs[0]);
-    }
-    expect(pagesSeen).toBeGreaterThan(1000);
+  test.each(RANKS)("--color-%s keeps its tint and cap", (rank) => {
+    const { gain, cap } = CONTENT_TONES[rank];
+    expect(
+      FLAT_THEMES.match(
+        new RegExp(
+          `--color-${rank}: oklch\\(from var\\(--_content-ground\\) [\\d.]+ calc\\(min\\(c \\* ([\\d.]+), ([\\d.]+)\\)\\) h\\);`,
+        ),
+      )?.slice(1, 3),
+      rank,
+    ).toEqual([String(gain), String(cap)]);
   });
 
-  test("the 03 table lists each step's lightness and Lc", () => {
-    const page = pageOf(hexRgb(PAGE_NEUTRAL));
-    for (const step of STEPS) {
-      const row = COLOUR_DOC.split("\n").find((line) =>
-        line.startsWith(`| \`text-ink-${step}\``),
-      );
-      const [, lightness, lc] = row!
-        .split("|")
-        .slice(1, -1)
-        .map((c) => c.trim());
-      expect(Number(lightness), step).toBe(INK_TONES[step].lightness);
-      expect(Number(lc), step).toBe(fixed1(contrast(inkOn(step, page), page)));
-    }
+  test("the 03 table lists each content rank", () => {
+    const ranks = rows(
+      COLOUR_DOC,
+      /^`text-content(-(secondary|tertiary|quaternary))?`$/,
+    ).map(([name]) => name.slice("`text-".length, -1));
+    expect(ranks).toEqual(RANKS);
   });
 });
-
-const fixed1 = (x: number) => Math.round(x * 10) / 10;
 
 describe("surfaces", () => {
   const lift = (names: string[], ground = hexRgb(PAGE_NEUTRAL)) => {
@@ -271,17 +261,26 @@ describe("surfaces", () => {
       expect(Math.abs(step - mean) / mean).toBeLessThan(0.1);
   };
 
-  test("--fill rises from a picture's page and through its states in even steps", () => {
+  test("--color-fill rises from a picture's page and through its states in even steps", () => {
     const picturePage = oklch(
       (PAGE_DOMAIN.lightness[0] + PAGE_DOMAIN.lightness[1]) / 2,
       0,
       0,
     );
-    even(lift(["--fill", "--fill-hover", "--fill-active"], picturePage));
+    even(
+      lift(
+        ["--color-fill", "--color-fill-hover", "--color-fill-pressed"],
+        picturePage,
+      ),
+    );
   });
 
-  test("on the black neutral page --fill's states still rise in even steps", () => {
-    const [, ...states] = lift(["--fill", "--fill-hover", "--fill-active"]);
+  test("on the black neutral page --color-fill's states still rise in even steps", () => {
+    const [, ...states] = lift([
+      "--color-fill",
+      "--color-fill-hover",
+      "--color-fill-pressed",
+    ]);
     even(states);
   });
 
@@ -293,25 +292,6 @@ describe("surfaces", () => {
     ]);
     even(states);
     expect(rest).toBeGreaterThan(states[0]);
-  });
-});
-
-describe("heat", () => {
-  test("the ramp is the grade at 1/φ³ … 1", () => {
-    expect(HEAT).toEqual([23.6, 38.2, 61.8, 100]);
-  });
-
-  test.each([1, 2, 3])("--heat-%i is HEAT's step", (n) => {
-    const percent = THEMES.match(
-      new RegExp(
-        `--heat-${n}: color-mix\\(in oklab, var\\(--grade\\) ([\\d.]+)%`,
-      ),
-    )?.[1];
-    expect(Number(percent)).toBe(HEAT[n - 1]);
-  });
-
-  test("--heat-4 is the grade itself", () => {
-    expect(THEMES).toContain("--heat-4: var(--grade);");
   });
 });
 
@@ -349,16 +329,19 @@ describe("rims", () => {
 describe("signals", () => {
   const SIGNALS = Object.keys(SIGNAL_HUES) as Signal[];
 
-  test.each(SIGNALS)("--%s is the solved signal", (name) => {
+  test.each(SIGNALS)("--color-%s is the solved signal", (name) => {
     const [l, c, h] = signal(name);
-    expect(THEMES).toContain(`--${name}: oklch(${l} ${c} ${h});`);
+    expect(THEMES).toContain(`--color-${name}: oklch(${l} ${c} ${h});`);
   });
 
-  test.each(SIGNALS)("--%s sits inside the gamut at vivid chroma", (name) => {
-    const [l, c, h] = signal(name);
-    expect(c).toBeLessThanOrEqual(VIVID);
-    expect(c).toBeLessThanOrEqual(maxChroma(l, h));
-  });
+  test.each(SIGNALS)(
+    "--color-%s sits inside the gamut at vivid chroma",
+    (name) => {
+      const [l, c, h] = signal(name);
+      expect(c).toBeLessThanOrEqual(VIVID);
+      expect(c).toBeLessThanOrEqual(maxChroma(l, h));
+    },
+  );
 
   test("every signal holds Lc 60 on every page a picture can give", () => {
     for (const ground of pages())
@@ -385,15 +368,15 @@ describe("signals", () => {
 describe("the grade", () => {
   test("is the page's own hue at GRADE_L, its chroma held to VIVID", () => {
     expect(THEMES).toContain(
-      `from var(--page) ${GRADE_L} calc(min(c * 4.236, ${VIVID})) h`,
+      `from var(--color-surface) ${GRADE_L} calc(min(c * 4.236, ${VIVID})) h`,
     );
   });
 
   test("the page light is the page's own hue, never a region's", () => {
     expect(THEMES).not.toMatch(/--ambient-(accent|top|left|right)/);
-    for (const side of ["top", "left", "right"])
-      expect(THEMES.split(`--light-${side}:`)[1].split(";")[0]).toContain(
-        "from var(--light)",
+    for (const side of ["top", "side"])
+      expect(THEMES.split(`--_light-key-${side}:`)[1].split(";")[0]).toContain(
+        "from var(--_light-key)",
       );
   });
 
@@ -406,13 +389,13 @@ describe("the grade", () => {
   });
 
   test("the page light glows at the rim key and fill", () => {
-    const alphas = ["top", "left", "right"].map((side) => {
-      const light = THEMES.split(`--light-${side}:`)[1].split(";")[0];
+    const alphas = ["top", "side"].map((side) => {
+      const light = THEMES.split(`--_light-key-${side}:`)[1].split(";")[0];
       return Number(
-        /calc\(([\d.]+) \* var\(--presence-lit\)\)/.exec(light)?.[1],
+        /calc\(([\d.]+) \* var\(--_light-presence\)\)/.exec(light)?.[1],
       );
     });
-    expect(alphas).toEqual([RIM.key, RIM.fill, RIM.fill]);
+    expect(alphas).toEqual([RIM.key, RIM.fill]);
   });
 });
 
@@ -427,7 +410,6 @@ const RECIPES = ["src/design", "src/design/primitives"]
   )
   .join("\n");
 const SHAPE = read("docs/design/05-shape.md");
-const COLOUR = read("docs/design/03-colour.md");
 const MOTION = read("docs/design/06-motion.md");
 
 function rows(doc: string, first: RegExp): string[][] {
@@ -493,18 +475,6 @@ describe("stacking", () => {
     expect(literals.length).toBe((RECIPES.match(/\bz-\d{3}\b/g) ?? []).length);
     for (const [, name, z] of literals) {
       expect(Z_INDEX[name as keyof typeof Z_INDEX], name).toBe(Number(z));
-    }
-  });
-});
-
-describe("ink", () => {
-  test("the 03 table's lightnesses are styles/themes'", () => {
-    const table = rows(COLOUR, /^`text-ink(-\w+)?`$/);
-    expect(table).toHaveLength(5);
-    for (const [name, lightness] of table) {
-      const value = token(FLAT_THEMES, `--${name.slice("`text-".length, -1)}`);
-      const found = value?.match(/var\(--ink-ground\) ([\d.]+) /)?.[1];
-      expect(Number(found), name).toBe(Number(lightness));
     }
   });
 });
@@ -1235,7 +1205,7 @@ const PARITY_CASES: Record<string, ReactNode> = {
     style: { opacity: 0.5 },
   }),
   spinner: h(ThemeSpinner),
-  "spinner sized": h(ThemeSpinner, { className: "text-ink", size: 30 }),
+  "spinner sized": h(ThemeSpinner, { className: "text-content", size: 30 }),
   "command tip": h(
     FloatTipProvider,
     { delayDuration: 300, skipDelayDuration: 150 },
@@ -1333,7 +1303,7 @@ const RENDER_CASES: Record<string, ReactNode> = {
     "Busy",
   ),
   spinner: h(Spinner),
-  "spinner sized": h(Spinner, { className: "text-ink", size: 18 }),
+  "spinner sized": h(Spinner, { className: "text-content", size: 18 }),
   "spinner icon": h(Spinner, { icon: "solar:check-bold" }),
   input: h(Input, { placeholder: "Name" }),
   "input sm pill": h(Input, { shape: "pill", size: "sm", type: "email" }),
@@ -1377,7 +1347,7 @@ const RENDER_CASES: Record<string, ReactNode> = {
   "avatar px string": h(Avatar, { fallback: "!", size: "2rem" }),
   icon: h(Icon, { icon: "solar:check-bold" }),
   "icon sized": h(Icon, {
-    className: "text-ink",
+    className: "text-content",
     icon: "solar:star-bold",
     size: 14,
   }),
@@ -1487,7 +1457,7 @@ describe("spacing", () => {
 type Space = Record<string, readonly unknown[]>;
 type Call = (props?: Record<string, unknown>) => string;
 
-const PLACED = "m-2 w-auto rounded-full p-0 text-ink";
+const PLACED = "m-2 w-auto rounded-full p-0 text-content";
 
 function sweep(call: Call, space: Space): Record<string, string> {
   const names = Object.keys(space);
@@ -1632,7 +1602,7 @@ describe("design classes", () => {
       ["max-w-prose", "max-w-article"],
       ["tracking-label", "tracking-slate"],
       ["aspect-poster", "aspect-banner"],
-      ["text-ink", "type-meta"],
+      ["text-content", "type-meta"],
     ];
     const out = Object.fromEntries(
       cases.map(([a, b]) => [`${a} + ${b}`, cn(a, b)]),

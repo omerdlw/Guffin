@@ -12,13 +12,13 @@ import {
 import { Shelf, TitlePoster } from "./parts";
 
 const NEW_CHIP =
-  "absolute top-2 right-2 z-10 rounded-full bg-ink px-2 py-0.5 type-micro font-semibold tracking-label text-page uppercase";
+  "absolute top-2 right-2 z-10 rounded-full bg-content px-2 py-0.5 type-micro font-semibold tracking-label text-surface uppercase";
 
 function FreshCaption({ episode }: { episode: FreshEpisode }): JSX.Element {
   return (
     <span className="flex min-w-0 flex-col gap-0.5">
       <span className={CAPTION_CLASS}>
-        <span className="truncate text-role-name">
+        <span className="truncate text-content">
           S{episode.season} · E{episode.episode} ·{" "}
           <time dateTime={episode.airDate}>
             {formatReleaseDay(episode.airDate)}
@@ -72,12 +72,12 @@ function ReturningCaption({ show }: { show: ReturningShow }): JSX.Element {
   return (
     <span className="flex min-w-0 flex-col gap-1">
       <time
-        className="truncate font-zuume type-display-xs leading-none font-bold text-role-title uppercase tabular-nums"
+        className="truncate font-zuume type-display-xs leading-none font-bold text-content uppercase tabular-nums"
         dateTime={show.airDate}
       >
         {formatReleaseDay(show.airDate)}
       </time>
-      <span className="truncate type-meta font-medium text-role-meta">
+      <span className="truncate type-meta font-medium text-content-tertiary">
         {WHAT[show.kind](show)}
       </span>
     </span>

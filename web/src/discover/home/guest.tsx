@@ -47,7 +47,7 @@ function Wall({ films }: { films: HomeTitle[] }): JSX.Element {
             {column.map((film) => (
               <HomePart
                 as="li"
-                className="relative aspect-poster w-full shrink-0 overflow-hidden rounded-tile bg-plate"
+                className="relative aspect-poster w-full shrink-0 overflow-hidden rounded-tile bg-surface-raised"
                 index={posters.indexOf(film)}
                 key={`${film.media}:${film.id}`}
                 name="slice"
@@ -87,7 +87,7 @@ function Figures({ pulse }: { pulse: Pulse }): JSX.Element | null {
   if (figures.length === 0) return null;
 
   return (
-    <dl className="flex items-stretch divide-x divide-line">
+    <dl className="flex items-stretch divide-x divide-border-strong">
       {figures.map((figure, index) => (
         <HomePart
           className="flex flex-col gap-1 px-5 first:pl-0 sm:px-7"
@@ -125,11 +125,11 @@ export function HomeManifesto({
         <div className="flex min-w-0 flex-col items-start gap-fib-5">
           <HomeText
             as="p"
-            className={`${TONE.label} text-grade`}
+            className={`${TONE.label} text-accent`}
             part="tag"
             text="Films and series, together"
           />
-          <h2 className="text-balance text-role-title">
+          <h2 className="text-balance text-content">
             <HomeText
               as="span"
               className={`${HEADLINE_BOX} block font-zuume type-display-md leading-none font-bold uppercase sm:type-display-lg`}
@@ -138,7 +138,7 @@ export function HomeManifesto({
             />
             <HomeText
               as="span"
-              className={`${HEADLINE_BOX} block font-zuume type-display-md leading-none font-bold text-role-note uppercase sm:type-display-lg`}
+              className={`${HEADLINE_BOX} block font-zuume type-display-md leading-none font-bold text-content-tertiary uppercase sm:type-display-lg`}
               index={1}
               part="finale"
               text="Everything you’ll watch next."
@@ -146,7 +146,7 @@ export function HomeManifesto({
           </h2>
           <HomeText
             as="p"
-            className="max-w-synopsis type-base text-pretty text-role-copy sm:type-prose"
+            className="max-w-synopsis type-base text-pretty text-content-secondary sm:type-prose"
             part="pitch"
             text="Keep the films and series you’ve seen, the ones you want to see and what you thought of them, all on one profile. See what your friends are watching and find your next favourite."
           />
@@ -172,7 +172,7 @@ export function HomeManifesto({
               <Icon icon="solar:alt-arrow-right-linear" size={14} />
             </DockLink>
           </HomePart>
-          <div className="mt-fib-3 w-full border-t border-rule pt-fib-5">
+          <div className="mt-fib-3 w-full border-t border-border pt-fib-5">
             <Figures pulse={pulse} />
           </div>
         </div>
@@ -222,19 +222,19 @@ export function HomeJoin({
         <div className="flex flex-col items-center gap-fib-5">
           <HomeText
             as="p"
-            className={`${TONE.label} text-grade`}
+            className={`${TONE.label} text-accent`}
             part="tag"
             text="Roll credits"
           />
           <HomeText
             as="h2"
-            className={`${HEADLINE_BOX} font-zuume type-display-lg leading-none font-bold text-balance text-role-title uppercase sm:type-display-xl lg:type-display-2xl`}
+            className={`${HEADLINE_BOX} font-zuume type-display-lg leading-none font-bold text-balance text-content uppercase sm:type-display-xl lg:type-display-2xl`}
             part="finale"
             text="Start your library tonight"
           />
           <HomeText
             as="p"
-            className="max-w-synopsis type-base text-pretty text-role-copy sm:type-prose"
+            className="max-w-synopsis type-base text-pretty text-content-secondary sm:type-prose"
             part="pitch"
             text={`${
               members > 0

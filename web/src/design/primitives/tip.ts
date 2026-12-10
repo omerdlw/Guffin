@@ -18,7 +18,7 @@ export const TOOLTIP = {
     // eslint-disable-next-line no-restricted-syntax -- Z_INDEX.TOOLTIP
     "z-200",
   ink: TOOLTIP_PARTS.label(),
-  meta: "ml-1.5 text-nowrap text-ink-muted tabular-nums",
+  meta: "ml-1.5 text-nowrap text-content-tertiary tabular-nums",
 } as const;
 
 export type TipSide = "top" | "right" | "bottom" | "left";

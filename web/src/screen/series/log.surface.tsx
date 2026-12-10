@@ -67,7 +67,7 @@ export interface SeriesLogData {
 
 const SURFACE_WIDTH = 560;
 const STACK = "flex w-full flex-col gap-4";
-const CAPTION = "type-label font-medium text-role-meta";
+const CAPTION = "type-label font-medium text-content-tertiary";
 
 interface Draft {
   chosen: string;
@@ -318,7 +318,7 @@ function SeriesLogSurface({ data }: { data: SeriesLogData }): JSX.Element {
         <div className={STACK}>
           {season === null && summary && started ? (
             <SurfacePart
-              className="flex w-full items-center justify-center gap-2 py-1 text-role-name"
+              className="flex w-full items-center justify-center gap-2 py-1 text-content"
               name="item"
             >
               <ProgressRing value={summary.ring} />
@@ -330,7 +330,7 @@ function SeriesLogSurface({ data }: { data: SeriesLogData }): JSX.Element {
           ) : null}
           {season !== null && here && watchedHere > 0 ? (
             <SurfacePart
-              className="flex w-full items-center justify-center gap-2 py-1 text-role-name"
+              className="flex w-full items-center justify-center gap-2 py-1 text-content"
               name="item"
             >
               <ProgressRing
@@ -399,7 +399,7 @@ function SeriesLogSurface({ data }: { data: SeriesLogData }): JSX.Element {
                 <div className={SURFACE_ROW}>
                   <span className={SURFACE_ROW_LABEL}>
                     <Icon
-                      className="text-role-meta"
+                      className="text-content-tertiary"
                       icon="solar:calendar-linear"
                       size={18}
                     />
@@ -425,7 +425,7 @@ function SeriesLogSurface({ data }: { data: SeriesLogData }): JSX.Element {
                 <label className={SURFACE_ROW}>
                   <span className={SURFACE_ROW_LABEL}>
                     <Icon
-                      className="text-role-meta"
+                      className="text-content-tertiary"
                       icon="solar:calendar-mark-linear"
                       size={18}
                     />
@@ -434,7 +434,7 @@ function SeriesLogSurface({ data }: { data: SeriesLogData }): JSX.Element {
                   <Input
                     appearance="bare"
                     aria-label="Day watched"
-                    className="h-control-sm w-auto pr-2 text-right type-body text-role-name tabular-nums"
+                    className="h-control-sm w-auto pr-2 text-right type-body text-content tabular-nums"
                     disabled={disabled}
                     max={today}
                     onChange={(event) => update({ chosen: event.target.value })}
@@ -447,7 +447,9 @@ function SeriesLogSurface({ data }: { data: SeriesLogData }): JSX.Element {
                 <div className={SURFACE_ROW}>
                   <span className={SURFACE_ROW_LABEL}>
                     <Icon
-                      className={draft.liked ? "text-liked" : "text-role-meta"}
+                      className={
+                        draft.liked ? "text-liked" : "text-content-tertiary"
+                      }
                       icon={
                         draft.liked ? "solar:heart-bold" : "solar:heart-linear"
                       }
@@ -472,7 +474,7 @@ function SeriesLogSurface({ data }: { data: SeriesLogData }): JSX.Element {
                 <Textarea
                   appearance="bare"
                   aria-label="Review"
-                  className="field-sizing-content resize-none bg-transparent px-4 pt-4 pb-2 text-ink scrollbar-none placeholder:text-ink-muted"
+                  className="field-sizing-content resize-none bg-transparent px-4 pt-4 pb-2 text-content scrollbar-none placeholder:text-content-tertiary"
                   disabled={locked}
                   maxHeight={240}
                   maxLength={REVIEW_MAX_LENGTH}
@@ -489,7 +491,7 @@ function SeriesLogSurface({ data }: { data: SeriesLogData }): JSX.Element {
                   value={content}
                 />
                 {problem || text ? (
-                  <span className="flex h-7 items-center justify-end px-4 pb-2 type-micro font-medium text-role-label tabular-nums select-none">
+                  <span className="flex h-7 items-center justify-end px-4 pb-2 type-micro font-medium text-content-tertiary tabular-nums select-none">
                     {problem ? (
                       <span className="font-semibold text-danger">
                         {problem}
@@ -502,10 +504,13 @@ function SeriesLogSurface({ data }: { data: SeriesLogData }): JSX.Element {
               </label>
               <div className={SURFACE_ROW}>
                 <span
-                  className={cn(SURFACE_ROW_LABEL, !text && "text-role-meta")}
+                  className={cn(
+                    SURFACE_ROW_LABEL,
+                    !text && "text-content-tertiary",
+                  )}
                 >
                   <Icon
-                    className="text-role-meta"
+                    className="text-content-tertiary"
                     icon="solar:eye-closed-linear"
                     size={18}
                   />

@@ -27,7 +27,7 @@ in `08-components.md`.
 | ------------------------------------------------------ | ------------------------------------------------------------------------- |
 | [1. Working with the system](01-working.md)            | Always first: where things live, which component, the workflow, the rules |
 | [2. Principles](02-principles.md)                      | You need the reason behind a choice                                       |
-| [3. Colour and opacity](03-colour.md)                  | Any colour or opacity: ink, surfaces, the grade, semantic colours         |
+| [3. Colour and opacity](03-colour.md)                  | Any colour or opacity: content, surfaces, the accent, semantic colours    |
 | [4. Type](04-type.md)                                  | Any text: faces, the scale, tracking, weights, headlines, labels          |
 | [5. Shape, space and depth](05-shape.md)               | Radius, the control ladder, spacing, page layout, depth, stacking         |
 | [6. Motion](06-motion.md)                              | Anything that moves: stages, triggers, timing, springs, modules           |
@@ -76,17 +76,17 @@ their buttons, icons, spinners and tips with the components Guffin passes to
 
 ## Quick reference
 
-| Need                  | Use                                                                    |
-| --------------------- | ---------------------------------------------------------------------- |
-| Text colour           | `text-ink` · `-lead` · `-body` · `-muted` · `-faint`                   |
-| A surface at rest     | `bg-fill ring-1 ring-edge ring-inset`, or `FILL` / `TONES.neutral`     |
-| Chosen                | `TONE.chosen` / `intent="chosen"` (grade 15% fill, grade-tinted ring)  |
-| The one submit action | `<Button intent="primary">`                                            |
-| Floating chrome       | `SHELL` (layer), `FLOAT` (dock control), `TIP` (tooltip): liquid glass |
-| A control in the dock | `WELL` + `WELL_HOVER`: a fill, never glass on glass                    |
-| Type                  | `type-micro` … `type-heading`, `type-display-*`, `headlineClass()`     |
-| Radius                | `rounded-mark/thumb/inset/tile/card/panel/sheet/shell/full`            |
-| Control height        | `h-control-xs/sm/chrome/md/lg` (24/32/36/40/48)                        |
-| Stacking              | `Z_INDEX` from `@/design/tokens`                                       |
-| Merge classes         | `cn` from `@/design`                                                   |
-| Motion                | The page's `theme.tsx` (`defineStage`); components only name roles     |
+| Need                  | Use                                                                     |
+| --------------------- | ----------------------------------------------------------------------- |
+| Text colour           | `text-content` · `-secondary` · `-tertiary` · `-quaternary`             |
+| A surface at rest     | `bg-fill ring-1 ring-border ring-inset`, or `FILL` / `TONES.neutral`    |
+| Chosen                | `TONE.chosen` / `intent="chosen"` (accent 15% fill, accent-tinted ring) |
+| The one submit action | `<Button intent="primary">`                                             |
+| Floating chrome       | `SHELL` (layer), `FLOAT` (dock control), `TIP` (tooltip): liquid glass  |
+| A control in the dock | `WELL` + `WELL_HOVER`: a fill, never glass on glass                     |
+| Type                  | `type-micro` … `type-heading`, `type-display-*`, `headlineClass()`      |
+| Radius                | `rounded-mark/thumb/inset/tile/card/panel/sheet/shell/full`             |
+| Control height        | `h-control-xs/sm/chrome/md/lg` (24/32/36/40/48)                         |
+| Stacking              | `Z_INDEX` from `@/design/tokens`                                        |
+| Merge classes         | `cn` from `@/design`                                                    |
+| Motion                | The page's `theme.tsx` (`defineStage`); components only name roles      |

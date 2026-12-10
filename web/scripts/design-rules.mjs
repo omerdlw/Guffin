@@ -8,7 +8,7 @@ export const CLASS_ROLES = [
     pattern: /\b(shadow|drop-shadow|inset-shadow)-(?!\(--|none\b)/,
   },
   {
-    name: "a Tailwind palette colour (use an ink, fill or edge role)",
+    name: "a Tailwind palette colour (use a content, fill or border role)",
     stylesheets: true,
     pattern:
       /\b(text|bg|ring|border)-(gray|zinc|slate|neutral|stone|red|orange|amber|yellow|green|emerald|teal|sky|blue|indigo|violet|purple|pink|rose)-[0-9]/,

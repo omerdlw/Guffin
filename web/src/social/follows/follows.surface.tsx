@@ -173,7 +173,9 @@ const UserRow = memo(function UserRow({
         </AvatarTile>
         <div className={SURFACE_TEXT}>
           <span className={SURFACE_TITLE}>{user.displayName}</span>
-          <span className={`${SURFACE_META} group-hover/user:text-ink-body`}>
+          <span
+            className={`${SURFACE_META} group-hover/user:text-content-secondary`}
+          >
             @{user.username || "user"}
           </span>
         </div>

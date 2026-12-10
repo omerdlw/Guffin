@@ -50,13 +50,13 @@ function NewListCard({
           className="ui-fade group-hover/new:opacity-80"
           paths={[]}
         />
-        <span className="absolute inset-0 center text-role-meta group-hover/new:text-ink">
+        <span className="absolute inset-0 center text-content-tertiary group-hover/new:text-content">
           <Icon icon="solar:add-bold" size={28} />
         </span>
       </button>
       <div className="flex min-w-0 flex-col gap-fib-1">
-        <span className="type-base font-semibold text-role-name">New list</span>
-        <span className="type-meta text-role-meta">
+        <span className="type-base font-semibold text-content">New list</span>
+        <span className="type-meta text-content-tertiary">
           {LIST_KINDS[kind].tagline}
         </span>
       </div>
@@ -96,7 +96,7 @@ function ListCard({
           <ListPreviewTrigger
             className={cn(
               STRONG,
-              "cursor-pointer truncate text-left type-base font-semibold text-role-name",
+              "cursor-pointer truncate text-left type-base font-semibold text-content",
             )}
             data={preview}
           >
@@ -105,13 +105,13 @@ function ListCard({
           {list.isPrivate ? (
             <Icon
               aria-label="Private"
-              className="shrink-0 text-role-meta"
+              className="shrink-0 text-content-tertiary"
               icon="solar:lock-bold"
               size={13}
             />
           ) : null}
         </h3>
-        <p className="flex flex-wrap items-center gap-x-fib-3 gap-y-1 type-meta text-role-figure tabular-nums">
+        <p className="flex flex-wrap items-center gap-x-fib-3 gap-y-1 type-meta text-content-tertiary tabular-nums">
           <span>
             {countTitles(list.itemsCount, list.kind)}
             {list.isRanked ? " · Ranked" : ""}
@@ -133,7 +133,7 @@ function ListCard({
           </time>
         </p>
         {list.description ? (
-          <p className="mt-fib-1 line-clamp-2 type-body text-pretty text-role-copy">
+          <p className="mt-fib-1 line-clamp-2 type-body text-pretty text-content-secondary">
             {list.description}
           </p>
         ) : null}
@@ -184,7 +184,9 @@ export function ListsShelf({
         ))}
       </ul>
       {empty && items.length === 0 ? (
-        <p className="py-fib-5 text-center type-body text-role-note">{empty}</p>
+        <p className="py-fib-5 text-center type-body text-content-tertiary">
+          {empty}
+        </p>
       ) : null}
       {hasMore ? (
         <ShowMore className={PILL} onClick={more} pending={pending} />

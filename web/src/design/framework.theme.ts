@@ -79,19 +79,20 @@ const contextMenuThemeConfig = defineTheme(contextMenuTheme, {
   slots: {
     backdrop: "fixed inset-0",
     menu: `ui-motion max-w-sm min-w-64 overflow-hidden rounded-sheet ${SHELL}`,
-    header: "mb-2 flex items-center gap-3 border-b border-rule pb-2",
+    header: "mb-2 flex items-center gap-3 border-b border-border pb-2",
     headerIcon:
-      "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-card ring-1 ring-inset ring-edge bg-fill bg-cover bg-center bg-no-repeat text-ink-body",
+      "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-card ring-1 ring-inset ring-border bg-fill bg-cover bg-center bg-no-repeat text-content-secondary",
     headerText: "h-full w-full min-w-0 space-y-0.5",
-    headerEyebrow: `${TONE.label} text-ink-muted`,
-    headerTitle: "truncate type-body font-semibold text-ink",
-    headerDescription: "type-meta text-ink-body",
-    separator: "mx-3 my-1.5 h-px bg-rule",
-    item: "group flex h-control-md w-full items-center gap-2.5 rounded-card px-3 text-left type-body font-medium text-ink-body hover:bg-fill-hover hover:text-ink data-[active=true]:bg-fill-hover data-[active=true]:text-ink disabled:pointer-events-none disabled:opacity-50",
-    itemIcon: "ui-glyph shrink-0 text-ink-muted group-hover:text-ink-body",
+    headerEyebrow: `${TONE.label} text-content-tertiary`,
+    headerTitle: "truncate type-body font-semibold text-content",
+    headerDescription: "type-meta text-content-secondary",
+    separator: "mx-3 my-1.5 h-px bg-border",
+    item: "group flex h-control-md w-full items-center gap-2.5 rounded-card px-3 text-left type-body font-medium text-content-secondary hover:bg-fill-hover hover:text-content data-[active=true]:bg-fill-hover data-[active=true]:text-content disabled:pointer-events-none disabled:opacity-50",
+    itemIcon:
+      "ui-glyph shrink-0 text-content-tertiary group-hover:text-content-secondary",
     itemLabel: "grow truncate",
     itemShortcut:
-      "ml-2 shrink-0 rounded-full bg-fill px-2 py-0.5 type-label text-ink-muted uppercase ring-1 ring-edge ring-inset",
+      "ml-2 shrink-0 rounded-full bg-fill px-2 py-0.5 type-label text-content-tertiary uppercase ring-1 ring-border ring-inset",
   },
   styles: {
     backdrop: { zIndex: Z_INDEX.CONTEXT_MENU_BACKDROP },
@@ -186,18 +187,18 @@ const modalThemeConfig = defineTheme(modalTheme, {
       "flex min-h-0 flex-col overflow-hidden data-[height=capped]:max-h-[70dvh] data-[height=full]:h-full data-[height=full]:max-h-full",
     body: "modal-body min-h-0 w-full flex-1 overflow-y-auto overscroll-contain p-3 pt-0 first:pt-3",
 
-    row: "items-center gap-2.5 p-3 pl-4 data-[columns=2]:flex data-[columns=2]:justify-between data-[columns=3]:grid data-[columns=3]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] data-sticky:bg-glass data-[sticky=bottom]:sticky data-[sticky=bottom]:bottom-0 data-[sticky=top]:sticky data-[sticky=top]:top-0",
+    row: "items-center gap-2.5 p-3 pl-4 data-[columns=2]:flex data-[columns=2]:justify-between data-[columns=3]:grid data-[columns=3]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] data-sticky:bg-surface-overlay data-[sticky=bottom]:sticky data-[sticky=bottom]:bottom-0 data-[sticky=top]:sticky data-[sticky=top]:top-0",
     rowCenter: "flex items-center justify-center",
     rowEnd: "flex min-w-0 items-center justify-end gap-2.5",
     rowStart: "min-w-0",
-    title: "truncate type-copy font-semibold text-ink",
-    closeButton: `liquid-touch ui-iris center relative inline-flex size-control-sm cursor-pointer rounded-full text-ink-body hover:text-ink ${FILL}`,
+    title: "truncate type-copy font-semibold text-content",
+    closeButton: `liquid-touch ui-iris center relative inline-flex size-control-sm cursor-pointer rounded-full text-content-secondary hover:text-content ${FILL}`,
 
-    switcher: "center shrink-0 gap-2 border-t border-rule bg-fill p-3",
-    switcherButton: `liquid-touch flex h-control-sm cursor-pointer items-center gap-1.5 rounded-full px-3.5 type-meta font-medium text-ink-body *:shrink-0 hover:text-ink ${FILL}`,
+    switcher: "center shrink-0 gap-2 border-t border-border bg-fill p-3",
+    switcherButton: `liquid-touch flex h-control-sm cursor-pointer items-center gap-1.5 rounded-full px-3.5 type-meta font-medium text-content-secondary *:shrink-0 hover:text-content ${FILL}`,
     switcherCurrent:
-      "flex h-control-sm items-center rounded-full bg-fill-active px-3.5 type-meta font-medium ring-1 ring-edge-hover ring-inset",
-    switcherDivider: "type-meta text-ink-faint",
+      "flex h-control-sm items-center rounded-full bg-fill-pressed px-3.5 type-meta font-medium ring-1 ring-border-strong ring-inset",
+    switcherDivider: "type-meta text-content-quaternary",
   },
   styles: {
     backdrop: { zIndex: Z_INDEX.MODAL_BACKDROP },
@@ -227,9 +228,9 @@ const notificationThemeConfig = defineTheme(notificationTheme, {
   slots: {
     layer:
       "ui-motion pointer-events-none fixed inset-x-0 bottom-2 mx-auto flex w-full max-w-95 flex-col items-center justify-center px-4",
-    toast: `pointer-events-auto flex h-control-md w-full cursor-pointer items-center justify-center rounded-full px-5 type-meta font-medium text-ink select-none ${SHELL}`,
+    toast: `pointer-events-auto flex h-control-md w-full cursor-pointer items-center justify-center rounded-full px-5 type-meta font-medium text-content select-none ${SHELL}`,
     toastDocked: "absolute inset-x-0 top-[calc(100%+6px)] z-20",
-    toastMessage: "truncate text-center type-meta font-medium text-ink",
+    toastMessage: "truncate text-center type-meta font-medium text-content",
   },
   styles: {
     layer: { zIndex: Z_INDEX.NOTIFICATION },
@@ -278,7 +279,7 @@ const errorThemeConfig = defineTheme(errorTheme, {
   slots: {
     screen:
       "ui-motion w-screen h-screen flex flex-col gap-2.5 center bg-danger/10",
-    icon: "bg-fill text-ink flex size-12 items-center justify-center rounded-full ring-1 ring-inset ring-edge-hover type-heading font-bold",
+    icon: "bg-fill text-content flex size-12 items-center justify-center rounded-full ring-1 ring-inset ring-border-strong type-heading font-bold",
     title: "type-title font-semibold",
     retryButton: BUTTON.root({
       className: "px-5",

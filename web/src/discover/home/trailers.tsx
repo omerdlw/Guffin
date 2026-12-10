@@ -34,7 +34,7 @@ function TrailerCard({ trailer }: { trailer: Trailer }): JSX.Element {
       }}
       overlay={
         <>
-          <div className="center pointer-events-none absolute inset-0 text-ink">
+          <div className="center pointer-events-none absolute inset-0 text-content">
             <Icon icon="solar:play-circle-bold" size={48} />
           </div>
           <PosterScrim className="flex min-w-0 flex-col gap-1 p-4 pt-20">

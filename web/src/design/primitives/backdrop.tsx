@@ -311,7 +311,7 @@ const spillDrained = (foot: Rgb[]) =>
   across(
     foot.map(
       (colour) =>
-        `oklch(from var(--page) ${tone(colour).lightness.toFixed(3)} c h)`,
+        `oklch(from var(--color-surface) ${tone(colour).lightness.toFixed(3)} c h)`,
     ),
   );
 

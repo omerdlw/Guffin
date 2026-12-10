@@ -109,7 +109,7 @@ export function ReviewBody({
   }
 
   return (
-    <p className="type-body leading-6 whitespace-pre-line text-role-copy">
+    <p className="type-body leading-6 whitespace-pre-line text-content-secondary">
       {content}
     </p>
   );
@@ -167,13 +167,13 @@ export function ReviewActions({
       () => deleteReviewAction(id),
     );
 
-  const quiet = "text-role-meta";
+  const quiet = "text-content-tertiary";
 
   return (
     <div className="flex items-center gap-1.5">
       <Button
         aria-pressed={liked}
-        className={cn("px-2 font-semibold", liked ? "text-grade" : quiet)}
+        className={cn("px-2 font-semibold", liked ? "text-accent" : quiet)}
         intent="ghost"
         size="sm"
         disabled={busy || likes.busy}

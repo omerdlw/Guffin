@@ -88,7 +88,11 @@ function FilmRow({ film, id }: { film: Film; id: number }): JSX.Element {
       href={movieHref(id)}
     >
       <span
-        className={cn(SURFACE_POSTER, SURFACE_TILE_INNER, "relative bg-plate")}
+        className={cn(
+          SURFACE_POSTER,
+          SURFACE_TILE_INNER,
+          "relative bg-surface-raised",
+        )}
       >
         {poster ? (
           <Image alt="" className="object-cover" sizes="40px" src={poster} />
@@ -101,7 +105,7 @@ function FilmRow({ film, id }: { film: Film; id: number }): JSX.Element {
         ) : null}
       </span>
       <Icon
-        className="shrink-0 text-role-meta group-hover:text-ink"
+        className="shrink-0 text-content-tertiary group-hover:text-content"
         icon="solar:alt-arrow-right-linear"
         size={18}
       />
@@ -146,7 +150,7 @@ function ReviewSheet({
             {review.author.displayName}
           </DockLink>
           <time
-            className="type-meta text-role-figure tabular-nums"
+            className="type-meta text-content-tertiary tabular-nums"
             dateTime={review.updatedAt}
           >
             {formatShortDate(review.createdAt)}
@@ -175,7 +179,7 @@ function ReviewSheet({
             "mt-4 max-h-scroll-xs px-4 select-text [overflow-wrap:anywhere]",
           )}
         >
-          <div className="border-l-2 border-grade/40 pl-4 text-pretty [&_p]:type-base [&_p]:leading-7 [&_p]:text-ink">
+          <div className="border-l-2 border-accent/40 pl-4 text-pretty [&_p]:type-base [&_p]:leading-7 [&_p]:text-content">
             <ReviewBody
               content={review.content}
               isSpoiler={review.isSpoiler}
@@ -218,7 +222,7 @@ function ReviewSurface({ target }: { target: ReviewTarget }): JSX.Element {
       <SurfaceSwap className={SURFACE_STACK} cue="items" id={status} now>
         {source.status === "error" ? (
           <Note>
-            <p className="type-body text-role-copy">{source.error}</p>
+            <p className="type-body text-content-secondary">{source.error}</p>
           </Note>
         ) : source.status === "loading" ? (
           <SurfaceLoading />
@@ -238,7 +242,7 @@ function ReviewSurface({ target }: { target: ReviewTarget }): JSX.Element {
               </SurfacePart>
             ) : (
               <Note>
-                <p className="type-body text-role-copy">
+                <p className="type-body text-content-secondary">
                   This review isn&apos;t here anymore
                 </p>
               </Note>

@@ -118,7 +118,7 @@ export function MediaCard({
           className="object-cover"
           crossOrigin={image.crossOrigin}
           fallback={
-            <div className="center h-full w-full text-ink-faint">
+            <div className="center h-full w-full text-content-quaternary">
               <Icon icon={fallbackIcon} size={fallbackIconSize} />
             </div>
           }
@@ -138,7 +138,7 @@ export function MediaCard({
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-edge ring-inset in-data-active:ring-edge-focus"
+              className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-border ring-inset in-data-active:ring-border-control"
             />
           </>
         ) : null}

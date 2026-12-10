@@ -39,7 +39,7 @@ export function SeriesProgressCard({
       overlay={
         <span
           aria-label={`${percent}% watched`}
-          className="liquid liquid-clear pointer-events-none absolute top-fib-2 left-fib-2 flex h-8 items-center gap-1.5 rounded-full pr-2.5 pl-2 text-ink-plain"
+          className="liquid liquid-clear pointer-events-none absolute top-fib-2 left-fib-2 flex h-8 items-center gap-1.5 rounded-full pr-2.5 pl-2 text-content"
           data-glass-lazy=""
           role="img"
         >

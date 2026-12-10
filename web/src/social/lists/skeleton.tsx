@@ -12,7 +12,7 @@ export function PosterStackSkeleton(): JSX.Element {
           key={slot}
           style={{ zIndex: POSTER_STACK_SLOTS - slot }}
         >
-          <span className="absolute inset-0 rounded-[inherit] ring-1 ring-edge-hover ring-inset" />
+          <span className="absolute inset-0 rounded-[inherit] ring-1 ring-border-strong ring-inset" />
         </div>
       ))}
     </div>

@@ -4,10 +4,10 @@
     "{\"tone\":\"block\"}": "ui-skeleton",
     "{\"tone\":\"soft\"}": "ui-skeleton-soft",
     "{\"tone\":\"solid\"}": "ui-skeleton-solid",
-    "placed": "ui-skeleton m-2 w-auto rounded-full p-0 text-ink"
+    "placed": "ui-skeleton m-2 w-auto rounded-full p-0 text-content"
   },
   "line": {
     "{}": "flex h-lh items-center",
-    "placed": "flex h-lh items-center m-2 w-auto rounded-full p-0 text-ink"
+    "placed": "flex h-lh items-center m-2 w-auto rounded-full p-0 text-content"
   }
 }

@@ -241,13 +241,13 @@ function Tally({ nominations, wins }: { nominations: number; wins: number }) {
   const parts: ReactNode[] = [];
   if (wins > 0)
     parts.push(
-      <span className="font-semibold text-grade">
+      <span className="font-semibold text-accent">
         {pluralize(wins, "win")}
       </span>,
     );
   if (nominations > 0) parts.push(pluralize(nominations, "nomination"));
   return (
-    <span className="type-meta text-role-meta tabular-nums">
+    <span className="type-meta text-content-tertiary tabular-nums">
       <Joined parts={parts} />
     </span>
   );
@@ -311,10 +311,10 @@ function PosterLink({
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <p className="flex flex-col items-end gap-1">
-      <span className="font-zuume type-display-xs leading-none font-bold text-role-title tabular-nums">
+      <span className="font-zuume type-display-xs leading-none font-bold text-content tabular-nums">
         {value}
       </span>
-      <span className={cn(LABEL_CLASS, "text-role-label")}>{label}</span>
+      <span className={cn(LABEL_CLASS, "text-content-tertiary")}>{label}</span>
     </p>
   );
 }
@@ -331,12 +331,12 @@ function Summary({ awards }: { awards: Awards }) {
           <span
             className={cn(
               "font-zuume type-display-sm leading-none font-bold tabular-nums sm:type-display-md",
-              won ? "text-grade" : "text-role-name",
+              won ? "text-accent" : "text-content",
             )}
           >
             {won ? awards.wins : total}
           </span>
-          <span className={cn(LABEL_CLASS, "pb-1 text-role-label")}>
+          <span className={cn(LABEL_CLASS, "pb-1 text-content-tertiary")}>
             {won
               ? awards.wins === 1
                 ? "win"
@@ -361,7 +361,7 @@ function Summary({ awards }: { awards: Awards }) {
       </div>
       <div className="h-1 overflow-hidden rounded-full bg-fill">
         <span
-          className="block h-full rounded-full bg-grade"
+          className="block h-full rounded-full bg-accent"
           style={{ width: `${(awards.wins / Math.max(total, 1)) * 100}%` }}
           data-part="meter"
         />
@@ -376,7 +376,7 @@ function Status({ won }: { won: boolean }) {
     <span
       className={cn(
         LABEL_CLASS,
-        "flex h-5 shrink-0 items-center gap-1 text-grade",
+        "flex h-5 shrink-0 items-center gap-1 text-accent",
       )}
     >
       <Icon icon="solar:cup-bold" size={12} />
@@ -391,21 +391,21 @@ function Ledger({ cells }: { cells: BoardCell[] }) {
       {cells.map((cell, index) => (
         <Fragment key={cell.key}>
           {index > 0 ? (
-            <span aria-hidden="true" className="text-role-mark">
+            <span aria-hidden="true" className="text-content-quaternary">
               ·
             </span>
           ) : null}
           <span
             className={cn(
               "inline-flex items-center gap-1 whitespace-nowrap",
-              cell.won ? "font-semibold text-grade" : "text-role-meta",
+              cell.won ? "font-semibold text-accent" : "text-content-tertiary",
             )}
             title={cell.title}
           >
             {cell.won ? <Icon icon="solar:cup-bold" size={12} /> : null}
             {cell.name}
             {cell.count > 1 ? (
-              <span className="font-normal text-role-figure tabular-nums">
+              <span className="font-normal text-content-tertiary tabular-nums">
                 ×{cell.count}
               </span>
             ) : null}
@@ -440,18 +440,18 @@ function BoardEntry({
         <span
           className={cn(
             "type-body font-medium text-pretty",
-            item.won ? "text-role-name" : "text-role-copy",
+            item.won ? "text-content" : "text-content-secondary",
           )}
         >
           {item.organizationTitle}
           {item.year ? (
-            <span className="font-normal text-role-figure tabular-nums">
+            <span className="font-normal text-content-tertiary tabular-nums">
               {" "}
               {item.year}
             </span>
           ) : null}
         </span>
-        <span className="type-meta text-pretty text-role-note">
+        <span className="type-meta text-pretty text-content-tertiary">
           <Joined parts={parts} />
         </span>
       </span>
@@ -515,7 +515,7 @@ function BoardLine({
   return (
     <Part
       as="li"
-      className="relative border-t border-rule first:border-t-0"
+      className="relative border-t border-border first:border-t-0"
       index={index}
       name="laurel"
     >
@@ -542,7 +542,7 @@ function BoardLine({
                 <span
                   className={cn(
                     "line-clamp-2 type-body font-semibold text-pretty",
-                    row.wins > 0 ? "text-role-name" : "text-role-copy",
+                    row.wins > 0 ? "text-content" : "text-content-secondary",
                   )}
                 >
                   {row.poster?.id ? (
@@ -563,7 +563,7 @@ function BoardLine({
               <Ledger cells={row.cells} />
             </span>
             <span
-              className="row-start-1 flex text-role-meta @2xl:col-start-3"
+              className="row-start-1 flex text-content-tertiary @2xl:col-start-3"
               style={{ transform: open ? "rotate(180deg)" : undefined }}
               data-part="turn"
             >
@@ -582,7 +582,7 @@ function BoardLine({
         >
           <div className="min-h-0 overflow-hidden" inert={!open}>
             <ul
-              className={`flex flex-col divide-y divide-rule px-3 pt-1 pb-4 ${DETAIL.awardsListInset}`}
+              className={`flex flex-col divide-y divide-border px-3 pt-1 pb-4 ${DETAIL.awardsListInset}`}
             >
               {row.items.map((item) => (
                 <BoardEntry
@@ -685,13 +685,13 @@ function AwardRow({
         <span
           className={cn(
             "type-body font-medium text-pretty",
-            item.won ? "text-role-name" : "text-role-copy",
+            item.won ? "text-content" : "text-content-secondary",
           )}
         >
           {item.category}
         </span>
         {parts.length > 0 ? (
-          <span className="type-meta text-pretty text-role-note">
+          <span className="type-meta text-pretty text-content-tertiary">
             <Joined parts={parts} />
           </span>
         ) : null}
@@ -715,7 +715,7 @@ function AwardGroupBlock({
   showTitles: boolean;
 }) {
   return (
-    <section className="grid grid-cols-1 gap-5 border-t border-rule pt-6 @2xl:grid-cols-[13rem_minmax(0,1fr)] @2xl:gap-10">
+    <section className="grid grid-cols-1 gap-5 border-t border-border pt-6 @2xl:grid-cols-[13rem_minmax(0,1fr)] @2xl:gap-10">
       <Part
         as="header"
         className="flex flex-col gap-2 self-start @2xl:sticky @2xl:top-6"
@@ -724,15 +724,15 @@ function AwardGroupBlock({
         <h3
           className={
             grouping === "timeline"
-              ? "font-zuume type-display-sm leading-crop font-bold text-role-title uppercase tabular-nums"
-              : "type-title font-semibold text-balance text-role-title"
+              ? "font-zuume type-display-sm leading-crop font-bold text-content uppercase tabular-nums"
+              : "type-title font-semibold text-balance text-content"
           }
         >
           {group.title}
         </h3>
         <Tally nominations={group.nominations} wins={group.wins} />
       </Part>
-      <ul className="flex min-w-0 flex-col divide-y divide-rule">
+      <ul className="flex min-w-0 flex-col divide-y divide-border">
         {group.items.map((item, index) => (
           <AwardRow
             index={index}
@@ -750,7 +750,7 @@ function AwardGroupBlock({
 }
 
 function AwardsNotice({ children }: { children: string }) {
-  return <p className="py-6 type-body text-role-note">{children}</p>;
+  return <p className="py-6 type-body text-content-tertiary">{children}</p>;
 }
 
 export function AwardsView({
@@ -967,7 +967,7 @@ function Trace({ trace }: { trace: RefObject<HTMLSpanElement | null> }) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute top-0 left-0 rounded-tile bg-fill-hover opacity-0 ring-1 ring-edge-hover ring-inset"
+      className="pointer-events-none absolute top-0 left-0 rounded-tile bg-fill-hover opacity-0 ring-1 ring-border-strong ring-inset"
       ref={trace}
       data-part="trace"
     />
@@ -985,7 +985,7 @@ function PosterThumb({
 }) {
   return (
     <div
-      className={`relative aspect-poster shrink-0 overflow-hidden bg-fill ring-1 ring-edge ring-inset ${className}`}
+      className={`relative aspect-poster shrink-0 overflow-hidden bg-fill ring-1 ring-border ring-inset ${className}`}
       data-cursor-frame=""
       data-slot="frame"
     >
@@ -993,7 +993,7 @@ function PosterThumb({
         alt=""
         className="object-cover"
         fallback={
-          <div className="center h-full w-full text-ink-faint">
+          <div className="center h-full w-full text-content-quaternary">
             <Icon icon="solar:clapperboard-play-bold" size={16} />
           </div>
         }

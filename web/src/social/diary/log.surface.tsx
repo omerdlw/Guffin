@@ -231,7 +231,7 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
                 <span className={SURFACE_ROW_LABEL}>
                   <Icon
                     className={
-                      draft.rewatch ? "text-role-name" : "text-role-meta"
+                      draft.rewatch ? "text-content" : "text-content-tertiary"
                     }
                     icon="solar:restart-linear"
                     size={18}
@@ -250,7 +250,7 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
               <div className={SURFACE_ROW}>
                 <span className={SURFACE_ROW_LABEL}>
                   <Icon
-                    className="text-role-meta"
+                    className="text-content-tertiary"
                     icon="solar:calendar-linear"
                     size={18}
                   />
@@ -275,7 +275,7 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
               <label className={SURFACE_ROW}>
                 <span className={SURFACE_ROW_LABEL}>
                   <Icon
-                    className="text-role-meta"
+                    className="text-content-tertiary"
                     icon="solar:calendar-mark-linear"
                     size={18}
                   />
@@ -284,7 +284,7 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
                 <Input
                   appearance="bare"
                   aria-label="Day watched"
-                  className="h-control-sm w-auto pr-2 text-right type-body text-role-name tabular-nums"
+                  className="h-control-sm w-auto pr-2 text-right type-body text-content tabular-nums"
                   disabled={disabled}
                   max={today}
                   min={earliest}
@@ -297,7 +297,9 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
             <div className={SURFACE_ROW}>
               <span className={SURFACE_ROW_LABEL}>
                 <Icon
-                  className={draft.liked ? "text-liked" : "text-role-meta"}
+                  className={
+                    draft.liked ? "text-liked" : "text-content-tertiary"
+                  }
                   icon={draft.liked ? "solar:heart-bold" : "solar:heart-linear"}
                   size={18}
                 />
@@ -317,7 +319,7 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
               <Textarea
                 appearance="bare"
                 aria-label="Review"
-                className="field-sizing-content resize-none bg-transparent px-4 pt-4 pb-2 text-ink scrollbar-none placeholder:text-ink-muted"
+                className="field-sizing-content resize-none bg-transparent px-4 pt-4 pb-2 text-content scrollbar-none placeholder:text-content-tertiary"
                 disabled={disabled}
                 maxHeight={240}
                 maxLength={REVIEW_MAX_LENGTH}
@@ -332,7 +334,7 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
                 value={content}
               />
               {problem || text ? (
-                <span className="flex h-7 items-center justify-end px-4 pb-2 type-micro font-medium text-role-label tabular-nums select-none">
+                <span className="flex h-7 items-center justify-end px-4 pb-2 type-micro font-medium text-content-tertiary tabular-nums select-none">
                   {problem ? (
                     <span className="font-semibold text-danger">{problem}</span>
                   ) : (
@@ -343,10 +345,13 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
             </label>
             <div className={SURFACE_ROW}>
               <span
-                className={cn(SURFACE_ROW_LABEL, !text && "text-role-meta")}
+                className={cn(
+                  SURFACE_ROW_LABEL,
+                  !text && "text-content-tertiary",
+                )}
               >
                 <Icon
-                  className="text-role-meta"
+                  className="text-content-tertiary"
                   icon="solar:eye-closed-linear"
                   size={18}
                 />

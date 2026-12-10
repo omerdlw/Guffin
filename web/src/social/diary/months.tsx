@@ -14,7 +14,7 @@ import { movieHref, reviewHref } from "@/lib/site";
 import type { DiaryEntry } from "./model";
 
 const STRONG =
-  "font-medium text-role-name underline decoration-transparent underline-offset-2 hover:decoration-current";
+  "font-medium text-content underline decoration-transparent underline-offset-2 hover:decoration-current";
 
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
@@ -81,11 +81,14 @@ function Summary({
   ].filter(Boolean);
 
   return (
-    <p className="flex flex-wrap items-center gap-x-fib-2 type-meta text-role-figure tabular-nums">
+    <p className="flex flex-wrap items-center gap-x-fib-2 type-meta text-content-tertiary tabular-nums">
       {parts.map((part, index) => (
         <span key={part}>
           {index > 0 ? (
-            <span aria-hidden="true" className="mr-fib-2 text-role-mark">
+            <span
+              aria-hidden="true"
+              className="mr-fib-2 text-content-quaternary"
+            >
               ·
             </span>
           ) : null}
@@ -94,7 +97,7 @@ function Summary({
       ))}
       {average !== null ? (
         <span className="inline-flex items-center gap-1">
-          <span aria-hidden="true" className="mr-1 text-role-mark">
+          <span aria-hidden="true" className="mr-1 text-content-quaternary">
             ·
           </span>
           <Star fill={1} size={11} />
@@ -123,8 +126,8 @@ function Step({
       className={cn(
         "liquid-touch center size-control-sm rounded-full",
         href
-          ? "text-ink-muted hover:bg-fill hover:text-ink"
-          : "text-role-mark opacity-40",
+          ? "text-content-tertiary hover:bg-fill hover:text-content"
+          : "text-content-quaternary opacity-40",
       )}
       disabled={!href}
       onClick={() =>
@@ -159,10 +162,10 @@ function Header({
     <header className="flex flex-col gap-fib-2" data-part="header">
       <div className="flex items-center justify-between gap-fib-3">
         <h2 className="flex items-baseline gap-fib-2 font-zuume type-display-xs leading-none font-bold uppercase sm:type-display-sm">
-          <span className="text-role-title">
+          <span className="text-content">
             {MONTH_NAME.format(new Date(`${month}-01T00:00:00Z`))}
           </span>
-          <span className="text-role-mark tabular-nums">
+          <span className="text-content-quaternary tabular-nums">
             {month.slice(0, 4)}
           </span>
         </h2>
@@ -194,7 +197,7 @@ function PosterCalendar({
     <div className="flex flex-col gap-fib-2" data-part="calendar">
       <div
         aria-hidden="true"
-        className="grid grid-cols-7 gap-1 type-micro text-role-mark"
+        className="grid grid-cols-7 gap-1 type-micro text-content-quaternary"
       >
         {WEEKDAYS.map((weekday, at) => (
           <span className="text-center" key={at}>
@@ -217,9 +220,11 @@ function PosterCalendar({
               <li
                 className={cn(
                   "center aspect-poster rounded-mark type-micro tabular-nums",
-                  date > today ? "text-ink-faint/50" : "bg-fill text-ink-faint",
+                  date > today
+                    ? "text-content-quaternary/50"
+                    : "bg-fill text-content-quaternary",
                   date === today &&
-                    "text-ink ring-1 ring-edge-focus ring-inset",
+                    "text-content ring-1 ring-border-control ring-inset",
                 )}
                 key={date}
               >
@@ -240,7 +245,7 @@ function PosterCalendar({
                   entries.length > 1 ? (
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-0.5 bottom-0.5 rounded-full bg-page/80 px-1 type-micro leading-none font-semibold text-role-name tabular-nums"
+                      className="pointer-events-none absolute right-0.5 bottom-0.5 rounded-full bg-surface/80 px-1 type-micro leading-none font-semibold text-content tabular-nums"
                     >
                       +{entries.length - 1}
                     </span>
@@ -278,7 +283,7 @@ function RemoveEntry({
       aria-busy={busy || undefined}
       aria-label={`Remove ${title} from the diary`}
       className={cn(
-        "liquid-touch center size-control-xs shrink-0 rounded-full text-ink-faint hover:bg-fill hover:text-ink",
+        "liquid-touch center size-control-xs shrink-0 rounded-full text-content-quaternary hover:bg-fill hover:text-content",
         "opacity-0 group-hover/entry:opacity-100 [@media(hover:none)]:opacity-100",
         busy && "opacity-100",
       )}
@@ -313,7 +318,7 @@ function Flag({
     <Tooltip text={label}>
       <DockLink
         aria-label={label}
-        className="liquid-touch center size-control-xs rounded-full text-ink-faint hover:bg-fill hover:text-ink"
+        className="liquid-touch center size-control-xs rounded-full text-content-quaternary hover:bg-fill hover:text-content"
         href={href}
       >
         <Icon icon={icon} size={13} />
@@ -341,17 +346,17 @@ function Entry({
       className={cn(
         LEDGER,
         "group/entry scroll-mt-fib-7 py-fib-2",
-        first && "border-t border-rule first:border-t-0",
+        first && "border-t border-border first:border-t-0",
       )}
       id={first ? dayId(entry.watchedOn) : undefined}
       data-part="entry"
     >
       {first ? (
         <time className="flex flex-col items-center" dateTime={entry.watchedOn}>
-          <span className="font-zuume type-heading leading-none font-bold text-role-title tabular-nums">
+          <span className="font-zuume type-heading leading-none font-bold text-content tabular-nums">
             {date.getUTCDate()}
           </span>
-          <span className="type-micro tracking-label text-role-label uppercase">
+          <span className="type-micro tracking-label text-content-tertiary uppercase">
             {WEEKDAY.format(date)}
           </span>
         </time>
@@ -373,7 +378,7 @@ function Entry({
         <DockLink className={cn(STRONG, "truncate type-body")} href={href}>
           {entry.title}
         </DockLink>
-        <span className="shrink-0 type-meta text-role-figure tabular-nums">
+        <span className="shrink-0 type-meta text-content-tertiary tabular-nums">
           {entry.year}
         </span>
         <span className="flex shrink-0 items-center self-center">
@@ -443,7 +448,9 @@ export function DiaryMonthView({
         previous={previous}
       />
       {entries.length === 0 ? (
-        <p className="py-fib-6 text-center type-body text-role-note">{empty}</p>
+        <p className="py-fib-6 text-center type-body text-content-tertiary">
+          {empty}
+        </p>
       ) : (
         <div className="grid items-start gap-fib-5 sm:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-fib-6">
           <aside className="sm:sticky sm:top-fib-7">

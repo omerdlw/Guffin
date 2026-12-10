@@ -6,5 +6,5 @@
   "max-w-prose + max-w-article": "max-w-article",
   "tracking-label + tracking-slate": "tracking-slate",
   "aspect-poster + aspect-banner": "aspect-banner",
-  "text-ink + type-meta": "text-ink type-meta"
+  "text-content + type-meta": "text-content type-meta"
 }

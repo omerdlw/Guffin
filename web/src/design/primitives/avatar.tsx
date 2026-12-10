@@ -6,7 +6,7 @@ import { Image } from "@/design/primitives/image";
 
 export const AVATAR = {
   root: recipe({
-    base: "relative inline-flex size-9 shrink-0 items-center justify-center overflow-hidden bg-fill-hover text-ink-body select-none",
+    base: "relative inline-flex size-9 shrink-0 items-center justify-center overflow-hidden bg-fill-hover text-content-secondary select-none",
   }),
   image: recipe({ base: "h-full w-full object-cover" }),
   initials: recipe({

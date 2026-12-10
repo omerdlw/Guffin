@@ -112,7 +112,7 @@
 
   @media (prefers-reduced-transparency: reduce) {
     .liquid {
-      background-color: var(--plate);
+      background-color: var(--color-surface-raised);
     }
   }
 }
@@ -136,7 +136,7 @@
     from var(--poster) clamp(0.2, l, var(--liquid-poster-l))
       min(c, var(--liquid-poster-c)) h / var(--liquid-poster-alpha)
   );
-  --rated: oklch(
+  --color-rated: oklch(
     from var(--poster) var(--liquid-poster-star-l)
       min(calc(c* 1.6), var(--liquid-poster-star-c)) h
   );

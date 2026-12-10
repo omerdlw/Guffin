@@ -23,8 +23,10 @@ tester.run(
   guffin.rules["class-roles"] as Rule.RuleModule,
   {
     valid: [
-      { code: `const a = "text-ink-muted bg-fill rounded-card type-meta";` },
-      { code: "const a = `ring-1 ring-edge ${x} shadow-(--liquid-shadow)`;" },
+      {
+        code: `const a = "text-content-tertiary bg-fill rounded-card type-meta";`,
+      },
+      { code: "const a = `ring-1 ring-border ${x} shadow-(--liquid-shadow)`;" },
       { code: `const a = "shadow-none font-medium tracking-label";` },
       { code: `const a = "text-sm";`, filename: "src/server/x.ts" },
       {

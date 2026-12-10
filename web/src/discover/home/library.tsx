@@ -62,10 +62,10 @@ export function HomeLibrary({
               className="flex min-w-0 flex-col gap-1.5 rounded-panel bg-fill p-5 ui-fade hover:opacity-80"
               href={`${accountHref(username)}/${tile.path}`}
             >
-              <span className="font-zuume type-display-sm leading-none font-bold text-role-title tabular-nums">
+              <span className="font-zuume type-display-sm leading-none font-bold text-content tabular-nums">
                 {formatCompact(library[tile.key])}
               </span>
-              <span className="type-meta font-medium text-role-meta">
+              <span className="type-meta font-medium text-content-tertiary">
                 {tile.label}
               </span>
             </DockLink>

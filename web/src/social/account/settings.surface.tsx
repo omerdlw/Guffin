@@ -119,7 +119,7 @@ function OverviewRow({
         <span className={SURFACE_META}>{description}</span>
       </span>
       <Icon
-        className="center shrink-0 text-ink-muted group-hover:translate-x-0.5 group-hover:text-ink"
+        className="center shrink-0 text-content-tertiary group-hover:translate-x-0.5 group-hover:text-content"
         icon="solar:alt-arrow-right-linear"
         size={16}
       />
@@ -140,7 +140,7 @@ function Overview() {
           key={group.label}
           name="item"
         >
-          <p className={cn(TONE.label, "px-3 text-role-label")}>
+          <p className={cn(TONE.label, "px-3 text-content-tertiary")}>
             {group.label}
           </p>
           <HighlightGroup className={SURFACE_GROUP}>

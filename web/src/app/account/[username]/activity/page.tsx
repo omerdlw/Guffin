@@ -46,7 +46,7 @@ export default async function AccountActivityPage({
       {page.items.length > 0 ? (
         <ActivityTimeline actor={actor} group={group} page={page} />
       ) : (
-        <p className="py-fib-6 text-center type-body text-role-note">
+        <p className="py-fib-6 text-center type-body text-content-tertiary">
           {group !== "all"
             ? `No ${ACTIVITY_GROUPS[group].label.toLowerCase()} activity yet`
             : isOwner

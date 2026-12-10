@@ -287,8 +287,8 @@ function Manifesto(): JSX.Element {
           <SkeletonButton label="Build your library · it’s free" size="lg" />
           <SkeletonText className={TONE.label} text="Explore the top 100" />
         </div>
-        <div className="mt-fib-3 w-full border-t border-rule pt-fib-5">
-          <div className="flex items-stretch divide-x divide-line">
+        <div className="mt-fib-3 w-full border-t border-border pt-fib-5">
+          <div className="flex items-stretch divide-x divide-border-strong">
             {["Members", "Public lists"].map((label) => (
               <div
                 className="flex flex-col gap-1 px-5 first:pl-0 sm:px-7"
@@ -454,7 +454,7 @@ function Canon({ member }: { member: boolean }): JSX.Element {
           </div>
         </div>
         <ol
-          className={`flex flex-col divide-y ${TONE.rules} border-y border-rule`}
+          className={`flex flex-col divide-y ${TONE.rules} border-y border-border`}
         >
           {range(CANON_LIMIT - 1).map((index) => (
             <li
@@ -494,7 +494,7 @@ function PosterStack(): JSX.Element {
           key={slot}
           style={{ zIndex: 5 - slot }}
         >
-          <span className="absolute inset-0 rounded-[inherit] ring-1 ring-edge-hover ring-inset" />
+          <span className="absolute inset-0 rounded-[inherit] ring-1 ring-border-strong ring-inset" />
         </div>
       ))}
     </div>

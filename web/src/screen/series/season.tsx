@@ -46,16 +46,16 @@ const COVER_SIZES = "(min-width: 768px) 48rem, 100vw";
 const COVER_WIDTHS = ["w780", "w1280", "original"] as const;
 
 const EPISODE_ROW =
-  "flex w-full flex-col items-center gap-fib-5 text-center not-first:border-t not-first:border-rule not-first:pt-fib-7";
+  "flex w-full flex-col items-center gap-fib-5 text-center not-first:border-t not-first:border-border not-first:pt-fib-7";
 
 const EPISODE_TITLE =
-  "font-zuume type-display-sm leading-none font-bold text-balance wrap-anywhere text-role-title uppercase";
+  "font-zuume type-display-sm leading-none font-bold text-balance wrap-anywhere text-content uppercase";
 
 const EPISODE_LINE =
-  "font-sans type-label font-medium tracking-label text-role-meta uppercase tabular-nums";
+  "font-sans type-label font-medium tracking-label text-content-tertiary uppercase tabular-nums";
 
 const EPISODE_BODY =
-  "w-full font-sans type-base text-justify text-pretty hyphens-auto text-role-copy [text-align-last:center] sm:type-prose";
+  "w-full font-sans type-base text-justify text-pretty hyphens-auto text-content-secondary [text-align-last:center] sm:type-prose";
 
 const today = () => new Date().toISOString().slice(0, 10);
 

@@ -149,7 +149,7 @@ export function AccountForm({ onSaved }: { onSaved: () => void }) {
 
 function Preview({ children }: { children: ReactNode }) {
   return (
-    <div className="relative flex h-32 w-full items-center justify-center overflow-hidden rounded-card bg-fill ring-1 ring-inset ring-edge">
+    <div className="relative flex h-32 w-full items-center justify-center overflow-hidden rounded-card bg-fill ring-1 ring-inset ring-border">
       {children}
     </div>
   );
@@ -173,7 +173,7 @@ function UrlInput({
         value ? (
           <Button
             aria-label="Clear input"
-            className="rounded-tile text-role-meta"
+            className="rounded-tile text-content-tertiary"
             icon
             intent="ghost"
             size="sm"
@@ -226,7 +226,7 @@ export function MediaForm({ onSaved }: { onSaved: () => void }) {
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <div className="flex flex-col gap-2.5">
           <Preview>
-            <div className="center relative size-20 shrink-0 overflow-hidden rounded-full bg-veil text-ink-muted">
+            <div className="center relative size-20 shrink-0 overflow-hidden rounded-full bg-scrim text-content-tertiary">
               {avatarUrl ? (
                 <Image
                   alt="Avatar preview"
@@ -255,7 +255,7 @@ export function MediaForm({ onSaved }: { onSaved: () => void }) {
               />
             ) : (
               <Icon
-                className="text-role-meta"
+                className="text-content-tertiary"
                 icon="solar:wallpaper-bold"
                 size={24}
               />

@@ -282,7 +282,7 @@ function Canon({
 
       <canvas
         aria-label={`${title}: an endless tunnel of posters counting down from No. ${films.length} to No. 1. Scroll or drag to walk, arrow keys to step, Enter opens the chosen film.`}
-        className="fixed inset-0 block h-full w-full cursor-default text-ink touch-none select-none data-[cursor=drag]:cursor-grabbing data-[cursor=pointer]:cursor-pointer"
+        className="fixed inset-0 block h-full w-full cursor-default text-content touch-none select-none data-[cursor=drag]:cursor-grabbing data-[cursor=pointer]:cursor-pointer"
         ref={canvas}
         role="application"
       />

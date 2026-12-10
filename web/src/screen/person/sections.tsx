@@ -37,7 +37,7 @@ export function PersonHeading({
   return (
     <PersonHeader
       actions={aside}
-      nameClassName={`min-w-0 ${TONE.label} text-role-copy`}
+      nameClassName={`min-w-0 ${TONE.label} text-content-secondary`}
       part="header"
       title={title}
     />
@@ -146,10 +146,10 @@ export function PersonBiography({
         {shown.length > 0 ? (
           <PersonPart
             as="p"
-            className="type-body text-pretty text-role-note"
+            className="type-body text-pretty text-content-tertiary"
             name="alias"
           >
-            <span className={cn(TONE.label, "mr-3 text-role-label")}>
+            <span className={cn(TONE.label, "mr-3 text-content-tertiary")}>
               Also known as
             </span>
             {shown.join(" · ")}
@@ -232,7 +232,7 @@ function ChapterRow({ chapter }: { chapter: Chapter }) {
     <PersonSection className="flex w-full flex-col" cue="chapter">
       <PersonHeading
         aside={
-          <span className={cn(TONE.label, "text-role-label")}>
+          <span className={cn(TONE.label, "text-content-tertiary")}>
             {pluralize(films.length, "film")}
             {seen > 0 ? (
               <span className="text-watched"> · {seen} seen</span>
@@ -277,7 +277,7 @@ export function PersonSeriesRow({
     <PersonSection className="flex w-full flex-col" cue="chapter">
       <PersonHeading
         aside={
-          <span className={cn(TONE.label, "text-role-label")}>
+          <span className={cn(TONE.label, "text-content-tertiary")}>
             {pluralize(series.length, "series", "series")}
           </span>
         }

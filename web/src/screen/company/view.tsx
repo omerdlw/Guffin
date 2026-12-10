@@ -168,7 +168,7 @@ function CompanyHero({
         className={
           logo
             ? COMPANY_HERO.name
-            : cn(personNameClass(company.name), "text-center text-role-name")
+            : cn(personNameClass(company.name), "text-center text-content")
         }
         name="name"
       >
@@ -221,7 +221,7 @@ function CompanyHeading({
   return (
     <CompanyHeader
       actions={aside}
-      nameClassName={`min-w-0 ${TONE.label} text-role-copy`}
+      nameClassName={`min-w-0 ${TONE.label} text-content-secondary`}
       part="header"
       title={title}
     />
@@ -481,7 +481,7 @@ function CatalogueSection({
         {films.length > 0 ? (
           <FilmGrid films={films} />
         ) : (
-          <p className="py-fib-6 text-center type-body text-role-note">
+          <p className="py-fib-6 text-center type-body text-content-tertiary">
             No {noun.many.toLowerCase()} from this{" "}
             {scope === "network" ? "network" : "company"} yet.
           </p>

@@ -90,9 +90,9 @@ const NOTIFICATION_ICONS: Record<string, string> = {
 };
 
 const KIND_TONE = {
-  follow: "bg-ink text-on-primary",
-  like: "bg-liked text-on-accent",
-  talk: "bg-listed text-on-accent",
+  follow: "bg-content text-content-inverse",
+  like: "bg-liked text-content-inverse",
+  talk: "bg-listed text-content-inverse",
 } as const;
 
 const NOTIFICATION_KINDS: Record<
@@ -221,7 +221,7 @@ const NotificationRow = memo(function NotificationRow({
                 alt={headline}
               />
             ) : (
-              <div className="center size-full text-ink-body">
+              <div className="center size-full text-content-secondary">
                 <Icon
                   icon={
                     NOTIFICATION_ICONS[notification.type] ?? NOTIFICATIONS_ICON
@@ -251,7 +251,7 @@ const NotificationRow = memo(function NotificationRow({
         <span
           className={cn(
             SURFACE_TITLE,
-            notification.read && "font-medium text-role-copy",
+            notification.read && "font-medium text-content-secondary",
           )}
         >
           {headline}
@@ -287,12 +287,12 @@ const NotificationRow = memo(function NotificationRow({
       )}
 
       <div className="relative z-10 grid shrink-0 items-center justify-items-end *:col-start-1 *:row-start-1">
-        <span className="ui-fade flex items-center gap-2 pr-2 type-meta text-role-figure tabular-nums group-hover/user:opacity-0 pointer-coarse:hidden">
+        <span className="ui-fade flex items-center gap-2 pr-2 type-meta text-content-tertiary tabular-nums group-hover/user:opacity-0 pointer-coarse:hidden">
           {age}
           {notification.read ? null : (
             <span
               aria-label="Unread"
-              className="size-2 rounded-full bg-grade"
+              className="size-2 rounded-full bg-accent"
               role="img"
             />
           )}
@@ -545,7 +545,7 @@ function NotificationList({
             key={group.key}
             name="row"
           >
-            <p className={cn(TONE.label, "px-3 text-role-label")}>
+            <p className={cn(TONE.label, "px-3 text-content-tertiary")}>
               {group.label}
             </p>
             <HighlightGroup className={SURFACE_GROUP}>

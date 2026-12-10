@@ -220,11 +220,11 @@ const VERDICTS: readonly Verdict[] = [
 ];
 
 const VERDICT_TONE: Record<string, string> = {
-  disliked: "bg-heat-1",
-  liked: "bg-heat-3",
-  loved: "bg-heat-4",
-  mixed: "bg-heat-2",
-  seen: "bg-fill-active",
+  disliked: "bg-accent/25",
+  liked: "bg-accent/60",
+  loved: "bg-accent",
+  mixed: "bg-accent/40",
+  seen: "bg-fill-pressed",
   waiting: "bg-fill-hover",
 };
 
@@ -241,18 +241,18 @@ function ProofPulse({ proof }: { proof: MovieSocialProof }): JSX.Element {
       name="item"
     >
       <span className="flex w-16 shrink-0 flex-col items-center gap-1">
-        <span className="type-heading font-semibold text-role-title tabular-nums">
+        <span className="type-heading font-semibold text-content tabular-nums">
           {average !== null ? average.toFixed(1) : proof.friends.length}
         </span>
         {average !== null ? (
           <RatingStars rating={average} size={9} />
         ) : (
-          <span className="type-label text-role-label">
+          <span className="type-label text-content-tertiary">
             {proof.friends.length === 1 ? "friend" : "friends"}
           </span>
         )}
       </span>
-      <span aria-hidden="true" className="h-10 w-px shrink-0 bg-rule" />
+      <span aria-hidden="true" className="h-10 w-px shrink-0 bg-border" />
       <span className="flex min-w-0 flex-1 flex-col gap-2.5">
         <span className="flex h-2 w-full gap-1">
           {slices.map((slice, index) => (
@@ -275,14 +275,14 @@ function ProofPulse({ proof }: { proof: MovieSocialProof }): JSX.Element {
         <span className="flex flex-wrap gap-x-3.5 gap-y-1">
           {slices.map((slice) => (
             <span
-              className="flex items-center gap-1.5 type-meta text-role-meta"
+              className="flex items-center gap-1.5 type-meta text-content-tertiary"
               key={slice.key}
             >
               <span
                 className={cn("size-1.5 rounded-full", VERDICT_TONE[slice.key])}
               />
               {slice.label}
-              <span className="font-medium text-role-copy tabular-nums">
+              <span className="font-medium text-content-secondary tabular-nums">
                 {slice.count}
               </span>
             </span>
@@ -293,7 +293,7 @@ function ProofPulse({ proof }: { proof: MovieSocialProof }): JSX.Element {
   );
 }
 
-const SIGNAL_INK = "text-role-meta group-hover:text-ink-body";
+const SIGNAL_INK = "text-content-tertiary group-hover:text-content-secondary";
 
 function FriendRow({
   close,
@@ -342,7 +342,7 @@ function FriendRow({
           <Link
             aria-label={`Read ${friend.displayName}'s review`}
             className={cn(
-              "liquid-touch center -m-1 size-control-xs rounded-full hover:bg-fill-hover hover:text-ink",
+              "liquid-touch center -m-1 size-control-xs rounded-full hover:bg-fill-hover hover:text-content",
               SIGNAL_INK,
             )}
             href={reviewHref(movieId, friend.username)}
@@ -419,11 +419,16 @@ function SocialProofSurface({
               name="row"
             >
               <p
-                className={cn(TONE.label, "flex gap-1.5 px-3 text-role-label")}
+                className={cn(
+                  TONE.label,
+                  "flex gap-1.5 px-3 text-content-tertiary",
+                )}
               >
                 {group.label}
                 {group.range ? (
-                  <span className="text-role-mark">· {group.range}</span>
+                  <span className="text-content-quaternary">
+                    · {group.range}
+                  </span>
                 ) : null}
               </p>
               <HighlightGroup className={SURFACE_GROUP}>
@@ -445,7 +450,7 @@ function SocialProofSurface({
 
       {data.proof.total > friends.length ? (
         <SurfacePart name="note">
-          <p className="text-center type-meta text-role-note">
+          <p className="text-center type-meta text-content-tertiary">
             Showing the {friends.length} most recent of {data.proof.total}.
           </p>
         </SurfacePart>

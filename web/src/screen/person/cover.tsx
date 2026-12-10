@@ -99,7 +99,7 @@ function SeenStat({ index, total }: { index: number; total: number }) {
             className="size-1.5 rounded-full bg-watched"
           />
           {watched.size}
-          <span className="text-role-mark">/{total}</span>
+          <span className="text-content-quaternary">/{total}</span>
         </>
       }
     />
@@ -124,7 +124,7 @@ function AccountLink({
         <Tooltip position="top" text={link.label}>
           <ExternalLink
             aria-label={`${name} on ${link.label}`}
-            className="center relative z-10 size-control-chrome rounded-full text-ink-muted hover:text-ink"
+            className="center relative z-10 size-control-chrome rounded-full text-content-tertiary hover:text-content"
             href={link.url}
             referrerPolicy="no-referrer"
             {...highlight.props}
@@ -271,7 +271,7 @@ function ArtworkPrint({
               alt={alt}
               className="object-cover"
               fallback={
-                <div className="center h-full w-full text-ink-faint ring-1 ring-edge ring-inset">
+                <div className="center h-full w-full text-content-quaternary ring-1 ring-border ring-inset">
                   <Icon icon={fallbackIcon} size={40} />
                 </div>
               }

@@ -95,7 +95,7 @@ function Favorites({
           >
             <DockLink
               aria-label="Pin a favorite from your likes"
-              className="center aspect-poster rounded-card border border-dashed border-edge-hover text-ink-faint hover:border-edge-focus hover:text-ink-muted"
+              className="center aspect-poster rounded-card border border-dashed border-border-strong text-content-quaternary hover:text-content-tertiary"
               href={href}
             >
               <Icon icon="solar:add-bold" size={20} />
@@ -140,7 +140,7 @@ function RecentTile({
             <span
               className={cn(
                 FLOAT,
-                "liquid-clear pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center px-fib-3 py-fib-3 [--rated-off:var(--rated-off-glass)]",
+                "liquid-clear pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center px-fib-3 py-fib-3",
                 item.tint
                   ? "liquid-poster"
                   : "[--liquid-tint:var(--liquid-tint-pure)]",
@@ -152,9 +152,13 @@ function RecentTile({
                 } as CSSProperties
               }
             >
-              <span className="flex items-center gap-fib-2 text-role-meta">
+              <span className="flex items-center gap-fib-2 text-content-tertiary">
                 {isRated(item.rating) ? (
-                  <RatingStars rating={item.rating} size={14} />
+                  <RatingStars
+                    offClassName="bg-content/30"
+                    rating={item.rating}
+                    size={14}
+                  />
                 ) : null}
                 {item.liked ? (
                   <Icon
@@ -254,12 +258,12 @@ function Ratings({
       <AccountHeading href={href} more="All" title="Ratings" />
       <div className="flex flex-col gap-fib-4">
         <div className="flex items-end justify-between gap-fib-3">
-          <span className="font-zuume type-display-sm leading-none font-bold text-role-title tabular-nums">
+          <span className="font-zuume type-display-sm leading-none font-bold text-content tabular-nums">
             {average.toFixed(1)}
           </span>
           <span className="flex flex-col items-end gap-fib-1 pb-1">
             <RatingStars rating={Math.round(average * 2) / 2} size={12} />
-            <span className="type-meta text-role-figure tabular-nums">
+            <span className="type-meta text-content-tertiary tabular-nums">
               {pluralize(summary.rated, "rating")}
             </span>
           </span>
@@ -407,10 +411,10 @@ export function AccountOverviewView({
 
 const MORE = cn(
   TONE.label,
-  "inline-flex items-center gap-1 text-role-label tabular-nums hover:text-ink",
+  "inline-flex items-center gap-1 text-content-tertiary tabular-nums hover:text-content",
 );
 
-const ASIDE = cn(TONE.label, "text-role-label tabular-nums");
+const ASIDE = cn(TONE.label, "text-content-tertiary tabular-nums");
 
 function AccountHeading({
   aside,
@@ -435,7 +439,7 @@ function AccountHeading({
           <span className={ASIDE}>{aside}</span>
         ) : undefined
       }
-      nameClassName={`min-w-0 ${TONE.label} text-role-copy`}
+      nameClassName={`min-w-0 ${TONE.label} text-content-secondary`}
       part="header"
       title={title}
     />

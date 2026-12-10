@@ -8,17 +8,17 @@ import { isRated } from "./model";
 import { RatingStars } from "./rating";
 
 export const REVIEW_ROW =
-  "border-t border-rule py-fib-4 first:border-t-0 first:pt-0";
+  "border-t border-border py-fib-4 first:border-t-0 first:pt-0";
 
 const TITLE =
-  "type-base font-medium text-role-name underline decoration-transparent underline-offset-2 hover:decoration-current";
+  "type-base font-medium text-content underline decoration-transparent underline-offset-2 hover:decoration-current";
 
 const FOLD = "line-clamp-5";
 
-const TEXT = "max-w-prose type-copy text-pretty text-role-copy";
+const TEXT = "max-w-prose type-copy text-pretty text-content-secondary";
 
 const TOGGLE =
-  "self-start type-meta font-medium text-role-action hover:text-ink";
+  "self-start type-meta font-medium text-content-secondary hover:text-content";
 
 function paragraphsOf(content: string): string[] {
   return content
@@ -53,10 +53,10 @@ function ReviewText({
 
   if (!revealed) {
     return (
-      <p className="type-body text-role-note italic">
+      <p className="type-body text-content-tertiary italic">
         This review may contain spoilers.{" "}
         <button
-          className="font-medium text-role-action not-italic hover:text-ink"
+          className="font-medium text-content-secondary not-italic hover:text-content"
           onClick={() => setRevealed(true)}
           type="button"
         >
@@ -188,7 +188,7 @@ export function ReviewCard({
         {content ? (
           <ReviewText clamp={clamp} content={content} isSpoiler={isSpoiler} />
         ) : null}
-        <footer className="flex min-w-0 items-center gap-x-fib-2 type-meta text-role-figure tabular-nums">
+        <footer className="flex min-w-0 items-center gap-x-fib-2 type-meta text-content-tertiary tabular-nums">
           <time className="shrink-0" dateTime={date}>
             {dateLabel ?? formatShortDate(date)}
           </time>
@@ -217,8 +217,8 @@ export function ReviewMeta({
     <span
       className={cn(
         meta
-          ? "type-meta text-role-figure tabular-nums"
-          : "type-body font-medium text-role-figure",
+          ? "type-meta text-content-tertiary tabular-nums"
+          : "type-body font-medium text-content-tertiary",
       )}
     >
       {children}

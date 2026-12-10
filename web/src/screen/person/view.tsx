@@ -152,11 +152,11 @@ async function PersonHonours({
       <PersonHeading
         aside={
           <PersonPart
-            className={cn(TONE.label, "flex gap-3 text-role-label")}
+            className={cn(TONE.label, "flex gap-3 text-content-tertiary")}
             name="tally"
           >
             {resolved.wins > 0 ? (
-              <span className="text-grade">
+              <span className="text-accent">
                 {pluralize(resolved.wins, "win")}
               </span>
             ) : null}

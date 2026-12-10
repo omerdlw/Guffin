@@ -56,8 +56,8 @@ export function PageNav({
               className={cn(
                 "center h-control-md rounded-full px-4 type-control font-medium whitespace-nowrap",
                 item.current
-                  ? "text-ink"
-                  : "text-ink-muted hover:text-ink-body",
+                  ? "text-content"
+                  : "text-content-tertiary hover:text-content-secondary",
               )}
               data-cursor-fit="snug"
               href={item.href}

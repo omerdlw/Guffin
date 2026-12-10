@@ -30,7 +30,7 @@ export function Star({
       className={cn("relative inline-flex shrink-0", className)}
       style={{ height: size, width: size }}
     >
-      <svg className="absolute inset-0 fill-rated-off" viewBox="0 0 24 24">
+      <svg className="absolute inset-0 fill-fill-pressed" viewBox="0 0 24 24">
         <path d={STAR_PATH} />
       </svg>
       {lit ? (
@@ -48,16 +48,18 @@ export function Star({
 
 export function RatingStars({
   className,
+  offClassName = "bg-fill-pressed",
   rating,
   size = 13,
 }: {
   className?: string;
+  offClassName?: string;
   rating: number | null;
   size?: number;
 }): JSX.Element {
   if (!isRated(rating)) {
     return (
-      <span aria-label="No rating" className="text-role-meta">
+      <span aria-label="No rating" className="text-content-tertiary">
         —
       </span>
     );
@@ -86,7 +88,7 @@ export function RatingStars({
     >
       <span
         aria-hidden="true"
-        className={"stars absolute inset-0 bg-rated-off"}
+        className={cn("stars absolute inset-0", offClassName)}
         style={mask}
       />
       {lit > 0 ? (
@@ -143,7 +145,7 @@ export function RatingSelector({
                 />
               </clipPath>
             </defs>
-            <path className="fill-rated-off" d={STAR_PATH} />
+            <path className="fill-fill-pressed" d={STAR_PATH} />
             <path
               className="fill-rated"
               clipPath={`url(#${clip}-star-${star})`}

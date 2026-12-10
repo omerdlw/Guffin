@@ -64,7 +64,7 @@ export default async function RootLayout({
         <link crossOrigin="anonymous" href={IMAGE_ORIGIN} rel="preconnect" />
       </head>
       <body
-        className={`${geist.variable} ${geist.className} ${newsreader.variable} ${zuume.variable} ${ultra.variable} text-ink antialiased`}
+        className={`${geist.variable} ${geist.className} ${newsreader.variable} ${zuume.variable} ${ultra.variable} text-content antialiased`}
         suppressHydrationWarning
       >
         <script dangerouslySetInnerHTML={{ __html: LOADING_HANDOFF_SCRIPT }} />

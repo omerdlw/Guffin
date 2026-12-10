@@ -197,10 +197,10 @@ export function Switch({
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-full bg-fill-active ring-1 ring-edge ring-inset group-hover:ring-edge-hover"
+        className="pointer-events-none absolute inset-0 rounded-full bg-fill-pressed ring-1 ring-border ring-inset group-hover:ring-border-strong"
       >
         <span
-          className="absolute inset-0 rounded-full bg-primary"
+          className="absolute inset-0 rounded-full bg-action"
           ref={fill}
           style={{ opacity: checked ? 1 : 0 }}
         />
@@ -208,8 +208,10 @@ export function Switch({
       <span
         aria-hidden="true"
         className={cn(
-          "liquid liquid-clear pointer-events-none absolute top-0.5 left-0.5 h-6 w-9.5 rounded-full [--liquid-bend:0.18] [--liquid-drop:0_1px_3px_rgb(0_0_0/0.2)] [--liquid-tint:rgb(var(--ink-rgb)/0.04)]",
-          checked ? "[--knob:var(--on-primary)]" : "[--knob:var(--ink-lead)]",
+          "liquid liquid-clear pointer-events-none absolute top-0.5 left-0.5 h-6 w-9.5 rounded-full [--liquid-bend:0.18] [--liquid-drop:0_1px_3px_rgb(0_0_0/0.2)] [--liquid-tint:rgb(255_255_255/0.04)]",
+          checked
+            ? "[--knob:var(--color-content-inverse)]"
+            : "[--knob:var(--color-content)]",
         )}
         ref={knob}
         style={{

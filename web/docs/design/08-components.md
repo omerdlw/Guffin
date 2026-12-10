@@ -38,20 +38,20 @@ material, liquid glass (chapter 9). The named layers live once, in
 `tokens/tones.ts`; tones, recipes and module themes build on those names
 and never spell the glass classes again:
 
-| Name                        | Classes                                         | For                                       |
-| --------------------------- | ----------------------------------------------- | ----------------------------------------- |
-| `SHELL`                     | `liquid liquid-lens`                            | Modal, context menu, select menu, toasts  |
-| `FLOAT`                     | `liquid liquid-flat liquid-lens`                | Dock controls, the dock's status card     |
-| `TIP`                       | `liquid liquid-lens liquid-tip text-ink-lead`   | Tooltips (`TOOLTIP.content`), dock tips   |
-| `TONES.glass`, `TONE.glass` | `FLOAT` + `text-ink` (+ `rounded-full`)         | A control over a picture                  |
-| `TONE.arrows`               | `liquid liquid-clear liquid-flat` + `text-ink`  | Carousel arrows: clear glass              |
-| `TONE.bar`                  | `TONE.glass` with a lighter tint and lens tone  | A page's fixed section nav                |
-| `CHOSEN`                    | the chosen tint and rims on a glass element     | A glass thumb or pill that is chosen      |
-| `BACKDROP`                  | `bg-veil`                                       | What veils the page behind a layer        |
-| `DIM`                       | `bg-dim`                                        | A layer left under the top one            |
-| `FILL`                      | `fill` / `edge`, one step up on hover           | A control inside a layer outside the dock |
-| `WELL` + `WELL_HOVER`       | `--liquid-well(-hover)`, `--liquid-well-shadow` | A control or tile inside the dock         |
-| `PRIMARY`                   | `TONES.primary`                                 | The one action a layer exists for         |
+| Name                        | Classes                                            | For                                       |
+| --------------------------- | -------------------------------------------------- | ----------------------------------------- |
+| `SHELL`                     | `liquid liquid-lens`                               | Modal, context menu, select menu, toasts  |
+| `FLOAT`                     | `liquid liquid-flat liquid-lens`                   | Dock controls, the dock's status card     |
+| `TIP`                       | `liquid liquid-lens liquid-tip text-content`       | Tooltips (`TOOLTIP.content`), dock tips   |
+| `TONES.glass`, `TONE.glass` | `FLOAT` + `text-content` (+ `rounded-full`)        | A control over a picture                  |
+| `TONE.arrows`               | `liquid liquid-clear liquid-flat` + `text-content` | Carousel arrows: clear glass              |
+| `TONE.bar`                  | `TONE.glass` with a lighter tint and lens tone     | A page's fixed section nav                |
+| `CHOSEN`                    | the chosen tint and rims on a glass element        | A glass thumb or pill that is chosen      |
+| `BACKDROP`                  | `bg-scrim`                                         | What veils the page behind a layer        |
+| `DIM`                       | `bg-scrim`                                         | A layer left under the top one            |
+| `FILL`                      | `fill` / `border`, one step up on hover            | A control inside a layer outside the dock |
+| `WELL` + `WELL_HOVER`       | `--liquid-well(-hover)`, `--liquid-well-shadow`    | A control or tile inside the dock         |
+| `PRIMARY`                   | `TONES.primary`                                    | The one action a layer exists for         |
 
 Shells hold content on the card scale: the dock card is `rounded-shell` (32,
 12px padding), the context menu `rounded-sheet` (29), and what sits inside is
@@ -62,11 +62,11 @@ Controls lying on the page are glass too (`liquid-control`, section 9.4); inside
 a layer they keep their fill. Never glass on glass.
 
 **Inside the dock there is one control tone.** `.dock-root` (styles/themes/) points
-`--fill`, `--fill-hover`, `--edge`, `--edge-hover` and `--edge-focus` at the
+`--color-fill`, `--color-fill-hover`, `--color-border`, `--color-border-strong` and `--color-border-control` at the
 well (`--liquid-well`, `--liquid-well-hover`, `--liquid-well-edge(-hover,
 -focus)`), so a field, a segmented track, a select, a sheet of rows and a tile
 are the same lit white behind the same hairline. Both carry the picture's
-light (section 9.3), and the card has one tint and the grade rim
+light (section 9.3), and the card has one tint and the accent rim
 (`.dock-card`), so opening a surface never changes the dock's colour.
 Don't give a dock control its own tone.
 
@@ -85,7 +85,7 @@ choreographed (section 6.8).
   `SurfaceSwap`s (section 7.1). `DockAction` is a stage without a part: its
   buttons rise on their own.
 - **Tiles and rows carry only the well's hairline.** A tile or row is a `WELL`
-  (`tileVariants`, `rowVariants`); only a chosen row takes the grade ring
+  (`tileVariants`, `rowVariants`); only a chosen row takes the accent ring
   (`rowVariants({ intent: "chosen" })`).
 - **Surfaces don't share one look.** Pick the shape that fits the content rather
   than stacking a card per row:
@@ -103,7 +103,7 @@ choreographed (section 6.8).
   - _One choice among a few that switches a view_ is a `<SurfaceSegmented>`
     on the dock's shelf.
   - _Things with pictures_ (lists) are **cards with covers** in a two-column
-    grid; chosen wears the grade ring and a check on the cover.
+    grid; chosen wears the accent ring and a check on the cover.
   - _Empty or failed_ is a centred note (`StatusTile`), never a row.
 - **Text in a tile** is a title over a meta line with no gap (`SURFACE_TEXT`).
 - **Radius inside a tile:** buttons and icon tiles are `rounded-inset`.
@@ -111,7 +111,7 @@ choreographed (section 6.8).
   a single `bg-fill` after the pointer, so a row sets no hover background of its
   own.
 - **The action a surface exists for** (Save, Update review, Create, Add passkey)
-  is always `<Button intent="primary">`. Grade marks a chosen state, never a
+  is always `<Button intent="primary">`. The accent marks a chosen state, never a
   submit.
 - **A text action at the end of a row** is a small pill
   (`<Button size="sm" shape="pill">`): `outline` for the quiet one (Reject,
@@ -124,7 +124,7 @@ choreographed (section 6.8).
   list shows no field.
 - **An icon button inside a tile** is bare (36px, no fill, no ring) and takes
   `bg-fill-hover` on hover.
-- **A chosen button or row** uses the same grade steps as `TONE.chosen`.
+- **A chosen button or row** uses the same accent steps as `TONE.chosen`.
 
 ## 8.4 The variant API
 

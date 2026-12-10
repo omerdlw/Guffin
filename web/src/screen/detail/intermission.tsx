@@ -152,7 +152,7 @@ export function Intermission({
             transition: { duration: enter, ease: curve },
           }}
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 overflow-hidden bg-page will-change-[opacity,transform]"
+          className="pointer-events-none fixed inset-0 overflow-hidden bg-surface will-change-[opacity,transform]"
           exit={off}
           initial={{ opacity: 0 }}
           style={{ zIndex: Z_INDEX.DOCK + 5 }}
@@ -176,14 +176,14 @@ export function Intermission({
           />
           <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 p-8 sm:p-12">
             <div className="flex min-w-0 flex-col gap-3">
-              <span className="type-micro font-semibold tracking-slate text-ink-muted uppercase">
+              <span className="type-micro font-semibold tracking-slate text-content-tertiary uppercase">
                 {label}
               </span>
-              <span className="font-zuume type-display-md leading-none font-bold text-ink uppercase sm:type-display-xl">
+              <span className="font-zuume type-display-md leading-none font-bold text-content uppercase sm:type-display-xl">
                 {title}
               </span>
             </div>
-            <span className="hidden shrink-0 type-micro font-semibold tracking-slate text-ink-muted uppercase sm:block">
+            <span className="hidden shrink-0 type-micro font-semibold tracking-slate text-content-tertiary uppercase sm:block">
               Move to resume
             </span>
           </div>

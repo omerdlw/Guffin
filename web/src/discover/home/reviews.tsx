@@ -30,7 +30,7 @@ function Byline({ review }: { review: HomeReview }): JSX.Element {
         </span>
       ) : null}
       <time
-        className="shrink-0 type-meta text-role-meta"
+        className="shrink-0 type-meta text-content-tertiary"
         dateTime={review.createdAt}
       >
         {formatRelativeTime(review.createdAt)}
@@ -42,7 +42,7 @@ function Byline({ review }: { review: HomeReview }): JSX.Element {
 function Likes({ count }: { count: number }): JSX.Element | null {
   if (count <= 0) return null;
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 type-meta text-role-figure tabular-nums">
+    <span className="inline-flex shrink-0 items-center gap-1.5 type-meta text-content-tertiary tabular-nums">
       <Icon className="text-liked" icon="solar:heart-bold" size={13} />
       {formatCompact(count)}
     </span>
@@ -59,7 +59,7 @@ function Lead({ review }: { review: HomeReview }): JSX.Element {
         {still ? (
           <DockLink
             aria-label={subject.title}
-            className="cine-card relative block aspect-video overflow-hidden rounded-panel bg-plate cut-whole"
+            className="cine-card relative block aspect-video overflow-hidden rounded-panel bg-surface-raised cut-whole"
             href={titleHref(subject.media, subject.id)}
             data-slot="frame"
           >
@@ -72,19 +72,19 @@ function Lead({ review }: { review: HomeReview }): JSX.Element {
             />
             <span
               aria-hidden="true"
-              className="absolute inset-0 bg-linear-to-t from-page/90 via-page/20 to-transparent"
+              className="absolute inset-0 bg-linear-to-t from-surface/90 via-surface/20 to-transparent"
             />
             <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-6">
               <span className="flex min-w-0 flex-col gap-1">
-                <span className={`${TONE.label} text-role-label`}>
+                <span className={`${TONE.label} text-content-tertiary`}>
                   Review of
                 </span>
-                <span className="truncate font-zuume type-display-xs leading-none font-bold text-role-title uppercase sm:type-display-sm">
+                <span className="truncate font-zuume type-display-xs leading-none font-bold text-content uppercase sm:type-display-sm">
                   {subject.title}
                 </span>
               </span>
               {subject.year ? (
-                <span className="shrink-0 type-body text-role-meta tabular-nums">
+                <span className="shrink-0 type-body text-content-tertiary tabular-nums">
                   {subject.year}
                 </span>
               ) : null}
@@ -102,7 +102,7 @@ function Lead({ review }: { review: HomeReview }): JSX.Element {
       <blockquote className="flex flex-col gap-6">
         <HomeText
           as="p"
-          className="line-clamp-8 max-w-quote font-serif type-heading text-pretty text-role-quote sm:line-clamp-6"
+          className="line-clamp-8 max-w-quote font-serif type-heading text-pretty text-content sm:line-clamp-6"
           part="lead"
           text={`“${review.content}”`}
         />
@@ -113,7 +113,7 @@ function Lead({ review }: { review: HomeReview }): JSX.Element {
           <Byline review={review} />
           <Likes count={review.likes} />
           <DockLink
-            className={`type-meta font-medium text-role-action hover:text-ink ${TEXT_LINK_CLASS}`}
+            className={`type-meta font-medium text-content-secondary hover:text-content ${TEXT_LINK_CLASS}`}
             href={reviewLink(review)}
           >
             Read review
@@ -140,7 +140,7 @@ function Brief({
           <span className="flex items-center gap-5">
             <Likes count={review.likes} />
             <DockLink
-              className={`type-meta font-medium text-role-meta hover:text-ink ${TEXT_LINK_CLASS}`}
+              className={`type-meta font-medium text-content-tertiary hover:text-content ${TEXT_LINK_CLASS}`}
               href={href}
             >
               Read

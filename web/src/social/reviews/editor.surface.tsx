@@ -89,11 +89,11 @@ function CommentEditorSurface({
       <form onSubmit={submit}>
         <div className={SURFACE_STACK}>
           <SurfacePart className="w-full" name="item">
-            <label className="flex w-full cursor-text flex-col rounded-card ring-1 ring-edge-hover ring-inset hover:ring-edge-focus has-[textarea:focus]:ring-edge-focus has-[textarea:disabled]:opacity-50">
+            <label className="flex w-full cursor-text flex-col rounded-card ring-1 ring-border-strong ring-inset hover:bg-fill has-[textarea:focus]:ring-border-control has-[textarea:disabled]:opacity-50">
               <Textarea
                 appearance="bare"
                 aria-label="Comment"
-                className="field-sizing-content resize-none bg-transparent px-4 pt-3.5 pb-0 text-ink scrollbar-none placeholder:text-ink-muted"
+                className="field-sizing-content resize-none bg-transparent px-4 pt-3.5 pb-0 text-content scrollbar-none placeholder:text-content-tertiary"
                 disabled={saving}
                 maxHeight={240}
                 maxLength={REVIEW_MAX_LENGTH}
@@ -102,7 +102,7 @@ function CommentEditorSurface({
                 placeholder={`Share your thoughts on ${data.title}`}
                 value={content}
               />
-              <span className="flex h-9 items-center justify-end px-4 type-meta font-medium text-role-figure tabular-nums select-none">
+              <span className="flex h-9 items-center justify-end px-4 type-meta font-medium text-content-tertiary tabular-nums select-none">
                 {problem && text ? (
                   <span className="font-semibold text-danger">{problem}</span>
                 ) : text ? (

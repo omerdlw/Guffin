@@ -19,11 +19,11 @@ const SWELL_CLIP = "overflow-clip [overflow-clip-margin:var(--spacing-swell)]";
 
 const WELL = `${WELL_FILL} ${WELL_HOVER}`;
 
-const CONTROL_BUTTON = `liquid-touch ui-iris center relative size-control-chrome shrink-0 cursor-pointer text-ink-body hover:text-ink ${FLOAT}`;
+const CONTROL_BUTTON = `liquid-touch ui-iris center relative size-control-chrome shrink-0 cursor-pointer text-content-secondary hover:text-content ${FLOAT}`;
 
-const MEDIA_ICON_BUTTON = `liquid-touch ui-iris center relative size-control-sm cursor-pointer rounded-full text-ink-body hover:text-ink ${WELL}`;
+const MEDIA_ICON_BUTTON = `liquid-touch ui-iris center relative size-control-sm cursor-pointer rounded-full text-content-secondary hover:text-content ${WELL}`;
 
-const TONE_MUTED = `text-ink-body hover:text-ink ${WELL}`;
+const TONE_MUTED = `text-content-secondary hover:text-content ${WELL}`;
 const TIP_SHAPE = "rounded-full px-3 py-1.5 type-meta font-medium";
 
 export const DOCK_TOOLTIP = `${TOOLTIP.dock} ${TIP_SHAPE} ${TIP}`;
@@ -68,33 +68,33 @@ export const dockThemeConfig = defineTheme(dockTheme, {
     titleWrap: "relative overflow-hidden",
     description: "relative min-h-5 w-full overflow-hidden type-body",
     descriptionText:
-      "text-ink-body data-[multiline=false]:truncate data-[multiline=true]:wrap-break-word data-[multiline=true]:whitespace-normal",
+      "text-content-secondary data-[multiline=false]:truncate data-[multiline=true]:wrap-break-word data-[multiline=true]:whitespace-normal",
 
     icon: "relative size-12 shrink-0",
     iconMotion: "size-full",
     iconImage: `size-12 shrink-0 ${INNER} bg-cover bg-center bg-no-repeat`,
-    iconGlyph: `center size-12 shrink-0 ${INNER} text-ink ${WELL}`,
+    iconGlyph: `center size-12 shrink-0 ${INNER} text-content ${WELL}`,
     iconGlyphInner: "center shrink-0",
     iconButton: "size-full cursor-pointer p-0 focus:outline-none select-none",
     iconBadge:
-      "center absolute -inset-e-1 -bottom-1 size-6 overflow-hidden rounded-full bg-page type-label leading-none font-bold tabular-nums text-ink",
+      "center absolute -inset-e-1 -bottom-1 size-6 overflow-hidden rounded-full bg-surface type-label leading-none font-bold tabular-nums text-content",
     iconOverlay:
       "center absolute -inset-e-1.5 -bottom-1.5 size-6 overflow-hidden rounded-full data-[interactive=false]:cursor-default data-[interactive=true]:cursor-pointer",
     iconOverlayImage:
-      "size-full rounded-full bg-cover bg-center bg-no-repeat ring-1 ring-inset ring-edge-hover",
-    iconOverlayGlyph: "center text-ink",
+      "size-full rounded-full bg-cover bg-center bg-no-repeat ring-1 ring-inset ring-border-strong",
+    iconOverlayGlyph: "center text-content",
 
     commandBar: "dock-commands relative flex shrink-0 items-center",
     commandTooltip: "hidden",
     command:
-      "dock-command liquid-touch ui-iris center relative size-control-chrome cursor-pointer rounded-full bg-transparent text-ink-body hover:text-ink select-none data-[banner=true]:[--iris:var(--color-fill-hover)]",
+      "dock-command liquid-touch ui-iris center relative size-control-chrome cursor-pointer rounded-full bg-transparent text-content-secondary hover:text-content select-none data-[banner=true]:[--iris:var(--color-fill-hover)]",
     commandBadge:
-      "center bg-grade absolute -right-0.5 -top-0.5 h-4 min-w-4 px-1 rounded-full type-micro leading-none font-semibold tabular-nums text-on-accent",
+      "center bg-accent absolute -right-0.5 -top-0.5 h-4 min-w-4 px-1 rounded-full type-micro leading-none font-semibold tabular-nums text-content-inverse",
 
     statusCard: FLOAT,
-    statusIcon: "bg-fill text-ink",
-    statusTitle: "text-ink",
-    statusDescription: "text-ink-body",
+    statusIcon: "bg-fill text-content",
+    statusTitle: "text-content",
+    statusDescription: "text-content-secondary",
 
     surfaceHost: `@container relative w-full ${SWELL_CLIP} ${INNER}`,
     surfaceHostInner: "w-full",
@@ -135,33 +135,36 @@ export const dockThemeConfig = defineTheme(dockTheme, {
     scrubber:
       "group absolute inset-x-0 top-0 h-3 cursor-pointer touch-none overflow-hidden rounded-t-shell select-none",
     scrubberTrack:
-      "absolute inset-x-0 top-0 h-1 w-full origin-top scale-y-[0.625] transform-gpu bg-line",
+      "absolute inset-x-0 top-0 h-1 w-full origin-top scale-y-[0.625] transform-gpu bg-border-strong",
     scrubberProgress:
-      "h-full w-full origin-left bg-ink-body group-hover:bg-ink",
+      "h-full w-full origin-left bg-content-secondary group-hover:bg-content",
     scrubberTooltip: `pointer-events-none absolute top-3 -translate-x-1/2 tabular-nums ${TIP_SHAPE} ${TIP}`,
 
     media: "flex w-full items-center justify-between gap-2 select-none",
     mediaGroup: "flex items-center gap-1.5",
-    mediaSpeed: `liquid-touch center h-control-sm cursor-pointer rounded-full px-3.5 type-meta font-medium tabular-nums text-ink-body select-none hover:text-ink data-[active=true]:bg-grade/15 data-[active=true]:text-grade data-[active=true]:ring-grade/25 data-[active=true]:hover:bg-grade/20 data-[active=true]:hover:text-grade data-[active=true]:hover:ring-grade/30 ${WELL}`,
+    mediaSpeed: `liquid-touch center h-control-sm cursor-pointer rounded-full px-3.5 type-meta font-medium tabular-nums text-content-secondary select-none hover:text-content data-[active=true]:bg-accent/15 data-[active=true]:text-accent data-[active=true]:ring-accent/25 data-[active=true]:hover:bg-accent/20 data-[active=true]:hover:text-accent data-[active=true]:hover:ring-accent/30 ${WELL}`,
     mediaSkip: MEDIA_ICON_BUTTON,
-    mediaToggle: `liquid-touch flex size-control-sm cursor-pointer items-center justify-center rounded-full text-ink-body select-none hover:text-ink data-[active=true]:bg-grade/15 data-[active=true]:text-grade data-[active=true]:ring-grade/25 data-[active=true]:hover:bg-grade/20 data-[active=true]:hover:text-grade data-[active=true]:hover:ring-grade/30 ${WELL}`,
-    mediaMute: "center size-5 cursor-pointer p-0 text-ink-body hover:text-ink",
+    mediaToggle: `liquid-touch flex size-control-sm cursor-pointer items-center justify-center rounded-full text-content-secondary select-none hover:text-content data-[active=true]:bg-accent/15 data-[active=true]:text-accent data-[active=true]:ring-accent/25 data-[active=true]:hover:bg-accent/20 data-[active=true]:hover:text-accent data-[active=true]:hover:ring-accent/30 ${WELL}`,
+    mediaMute:
+      "center size-5 cursor-pointer p-0 text-content-secondary hover:text-content",
     mediaVolume: `group flex h-control-sm items-center gap-1.5 rounded-full px-3 select-none data-[active=true]:bg-(--liquid-well-hover) ${WELL}`,
     mediaVolumeTrack:
       "group/track relative flex h-6 w-16 cursor-pointer touch-none items-center select-none sm:w-20",
     mediaVolumeRail:
-      "relative h-1.5 w-full overflow-hidden rounded-full bg-line",
-    mediaVolumeFill: "h-full origin-left rounded-full bg-ink-body",
+      "relative h-1.5 w-full overflow-hidden rounded-full bg-border-strong",
+    mediaVolumeFill: "h-full origin-left rounded-full bg-content-secondary",
     mediaVolumeThumb:
-      "ui-fade pointer-events-none absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary opacity-0 group-hover/track:opacity-100 data-[active=true]:opacity-100",
+      "ui-fade pointer-events-none absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-action opacity-0 group-hover/track:opacity-100 data-[active=true]:opacity-100",
 
     breadcrumbs: `absolute inset-x-0 top-[calc(100%+6px)] flex h-control-md w-full items-center justify-center rounded-full px-5 type-meta select-none ${FLOAT}`,
     breadcrumbsNav: "flex scrollbar-none items-center gap-1.5 overflow-x-auto",
-    breadcrumbsEllipsis: "px-0.5 text-ink-muted select-none",
+    breadcrumbsEllipsis: "px-0.5 text-content-tertiary select-none",
     breadcrumbsItem: "flex items-center gap-1.5",
-    breadcrumbsCurrent: "max-w-45 truncate font-medium text-ink",
-    breadcrumbsLink: "max-w-35 truncate text-ink-body hover:text-ink",
-    breadcrumbsSeparator: "center shrink-0 text-ink-muted rtl:rotate-180",
+    breadcrumbsCurrent: "max-w-45 truncate font-medium text-content",
+    breadcrumbsLink:
+      "max-w-35 truncate text-content-secondary hover:text-content",
+    breadcrumbsSeparator:
+      "center shrink-0 text-content-tertiary rtl:rotate-180",
 
     loading: "flex min-h-[48px] w-full items-center gap-2.5",
     loadingIcon: `${SKELETON.block} size-12 shrink-0 ${INNER}`,

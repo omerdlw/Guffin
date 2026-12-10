@@ -55,11 +55,14 @@ export function ReviewsSummary({
       className="flex flex-wrap items-end justify-between gap-fib-4"
       data-part="header"
     >
-      <p className="flex flex-wrap items-center gap-x-fib-2 type-meta text-role-figure tabular-nums">
+      <p className="flex flex-wrap items-center gap-x-fib-2 type-meta text-content-tertiary tabular-nums">
         {parts.map((part, index) => (
           <span key={part}>
             {index > 0 ? (
-              <span aria-hidden="true" className="mr-fib-2 text-role-mark">
+              <span
+                aria-hidden="true"
+                className="mr-fib-2 text-content-quaternary"
+              >
                 ·
               </span>
             ) : null}
@@ -68,7 +71,7 @@ export function ReviewsSummary({
         ))}
         {summary.average !== null ? (
           <span className="inline-flex items-center gap-1">
-            <span aria-hidden="true" className="mr-1 text-role-mark">
+            <span aria-hidden="true" className="mr-1 text-content-quaternary">
               ·
             </span>
             <Star fill={1} size={11} />
@@ -145,7 +148,7 @@ export function ReviewsFilters({
               CHIP,
               key === chosen.kind
                 ? TONES.chosen
-                : "text-ink-muted hover:bg-fill hover:text-ink",
+                : "text-content-tertiary hover:bg-fill hover:text-content",
             )}
             key={key}
             onClick={() => go({ ...chosen, kind: key })}
@@ -195,7 +198,7 @@ function RatingTile({
           <span
             className={cn(
               FLOAT,
-              "liquid-clear pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-fib-2 px-fib-3 py-fib-3 text-center [--rated-off:var(--rated-off-glass)]",
+              "liquid-clear pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-fib-2 px-fib-3 py-fib-3 text-center",
               review.tint
                 ? "liquid-poster"
                 : "[--liquid-tint:var(--liquid-tint-pure)]",
@@ -207,11 +210,15 @@ function RatingTile({
               } as CSSProperties
             }
           >
-            <span className="w-full truncate type-body leading-tight font-semibold text-role-name">
+            <span className="w-full truncate type-body leading-tight font-semibold text-content">
               {label}
             </span>
             {isRated(review.rating) ? (
-              <RatingStars rating={review.rating} size={16} />
+              <RatingStars
+                offClassName="bg-content/30"
+                rating={review.rating}
+                size={16}
+              />
             ) : null}
           </span>
         }

@@ -8,9 +8,9 @@ the rules are enforced.
 | Don't                                                                   | Do                                                                                          |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `bg-white/[0.07]`, `text-[13px]`, `rounded-[14px]`                      | `bg-fill-hover`, `type-control`, `rounded-card`                                             |
-| `text-sm`, `text-gray-400`                                              | `type-body`, `text-ink-muted`                                                               |
+| `text-sm`, `text-gray-400`                                              | `type-body`, `text-content-tertiary`                                                        |
 | `shadow-lg`, `drop-shadow-*`                                            | Nothing: separate with glass, ring and frost                                                |
-| `bg-glass backdrop-blur-*` on floating chrome                           | `SHELL` / `FLOAT` / `TIP` (liquid glass)                                                    |
+| `bg-surface-overlay backdrop-blur-*` on floating chrome                 | `SHELL` / `FLOAT` / `TIP` (liquid glass)                                                    |
 | A glass control inside the dock                                         | `WELL` + `WELL_HOVER`: never glass on glass                                                 |
 | A new lens, mask or refraction for a control                            | The liquid material (chapter 9)                                                             |
 | `z-50`, `z-[999]`                                                       | `Z_INDEX` (`styles.zIndex` in a module theme)                                               |
@@ -19,9 +19,9 @@ the rules are enforced.
 | An animated `blur` outside `rise`, or on glass                          | `rise(weight)` for entrances; opacity, translate, scale elsewhere                           |
 | `focus-visible:*`, `group-focus-visible:*`, `:focus-visible` in CSS     | Nothing: Guffin has no keyboard focus state; `hover:` alone                                 |
 | `hover:underline`                                                       | `underline decoration-transparent hover:decoration-current`                                 |
-| A link that dims to `ink-body` on hover                                 | Rest at `ink` or `ink-body`, rise to `ink`                                                  |
-| A white chosen tab or a grade submit button                             | Chosen: `intent="chosen"`. Submit: `intent="primary"`                                       |
-| `bg-white text-black`, `bg-black/70`                                    | `bg-primary text-on-primary`, `bg-glass`                                                    |
+| A link that dims to `content-secondary` on hover                        | Rest at `content` or `content-secondary`, rise to `content`                                 |
+| A white chosen tab or an accent submit button                           | Chosen: `intent="chosen"`. Submit: `intent="primary"`                                       |
+| `bg-white text-black`, `bg-black/70`                                    | `bg-action text-content-inverse`, `bg-surface-overlay`                                      |
 | A second theme, a `data-theme` branch or a `prefers-color-scheme` query | One role, one value in `styles/themes/`                                                     |
 | `${a} ${on ? "x" : "y"}` class strings                                  | A variant: `<Button intent={on ? "chosen" : "neutral"}>`                                    |
 | A component's keyframes in `globals.css`, or a file for a few lines     | the component's file in `styles/` (or `utilities.css` for a utility)                        |
@@ -31,7 +31,7 @@ the rules are enforced.
 | `opacity` or `transform` classes on a part                              | A wrapper element that owns the class                                                       |
 | Your own `requestAnimationFrame` loop or smooth-scroll lib              | `mountScene` (`src/motion/core/scene.ts`), the engine, or `drive` (`liquid-glass.theme.ts`) |
 | `router.push` to leave a page                                           | `useDockActions().navigate`, which waits for the stage                                      |
-| `text-ink-faint` on a date                                              | `text-ink-muted`                                                                            |
+| `text-content-quaternary` on a date                                     | `text-content-tertiary`                                                                     |
 | A hover background on a row in a list                                   | `HighlightGroup` / `useHighlight`                                                           |
 | An open select or list whose wheel scrolls the page behind it           | `useScrollLock(isOpen)` from `/hooks` (`<Select>` does it)                                  |
 
@@ -47,7 +47,7 @@ Before finishing UI work:
 - [ ] No arbitrary value for colour, type, radius, shadow or opacity.
 - [ ] No `focus-visible` anywhere (classes, CSS, choreography); Tab stays
       blocked.
-- [ ] Controls rest at `ink-body` or brighter and rise to `ink`.
+- [ ] Controls rest at `content-secondary` or brighter and rise to `content`.
 - [ ] Chosen uses `TONE.chosen`; the submit action uses `intent="primary"`.
 - [ ] Floating chrome is liquid glass; nothing inside the dock is glass.
 - [ ] Nested radii come from `nested()` or `rounded-inset`.

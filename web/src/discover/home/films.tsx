@@ -81,10 +81,10 @@ function Ticket({
 
   return (
     <span className="flex min-w-0 flex-col gap-1">
-      <span className="truncate font-zuume type-display-xs leading-none font-bold text-role-title uppercase tabular-nums">
+      <span className="truncate font-zuume type-display-xs leading-none font-bold text-content uppercase tabular-nums">
         {big}
       </span>
-      <span className="truncate type-meta font-medium text-role-meta">
+      <span className="truncate type-meta font-medium text-content-tertiary">
         {small}
       </span>
     </span>
@@ -190,7 +190,7 @@ function Score({
   return (
     <span className="flex shrink-0 items-center gap-1.5">
       <span
-        className={`font-zuume leading-none font-bold text-role-title tabular-nums ${className}`}
+        className={`font-zuume leading-none font-bold text-content tabular-nums ${className}`}
       >
         {film.rating.toFixed(2)}
       </span>
@@ -213,14 +213,14 @@ function Crown({ film }: { film: RatedTitle }): JSX.Element {
         />
       </div>
       <div className="flex min-w-0 flex-col items-start gap-fib-3">
-        <span className={`${TONE.label} text-grade`}>No. 1 with members</span>
+        <span className={`${TONE.label} text-accent`}>No. 1 with members</span>
         <DockLink
-          className="line-clamp-3 font-zuume type-display-sm leading-none font-bold text-balance text-role-title uppercase hover:text-ink-lead sm:type-display-md"
+          className="line-clamp-3 font-zuume type-display-sm leading-none font-bold text-balance text-content uppercase hover:text-content sm:type-display-md"
           href={titleHref(film.media, film.id)}
         >
           {film.title}
         </DockLink>
-        <span className="type-meta text-role-meta tabular-nums">
+        <span className="type-meta text-content-tertiary tabular-nums">
           {[film.year, `${formatCompact(film.ratings)} ratings`]
             .filter(Boolean)
             .join(" · ")}
@@ -247,13 +247,13 @@ function Rank({
       index={index}
       name="rank"
     >
-      <span className="text-right font-zuume type-display-xs leading-none font-bold text-role-mark tabular-nums">
+      <span className="text-right font-zuume type-display-xs leading-none font-bold text-content-quaternary tabular-nums">
         {index + 1}
       </span>
       <TitlePoster radius={RADIUS.thumb} sizes="48px" title={film} />
       <div className="flex min-w-0 flex-col gap-1">
         <TitleName className="type-copy" title={film} />
-        <span className="type-meta text-role-meta tabular-nums">
+        <span className="type-meta text-content-tertiary tabular-nums">
           {formatCompact(film.ratings)} ratings
         </span>
       </div>
@@ -290,7 +290,7 @@ export function HomeCanon({
       >
         <Crown film={crown!} />
         <ol
-          className={`flex flex-col divide-y ${TONE.rules} border-y border-rule`}
+          className={`flex flex-col divide-y ${TONE.rules} border-y border-border`}
         >
           {rest.map((film, index) => (
             <Rank

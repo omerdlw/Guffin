@@ -74,7 +74,7 @@ const PROVIDER_SEARCH_URLS: readonly [RegExp, (q: string) => string][] = [
 const PROVIDER_GRID = ["grid-cols-1", "grid-cols-2", "grid-cols-3"] as const;
 
 const PROVIDER_TILE =
-  "group/tile relative flex min-w-0 rounded-card text-role-action hover:text-ink";
+  "group/tile relative flex min-w-0 rounded-card text-content-secondary hover:text-content";
 
 const PROVIDER_LAYOUT = {
   hero: "items-center gap-4 p-3 pr-5",
@@ -108,7 +108,7 @@ function providerHref(
 const REGION_SELECT = {
   root: "w-auto shrink-0",
   trigger:
-    "h-control-sm w-auto gap-1.5 rounded-full px-3 type-meta font-medium text-role-action hover:text-ink aria-expanded:text-ink **:data-name:hidden",
+    "h-control-sm w-auto gap-1.5 rounded-full px-3 type-meta font-medium text-content-secondary hover:text-content aria-expanded:text-content **:data-name:hidden",
   chevron: "size-3 text-(length:--type-meta)",
   content: "w-60 max-h-menu-tall **:data-code:hidden",
   option: "rounded-inset",
@@ -186,7 +186,7 @@ function ProviderTile({
         fallbackIconSize={20}
         frameClassName={cn(
           PROVIDER_LOGO[layout],
-          "ring-1 ring-edge ring-inset",
+          "ring-1 ring-border ring-inset",
         )}
         framed={false}
         image={{
@@ -215,7 +215,7 @@ function ProviderTile({
       {href ? (
         <Icon
           className={cn(
-            "center text-ink-muted opacity-60",
+            "center text-content-tertiary opacity-60",
             !hero && "absolute top-2.5 right-2.5",
           )}
           data-slot="icon"
@@ -328,16 +328,16 @@ function WatchProvidersSurface({
       <SurfaceSwap className={SURFACE_STACK} cue="items" id={status} now>
         {source.status === "error" ? (
           <WatchProvidersNote>
-            <p className="type-body text-role-copy">{source.error}</p>
+            <p className="type-body text-content-secondary">{source.error}</p>
           </WatchProvidersNote>
         ) : source.status === "loading" ? (
           <SurfaceLoading />
         ) : !region || status === "empty" ? (
           <WatchProvidersNote className="min-h-40 flex-col gap-1.5 text-center">
-            <p className="type-body font-medium text-role-copy">
+            <p className="type-body font-medium text-content-secondary">
               Not available
             </p>
-            <p className="type-body text-role-copy">
+            <p className="type-body text-content-secondary">
               No service lists this {kind === "series" ? "series" : "movie"}{" "}
               right now
             </p>
@@ -381,7 +381,7 @@ function WatchProvidersSurface({
                     ))}
                   </SurfaceSwap>
                 ) : (
-                  <p className="py-6 text-center type-meta text-role-note">
+                  <p className="py-6 text-center type-meta text-content-tertiary">
                     No {activeCategory} options available in this region
                   </p>
                 )}

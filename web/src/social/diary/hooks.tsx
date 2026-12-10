@@ -182,7 +182,7 @@ export function SeenMark({ id }: { id: number }) {
   return (
     <span
       aria-label="Seen"
-      className="center pointer-events-none absolute top-2 right-2 z-10 size-6 rounded-full bg-watched text-on-accent"
+      className="center pointer-events-none absolute top-2 right-2 z-10 size-6 rounded-full bg-watched text-content-inverse"
       role="img"
     >
       <Icon icon="solar:eye-bold" size={14} />

@@ -205,7 +205,7 @@ Tailwind's shadows are switched off. Depth has these cues and nothing else:
 | Cue               | What it draws                                                 | On                                |
 | ----------------- | ------------------------------------------------------------- | --------------------------------- |
 | Glass             | The liquid material: tint, rim, bend, frost (chapter 9)       | Everything that floats            |
-| Ring              | `ring-1 ring-inset ring-edge*`                                | Fills, fields, buttons            |
+| Ring              | `ring-1 ring-inset ring-border*`                              | Fills, fields, buttons            |
 | `lift`            | A layer's fall onto the page: a tight and a long black shadow | Floating layers                   |
 | `--liquid-shadow` | Three black shadows: tight, middle and long                   | Layers that are not `liquid-flat` |
 

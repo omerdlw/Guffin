@@ -99,10 +99,11 @@ export function PosterScrim({
   }, []);
 
   const style = {
-    "--scrim-ink": shade?.ink ?? "var(--ink)",
-    "--scrim-shade": shade?.shade ?? "var(--page)",
+    "--scrim-ink": shade?.ink ?? "var(--color-content)",
+    "--scrim-shade": shade?.shade ?? "var(--color-surface)",
     "--scrim-soft":
-      shade?.soft ?? "color-mix(in oklab, var(--ink) 70%, transparent)",
+      shade?.soft ??
+      "color-mix(in oklab, var(--color-content) 70%, transparent)",
   } as CSSProperties;
 
   return (

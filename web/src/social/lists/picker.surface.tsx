@@ -89,7 +89,11 @@ function ListFan({ list }: { list: MovieListSummary }): JSX.Element {
   return (
     <span className={LIST_PICKER.fan}>
       {posters.length === 0 ? (
-        <Icon className="text-ink-faint" icon="solar:folder-bold" size={18} />
+        <Icon
+          className="text-content-quaternary"
+          icon="solar:folder-bold"
+          size={18}
+        />
       ) : null}
       {order.map((index, slot) => (
         <span
@@ -201,10 +205,10 @@ function ListShelf({
   if (library.status === "error") {
     return (
       <PickerNote className="min-h-40 flex-col gap-1.5">
-        <div className="center size-10 rounded-full bg-fill text-ink-muted">
+        <div className="center size-10 rounded-full bg-fill text-content-tertiary">
           <Icon icon="solar:danger-bold" size={20} />
         </div>
-        <p className="type-body text-role-copy">
+        <p className="type-body text-content-secondary">
           Your lists could not be loaded
         </p>
       </PickerNote>
@@ -214,12 +218,14 @@ function ListShelf({
   if (library.lists.length === 0) {
     return (
       <PickerNote className="min-h-40 flex-col gap-2 py-6">
-        <div className="center size-12 rounded-full bg-fill text-ink-faint ring-1 ring-edge-hover ring-inset">
+        <div className="center size-12 rounded-full bg-fill text-content-quaternary ring-1 ring-border-strong ring-inset">
           <Icon icon="solar:folder-open-bold" size={22} />
         </div>
         <div className="flex flex-col gap-0.5">
-          <p className="type-body font-medium text-role-copy">No lists yet</p>
-          <p className="type-meta text-role-note">
+          <p className="type-body font-medium text-content-secondary">
+            No lists yet
+          </p>
+          <p className="type-meta text-content-tertiary">
             Name one above to start it with this{" "}
             {kind === "series" ? "series" : "movie"}
           </p>

@@ -31,7 +31,7 @@ function PopularListItem({
         <PosterStack paths={list.previews} />
       </ListPreviewTrigger>
       <div className="flex min-w-0 flex-col gap-1.5">
-        <h3 className="min-w-0 truncate type-title font-semibold text-role-title">
+        <h3 className="min-w-0 truncate type-title font-semibold text-content">
           <ListPreviewTrigger
             className="max-w-full cursor-pointer truncate text-left underline decoration-transparent underline-offset-2 hover:decoration-current"
             data={preview}
@@ -39,9 +39,9 @@ function PopularListItem({
             {list.title}
           </ListPreviewTrigger>
         </h3>
-        <div className="flex min-w-0 items-center gap-x-2 type-control text-role-figure tabular-nums">
+        <div className="flex min-w-0 items-center gap-x-2 type-control text-content-tertiary tabular-nums">
           <DockLink
-            className="flex min-w-0 items-center gap-2 font-medium text-role-action hover:text-ink"
+            className="flex min-w-0 items-center gap-2 font-medium text-content-secondary hover:text-content"
             href={accountHref(list.owner.username)}
             {...accountTip(list.owner.username)}
           >
@@ -54,15 +54,17 @@ function PopularListItem({
             <span className="truncate">{list.owner.displayName}</span>
           </DockLink>
           <span aria-hidden="true">·</span>
-          <span className="shrink-0">{countTitles(list.itemsCount, list.kind)}</span>
+          <span className="shrink-0">
+            {countTitles(list.itemsCount, list.kind)}
+          </span>
         </div>
       </div>
       {list.description ? (
-        <p className="line-clamp-2 type-body text-pretty text-role-copy">
+        <p className="line-clamp-2 type-body text-pretty text-content-secondary">
           {list.description}
         </p>
       ) : null}
-      <div className="flex items-center gap-x-4 type-meta text-role-figure tabular-nums">
+      <div className="flex items-center gap-x-4 type-meta text-content-tertiary tabular-nums">
         <span className="inline-flex items-center gap-1">
           <Icon aria-label="Likes" icon="solar:heart-bold" size={12} />
           {formatCompact(list.likesCount)}
@@ -87,7 +89,7 @@ export async function MoviePopularLists({
   return (
     <Section className="flex w-full flex-col" cue="lists">
       <Header
-        nameClassName={`min-w-0 ${TONE.label} text-role-copy`}
+        nameClassName={`min-w-0 ${TONE.label} text-content-secondary`}
         part="header"
         title="Popular Lists"
       />
@@ -118,7 +120,7 @@ export function PosterStack({
         const path = paths[index] ?? null;
         return (
           <div
-            className="relative aspect-poster w-[28%] shrink-0 overflow-hidden rounded-thumb bg-plate not-first:ml-[-10%]"
+            className="relative aspect-poster w-[28%] shrink-0 overflow-hidden rounded-thumb bg-surface-raised not-first:ml-[-10%]"
             key={index}
             style={{ zIndex: POSTER_STACK_SLOTS - index }}
           >
@@ -130,7 +132,7 @@ export function PosterStack({
                 src={tmdbImageUrl("poster", path, "w185")}
               />
             ) : null}
-            <span className="absolute inset-0 rounded-[inherit] ring-1 ring-edge-hover ring-inset" />
+            <span className="absolute inset-0 rounded-[inherit] ring-1 ring-border-strong ring-inset" />
           </div>
         );
       })}

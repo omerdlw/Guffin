@@ -680,7 +680,7 @@ async function MovieCollection({
     <DetailSection className="flex w-full flex-col" cue="row">
       <Heading title={name} />
       <DetailPart
-        className="relative isolate overflow-hidden rounded-panel bg-plate"
+        className="relative isolate overflow-hidden rounded-panel bg-surface-raised"
         name="tile"
       >
         {still ? (
@@ -694,22 +694,22 @@ async function MovieCollection({
             />
             <span
               aria-hidden="true"
-              className="absolute inset-0 -z-10 bg-linear-to-t from-page/90 via-page/70 to-page/40 md:bg-linear-to-r"
+              className="absolute inset-0 -z-10 bg-linear-to-t from-surface/90 via-surface/70 to-surface/40 md:bg-linear-to-r"
             />
           </>
         ) : null}
         <div className="flex flex-col gap-6 p-5 sm:p-6 md:flex-row md:items-center md:gap-10 md:p-8">
           <div className="flex shrink-0 flex-col gap-1">
-            <span className={`${TONE.label} text-role-copy`}>
+            <span className={`${TONE.label} text-content-secondary`}>
               {at === -1 ? "The series" : "This film is"}
             </span>
-            <span className="font-zuume type-display-sm leading-none font-bold text-role-title uppercase">
+            <span className="font-zuume type-display-sm leading-none font-bold text-content uppercase">
               {at === -1
                 ? `${parts.length} films`
                 : `Part ${at + 1} of ${parts.length}`}
             </span>
             {span ? (
-              <span className="type-meta text-role-meta tabular-nums">
+              <span className="type-meta text-content-tertiary tabular-nums">
                 {span}
               </span>
             ) : null}
@@ -732,8 +732,8 @@ async function MovieCollection({
                         className={cn(
                           "type-meta tabular-nums",
                           current
-                            ? "font-medium text-role-name"
-                            : "text-role-meta",
+                            ? "font-medium text-content"
+                            : "text-content-tertiary",
                         )}
                       >
                         {current ? "This film" : (part.releaseYear ?? "TBA")}

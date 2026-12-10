@@ -17,7 +17,7 @@ const BUTTON_TONES = {
   ...TONES,
   neutral: `${TONES.neutral} liquid-control`,
   outline: `${TONES.outline} liquid-control liquid-control-clear`,
-  lit: `${TONES.neutral} liquid-control liquid-control-lit text-ink-lead hover:text-ink`,
+  lit: `${TONES.neutral} liquid-control liquid-control-lit text-content hover:text-content`,
 } as const;
 
 const BUTTON_SIZES = {
@@ -200,10 +200,11 @@ export const linkVariants = recipe({
     variant: {
       inline: INLINE_LINK,
       reveal:
-        "underline decoration-transparent underline-offset-2 hover:text-ink hover:decoration-current",
-      hairline: "border-b border-ink-faint hover:border-ink-muted",
+        "underline decoration-transparent underline-offset-2 hover:text-content hover:decoration-current",
+      hairline:
+        "border-b border-content-quaternary hover:border-content-tertiary",
       label: TONE.link,
-      quiet: "text-ink-body hover:text-ink",
+      quiet: "text-content-secondary hover:text-content",
     },
   },
   defaultVariants: { variant: "inline" },

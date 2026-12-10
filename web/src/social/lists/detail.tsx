@@ -42,7 +42,7 @@ import {
   type ListEntry,
 } from "./model";
 const STRONG =
-  "font-medium text-role-name underline decoration-transparent underline-offset-2 hover:decoration-current";
+  "font-medium text-content underline decoration-transparent underline-offset-2 hover:decoration-current";
 
 function ListAction({
   comment,
@@ -166,26 +166,26 @@ export function ListHeader({
   return (
     <header className="flex flex-col gap-fib-4" data-part="header">
       <DockLink
-        className="inline-flex w-fit items-center gap-fib-1 type-meta font-medium text-role-meta hover:text-ink"
+        className="inline-flex w-fit items-center gap-fib-1 type-meta font-medium text-content-tertiary hover:text-content"
         href={`${accountHref(username)}/lists${list.kind === "series" ? "?media=series" : ""}`}
       >
         <Icon icon="solar:alt-arrow-left-linear" size={13} />
         All lists
       </DockLink>
       <div className="flex min-w-0 flex-col gap-fib-3">
-        <h2 className="flex min-w-0 items-center gap-fib-2 type-heading font-semibold break-words text-role-title">
+        <h2 className="flex min-w-0 items-center gap-fib-2 type-heading font-semibold break-words text-content">
           {list.title}
           {list.isPrivate ? (
             <Icon
               aria-label="Private list"
-              className="shrink-0 text-role-meta"
+              className="shrink-0 text-content-tertiary"
               icon="solar:lock-bold"
               size={16}
             />
           ) : null}
         </h2>
         {list.description ? (
-          <p className="max-w-prose type-body leading-6 whitespace-pre-line text-pretty text-role-copy">
+          <p className="max-w-prose type-body leading-6 whitespace-pre-line text-pretty text-content-secondary">
             {list.description}
           </p>
         ) : null}
@@ -220,7 +220,7 @@ function EntryTile({
         tooltip={label}
       />
       {list.isRanked ? (
-        <span className="text-center type-meta font-semibold text-role-figure tabular-nums">
+        <span className="text-center type-meta font-semibold text-content-tertiary tabular-nums">
           {entry.place}
         </span>
       ) : null}
@@ -253,7 +253,9 @@ export function ListEntries({
 
   if (items.length === 0) {
     return (
-      <p className="py-fib-6 text-center type-body text-role-note">{empty}</p>
+      <p className="py-fib-6 text-center type-body text-content-tertiary">
+        {empty}
+      </p>
     );
   }
 
@@ -287,16 +289,16 @@ export function ListComments({
   return (
     <section className="flex flex-col gap-fib-4" data-section="comments">
       <h3
-        className="flex items-baseline gap-fib-2 type-base font-semibold text-role-title"
+        className="flex items-baseline gap-fib-2 type-base font-semibold text-content"
         data-part="heading"
       >
         Comments
-        <span className="type-meta font-normal text-role-figure tabular-nums">
+        <span className="type-meta font-normal text-content-tertiary tabular-nums">
           {total}
         </span>
       </h3>
       {comments.length === 0 ? (
-        <p className="py-fib-5 text-center type-body text-role-note">
+        <p className="py-fib-5 text-center type-body text-content-tertiary">
           No comments yet
         </p>
       ) : (
@@ -305,7 +307,7 @@ export function ListComments({
             const profile = accountHref(comment.author.username);
             return (
               <li
-                className="flex gap-fib-3 border-t border-rule py-fib-4 first:border-t-0 first:pt-0"
+                className="flex gap-fib-3 border-t border-border py-fib-4 first:border-t-0 first:pt-0"
                 data-part="row"
                 key={comment.id}
               >
@@ -331,13 +333,13 @@ export function ListComments({
                       {comment.author.displayName}
                     </DockLink>
                     <time
-                      className="type-meta text-role-figure tabular-nums"
+                      className="type-meta text-content-tertiary tabular-nums"
                       dateTime={comment.createdAt}
                     >
                       {formatShortDate(comment.createdAt)}
                     </time>
                   </header>
-                  <div className="max-w-prose [&_p]:type-body [&_p]:leading-6 [&_p]:text-ink-body">
+                  <div className="max-w-prose [&_p]:type-body [&_p]:leading-6 [&_p]:text-content-secondary">
                     <ReviewBody content={comment.content} isSpoiler={false} />
                   </div>
                   <footer className="-mb-2 -ml-2">

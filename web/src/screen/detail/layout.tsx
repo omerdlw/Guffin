@@ -75,7 +75,7 @@ function FactNames({
           triggerClassName="inline-block cursor-help"
         >
           <DetailExpose
-            className="type-meta font-bold text-role-copy"
+            className="type-meta font-bold text-content-secondary"
             index={index}
             part="value"
             text={`+${hidden.length}`}
@@ -217,7 +217,7 @@ export function Heading({
   return (
     <DetailHeader
       actions={actions}
-      nameClassName={`min-w-0 ${TONE.label} text-role-copy`}
+      nameClassName={`min-w-0 ${TONE.label} text-content-secondary`}
       part="header"
       progress={progress}
       title={title}

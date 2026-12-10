@@ -226,7 +226,7 @@ export const Section = memo(function Section({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex h-4 items-center justify-between px-1 text-role-meta">
+      <div className="flex h-4 items-center justify-between px-1 text-content-tertiary">
         <SearchText
           className={TONE.label}
           index={lead}
@@ -242,7 +242,7 @@ export const Section = memo(function Section({
           {onMore && total > section.hits.length ? (
             <button
               aria-label={`See all ${total} ${label.toLowerCase()}`}
-              className="flex items-center gap-1 text-role-meta hover:text-ink"
+              className="flex items-center gap-1 text-content-tertiary hover:text-content"
               data-slot="more"
               onClick={onMore}
               type="button"

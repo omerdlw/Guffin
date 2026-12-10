@@ -194,7 +194,7 @@ function VideoModalView({ data }: CastModalProps<VideoModalData>) {
   useDimPage();
   return (
     <div
-      className={`aspect-video ${DETAIL.galleryModal} overflow-hidden rounded-sheet bg-page ring-1 ring-edge-hover ring-inset`}
+      className={`aspect-video ${DETAIL.galleryModal} overflow-hidden rounded-sheet bg-surface ring-1 ring-border-strong ring-inset`}
     >
       <iframe
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
@@ -483,11 +483,11 @@ export function DetailVideos({
               }}
               overlay={
                 <>
-                  <div className="center pointer-events-none absolute inset-0 text-ink">
+                  <div className="center pointer-events-none absolute inset-0 text-content">
                     <Icon icon="solar:play-circle-bold" size={48} />
                   </div>
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-page/80 to-transparent p-3 text-left">
-                    <h3 className="truncate type-body font-semibold text-role-name">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-surface/80 to-transparent p-3 text-left">
+                    <h3 className="truncate type-body font-semibold text-content">
                       {video.name}
                     </h3>
                   </div>

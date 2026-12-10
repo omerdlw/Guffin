@@ -1,31 +1,31 @@
 {
   "check": {
-    "{}": "absolute top-1/2 left-2 z-10 shrink-0 -translate-y-1/2 text-ink size-4 text-[16px]",
-    "placed": "absolute top-1/2 left-2 z-10 shrink-0 -translate-y-1/2 size-4 text-[16px] m-2 w-auto rounded-full p-0 text-ink"
+    "{}": "absolute top-1/2 left-2 z-10 shrink-0 -translate-y-1/2 text-content size-4 text-[16px]",
+    "placed": "absolute top-1/2 left-2 z-10 shrink-0 -translate-y-1/2 size-4 text-[16px] m-2 w-auto rounded-full p-0 text-content"
   },
   "chevron": {
-    "{}": "shrink-0 text-ink-muted group-hover:text-ink-body group-aria-expanded:text-ink size-4 text-[16px]",
-    "placed": "shrink-0 group-hover:text-ink-body group-aria-expanded:text-ink size-4 text-[16px] m-2 w-auto rounded-full p-0 text-ink"
+    "{}": "shrink-0 text-content-tertiary group-hover:text-content-secondary group-aria-expanded:text-content size-4 text-[16px]",
+    "placed": "shrink-0 group-hover:text-content-secondary group-aria-expanded:text-content size-4 text-[16px] m-2 w-auto rounded-full p-0 text-content"
   },
   "description": {
-    "{}": "truncate type-meta text-ink-muted",
-    "placed": "truncate type-meta m-2 w-auto rounded-full p-0 text-ink"
+    "{}": "truncate type-meta text-content-tertiary",
+    "placed": "truncate type-meta m-2 w-auto rounded-full p-0 text-content"
   },
   "empty": {
-    "{}": "px-3 py-2 text-center type-meta text-ink-muted",
-    "placed": "text-center type-meta m-2 w-auto rounded-full p-0 text-ink"
+    "{}": "px-3 py-2 text-center type-meta text-content-tertiary",
+    "placed": "text-center type-meta m-2 w-auto rounded-full p-0 text-content"
   },
   "highlight": {
-    "{}": "pointer-events-none absolute top-0 left-0 bg-fill-lift",
-    "placed": "pointer-events-none absolute top-0 left-0 bg-fill-lift m-2 w-auto rounded-full p-0 text-ink"
+    "{}": "pointer-events-none absolute top-0 left-0 bg-fill-hover",
+    "placed": "pointer-events-none absolute top-0 left-0 bg-fill-hover m-2 w-auto rounded-full p-0 text-content"
   },
   "icon": {
-    "{}": "ui-glyph shrink-0 text-ink-body size-4 text-[16px]",
-    "placed": "ui-glyph shrink-0 size-4 text-[16px] m-2 w-auto rounded-full p-0 text-ink"
+    "{}": "ui-glyph shrink-0 text-content-secondary size-4 text-[16px]",
+    "placed": "ui-glyph shrink-0 size-4 text-[16px] m-2 w-auto rounded-full p-0 text-content"
   },
   "label": {
     "{}": "truncate",
-    "placed": "truncate m-2 w-auto rounded-full p-0 text-ink"
+    "placed": "truncate m-2 w-auto rounded-full p-0 text-content"
   },
   "menu": {
     "{}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16] liquid liquid-lens rounded-card",
@@ -37,50 +37,50 @@
     "{\"size\":\"sm\",\"shape\":\"pill\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16] liquid liquid-lens rounded-card",
     "{\"size\":\"md\",\"shape\":\"card\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16] liquid liquid-lens rounded-card",
     "{\"size\":\"md\",\"shape\":\"pill\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16] liquid liquid-lens rounded-panel",
-    "placed": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16] liquid liquid-lens m-2 w-auto rounded-full p-0 text-ink"
+    "placed": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16] liquid liquid-lens m-2 w-auto rounded-full p-0 text-content"
   },
   "option": {
-    "{}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-ink-body select-none data-highlighted:text-ink aria-selected:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-2 pr-3 pl-fib-5 type-body rounded-inset",
-    "{\"size\":\"sm\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-ink-body select-none data-highlighted:text-ink aria-selected:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-1.5 pr-2.5 pl-7.5 type-meta rounded-tile",
-    "{\"size\":\"md\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-ink-body select-none data-highlighted:text-ink aria-selected:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-2 pr-3 pl-fib-5 type-body rounded-inset",
-    "{\"shape\":\"card\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-ink-body select-none data-highlighted:text-ink aria-selected:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-2 pr-3 pl-fib-5 type-body rounded-inset",
-    "{\"shape\":\"pill\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-ink-body select-none data-highlighted:text-ink aria-selected:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-2 pr-3 pl-fib-5 type-body rounded-full",
-    "{\"size\":\"sm\",\"shape\":\"card\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-ink-body select-none data-highlighted:text-ink aria-selected:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-1.5 pr-2.5 pl-7.5 type-meta rounded-tile",
-    "{\"size\":\"sm\",\"shape\":\"pill\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-ink-body select-none data-highlighted:text-ink aria-selected:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-1.5 pr-2.5 pl-7.5 type-meta rounded-full",
-    "{\"size\":\"md\",\"shape\":\"card\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-ink-body select-none data-highlighted:text-ink aria-selected:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-2 pr-3 pl-fib-5 type-body rounded-inset",
-    "{\"size\":\"md\",\"shape\":\"pill\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-ink-body select-none data-highlighted:text-ink aria-selected:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-2 pr-3 pl-fib-5 type-body rounded-full",
-    "placed": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 select-none data-highlighted:text-ink aria-selected:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 type-body m-2 w-auto rounded-full p-0 text-ink"
+    "{}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content aria-selected:text-content aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-2 pr-3 pl-fib-5 type-body rounded-inset",
+    "{\"size\":\"sm\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content aria-selected:text-content aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-1.5 pr-2.5 pl-7.5 type-meta rounded-tile",
+    "{\"size\":\"md\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content aria-selected:text-content aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-2 pr-3 pl-fib-5 type-body rounded-inset",
+    "{\"shape\":\"card\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content aria-selected:text-content aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-2 pr-3 pl-fib-5 type-body rounded-inset",
+    "{\"shape\":\"pill\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content aria-selected:text-content aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-2 pr-3 pl-fib-5 type-body rounded-full",
+    "{\"size\":\"sm\",\"shape\":\"card\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content aria-selected:text-content aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-1.5 pr-2.5 pl-7.5 type-meta rounded-tile",
+    "{\"size\":\"sm\",\"shape\":\"pill\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content aria-selected:text-content aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-1.5 pr-2.5 pl-7.5 type-meta rounded-full",
+    "{\"size\":\"md\",\"shape\":\"card\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content aria-selected:text-content aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-2 pr-3 pl-fib-5 type-body rounded-inset",
+    "{\"size\":\"md\",\"shape\":\"pill\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content aria-selected:text-content aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-2 pr-3 pl-fib-5 type-body rounded-full",
+    "placed": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 select-none data-highlighted:text-content aria-selected:text-content aria-disabled:cursor-not-allowed aria-disabled:opacity-50 type-body m-2 w-auto rounded-full p-0 text-content"
   },
   "optionBody": {
     "{}": "relative z-10 flex min-w-0 items-center gap-2.5",
-    "placed": "relative z-10 flex min-w-0 items-center gap-2.5 m-2 w-auto rounded-full p-0 text-ink"
+    "placed": "relative z-10 flex min-w-0 items-center gap-2.5 m-2 w-auto rounded-full p-0 text-content"
   },
   "placeholder": {
-    "{}": "truncate text-ink-muted",
-    "placed": "truncate m-2 w-auto rounded-full p-0 text-ink"
+    "{}": "truncate text-content-tertiary",
+    "placed": "truncate m-2 w-auto rounded-full p-0 text-content"
   },
   "root": {
     "{}": "relative inline-flex w-full flex-col gap-1.5",
-    "placed": "relative inline-flex flex-col gap-1.5 m-2 w-auto rounded-full p-0 text-ink"
+    "placed": "relative inline-flex flex-col gap-1.5 m-2 w-auto rounded-full p-0 text-content"
   },
   "text": {
     "{}": "flex min-w-0 flex-col",
-    "placed": "flex min-w-0 flex-col m-2 w-auto rounded-full p-0 text-ink"
+    "placed": "flex min-w-0 flex-col m-2 w-auto rounded-full p-0 text-content"
   },
   "trigger": {
-    "{}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-ink ring-1 ring-edge ring-inset hover:bg-fill-hover hover:ring-edge-hover aria-expanded:bg-fill-hover aria-expanded:ring-edge-focus disabled:cursor-not-allowed disabled:opacity-50 h-control-md px-3.5 type-body rounded-card",
-    "{\"size\":\"sm\"}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-ink ring-1 ring-edge ring-inset hover:bg-fill-hover hover:ring-edge-hover aria-expanded:bg-fill-hover aria-expanded:ring-edge-focus disabled:cursor-not-allowed disabled:opacity-50 h-control-sm px-3 type-meta rounded-card",
-    "{\"size\":\"md\"}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-ink ring-1 ring-edge ring-inset hover:bg-fill-hover hover:ring-edge-hover aria-expanded:bg-fill-hover aria-expanded:ring-edge-focus disabled:cursor-not-allowed disabled:opacity-50 h-control-md px-3.5 type-body rounded-card",
-    "{\"shape\":\"card\"}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-ink ring-1 ring-edge ring-inset hover:bg-fill-hover hover:ring-edge-hover aria-expanded:bg-fill-hover aria-expanded:ring-edge-focus disabled:cursor-not-allowed disabled:opacity-50 h-control-md px-3.5 type-body rounded-card",
-    "{\"shape\":\"pill\"}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-ink ring-1 ring-edge ring-inset hover:bg-fill-hover hover:ring-edge-hover aria-expanded:bg-fill-hover aria-expanded:ring-edge-focus disabled:cursor-not-allowed disabled:opacity-50 h-control-md px-3.5 type-body rounded-full",
-    "{\"size\":\"sm\",\"shape\":\"card\"}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-ink ring-1 ring-edge ring-inset hover:bg-fill-hover hover:ring-edge-hover aria-expanded:bg-fill-hover aria-expanded:ring-edge-focus disabled:cursor-not-allowed disabled:opacity-50 h-control-sm px-3 type-meta rounded-card",
-    "{\"size\":\"sm\",\"shape\":\"pill\"}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-ink ring-1 ring-edge ring-inset hover:bg-fill-hover hover:ring-edge-hover aria-expanded:bg-fill-hover aria-expanded:ring-edge-focus disabled:cursor-not-allowed disabled:opacity-50 h-control-sm px-3 type-meta rounded-full",
-    "{\"size\":\"md\",\"shape\":\"card\"}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-ink ring-1 ring-edge ring-inset hover:bg-fill-hover hover:ring-edge-hover aria-expanded:bg-fill-hover aria-expanded:ring-edge-focus disabled:cursor-not-allowed disabled:opacity-50 h-control-md px-3.5 type-body rounded-card",
-    "{\"size\":\"md\",\"shape\":\"pill\"}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-ink ring-1 ring-edge ring-inset hover:bg-fill-hover hover:ring-edge-hover aria-expanded:bg-fill-hover aria-expanded:ring-edge-focus disabled:cursor-not-allowed disabled:opacity-50 h-control-md px-3.5 type-body rounded-full",
-    "placed": "ui-fade liquid-control liquid-touch liquid-field group relative flex items-center justify-between gap-2 bg-fill text-left ring-1 ring-edge ring-inset hover:bg-fill-hover hover:ring-edge-hover aria-expanded:bg-fill-hover aria-expanded:ring-edge-focus disabled:cursor-not-allowed disabled:opacity-50 h-control-md type-body m-2 w-auto rounded-full p-0 text-ink"
+    "{}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-content ring-1 ring-border ring-inset hover:bg-fill-hover hover:ring-border-strong aria-expanded:bg-fill-hover aria-expanded:ring-border-control disabled:cursor-not-allowed disabled:opacity-50 h-control-md px-3.5 type-body rounded-card",
+    "{\"size\":\"sm\"}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-content ring-1 ring-border ring-inset hover:bg-fill-hover hover:ring-border-strong aria-expanded:bg-fill-hover aria-expanded:ring-border-control disabled:cursor-not-allowed disabled:opacity-50 h-control-sm px-3 type-meta rounded-card",
+    "{\"size\":\"md\"}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-content ring-1 ring-border ring-inset hover:bg-fill-hover hover:ring-border-strong aria-expanded:bg-fill-hover aria-expanded:ring-border-control disabled:cursor-not-allowed disabled:opacity-50 h-control-md px-3.5 type-body rounded-card",
+    "{\"shape\":\"card\"}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-content ring-1 ring-border ring-inset hover:bg-fill-hover hover:ring-border-strong aria-expanded:bg-fill-hover aria-expanded:ring-border-control disabled:cursor-not-allowed disabled:opacity-50 h-control-md px-3.5 type-body rounded-card",
+    "{\"shape\":\"pill\"}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-content ring-1 ring-border ring-inset hover:bg-fill-hover hover:ring-border-strong aria-expanded:bg-fill-hover aria-expanded:ring-border-control disabled:cursor-not-allowed disabled:opacity-50 h-control-md px-3.5 type-body rounded-full",
+    "{\"size\":\"sm\",\"shape\":\"card\"}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-content ring-1 ring-border ring-inset hover:bg-fill-hover hover:ring-border-strong aria-expanded:bg-fill-hover aria-expanded:ring-border-control disabled:cursor-not-allowed disabled:opacity-50 h-control-sm px-3 type-meta rounded-card",
+    "{\"size\":\"sm\",\"shape\":\"pill\"}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-content ring-1 ring-border ring-inset hover:bg-fill-hover hover:ring-border-strong aria-expanded:bg-fill-hover aria-expanded:ring-border-control disabled:cursor-not-allowed disabled:opacity-50 h-control-sm px-3 type-meta rounded-full",
+    "{\"size\":\"md\",\"shape\":\"card\"}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-content ring-1 ring-border ring-inset hover:bg-fill-hover hover:ring-border-strong aria-expanded:bg-fill-hover aria-expanded:ring-border-control disabled:cursor-not-allowed disabled:opacity-50 h-control-md px-3.5 type-body rounded-card",
+    "{\"size\":\"md\",\"shape\":\"pill\"}": "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-content ring-1 ring-border ring-inset hover:bg-fill-hover hover:ring-border-strong aria-expanded:bg-fill-hover aria-expanded:ring-border-control disabled:cursor-not-allowed disabled:opacity-50 h-control-md px-3.5 type-body rounded-full",
+    "placed": "ui-fade liquid-control liquid-touch liquid-field group relative flex items-center justify-between gap-2 bg-fill text-left ring-1 ring-border ring-inset hover:bg-fill-hover hover:ring-border-strong aria-expanded:bg-fill-hover aria-expanded:ring-border-control disabled:cursor-not-allowed disabled:opacity-50 h-control-md type-body m-2 w-auto rounded-full p-0 text-content"
   },
   "value": {
     "{}": "flex min-w-0 items-center gap-2 truncate",
-    "placed": "flex min-w-0 items-center gap-2 truncate m-2 w-auto rounded-full p-0 text-ink"
+    "placed": "flex min-w-0 items-center gap-2 truncate m-2 w-auto rounded-full p-0 text-content"
   }
 }

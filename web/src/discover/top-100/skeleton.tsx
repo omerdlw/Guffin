@@ -6,7 +6,7 @@ export function TunnelSkeleton(): JSX.Element {
       id="main"
       aria-busy="true"
       aria-label="Loading the Top 100"
-      className="ui-scene relative h-dvh overflow-hidden bg-page"
+      className="ui-scene relative h-dvh overflow-hidden bg-surface"
       data-cinematic
     />
   );

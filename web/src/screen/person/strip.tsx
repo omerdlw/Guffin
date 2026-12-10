@@ -72,7 +72,7 @@ export function PersonStrip({ films }: { films: readonly PersonFilm[] }) {
         className="flex min-h-12 flex-col items-center justify-end gap-fib-2 text-center"
         name="readout"
       >
-        <span className={cn(TONE.label, "text-role-label")}>
+        <span className={cn(TONE.label, "text-content-tertiary")}>
           {active === null
             ? "Best known"
             : `Film ${active + 1} of ${bars.length}`}
@@ -80,9 +80,9 @@ export function PersonStrip({ films }: { films: readonly PersonFilm[] }) {
             <span className="text-watched"> · Seen</span>
           ) : null}
         </span>
-        <span className="max-w-full truncate type-copy font-medium text-role-name tabular-nums">
+        <span className="max-w-full truncate type-copy font-medium text-content tabular-nums">
           {film.title}
-          <span className="text-role-meta">
+          <span className="text-content-tertiary">
             {[film.year, film.detail]
               .filter(Boolean)
               .map((part) => ` · ${part}`)
@@ -111,10 +111,10 @@ export function PersonStrip({ films }: { films: readonly PersonFilm[] }) {
                   className={cn(
                     "block w-full rounded-t-mark",
                     index === lit
-                      ? "bg-ink"
+                      ? "bg-content"
                       : known && watched.has(bar.film.id)
                         ? "bg-watched"
-                        : "bg-ink-faint",
+                        : "bg-content-quaternary",
                   )}
                   style={{ height: `${bar.height * 100}%` }}
                 />
@@ -123,7 +123,7 @@ export function PersonStrip({ films }: { films: readonly PersonFilm[] }) {
           </span>
           <span
             aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-px bg-line"
+            className="absolute inset-x-0 bottom-0 h-px bg-border-strong"
           />
         </DockLink>
       </PersonPart>
@@ -137,7 +137,7 @@ export function PersonStrip({ films }: { films: readonly PersonFilm[] }) {
           >
             {bar.decade ? (
               <span
-                className={`absolute top-0 left-0 ${TONE.label} whitespace-nowrap text-role-label tabular-nums`}
+                className={`absolute top-0 left-0 ${TONE.label} whitespace-nowrap text-content-tertiary tabular-nums`}
               >
                 {bar.decade}
               </span>

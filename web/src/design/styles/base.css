@@ -9,11 +9,11 @@
   }
 
   html {
-    background: var(--page);
+    background: var(--color-surface);
   }
 
   html::before {
-    background: var(--page-fall);
+    background: var(--_light-fall);
     content: "";
     inset: 0;
     pointer-events: none;
@@ -22,7 +22,7 @@
   }
 
   body {
-    background-image: var(--page-light);
+    background-image: var(--_light-pool);
     background-repeat: no-repeat;
     background-size: 100% 115vh;
   }

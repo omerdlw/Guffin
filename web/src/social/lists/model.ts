@@ -125,8 +125,8 @@ export const listRowVariants = recipe({
   base: "liquid-touch group relative isolate flex h-auto w-full cursor-pointer items-center gap-3 rounded-card p-2 pr-3 text-left select-none outline-none disabled:cursor-wait",
   variants: {
     chosen: {
-      false: `${WELL} ${WELL_HOVER} text-ink-body hover:text-ink`,
-      true: "bg-chosen text-ink ring-1 ring-chosen-edge-hover ring-inset hover:bg-chosen-hover",
+      false: `${WELL} ${WELL_HOVER} text-content-secondary hover:text-content`,
+      true: "bg-accent-fill text-content ring-1 ring-accent-border ring-inset hover:bg-accent-fill-hover",
     },
   },
   defaultVariants: { chosen: false },
@@ -137,8 +137,8 @@ export const listMarkVariants = recipe({
   variants: {
     chosen: {
       false:
-        "text-ink-muted ring-1 ring-edge-hover ring-inset group-hover:text-ink",
-      true: "bg-grade text-on-accent shadow-(--lift)",
+        "text-content-tertiary ring-1 ring-border-strong ring-inset group-hover:text-content",
+      true: "bg-accent text-content-inverse shadow-(--lift)",
     },
   },
   defaultVariants: { chosen: false },
@@ -146,8 +146,8 @@ export const listMarkVariants = recipe({
 
 export const LIST_PICKER = {
   fan: "relative grid h-14 w-18 shrink-0 place-items-center",
-  leaf: "col-start-1 row-start-1 aspect-poster h-12 overflow-hidden rounded-thumb shadow-(--lift) ring-1 ring-edge ring-inset rotate-[calc(var(--fan)*7deg)] [translate:calc(var(--fan)*42%)_0]",
-  summary: "px-1.5 pb-0.5 type-meta text-role-meta",
+  leaf: "col-start-1 row-start-1 aspect-poster h-12 overflow-hidden rounded-thumb shadow-(--lift) ring-1 ring-border ring-inset rotate-[calc(var(--fan)*7deg)] [translate:calc(var(--fan)*42%)_0]",
+  summary: "px-1.5 pb-0.5 type-meta text-content-tertiary",
 } as const;
 
 export const LISTS_PAGE_SIZE = 24;

@@ -40,8 +40,8 @@ export const SELECT = {
   }),
   trigger: recipe({
     base: [
-      "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-ink ring-1 ring-edge ring-inset",
-      "hover:bg-fill-hover hover:ring-edge-hover aria-expanded:bg-fill-hover aria-expanded:ring-edge-focus",
+      "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-content ring-1 ring-border ring-inset",
+      "hover:bg-fill-hover hover:ring-border-strong aria-expanded:bg-fill-hover aria-expanded:ring-border-control",
       "disabled:cursor-not-allowed disabled:opacity-50",
       "",
     ],
@@ -58,10 +58,10 @@ export const SELECT = {
     base: "flex min-w-0 items-center gap-2 truncate",
   }),
   label: recipe({ base: "truncate" }),
-  placeholder: recipe({ base: "truncate text-ink-muted" }),
+  placeholder: recipe({ base: "truncate text-content-tertiary" }),
   chevron: recipe({
     base: [
-      "shrink-0 text-ink-muted group-hover:text-ink-body group-aria-expanded:text-ink",
+      "shrink-0 text-content-tertiary group-hover:text-content-secondary group-aria-expanded:text-content",
       glyph16,
       "",
     ],
@@ -84,8 +84,8 @@ export const SELECT = {
   }),
   option: recipe({
     base: [
-      "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-ink-body select-none",
-      "data-highlighted:text-ink aria-selected:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+      "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none",
+      "data-highlighted:text-content aria-selected:text-content aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
     ],
     variants: {
       size: {
@@ -103,26 +103,26 @@ export const SELECT = {
     defaultVariants: { shape: "card", size: "md" },
   }),
   highlight: recipe({
-    base: "pointer-events-none absolute top-0 left-0 bg-fill-lift",
+    base: "pointer-events-none absolute top-0 left-0 bg-fill-hover",
   }),
   optionBody: recipe({
     base: "relative z-10 flex min-w-0 items-center gap-2.5",
   }),
   text: recipe({ base: "flex min-w-0 flex-col" }),
   description: recipe({
-    base: "truncate type-meta text-ink-muted",
+    base: "truncate type-meta text-content-tertiary",
   }),
   icon: recipe({
-    base: ["ui-glyph shrink-0 text-ink-body", glyph16],
+    base: ["ui-glyph shrink-0 text-content-secondary", glyph16],
   }),
   check: recipe({
     base: [
-      "absolute top-1/2 left-2 z-10 shrink-0 -translate-y-1/2 text-ink",
+      "absolute top-1/2 left-2 z-10 shrink-0 -translate-y-1/2 text-content",
       glyph16,
     ],
   }),
   empty: recipe({
-    base: "px-3 py-2 text-center type-meta text-ink-muted",
+    base: "px-3 py-2 text-center type-meta text-content-tertiary",
   }),
 } as const;
 

@@ -1017,7 +1017,7 @@ function Reticle() {
           style={{ opacity: 0 }}
         />
         <span
-          className="absolute inset-0 rounded-[inherit] bg-ink"
+          className="absolute inset-0 rounded-[inherit] bg-content"
           ref={caret}
           style={{ opacity: 0 }}
         />
@@ -1026,18 +1026,18 @@ function Reticle() {
           ref={brackets}
           style={{ opacity: 0 }}
         >
-          <i className="absolute top-0 left-0 size-3.5 rounded-tl-mark border-t-[1.5px] border-l-[1.5px] border-ink-lead" />
-          <i className="absolute top-0 right-0 size-3.5 rounded-tr-mark border-t-[1.5px] border-r-[1.5px] border-ink-lead" />
-          <i className="absolute bottom-0 left-0 size-3.5 rounded-bl-mark border-b-[1.5px] border-l-[1.5px] border-ink-lead" />
-          <i className="absolute right-0 bottom-0 size-3.5 rounded-br-mark border-r-[1.5px] border-b-[1.5px] border-ink-lead" />
+          <i className="absolute top-0 left-0 size-3.5 rounded-tl-mark border-t-[1.5px] border-l-[1.5px] border-content" />
+          <i className="absolute top-0 right-0 size-3.5 rounded-tr-mark border-t-[1.5px] border-r-[1.5px] border-content" />
+          <i className="absolute bottom-0 left-0 size-3.5 rounded-bl-mark border-b-[1.5px] border-l-[1.5px] border-content" />
+          <i className="absolute right-0 bottom-0 size-3.5 rounded-br-mark border-r-[1.5px] border-b-[1.5px] border-content" />
         </span>
         <span
-          className="relative tabular-nums type-micro leading-none font-bold tracking-label whitespace-nowrap text-ink uppercase"
+          className="relative tabular-nums type-micro leading-none font-bold tracking-label whitespace-nowrap text-content uppercase"
           ref={words}
           style={{ opacity: 0 }}
         />
         <span
-          className="absolute bottom-full left-0 mb-2.5 flex w-max max-w-[calc(100vw-2rem)] items-center gap-2 tabular-nums type-micro leading-none font-bold tracking-label whitespace-nowrap text-ink uppercase"
+          className="absolute bottom-full left-0 mb-2.5 flex w-max max-w-[calc(100vw-2rem)] items-center gap-2 tabular-nums type-micro leading-none font-bold tracking-label whitespace-nowrap text-content uppercase"
           ref={slate}
           style={{ opacity: 0 }}
         >
@@ -1046,7 +1046,7 @@ function Reticle() {
             ref={slateName}
           />
           <span
-            className="relative inline-grid shrink-0 overflow-hidden border-l border-edge-focus pl-2 text-ink-muted"
+            className="relative inline-grid shrink-0 overflow-hidden border-l border-border-control pl-2 text-content-tertiary"
             hidden
             ref={slateYear}
           />
@@ -1058,16 +1058,16 @@ function Reticle() {
         style={{ opacity: 0 }}
       >
         <span
-          className="absolute top-[-2.5px] left-[-2.5px] size-[5px] rounded-full bg-ink"
+          className="absolute top-[-2.5px] left-[-2.5px] size-[5px] rounded-full bg-content"
           ref={core}
         />
         <span
-          className="absolute -top-2.5 -left-2.5 size-5 rounded-full border-[1.5px] border-ink"
+          className="absolute -top-2.5 -left-2.5 size-5 rounded-full border-[1.5px] border-content"
           ref={ringRef}
           style={{ opacity: 0 }}
         />
         <svg
-          className="absolute -top-2 -left-2 size-4 text-ink"
+          className="absolute -top-2 -left-2 size-4 text-content"
           fill="none"
           ref={arrowRef}
           strokeLinecap="round"
@@ -1082,7 +1082,7 @@ function Reticle() {
           />
         </svg>
         <svg
-          className="absolute -top-2 -left-2 size-4 text-ink"
+          className="absolute -top-2 -left-2 size-4 text-content"
           fill="none"
           ref={banRef}
           strokeLinecap="round"

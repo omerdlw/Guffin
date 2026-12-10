@@ -61,7 +61,7 @@ function KnownForLeaves({
       <DockLink
         aria-label={title.title}
         className={
-          "block aspect-poster w-(--poster) origin-top -translate-y-4 scale-[0.82] overflow-hidden rounded-thumb bg-fill opacity-0 ring-1 ring-edge outline-none *:size-full"
+          "block aspect-poster w-(--poster) origin-top -translate-y-4 scale-[0.82] overflow-hidden rounded-thumb bg-fill opacity-0 ring-1 ring-border outline-none *:size-full"
         }
         data-cursor="card"
         data-cursor-label=""
@@ -113,7 +113,7 @@ function CastCard({
       <div className={CAST.holder} data-slot="deck">
         <div
           aria-hidden="true"
-          className="cast-frame rounded-shell bg-page/80 ring-1 ring-edge-hover ring-inset"
+          className="cast-frame rounded-shell bg-surface/80 ring-1 ring-border-strong ring-inset"
           data-slot="folder"
         />
         <DockLink
@@ -136,7 +136,7 @@ function CastCard({
           ) : (
             <span className={"absolute inset-0 grid place-items-center"}>
               <Icon
-                className="text-role-mark"
+                className="text-content-quaternary"
                 icon="solar:user-bold"
                 size={32}
               />
@@ -145,13 +145,13 @@ function CastCard({
           <span
             aria-hidden="true"
             className={
-              "cast-shade pointer-events-none absolute inset-0 bg-page"
+              "cast-shade pointer-events-none absolute inset-0 bg-surface"
             }
             data-slot="shade"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-page/80 via-page/30 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-surface/80 via-surface/30 to-transparent"
           />
           <span
             aria-hidden="true"
@@ -162,7 +162,7 @@ function CastCard({
             <span
               className={cn(
                 "cast-spine block h-full truncate [writing-mode:vertical-rl]",
-                "type-meta font-semibold tracking-tagline text-role-name uppercase",
+                "type-meta font-semibold tracking-tagline text-content uppercase",
               )}
               data-slot="spine"
             >
@@ -183,7 +183,7 @@ function CastCard({
               <DetailExpose
                 as="span"
                 className={cn(
-                  "block max-w-full truncate type-copy font-semibold text-role-name",
+                  "block max-w-full truncate type-copy font-semibold text-content",
                 )}
                 index={index}
                 part="credit"
@@ -192,7 +192,7 @@ function CastCard({
               />
               <DetailExpose
                 as="span"
-                className="block max-w-full truncate type-micro font-medium tracking-tagline text-role-copy uppercase"
+                className="block max-w-full truncate type-micro font-medium tracking-tagline text-content-secondary uppercase"
                 index={index}
                 part="credit"
                 text={person.subtitle}
@@ -240,11 +240,14 @@ function CreditRoll({
           key={person.id}
         >
           {index === 0 ? (
-            <span className={"text-role-meta lowercase"}>with</span>
+            <span className={"text-content-tertiary lowercase"}>with</span>
           ) : null}
           <CreditName index={first + index} person={person} />
           {index < compact.length - 1 ? (
-            <span aria-hidden="true" className={"text-role-mark lowercase"}>
+            <span
+              aria-hidden="true"
+              className={"text-content-quaternary lowercase"}
+            >
               ·
             </span>
           ) : null}
@@ -255,7 +258,7 @@ function CreditRoll({
           {...detailPart("cameo")}
           aria-label="Show full cast and crew"
           className={
-            "relative inline-flex items-center gap-1 text-role-meta lowercase outline-offset-4"
+            "relative inline-flex items-center gap-1 text-content-tertiary lowercase outline-offset-4"
           }
           style={{ "--i": first + compact.length } as CSSProperties}
           data-cursor-fit="ink"
@@ -277,7 +280,7 @@ function CreditName({ index, person }: { index: number; person: PersonEntry }) {
       {...detailPart("cameo")}
       aria-label={`${person.name}, ${person.subtitle}`}
       className={
-        "relative inline-flex items-center gap-1 text-ink-lead outline-offset-4 before:absolute before:-inset-x-1 before:-top-1 before:-bottom-2.5 before:content-[''] hover:z-2"
+        "relative inline-flex items-center gap-1 text-content outline-offset-4 before:absolute before:-inset-x-1 before:-top-1 before:-bottom-2.5 before:content-[''] hover:z-2"
       }
       data-cursor-fit="ink"
       href={personHref(person.id)}
@@ -349,7 +352,7 @@ export function DetailPeople({
                 {...detailPart("cameo")}
                 aria-label="Show the crew"
                 className={
-                  "relative col-start-3 inline-flex items-center gap-1 justify-self-end text-role-label uppercase"
+                  "relative col-start-3 inline-flex items-center gap-1 justify-self-end text-content-tertiary uppercase"
                 }
                 data-cursor-fit="ink"
                 onClick={() => open("crew")}

@@ -68,7 +68,7 @@ function ProviderRow({
           className={cn(
             SURFACE_META,
             "flex items-center gap-1.5",
-            connected && "text-role-copy",
+            connected && "text-content-secondary",
           )}
         >
           {connected ? (

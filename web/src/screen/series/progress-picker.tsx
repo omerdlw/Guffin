@@ -72,15 +72,15 @@ function Tile({
               aria-hidden="true"
               className={cn(
                 "pointer-events-none absolute inset-0",
-                checked ? "bg-page/55" : "bg-page/20",
+                checked ? "bg-surface/55" : "bg-surface/20",
               )}
             />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 bg-linear-to-t from-page/85 to-transparent p-2 pt-6 text-left">
-              <span className="truncate type-meta font-semibold text-ink">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 bg-linear-to-t from-surface/85 to-transparent p-2 pt-6 text-left">
+              <span className="truncate type-meta font-semibold text-content">
                 {label}
               </span>
               {sub ? (
-                <span className="truncate type-micro text-ink-plain/80 tabular-nums">
+                <span className="truncate type-micro text-content/80 tabular-nums">
                   {sub}
                 </span>
               ) : null}
@@ -88,7 +88,7 @@ function Tile({
             {checked ? (
               <Icon
                 aria-label="Watched"
-                className="pointer-events-none absolute top-1.5 right-1.5 text-ink"
+                className="pointer-events-none absolute top-1.5 right-1.5 text-content"
                 icon="solar:check-bold"
                 size={18}
               />
@@ -96,7 +96,7 @@ function Tile({
             {picked ? (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-[inherit] ring-2 ring-ink ring-inset"
+                className="pointer-events-none absolute inset-0 rounded-[inherit] ring-2 ring-content ring-inset"
               />
             ) : null}
           </>
@@ -151,7 +151,7 @@ export function ProgressPicker({
               <Icon icon="solar:alt-arrow-left-linear" size={16} />
             </Button>
           ) : null}
-          <span className="min-w-0 flex-1 truncate type-body font-semibold text-role-name">
+          <span className="min-w-0 flex-1 truncate type-body font-semibold text-content">
             {current.name}
           </span>
           {watchedHere ? (
@@ -222,7 +222,7 @@ export function ProgressPicker({
   return (
     <div className="flex w-full flex-col gap-3 p-3">
       <div className="flex items-center gap-2">
-        <span className="min-w-0 flex-1 truncate type-body font-semibold text-role-name">
+        <span className="min-w-0 flex-1 truncate type-body font-semibold text-content">
           Watched through
         </span>
         <Button

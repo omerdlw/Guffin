@@ -1,0 +1,31 @@
+@layer base {
+  :root,
+  [data-page-scope] {
+    --color-accent: color-mix(
+      in oklab,
+      var(--_light-vivid) calc(var(--ambient-presence, 0) * 100%),
+      var(--color-content)
+    );
+    --color-accent-fill: color-mix(
+      in oklab,
+      var(--color-accent) 15%,
+      transparent
+    );
+    --color-accent-fill-hover: color-mix(
+      in oklab,
+      var(--color-accent) 20%,
+      transparent
+    );
+    --color-accent-border: color-mix(
+      in oklab,
+      oklch(from var(--_light-glow) l c h / 0.22) var(--_light-share),
+      rgb(255 255 255 / 0.1)
+    );
+    --color-accent-content: color-mix(
+      in oklab,
+      var(--color-accent) 35%,
+      var(--color-content)
+    );
+    --color-focus: color-mix(in oklab, var(--color-accent) 35%, white);
+  }
+}
