@@ -82,6 +82,7 @@
     "eslint": "^10.15.0",
     "eslint-config-next": "^16.4.6",
     "oxc-transform-react": "^0.156.0",
+    "pg-copy-streams": "^7.0.0",
     "prettier": "^3.10.1",
     "stylelint": "^18.1.0",
     "tailwindcss": "4.3.5",
