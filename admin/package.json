@@ -1,0 +1,1 @@
+{ "name": "guffin-admin", "private": true, "type": "module", "scripts": { "start": "node server.mjs", "index": "node server.mjs --index" }, "dependencies": { "pg": "^8.13.0" } }
