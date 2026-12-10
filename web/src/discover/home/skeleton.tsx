@@ -25,7 +25,6 @@ import {
   CAPTION_CLASS,
   type ChapterKey,
   CHAPTERS,
-  DIARY_LIMIT,
   FAN_LIMIT,
   FEATURE_LIMIT,
   LIST_LIMIT,
@@ -35,6 +34,7 @@ import {
   REEL_CLASS,
   REEL_MARK_BOX,
   REEL_MASK,
+  ROW_ITEM_CLASS,
   WALL_COLUMNS,
   WALL_LIMIT,
 } from "./model";
@@ -185,9 +185,9 @@ function Opening({ member }: { member: boolean }): JSX.Element {
             <div className="mt-fib-5 flex flex-wrap items-center gap-3">
               <SkeletonButton icon label="Open film" size="lg" />
               {member ? (
-                <SkeletonButton icon label="Your diary" size="lg" />
+                <SkeletonButton icon label="Your library" size="lg" />
               ) : (
-                <SkeletonButton label="Start your diary · free" size="lg" />
+                <SkeletonButton label="Build your library · free" size="lg" />
               )}
             </div>
           </div>
@@ -211,56 +211,48 @@ function Opening({ member }: { member: boolean }): JSX.Element {
   );
 }
 
-function Diary({ member }: { member: boolean }): JSX.Element {
-  const half = DIARY_LIMIT / 2;
+function Live({ member }: { member: boolean }): JSX.Element {
   return (
     <section className="flex w-full flex-col">
-      <Heading
-        actions={
-          <span
-            className={`${TONE.label} inline-flex items-center gap-2 text-role-label`}
-          >
-            <Circle size={8} />
-            <SkeletonText text="Live" />
-          </span>
-        }
-        chapter="log"
-        member={member}
-      />
-      <div className="grid grid-cols-1 gap-x-12 lg:grid-cols-2">
-        {range(2).map((side) => (
-          <ol
-            className={`flex flex-col divide-y ${TONE.rules} border-y border-rule max-lg:not-first:border-t-0`}
-            key={side}
-          >
-            {range(half).map((index) => (
-              <li
-                className={`grid ${HOME.diaryRow} items-center gap-x-4 py-3.5 sm:gap-x-5`}
-                key={index}
-              >
-                <span className="flex flex-col items-center gap-1">
-                  <SkeletonText
-                    className="font-zuume type-display-xs leading-none font-bold tabular-nums"
-                    text="28"
-                  />
-                  <SkeletonText
-                    className="type-micro font-medium tracking-label uppercase"
-                    text="Nov"
-                  />
-                </span>
-                <Poster radius="rounded-thumb" />
-                <div className="flex min-w-0 flex-col gap-1.5">
-                  <Bar className="type-copy" width="10rem" />
+      <Heading chapter="live" member={member} />
+      <div className="flex gap-3 overflow-hidden sm:gap-4">
+        {range(5).map((index) => (
+          <div className={cn("shrink-0", ROW_ITEM_CLASS)} key={index}>
+            <Poster
+              caption={
+                <span className="flex min-w-0 flex-col gap-0.5">
                   <span className={CAPTION_CLASS}>
-                    <Circle size={16} />
-                    <Bar width="4.5rem" />
+                    <Circle size={18} />
+                    <Bar width="6rem" />
                   </span>
-                </div>
-              </li>
-            ))}
-          </ol>
+                  <span className={CAPTION_CLASS}>
+                    <Bar width="3rem" />
+                  </span>
+                </span>
+              }
+            />
+          </div>
         ))}
       </div>
+    </section>
+  );
+}
+
+function Library(): JSX.Element {
+  return (
+    <section className="flex w-full flex-col">
+      <Heading chapter="live" member title="Your library" />
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {range(4).map((index) => (
+          <li
+            className="flex min-w-0 flex-col gap-1.5 rounded-panel bg-fill p-5"
+            key={index}
+          >
+            <Bar className="font-zuume type-display-sm" width="3rem" />
+            <Bar className="type-meta" width="4rem" />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -271,24 +263,28 @@ function Manifesto(): JSX.Element {
       className={`grid w-full grid-cols-1 items-center gap-x-16 gap-y-12 ${HOME.manifesto}`}
     >
       <div className="flex min-w-0 flex-col items-start gap-fib-5">
-        <SkeletonText as="p" className={TONE.label} text="The film diary" />
+        <SkeletonText
+          as="p"
+          className={TONE.label}
+          text="Films and series, together"
+        />
         <h2 className="text-balance">
           <SkeletonText
             className={`${HEADLINE_BOX} block font-zuume type-display-md leading-none font-bold uppercase sm:type-display-lg`}
-            text="Every film you’ve seen."
+            text="Everything you’ve watched."
           />
           <SkeletonText
             className={`${HEADLINE_BOX} block font-zuume type-display-md leading-none font-bold uppercase sm:type-display-lg`}
-            text="Every one you’re about to."
+            text="Everything you’ll watch next."
           />
         </h2>
         <SkeletonText
           as="p"
           className="max-w-synopsis type-base text-pretty sm:type-prose"
-          text="Log what you watch, rate it, write about it and keep lists worth sharing. Your life in film, kept in one diary."
+          text="Keep the films and series you’ve seen, the ones you want to see and what you thought of them, all on one profile. See what your friends are watching and find your next favourite."
         />
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-          <SkeletonButton label="Start your diary · it’s free" size="lg" />
+          <SkeletonButton label="Build your library · it’s free" size="lg" />
           <SkeletonText className={TONE.label} text="Explore the top 100" />
         </div>
         <div className="mt-fib-3 w-full border-t border-rule pt-fib-5">
@@ -578,12 +574,12 @@ function Join(): JSX.Element {
         <SkeletonText
           as="h2"
           className={`${HEADLINE_BOX} font-zuume type-display-lg leading-none font-bold text-balance uppercase sm:type-display-xl lg:type-display-2xl`}
-          text="Start your diary tonight"
+          text="Start your library tonight"
         />
         <SkeletonText
           as="p"
           className="max-w-synopsis type-base text-pretty sm:type-prose"
-          text="Join 1,000 members who keep track of what they watch. It’s free, and your first film takes a minute to log."
+          text="Join 1,000 members who keep track of what they watch. It’s free, and your first title takes a minute to add."
         />
         <div className="mt-fib-2">
           <SkeletonButton label="Create your account" size="lg" />
@@ -608,8 +604,8 @@ export function HomeSkeleton(): JSX.Element {
       <div className={CONTAINER_CLASS}>
         <Opening member={member} />
         <div className={HOME.chapters}>
-          {member ? null : <Manifesto />}
-          <Diary member={member} />
+          {member ? <Library /> : <Manifesto />}
+          <Live member={member} />
           <Watch member={member} />
           <Canon member={member} />
           <Reviews member={member} />

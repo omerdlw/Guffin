@@ -15,17 +15,17 @@ the TypeScript mirror is `RADIUS` in `tokens/shape.ts` (for props that
 take a number and inline styles). `npm test` fails when the two, or this table,
 drift apart.
 
-| Token             | px  | Pitch | For                                                   |
-| ----------------- | --- | ----- | ----------------------------------------------------- |
-| `rounded-mark`    | 3   | −29   | A data mark: chart bar, calendar cell                 |
-| `rounded-thumb`   | 10  | −8    | Thumbnails, logos, small posters; a row's end button  |
-| `rounded-inset`   | 12  | −5    | A card (18) less a tile's 6px padding                 |
-| `rounded-tile`    | 14  | −2    | List rows; a select's small option                    |
-| `rounded-card`    | 18  | +2    | Cards, carousels, menu options, tooltips, buttons     |
-| `rounded-panel`   | 24  | +7    | Cast cards, review cards                              |
-| `rounded-sheet`   | 29  | +10   | The poster, the context menu, a pill select's menu    |
-| `rounded-shell`   | 32  | +12   | The dock and the modal                                |
-| `rounded-full`    | —   | —     | Pills, tabs, avatars, round buttons                   |
+| Token           | px  | Pitch | For                                                             |
+| --------------- | --- | ----- | --------------------------------------------------------------- |
+| `rounded-mark`  | 3   | −29   | A data mark: chart bar, calendar cell                           |
+| `rounded-thumb` | 10  | −8    | Thumbnails, logos, small posters; a field's or confirm's button |
+| `rounded-inset` | 12  | −5    | A card (18) less a tile's 6px padding                           |
+| `rounded-tile`  | 14  | −2    | List rows; a select's small option                              |
+| `rounded-card`  | 18  | +2    | Cards, carousels, menu options, tooltips, buttons               |
+| `rounded-panel` | 24  | +7    | Cast cards, review cards, a pill select's menu                  |
+| `rounded-sheet` | 29  | +10   | The poster, the context menu                                    |
+| `rounded-shell` | 32  | +12   | The dock and the modal                                          |
+| `rounded-full`  | —   | —     | Pills, tabs, avatars, round buttons                             |
 
 **Corners are pitches.** A radius is the type scale's 16px root moved n
 semitones, `16 · 2^(n/12)`, to the pixel (`RADIUS_PITCH` in `shape.ts`), the
@@ -59,20 +59,19 @@ share a baseline and a centre line. A rung fixes the whole box: height, inline
 padding, gap, glyph and type step travel together (`BUTTON.root` in
 `button.tsx`).
 
-| Size     | Height class       | px  | Pitch | Padding | Gap | Type      | For                                       |
-| -------- | ------------------ | --- | ----- | ------- | --- | --------- | ----------------------------------------- |
-| `xs`     | `h-control-xs`     | 24  | +7    | 10      | 4   | `label`   | Badges, inline chips                      |
-| `sm`     | `h-control-sm`     | 32  | +12   | 14      | 6   | `meta`    | Compact toolbars, media controls          |
-| `chrome` | `h-control-chrome` | 36  | +14   | 16      | 8   | `control` | Dock and modal chrome; a row's end action |
-| `md`     | `h-control-md`     | 40  | +16   | 16      | 8   | `control` | The default; menu items; toasts           |
-| `lg`     | `h-control-lg`     | 48  | +19   | 20      | 10  | `body`    | Hero actions, touch-first rows            |
+| Size     | Height class       | px  | Pitch | Padding | Gap | Type      | For                                    |
+| -------- | ------------------ | --- | ----- | ------- | --- | --------- | -------------------------------------- |
+| `xs`     | `h-control-xs`     | 24  | +7    | 10      | 4   | `label`   | Badges, inline chips                   |
+| `sm`     | `h-control-sm`     | 32  | +12   | 14      | 6   | `meta`    | Compact toolbars, media controls       |
+| `chrome` | `h-control-chrome` | 36  | +14   | 16      | 8   | `control` | Dock and modal chrome, carousel arrows |
+| `md`     | `h-control-md`     | 40  | +16   | 16      | 8   | `control` | The default; menu items; toasts        |
+| `lg`     | `h-control-lg`     | 48  | +19   | 20      | 10  | `body`    | Hero actions, touch-first rows         |
 
 The heights are pitches too (`CONTROL_PITCH`): xs a fifth over the root, sm the
 octave, then a whole tone, a whole tone and a minor third.
 
 A square control is `size-control-*` (`<Button icon>` adds it and drops the
-padding). Fields (`Input`) take `sm md lg`; selects and segmented controls
-`sm md`. A height off the ladder (`h-7`, `h-9`, `h-11`) on a control is a bug;
+padding). Fields (`Input`) take `sm md lg`, selects `sm md`. A height off the ladder (`h-7`, `h-9`, `h-11`) on a control is a bug;
 on an avatar, a picture or a mark it is not a control and is free.
 
 Fields step off the type column: `Input` is sm `type-meta` 12px in, md
@@ -120,24 +119,26 @@ property declared on a class inside `@layer components` while keeping its
 
 `src/design/tokens/layout.ts` (frame and text) and `pages.ts` (per page):
 
-| Export                                            | What                                                                                                                                                                                         |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PAGE_CLASS`                                      | Full height, bottom padding = dock height + 2rem                                                                                                                                             |
-| `CONTAINER_CLASS`                                 | `max-w-6xl`, gutters 16 / 24 / 32px, no scroll anchoring                                                                                                                                     |
-| `FILM_CONTAINER_CLASS`                            | The film page (detail and reviews): the same frame at `max-w-5xl`, 1024px                                                                                                                    |
-| `pageBodyClass(true)` overlap                     | Pulls the body up over the hero: −128 / −192 / −256 / −288px; `tall`: up to the full hero, `max(30–40rem, 100svh − 4rem)`; `"short"`: −192 / −256                                            |
-| `COLUMNS_CLASS`                                   | The detail page: one column, the header over the main views                                                                                                                                  |
-| `pageBodyClass(hasBackdrop, tall)`                | A single stacked column with the page rhythm                                                                                                                                                 |
-| `HEADER_CLASS`, `MAIN_COLUMN_CLASS`, `VIEW_CLASS` | The header and the main column                                                                                                                                                               |
-| `HERO_HEADER_CLASS`                               | A hero page (the film's): the header centred                                                                                                                                                 |
-| `MOVIE_HERO`                                      | The film's hero: facts, plate, scores, pills, friends, tagline, synopsis, credits block                                                                                                      |
-| `PERSON_HERO`                                     | The person's hero, the film's sibling: round portrait (144 / 232px, `w-36 lg:w-58`), name, life line, career figures, profiles; the strip under it, the full-width biography, the four roles |
-| `PROFILE_HERO`                                    | The profile's hero: one short head on every tab (avatar, name, figures, bio); `bare` clears the fixed tabs when there is no picture; the favourites row                                      |
-| `PROFILE_SHELF` / `PROFILE_SHELF_SIZES`           | Every profile tab's poster wall: 3 across a phone, 4 on a tablet, 6 across the page; its image sizes                                                                                         |
-| `COMPANY_HERO`                                    | The company's hero, the film's sibling: logo in its own colours (name in display type without one), place and parent, figures (Films, Since, Seen), the intro, the catalogue grid            |
-| `STUDIO`                                          | Company tiles on a film: logo box in its own colours, plate-logo screen; the catalogue's column width                                                                                        |
-| `DEAL`, `DEAL_ITEM`, `<Carousel deal>`            | A row dealt by its own width (below)                                                                                                                                                         |
-| `TILE_GRID`, `tileGridItem(i, n)`                 | Tiles 2 / 3 / 4 across; a short last row shares its whole width, no hole                                                                                                                     |
+| Export                                                         | What                                                                                                                                                                                         |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PAGE_CLASS`                                                   | Full height, bottom padding 128px (`pb-32`); `<DockClear extra="2rem" />` raises it to the dock's height + 2rem                                                                              |
+| `CONTAINER_CLASS`                                              | `max-w-6xl`, gutters 16 / 24 / 32px, no scroll anchoring                                                                                                                                     |
+| `FILM_CONTAINER_CLASS`                                         | The film page (detail and reviews): the same frame at `max-w-5xl`, 1024px                                                                                                                    |
+| `pageBodyClass(true)` overlap                                  | Pulls the body up over the hero: −128 / −192 / −256 / −288px; `tall`: up to the full hero, `max(30–40rem, 100svh − 4rem)`; `"short"`: −192 / −256                                            |
+| `COLUMNS_CLASS`                                                | The detail page: one column, the header over the main views                                                                                                                                  |
+| `pageBodyClass(hasBackdrop, tall)`                             | A single stacked column with the page rhythm, pulled up as above when there is a backdrop                                                                                                    |
+| `HEADER_CLASS`, `MAIN_COLUMN_CLASS`, `VIEW_CLASS`              | The header and the main column                                                                                                                                                               |
+| `HERO_HEADER_CLASS`                                            | A hero page (the film's): the header centred                                                                                                                                                 |
+| `MOVIE_HERO`                                                   | The film's hero: facts, plate, scores, pills, friends, tagline, synopsis, credits block                                                                                                      |
+| `PERSON_HERO`                                                  | The person's hero, the film's sibling: round portrait (144 / 232px, `w-36 lg:w-58`), name, life line, career figures, profiles; the strip under it, the full-width biography, the four roles |
+| `ACCOUNT_HERO`                                                 | The profile's hero: one short head on every tab (avatar, name, figures, bio); `bare` clears the fixed tabs when there is no picture; the favourites row                                      |
+| `ACCOUNT_SHELF` / `ACCOUNT_SHELF_SIZES`                        | Every profile tab's poster wall: 3 across a phone, 4 on a tablet, 6 across the page; its image sizes                                                                                         |
+| `COMPANY_HERO`                                                 | The company's hero, the film's sibling: logo in its own colours (name in display type without one), place and parent, figures (Films, Since, Seen), the intro, the catalogue grid            |
+| `HOME`, `DETAIL`, `SPOTLIGHT`, `REVIEW_POSTER`, `POSTER_FRAME` | The home page's, the detail page's and the wall's own class sets; a review's poster width; the 2:3 frame sized from its width                                                                |
+| `FOLLOW_BUTTON(_GHOST)`, `BACK_ICON_GHOST`                     | The follow button's minimum width and the ghosts that hold its room                                                                                                                          |
+| `STUDIO`                                                       | Company tiles on a film: logo box in its own colours, plate-logo screen; the catalogue's column width                                                                                        |
+| `DEAL`, `DEAL_ITEM`, `<Carousel deal>`                         | A row dealt by its own width (below)                                                                                                                                                         |
+| `TILE_GRID`, `tileGridItem(i, n)`                              | Tiles 2 / 3 / 4 across; a short last row shares its whole width, no hole                                                                                                                     |
 
 The vertical rhythm between blocks is `gap-10 sm:gap-12 lg:gap-16`: sections
 are parted by room, not by boxes or lines.

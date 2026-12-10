@@ -3,17 +3,22 @@
 import type { JSX } from "react";
 import { DockLink, Icon, Image } from "@/design";
 import { RADIUS, TONE } from "@/design/tokens";
-import { MoviePosterLink } from "@/design";
 import { RatingStars } from "@/social/reviews/rating";
 import { REVIEW_ROW, ReviewCard, ReviewMeta } from "@/social/reviews/card";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { formatCompact, formatRelativeTime } from "@/lib/format";
-import { movieHref, reviewHref } from "@/lib/site";
+import { reviewHref, seriesHref, titleHref } from "@/lib/site";
 import { type HomeReview, TEXT_LINK_CLASS } from "./model";
 import { HomePart, HomeSection, HomeText } from "./theme";
-import { Chapter, FilmTitle, MemberLink } from "./parts";
+import { Chapter, MemberLink, TitleName, TitlePoster } from "./parts";
 
 const LEAD_REVIEW_LENGTH = 320;
+
+/** A film review opens in place on its film; a series review opens the series. */
+const reviewLink = (review: HomeReview) =>
+  review.subject.media === "movie"
+    ? reviewHref(review.subject.id, review.author.username)
+    : seriesHref(review.subject.id);
 
 function Byline({ review }: { review: HomeReview }): JSX.Element {
   return (
@@ -45,17 +50,17 @@ function Likes({ count }: { count: number }): JSX.Element | null {
 }
 
 function Lead({ review }: { review: HomeReview }): JSX.Element {
-  const { author, film } = review;
-  const still = tmdbImageUrl("backdrop", film.backdropPath, "w1280");
+  const { subject } = review;
+  const still = tmdbImageUrl("backdrop", subject.backdropPath, "w1280");
 
   return (
     <article className="flex min-w-0 flex-col gap-8">
       <HomePart name="cover">
         {still ? (
           <DockLink
-            aria-label={film.title}
-            className="cine-card relative block aspect-video overflow-hidden rounded-panel bg-plate"
-            href={movieHref(film.id)}
+            aria-label={subject.title}
+            className="cine-card relative block aspect-video overflow-hidden rounded-panel bg-plate cut-whole"
+            href={titleHref(subject.media, subject.id)}
             data-slot="frame"
           >
             <Image
@@ -75,12 +80,12 @@ function Lead({ review }: { review: HomeReview }): JSX.Element {
                   Review of
                 </span>
                 <span className="truncate font-zuume type-display-xs leading-none font-bold text-role-title uppercase sm:type-display-sm">
-                  {film.title}
+                  {subject.title}
                 </span>
               </span>
-              {film.year ? (
+              {subject.year ? (
                 <span className="shrink-0 type-body text-role-meta tabular-nums">
-                  {film.year}
+                  {subject.year}
                 </span>
               ) : null}
             </span>
@@ -88,9 +93,9 @@ function Lead({ review }: { review: HomeReview }): JSX.Element {
         ) : (
           <div className="flex items-end gap-5">
             <div className="w-24 shrink-0">
-              <MoviePosterLink movie={film} radius={RADIUS.card} sizes="96px" />
+              <TitlePoster radius={RADIUS.card} sizes="96px" title={subject} />
             </div>
-            <FilmTitle className="type-title" film={film} />
+            <TitleName className="type-title" title={subject} />
           </div>
         )}
       </HomePart>
@@ -109,7 +114,7 @@ function Lead({ review }: { review: HomeReview }): JSX.Element {
           <Likes count={review.likes} />
           <DockLink
             className={`type-meta font-medium text-role-action hover:text-ink ${TEXT_LINK_CLASS}`}
-            href={reviewHref(film.id, author.username)}
+            href={reviewLink(review)}
           >
             Read review
           </DockLink>
@@ -126,8 +131,8 @@ function Brief({
   index: number;
   review: HomeReview;
 }): JSX.Element {
-  const { author, film } = review;
-  const href = reviewHref(film.id, author.username);
+  const { author, subject } = review;
+  const href = reviewLink(review);
   return (
     <HomePart as="li" className={REVIEW_ROW} index={index} name="review">
       <ReviewCard
@@ -147,10 +152,8 @@ function Brief({
         content={review.content}
         date={review.createdAt}
         dateLabel={formatRelativeTime(review.createdAt)}
-        href={movieHref(film.id)}
-        lead={
-          <MoviePosterLink movie={film} radius={RADIUS.tile} sizes="72px" />
-        }
+        href={titleHref(subject.media, subject.id)}
+        lead={<TitlePoster radius={RADIUS.tile} sizes="72px" title={subject} />}
         byline={
           <MemberLink
             className="min-w-0 type-meta font-medium"
@@ -158,9 +161,11 @@ function Brief({
             size={16}
           />
         }
-        meta={film.year ? <ReviewMeta meta>{film.year}</ReviewMeta> : null}
+        meta={
+          subject.year ? <ReviewMeta meta>{subject.year}</ReviewMeta> : null
+        }
         rating={review.rating}
-        title={film.title}
+        title={subject.title}
       />
     </HomePart>
   );
@@ -170,7 +175,8 @@ function pickLead(reviews: HomeReview[]): HomeReview {
   return (
     reviews.find(
       (review) =>
-        review.film.backdropPath && review.content.length <= LEAD_REVIEW_LENGTH,
+        review.subject.backdropPath &&
+        review.content.length <= LEAD_REVIEW_LENGTH,
     ) ??
     reviews.find((review) => review.content.length <= LEAD_REVIEW_LENGTH) ??
     reviews[0]!

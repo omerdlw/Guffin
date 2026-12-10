@@ -2,9 +2,23 @@ import { HOME, MASK_KEEP, shade } from "@/design/tokens";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import type { ListKind } from "@/social/lists/model";
 
-export interface HomeFilm {
+export type Media = "movie" | "series";
+
+/** The two halves of the home page. Each one is a whole page of its own. */
+export type HomeMode = "movies" | "series";
+
+export const HOME_MODE_COOKIE = "home-mode";
+
+export const modeOf = (value: string | null | undefined): HomeMode | null =>
+  value === "movies" || value === "series" ? value : null;
+
+export const mediaOf = (mode: HomeMode): Media =>
+  mode === "series" ? "series" : "movie";
+
+export interface HomeTitle {
   backdropPath: string | null;
   id: number;
+  media: Media;
   posterPath: string | null;
   title: string;
   year: number | null;
@@ -16,34 +30,35 @@ export interface Member {
   username: string;
 }
 
-export interface Feature extends HomeFilm {
+export interface Feature extends HomeTitle {
   backdropPath: string;
   genres: string[];
   logline: string | null;
   logo: { aspect: number; mono: boolean; path: string } | null;
   runtime: number | null;
+  seasons: number | null;
   social: { faces: Member[]; rating: number | null; watchers: number } | null;
   trending: number | null;
 }
 
-export interface PopularFilm extends HomeFilm {
+export interface PopularTitle extends HomeTitle {
   faces: Member[];
   members: number;
   rating: number | null;
   watchers: number;
 }
 
-interface RisingFilm extends HomeFilm {
+export interface RisingTitle extends HomeTitle {
   lift: number;
   week: number;
 }
 
-export interface RatedFilm extends HomeFilm {
+export interface RatedTitle extends HomeTitle {
   rating: number;
   ratings: number;
 }
 
-export interface ShowingFilm extends HomeFilm {
+export interface ShowingFilm extends HomeTitle {
   releaseDate: string | null;
   waiting: number;
 }
@@ -52,10 +67,10 @@ export interface HomeReview {
   author: Member;
   content: string;
   createdAt: string;
-  film: HomeFilm;
   id: string;
   likes: number;
   rating: number | null;
+  subject: HomeTitle;
 }
 
 export interface HomeList {
@@ -79,78 +94,131 @@ export interface HomeMember extends Member {
   watched: number;
 }
 
-export interface FriendLog {
+export type Action =
+  | "finished"
+  | "liked"
+  | "rated"
+  | "reviewed"
+  | "wants"
+  | "watched"
+  | "watching";
+
+export interface ActivityEntry {
+  action: Action;
+  at: string;
   author: Member;
-  film: HomeFilm;
   id: string;
-  liked: boolean;
   rating: number | null;
-  reviewed: boolean;
-  rewatch: boolean;
-  watchedAt: string;
+  subject: HomeTitle;
 }
 
-export interface RecentLog {
-  author: Member;
-  film: HomeFilm;
-  id: string;
-  rewatch: boolean;
-  watchedAt: string;
+export interface SeriesProgress extends HomeTitle {
+  aired: number;
+  at: string | null;
+  episode: number | null;
+  season: number | null;
+  watched: number;
 }
 
-interface SharedFilm extends HomeFilm {
+export interface SocialTitle extends HomeTitle {
   faces: Member[];
   friends: number;
+  rating: number | null;
+}
+
+export interface MatchTitle extends HomeTitle {
+  faces: Member[];
+  fans: number;
+}
+
+export interface Library {
+  films: number;
+  reviews: number;
+  series: number;
+  watchlist: number;
 }
 
 export interface Picks {
   because: string;
-  films: HomeFilm[];
+  titles: HomeTitle[];
 }
 
 interface Pulse {
-  films: number;
+  events: number;
   lists: number;
-  logs: number;
   members: number;
   reviews: number;
+  titles: number;
 }
 
 export interface Circle {
+  activity: ActivityEntry[];
+  continuing: SeriesProgress[];
   following: number;
-  friends: FriendLog[];
+  library: Library | null;
+  matches: MatchTitle[];
   name: string;
-  username: string | null;
   picks: Picks | null;
-  shared: SharedFilm[];
+  shared: SocialTitle[];
+  username: string | null;
+  waiting: SocialTitle[];
+}
+
+export interface Trailer extends HomeTitle {
+  name: string;
+  publishedAt: string | null;
+  videoKey: string;
+}
+
+/** A new episode that has just aired. */
+export interface FreshEpisode extends HomeTitle {
+  airDate: string;
+  episode: number;
+  following: boolean;
+  name: string | null;
+  season: number;
+}
+
+/** A series with a premiere, a new season or a return on the calendar. */
+export interface ReturningShow extends HomeTitle {
+  airDate: string;
+  episode: number;
+  kind: "premiere" | "return" | "season";
+  season: number;
 }
 
 export interface HomeFeed {
   circle: Circle | null;
   features: Feature[];
+  fresh: FreshEpisode[];
+  mode: HomeMode;
+  returning: ReturningShow[];
+  top: HomeTitle[];
+  trailers: Trailer[];
+  trending: HomeTitle[];
   lists: HomeList[];
-  logged: RecentLog[];
+  live: ActivityEntry[];
   members: HomeMember[];
-  popular: PopularFilm[];
+  popular: PopularTitle[];
   pulse: Pulse;
-  rated: RatedFilm[];
+  rated: RatedTitle[];
   reviews: HomeReview[];
-  rising: RisingFilm[];
+  rising: RisingTitle[];
   soon: ShowingFilm[];
   theatres: ShowingFilm[];
 }
 
 export const CHAPTERS = {
-  log: {
-    text: "Keep a diary of every film you watch, with the day you saw it.",
-    title: "Just logged",
+  live: {
+    text: "See what members are watching, rating and adding to their shelves right now.",
+    title: "Happening now",
   },
   watch: {
-    text: "Save the films you mean to see, so choosing tonight takes a minute.",
+    text: "Save the films and series you mean to see, so choosing tonight takes a minute.",
     title: "What to watch next",
   },
   rate: {
-    text: "Half-star ratings that add up, film by film, to a portrait of your taste.",
+    text: "Half-star ratings that add up, title by title, to a portrait of your taste.",
     title: "The members’ canon",
   },
   review: {
@@ -168,8 +236,6 @@ export const CHAPTERS = {
 } as const;
 
 export type ChapterKey = keyof typeof CHAPTERS;
-
-export const DIARY_LIMIT = 8;
 
 export const WALL_COLUMNS = 4;
 export const WALL_LIMIT = WALL_COLUMNS * 3;
@@ -213,6 +279,12 @@ export const REEL_CLASS = `${HOME.reel} pt-28`;
 
 export const POSTER_SIZES =
   "(min-width: 1024px) 18vw, (min-width: 768px) 22vw, 30vw";
+
+export const WIDE_ITEM_CLASS =
+  "w-[calc((100%-0.75rem)/1.25)] md:w-[calc((100%-0.75rem)/2)] lg:w-[calc((100%-1.5rem)/3)]";
+
+export const WIDE_SIZES =
+  "(min-width: 1024px) 30vw, (min-width: 768px) 46vw, 80vw";
 
 export const TEXT_LINK_CLASS =
   "underline underline-offset-2 decoration-transparent hover:decoration-current";

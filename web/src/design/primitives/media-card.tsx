@@ -8,6 +8,8 @@ import { DockLink } from "@/design/dock/link";
 import { Tooltip } from "@/design/primitives/tooltip";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { movieHref } from "@/lib/site";
+import { readable } from "@/motion/webgl/gl";
+import { useSeriesTag } from "./series-tag";
 
 const ASPECT = {
   free: "",
@@ -25,7 +27,7 @@ export const mediaCardVariants = recipe({
 });
 
 export const mediaFrameVariants = recipe({
-  base: "relative isolate overflow-hidden",
+  base: "relative isolate overflow-hidden cut-whole",
   variants: {
     aspect: ASPECT,
     framed: { false: "", true: "bg-fill" },
@@ -84,7 +86,24 @@ export function MediaCard({
   ...rest
 }: MediaCardProps) {
   const style: CSSProperties = { borderRadius: radius };
+  const series = useSeriesTag(href);
+  const cursorLabel = series ? (series.tag ?? tooltip ?? "") : tooltip;
   const classes = cn(mediaCardVariants({ aspect }), className);
+
+  // A picture the page reads back must not come from a copy cached without
+  // CORS headers, so it is asked for under its own address.
+  const readableImage = image.crossOrigin
+    ? {
+        src: image.src ? readable(image.src) : image.src,
+        srcSet: image.srcSet
+          ?.split(",")
+          .map((entry) => {
+            const [url, ...rest] = entry.trim().split(/\s+/);
+            return [readable(url!), ...rest].join(" ");
+          })
+          .join(", "),
+      }
+    : { src: image.src, srcSet: image.srcSet };
 
   const body = (
     <>
@@ -106,8 +125,8 @@ export function MediaCard({
           fetchPriority={image.priority ? "high" : undefined}
           loading={image.priority ? "eager" : undefined}
           sizes={image.sizes}
-          src={image.src}
-          srcSet={image.srcSet}
+          src={readableImage.src}
+          srcSet={readableImage.srcSet}
         />
         <Fragment key="overlay">{overlay}</Fragment>
         {framed ? (
@@ -135,10 +154,12 @@ export function MediaCard({
         aria-label={label}
         className={classes}
         data-cursor="card"
-        data-cursor-label={tooltip}
+        data-cursor-label={cursorLabel}
         {...rest}
         data-glass-wake=""
         data-kind="media"
+        onFocus={series?.load}
+        onPointerEnter={series?.load}
         href={href}
         onNavigated={onNavigated}
         style={style}
@@ -178,7 +199,7 @@ export function MediaCard({
   }
 
   return tooltip ? (
-    <Tooltip data-cursor-owned="" position="top" text={tooltip}>
+    <Tooltip data-cursor-owned="" position="top" text={series?.tag ?? tooltip}>
       {card}
     </Tooltip>
   ) : (
@@ -229,6 +250,7 @@ export function MoviePosterLink({
       fallbackIcon="solar:clapperboard-play-bold"
       href={href ?? movieHref(movie.id)}
       image={{
+        crossOrigin: "anonymous",
         sizes,
         src: tmdbImageUrl("poster", posterPath, "w342"),
         srcSet:

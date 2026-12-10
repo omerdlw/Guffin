@@ -38,7 +38,7 @@ No `transition-*`, `duration-*`, `ease-*` or `animate-*` class exists
 | Stage scope | File                                 | Carries                                                                             |
 | ----------- | ------------------------------------ | ----------------------------------------------------------------------------------- |
 | `home`      | `src/discover/home/theme.tsx`        | The home page; the template for the others                                          |
-| `detail`    | `src/screen/detail/theme.tsx`        | Movie, reviews                                                                      |
+| `detail`    | `src/screen/detail/theme.tsx`        | Movie, series, reviews                                                              |
 | `person`    | `src/screen/person/theme.tsx`        | The person page, on detail's timeline: the portrait draws in, the name a beat after |
 | `account`   | `src/social/account/theme.tsx`       | The profile and every tab                                                           |
 | `company`   | `src/screen/company/theme.tsx`       | The company page, the film's sibling on detail's timeline                           |
@@ -63,7 +63,7 @@ export const LEGAL = defineStage({
   tempo: TEMPO,
   opening: OPENING,
   inset: 0.05,
-  scroll: { period: beat(-1), gain: 1 },
+
   parts: ["eyebrow", "title", "prose"],
   sections: ["block"],
   motion: {
@@ -99,11 +99,11 @@ const LegalHeadline = LEGAL.Text;
 | `parts`, `sections` | The role names the page may use (typed)                              |
 | `scope`             | The stylesheet's scope; without `scope` and `motion` all stays still |
 | `motion`            | `parts`, `sections`, `kinds`: what each role does (6.3)              |
-| `scroll`            | The wheel's feel while the stage is mounted                          |
-| `glide`             | How a carousel's arrows pan (`{ duration, ease }`)                   |
-| `opening`           | How long in-view roles wait for the opening to play                  |
-| `inset`             | How far up the screen a role plays (a fraction of the height)        |
-| `tempo`, `reach`    | Entrances' time and travel, × this (below)                           |
+
+| `glide` | How a carousel's arrows pan (`{ duration, ease }`) |
+| `opening` | How long in-view roles wait for the opening to play |
+| `inset` | How far up the screen a role plays (a fraction of the height) |
+| `tempo`, `reach` | Entrances' time and travel, × this (below) |
 
 **Tempo and reach** (`choreography/choreo.ts` `paced`) are the stage's pace,
 applied to the choreography before it compiles, so the sequenced opening,
@@ -133,7 +133,7 @@ It returns the stage's typed components:
 | `Section`         | `cue`, `as`, `now` (play at once)                                                                                                                                 |
 | `Text`            | Splits by word or letter when its part has `text` moves                                                                                                           |
 | `Header`          | A section heading: `title`, `actions`, `progress` (no icon); a rule only when actions or a meter stand across from the title; splits its title                    |
-| `Bloom`, `Expose` | Text that splits like `Text` (`Expose` adds the exposure light, `truncate`)                                                                                       |
+| `Bloom`, `Expose` | Text that splits like `Text` (`Expose` stays inline-block and can `truncate`)                                                                                     |
 | `Count`           | A number among the facts: `value`, `format`; enters with the text around it                                                                                       |
 | `Swap`            | Swapped content: `id`, `cue`, `intro`; the old view leaves first                                                                                                  |
 | `Deck`            | Several views (`views`, `shown`); showing a view restarts its entrance                                                                                            |
@@ -157,7 +157,7 @@ It returns the stage's typed components:
 
 A **Look** is `x`, `y` (px or CSS length), `scale` (number, string or `[x, y]`),
 `rotate`, `tilt` (about the horizontal axis; wins over `rotate`), `opacity`,
-`blur` (px or CSS length), `bright` (a brightness filter), `clip` (a
+`blur` (px or CSS length), `bright` and `saturate` (filters), `clip` (a
 `clip-path`; entrances open it to `inset(0)`). `scale`, `rotate`, `tilt` and
 `bright` accept CSS expressions (`"calc(var(--fan-r) * 1.3)"`) so one rule can
 move each item by its own variables.
@@ -169,7 +169,8 @@ role that is still entering finishes its entrance first, so the hover eases
 instead of snapping.
 
 `follow.of` may be `color`, `background-color`, `transform`, `translate`,
-`scale`, `opacity`, `width`, `height`, `grid-template-rows`. Guffin's
+`scale`, `opacity`, `filter`, `width`, `height`, `flex-grow`, `visibility`,
+`grid-template-rows`. Guffin's
 components carry no follow motion of their own (the highlight fill jumps), so
 they move only through `follow`.
 
@@ -191,6 +192,7 @@ they move only through `follow`.
 | `rule`, `icon`, `actions`        | `[data-slot=…]`                                          | A heading's rule and actions; an icon; a tile's glass drawer |
 | `thumb`                          | `[data-slot="thumb"]`                                    | A result row's thumbnail                                     |
 | `folder`, `deck`, `leaf`, `flap` | `[data-slot=…]`                                          | The cast stack (detail): seat, glass frame, posters          |
+| `spine`, `shade`                 | `[data-slot=…]`                                          | A line and a shade a stage moves on its own                  |
 
 A new slot or kind is added to `KINDS` / `SLOTS` in `choreography/choreo.ts`.
 
@@ -281,11 +283,11 @@ mass or bounce by hand; `npm test` (`tests/motion.test.ts`) rejects one.
 The glass touch keeps Apple's measured profile (response and damping fraction,
 `liquid-glass.theme.ts`), the one reference not on the lattice.
 
-| Family         | Springs                                                                                                        |
-| -------------- | -------------------------------------------------------------------------------------------------------------- |
-| Glass controls | travel `tone(8, 9)`, follow `tone(13)`, glass on/off `tone(11–12, ·)` / `tone(6–7, 11–13)`, jelly `tone(7, 4)` |
-| Cursor         | follow `tone(10, 9)`, glyph `tone(11, 6)`, press `tone(9, 3)`, jelly `tone(8, 4)`                              |
-| Backdrop       | camera `tone(1, 5)`, lens `tone(4)`; tilt `tone(2, 11)`                                                        |
+| Family         | Springs                                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Glass controls | press `tone(8, 9)`, hover `tone(8)`, slide `tone(7, 7)`, drag `tone(15)`, glass on/off `tone(11, 8)` / `tone(7, 13)`, jelly `tone(7, 4)` (section 9.9) |
+| Cursor         | follow `tone(10, 9)`, glyph `tone(11, 6)`, press `tone(9, 3)`, jelly `tone(8, 4)`                                                                      |
+| Backdrop       | camera `tone(1, 5)`, lens `tone(4)`; tilt `tone(2, 11)`                                                                                                |
 
 **Exact motion.** Every hand-driven spring (glass, cursor, projector) moves by
 its closed-form solution, `oscillate()` (`src/motion/core/math.ts`): the
@@ -330,15 +332,15 @@ screen of scroll.
 
 ## 6.8 Modules
 
-| Module        | Motion                                                                                                                                                                                                                                                                                                                           |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dock          | `src/design/dock/motion.ts` (springs for glass, credits-roll for words) + `styles/dock.css` (arrival rise, deck fold, control warmth 0.236s)                                                                                                                                                                                     |
-| Dock surfaces | the `surface` stage — blocks rise 8px after the glass blooms (0.236s, then 0.618s), 55ms apart by their place; rows by `index`, restarting every 8; tiles rise 8px from 0.96, restarting every 9; a swapped view lifts 5px and fades (0.146s)                                                                                    |
-| Dock actions  | `dock/action.tsx` (section 7.1)                                                                                                                                                                                                                                                                                                  |
-| Modal         | `framework.theme.ts` (modal) — the frame travels (center: 13px up from 0.96; edges 21px, sides 34px) on a 1s spring (`beat(0)`) and never fades; its visibility goes down as `--modal-glass` to the panel (`styles/dock.css`, 0.382s); header, body, footer rise 13px over 1s from 0.146s, 55ms and 89ms apart; leaves in 0.382s |
-| Context menu  | `framework.theme.ts` (context menu) — blooms from its corner (0.94 → 1, 0.618s spring, no bounce; fades in 0.236s), rows rise 5px over 0.618s, 55ms apart after 0.09s; leaves to 0.97 in 0.236s; a pressed row gives to 0.98                                                                                                     |
-| Toast         | `framework.theme.ts` (notification) — rises 13px from under the dock on a 1s spring (`beat(0)`), fades in 0.382s, leaves lifting 5px in 0.382s                                                                                                                                                                                   |
-| Select menu   | `select.tsx` — unfolds 5px out of its trigger's edge (up or down), options fade in 34ms apart (the first 8)                                                                                                                                                                                                                      |
+| Module        | Motion                                                                                                                                                                                                                                                                                                                                               |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dock          | `src/design/dock/motion.ts` (springs for glass, credits-roll for words) + `styles/dock.css` (arrival rise, deck fold, control warmth 0.236s)                                                                                                                                                                                                         |
+| Dock surfaces | the `surface` stage — blocks rise 8px after the glass blooms (0.236s, then 0.618s), 55ms apart by their place; rows by `index`, restarting every 8; tiles rise 8px from 0.96, restarting every 9; a swapped view lifts 5px and fades (0.146s)                                                                                                        |
+| Dock actions  | `dock/action.tsx` (section 7.1)                                                                                                                                                                                                                                                                                                                      |
+| Modal         | `framework.theme.ts` (modal) — the frame travels (center: 13px up from 0.96; edges 21px, sides 34px) on a 1s spring (`beat(0)`) and never fades; its visibility goes down as `--modal-glass` to the panel (`.modal-panel` in `styles/liquid.css`, 0.382s); header, body, footer rise 13px over 1s from 0.146s, 55ms and 89ms apart; leaves in 0.382s |
+| Context menu  | `framework.theme.ts` (context menu) — blooms from its corner (0.94 → 1, 0.618s spring, no bounce; fades in 0.236s), rows rise 5px over 0.618s, 55ms apart after 0.09s; leaves to 0.97 in 0.236s; a pressed row gives to 0.98                                                                                                                         |
+| Toast         | `framework.theme.ts` (notification) — rises 13px from under the dock on a 1s spring (`beat(0)`), fades in 0.382s, leaves lifting 5px in 0.382s                                                                                                                                                                                                       |
+| Select menu   | `select.tsx` — grows out of its trigger (up or down) on `FEEL.open` and goes back on `FEEL.close`; the trigger's words blur out and the options blur in, row by row (section 9.9)                                                                                                                                                                    |
 
 `moduleMotion` follows the visitor's reduced-motion setting
 (`reducedMotion: "user"`): reduced, every module transition is instant. Modules
@@ -365,7 +367,7 @@ Isolated from the page contract; they keep their own clocks:
   (`liquid-glass.theme.ts`).
 - WebGL: the backdrop projection (`webgl/projection.tsx`, `webgl/projector.ts`,
   `webgl/gl.ts`; textures capped at 2560px, decoded off-thread) and the
-  spotlight scenes (`core/scene.ts`).
+  Top 100 wall's scene (`core/scene.ts`).
   The projector's opening: the first picture arrives out of focus, a little
   pushed in and under-exposed, and racks into place over `beat(1)` (the
   `uIntro` uniform, off under reduced motion). Resting, the camera breathes
@@ -373,6 +375,9 @@ Isolated from the page contract; they keep their own clocks:
   (distance from the vanishing area, the picture's own light and the
   vertical), and the grade splits the picture by its own mood (cool
   shadows, warm lights, `GRADE`).
+- The cursor's words roll in `cursor.css` (`ticker-in` / `-out`), and a card's
+  glass lens waits (`data-reticle-wait`) until the cursor's frame is nearly on
+  it.
 - The idle `Intermission` (`src/screen/detail/intermission.tsx`).
 - Leaning toward the pointer, in two mechanisms on purpose:
   - media cards (`src/motion/effects/tilt.tsx`): one listener for the
@@ -381,8 +386,7 @@ Isolated from the page contract; they keep their own clocks:
     Cards are many, so it costs one listener and no React; a new card leans by
     being a `.cine-card`, with no code of its own;
   - single objects (`effects/tilt.tsx`): `Tilt` (a spring lean plus glare, the
-    artwork) and `Foil` (the award foil). Use these
-    for one object that should feel physical, never on a grid.
+    artwork). Use it for one object that should feel physical, never on a grid.
 - The page's light is the framework's ambient palette (`src/motion/choreography/stage.tsx`).
 
 Curves for these come from `bezier()` in `src/motion/core/math.ts`.

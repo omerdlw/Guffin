@@ -55,6 +55,10 @@ export function seriesHref(id: number): string {
   return `/series/${id}`;
 }
 
+export function titleHref(media: "movie" | "series", id: number): string {
+  return media === "series" ? seriesHref(id) : movieHref(id);
+}
+
 export function seasonHref(id: number, number: number): string {
   return `${seriesHref(id)}/season/${number}`;
 }

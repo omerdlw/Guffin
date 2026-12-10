@@ -6,13 +6,12 @@ material covers controls lying on the page.
 
 **Source of truth:**
 
-| File                                              | What                                                       |
-| ------------------------------------------------- | ---------------------------------------------------------- |
-| `src/design/styles/liquid.css`                    | The classes: material, frost, lens, clear, control         |
-| `src/design/liquid-glass.theme.ts`, `GlassEngine` | The engine: materials, maps, per-surface filters           |
-| `src/design/styles/themes/`                       | `--liquid-*` and `--glass-control-*` values                |
-| `src/design/liquid-glass.theme.ts` (`TOUCH`)      | Swell and press for `.liquid-touch` controls (section 7.1) |
-| `src/design/liquid-glass.theme.ts`                | Springs for thumbs that turn to glass (switch, segmented)  |
+| File                                                 | What                                                                                              |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `src/design/styles/liquid.css`                       | The classes: material, frost, lens, clear, control                                                |
+| `src/design/liquid-glass.theme.ts`, `GlassEngine`    | The engine: materials, maps, per-surface filters                                                  |
+| `src/design/styles/themes/`                          | `--liquid-*` and `--glass-control-*` values                                                       |
+| `src/design/liquid-glass.theme.ts` (`TOUCH`, `FEEL`) | Swell and press for `.liquid-touch` controls (section 7.1); springs for thumbs that turn to glass |
 
 `GlassEngine` and `LiquidTouch` are mounted once in `src/app/providers.tsx`.
 
@@ -30,6 +29,8 @@ Combine a material class with what it does to the scene behind it.
 | `liquid-fluid`         | No per-size maps; keeps the gradient rim (a surface that morphs every frame)                                                                                            |
 | `liquid-control`       | The page-control material (section 9.4)                                                                                                                                 |
 | `liquid-control-clear` | The page-control material with no tint until touched (`outline` buttons)                                                                                                |
+| `liquid-control-lit`   | The page-control material a step brighter, no drop shadow (`lit` buttons)                                                                                               |
+| `liquid-poster`        | A tint and a star colour taken from `--poster`: a review card in its film's own colour                                                                                  |
 
 Variables a surface may set: `--liquid-bezel` (rim width, px), `--liquid-bend`
 (× the full lens strength), `--liquid-drop` (its own shadow; `liquid-flat` sets
@@ -49,21 +50,23 @@ gets its shadow back (`--liquid-drop: var(--liquid-shadow)`).
 
 ## 9.3 Tokens
 
-| Token                      | Value                                                                                           |
-| -------------------------- | ----------------------------------------------------------------------------------------------- |
-| `--liquid-stain`           | 0                                                                                               |
-| `--liquid-tint` / `-hover` | page (L − 0.03) 44% / page 36% with page-ink 8%                                                 |
-| `--liquid-tint-dock`       | `--page` 56%, the same open or closed                                                           |
-| `--liquid-tint-deep`       | `--page` 80%: clear glass that must stay legible over any poster (the library tile drawer)      |
-| `--liquid-tint-card`       | `--page` at L 0.22, chroma ×φ² ≤ 0.08, 60%: the account tooltip card, in its own picture's page |
-| `--liquid-tint-lit`        | page-vibrant (L 0.24, C × 0.7) 55% over `--liquid-tint`, by presence                            |
-| `--liquid-tint-vivid`      | page-vibrant (L 0.42) 85% over `--liquid-tint`, by presence                                     |
-| `--liquid-shadow`          | black 30% `0 1px 2px`, 50% `0 6px 16px -6px`, 70% `0 24px 56px -20px`                           |
-| `--liquid-frost`           | `blur(18px) saturate(1.9) brightness(0.85)`                                                     |
-| `--liquid-lens-tone`       | `saturate(1.6) contrast(1.02) brightness(0.62)`                                                 |
-| `--liquid-well` / `-hover` | `--well-lit` 8% / 12% (16% active): white with glow ≤ 38.2% folded in                           |
-| `--liquid-well-edge`       | glow 14% / 20% hover / 32% focus over page-ink 8 / 12 / 18%, by presence                        |
-| `--liquid-well-shadow`     | `inset 0 1px 0` white 5%                                                                        |
+| Token                                          | Value                                                                                               |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `--liquid-stain`                               | 0                                                                                                   |
+| `--liquid-tint` / `-hover`                     | page (L − 0.03) 44% / page 36% with page-ink 8%                                                     |
+| `--liquid-tint-dock`                           | `--page` 56%, the same open or closed                                                               |
+| `--liquid-tint-deep`                           | `--page` 80%: clear glass that must stay legible over any poster (the library tile drawer)          |
+| `--liquid-tint-card`                           | `--page` at L 0.22, chroma ×φ² ≤ 0.08, 60%: the account tooltip card, in its own picture's page     |
+| `--liquid-tint-lit`                            | page-vibrant (L 0.24, C × 0.7) 55% over `--liquid-tint`, by presence                                |
+| `--liquid-tint-vivid`                          | page-vibrant (L 0.42) 85% over `--liquid-tint`, by presence                                         |
+| `--liquid-shadow`                              | black 30% `0 1px 2px`, 50% `0 6px 16px -6px`, 70% `0 24px 56px -20px`                               |
+| `--liquid-frost`                               | `blur(18px) saturate(1.9) brightness(0.85)`                                                         |
+| `--liquid-lens-tone`                           | `saturate(1.6) contrast(1.02) brightness(0.62)`                                                     |
+| `--liquid-lens-tone-bar` / `--liquid-tint-bar` | `saturate(1.9) contrast(0.95) brightness(0.82)` / page 22%: a page's fixed section nav (`TONE.bar`) |
+| `--liquid-tint-chosen`                         | glow 20% over ink 3%, by presence: a chosen glass thumb or pill (`CHOSEN`)                          |
+| `--liquid-well` / `-hover`                     | `--well-lit` 8% / 12% (16% active): white with glow ≤ 38.2% folded in                               |
+| `--liquid-well-edge`                           | glow 14% / 20% hover / 32% focus over page-ink 8 / 12 / 18%, by presence                            |
+| `--liquid-well-shadow`                         | `inset 0 1px 0` white 5%                                                                            |
 
 Under `prefers-reduced-transparency: reduce`, `.liquid` is `--plate` (solid).
 
@@ -132,7 +135,7 @@ surfaces, the lens variant for thumbs and drops.
 | ----------- | ---------- | ----------------------------------- | ------------ | ------------------ | ---------------- | ------------------------------------------------------------------ |
 | `shell`     | 1.5 / 30   | 0.3, 6–28                           | 1.6          | 2 → 4              | 1.6 / 1.5        | Modal, menu, select, toast                                         |
 | `float`     | 1.5 / 30   | 0.3, 6–28; past 80px +0.22/px to 44 | 1.6          | 2 → 5              | 1.65 / 1.25      | Controls on a picture, the status card                             |
-| `dock`      | 1.5 / 30   | 0.3, 14–28; bend × 1.25             | 1.6          | 0.75 → 1, rim × 4  | 1.65 / 1.25      | The dock's cards (`.dock-card`)                                    |
+| `dock`      | 1.5 / 30   | 0.3, 14–28; bend × 1.25             | 1.6          | 0                  | 1.65 / 1.25      | The dock's cards (`.dock-card`)                                    |
 | `tip`       | 1.5 / 30   | 0.3, 6–28                           | 1.6          | 0                  | 1.6 / 1.5        | Tooltips                                                           |
 | `card`      | 1.5 / 30   | 0.3, 6–28                           | 1.6          | 6 → 12             | 1.6 / 1.5        | Account tooltip card (`data-glass="card"`), tinted from its banner |
 | `unfrosted` | 1.5 / 30   | 0.3, 6–28                           | 1.6          | 0                  | 1.6 / 1.5        | A shell that bends without frost (cast)                            |
@@ -142,8 +145,7 @@ surfaces, the lens variant for thumbs and drops.
   rims (the filter's `scale` is that × the rim). Keep it at about 3–4: past
   that a 26px rim samples the scene 100px+ away and text in it shreds into
   streaks (tried 2026-12-08: reach 2.4, dock bend 1.8, an 8.6 ratio). To make
-  the glass read stronger, widen the rim. The dock keeps a trace of frost
-  (σ 0.75–1, × 4 at the rim) so the compressed rim is pre-filtered.
+  the glass read stronger, widen the rim.
 
 - **Rim**: narrow and strong, as iOS's. The outline shows the scene a few rims
   further in (`reach`). The pull's shape is refraction: a squircle height
@@ -157,7 +159,7 @@ surfaces, the lens variant for thumbs and drops.
   bend, so the compressed rim is pre-filtered. **The rim frosts more**: after
   the bend a second blur (σ × 1.5, at most 6px) is laid in where the pull is
   (|shift| from the map), so the middle stays as clear as before and the rim
-  turns icy, as iOS's; frosted glass also **absorbs** (`absorb` 0.12): the
+  turns icy, as iOS's; frosted glass also **absorbs** (`absorb` 0.1): the
   pull's magnitude stands for thickness, so the rim darkens as thicker glass
   does; then the **edge light**: the
   scene caught in the bezel, saturated and brightened.
@@ -174,10 +176,13 @@ surfaces, the lens variant for thumbs and drops.
 - **The rim is lit, never a wire.** No even white hairline all round and no
   top-only line: the rim follows the two lights (9.8).
 - `--liquid-bend` overrides are × the full pull: the segmented thumb takes 0.08,
-  the switch knob 0.18, the cursor's card lens 0.32 (with a 10px rim).
+  the switch knob 0.18, the cursor's card lens 0.32 (with a 10px rim), a media
+  card's hover lens (`.cine-lens`) 0.5 (with a 26px rim).
 
 The engine refits a surface when its
-`class`, `data-glass`, `data-shelf` or `data-placement` changes.
+`class`, `data-glass`, `data-glint` or `data-placement` changes. `[data-glass-lazy]`
+glass (a card's lens) is fitted when its `[data-glass-wake]` host is first
+touched; `.liquid-fluid` is skipped.
 
 The maps depend only on corner radius and bezel, are drawn once for a small
 square and laid out as nine slices, so a resizing surface keeps them exact.

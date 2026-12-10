@@ -212,7 +212,9 @@ const CURSOR_CARD_FRAMING = 1;
 
 const CURSOR_SNUG_FRAMING = 4;
 
-const CURSOR_SLATE = /^(.*\S)\s+\((\d{4})\)(?:,\s*(.+))?$/;
+/** "Name (1999)", and for a series "Name (1999 · 3 seasons)". */
+const CURSOR_SLATE =
+  /^(.*\S)\s+\((\d{4}(?: · [^)]+)?|\d+ seasons?)\)(?:,\s*(.+))?$/;
 
 const CURSOR_SLATE_MARGIN = 12;
 
@@ -231,6 +233,19 @@ const CURSOR_TURN = 9;
 const CURSOR_STILL = 0.01;
 
 const CURSOR_REREAD_MS = 120;
+
+const CURSOR_GUTTER = 14;
+
+/** Set on a card until the frame is nearly on it, so its glass waits too. */
+const CURSOR_AWAITED = "data-reticle-wait";
+
+/** How far out, as a share of the card's short side, the glass may start. */
+const CURSOR_ARRIVED = 0.3;
+
+const CURSOR_RESIZE: KeyframeAnimationOptions = {
+  duration: 280,
+  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+};
 
 function pullSpring(
   s: CursorSpring,
@@ -448,6 +463,26 @@ function read(x: number, y: number): CursorReading {
   return { label: "", mode: "idle", target: null };
 }
 
+/** The space between two cards of a rack, still within reach of the held one. */
+function inGutter(
+  held: CursorReading,
+  next: CursorReading,
+  x: number,
+  y: number,
+) {
+  const card = held.target;
+  if (held.mode !== "card" || !card?.isConnected) return false;
+  if (next.mode !== "drag" || next.target?.dataset.dragging) return false;
+  if (!next.target?.contains(card)) return false;
+  const box = boxOf(card);
+  return (
+    x >= box.left - CURSOR_GUTTER &&
+    x <= box.right + CURSOR_GUTTER &&
+    y >= box.top &&
+    y <= box.bottom
+  );
+}
+
 function Reticle() {
   const root = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -517,7 +552,6 @@ function Reticle() {
     };
     const press = spring(1);
     const stretch = spring();
-    const slide = spring();
     let slateWidth = 0;
 
     let reading: CursorReading = { label: "", mode: "idle", target: null };
@@ -531,13 +565,15 @@ function Reticle() {
       way: number,
       still: boolean,
     ) => {
+      const from = track.offsetWidth;
+      for (const running of track.getAnimations()) running.cancel();
       for (const old of Array.from(track.children) as HTMLElement[]) {
         if (still || old.classList.contains("ticker-out")) {
           old.remove();
           continue;
         }
-        old.className = "ticker-out [grid-area:1/1] truncate";
-        old.style.setProperty("--to", `${way * -0.7}em`);
+        old.className = "ticker-out absolute";
+        old.style.setProperty("--to", `${way * -0.35}em`);
         old.addEventListener("animationend", () => old.remove(), {
           once: true,
         });
@@ -547,9 +583,15 @@ function Reticle() {
       word.className = still
         ? "[grid-area:1/1] truncate"
         : "ticker-in [grid-area:1/1] truncate";
-      word.style.setProperty("--from", `${way * 0.7}em`);
+      word.style.setProperty("--from", `${way * 0.35}em`);
       word.textContent = value;
       track.append(word);
+      const to = track.offsetWidth;
+      if (still || !from || from === to) return;
+      track.animate(
+        [{ width: `${from}px` }, { width: `${to}px` }],
+        CURSOR_RESIZE,
+      );
     };
     let dirty = true;
     let landing = false;
@@ -562,6 +604,13 @@ function Reticle() {
     let seen = { x: 0, y: 0 };
     let raf = 0;
     let released: HTMLElement | null = null;
+    let awaited: HTMLElement | null = null;
+    const awaitFrame = (card: HTMLElement | null) => {
+      if (card === awaited) return;
+      awaited?.removeAttribute(CURSOR_AWAITED);
+      card?.setAttribute(CURSOR_AWAITED, "");
+      awaited = card;
+    };
     let held: { at: number; box: CursorBox; target: HTMLElement } | null = null;
     let steady = false;
     let touched = true;
@@ -598,6 +647,11 @@ function Reticle() {
 
     const resolve = (now: number, x: number, y: number) => {
       const next = read(x, y);
+      if (inGutter(reading, next, x, y)) {
+        leaving = 0;
+        dirty = false;
+        return;
+      }
       const holding =
         next.mode === "idle" &&
         reading.mode !== "idle" &&
@@ -609,8 +663,10 @@ function Reticle() {
       }
       leaving = 0;
       dirty = false;
-      if (next.target !== reading.target && next.mode === "action")
-        landing = true;
+      if (next.target !== reading.target) {
+        if (next.mode === "action") landing = true;
+        awaitFrame(next.mode === "card" ? next.target : null);
+      }
       reading = next;
       if (next.mode === "card") slating = next.label;
       else if (next.label !== shown) {
@@ -730,7 +786,6 @@ function Reticle() {
         Math.max((width - slateWidth) / 2, CURSOR_SLATE_MARGIN - edge.l.x),
         window.innerWidth - CURSOR_SLATE_MARGIN - slateWidth - edge.l.x,
       );
-      if (weights.caption.x < 0.06) slide.x = centred;
 
       const flowing = Math.hypot(
         (edge.l.v + edge.r.v) / 2,
@@ -767,11 +822,20 @@ function Reticle() {
         ],
         [weights.ban, mode === "blocked" ? 1 : 0, GLYPH],
         [press, pressed ? 1 - Math.min(inset, 0.14) : 1, PRESS],
-        [slide, centred, FADE],
         [stretch, smear, JELLY],
       ];
       for (const [state, to, feel] of goals)
         pullSpring(state, to, elapsed, feel);
+
+      if (awaited) {
+        const away = Math.max(
+          Math.abs(edge.l.x + edge.r.x - cx * 2) / 2 +
+            Math.abs(edge.r.x - edge.l.x - tw) / 2,
+          Math.abs(edge.t.x + edge.b.x - cy * 2) / 2 +
+            Math.abs(edge.b.x - edge.t.x - th) / 2,
+        );
+        if (away <= Math.min(tw, th) * CURSOR_ARRIVED) awaitFrame(null);
+      }
 
       const vx = (edge.l.v + edge.r.v) / 2;
       const vy = (edge.t.v + edge.b.v) / 2;
@@ -829,7 +893,7 @@ function Reticle() {
       );
       put(text, "label", "opacity", fine(unitClamp(weights.label.x)));
       put(caption, "caption", "opacity", fine(unitClamp(weights.caption.x)));
-      put(caption, "slide", "transform", `translateX(${slide.x.toFixed(2)}px)`);
+      put(caption, "slide", "transform", `translateX(${centred.toFixed(2)}px)`);
       put(pin, "pin", "transform", `translate3d(${px}px, ${py}px, 0)`);
       put(pin, "presence-pin", "opacity", fine(presence));
       const ring = unitClamp(weights.ring.x);
@@ -920,6 +984,7 @@ function Reticle() {
       window.removeEventListener("blur", up);
       html.classList.remove("reticle");
       released?.removeAttribute(CURSOR_RELEASED);
+      awaitFrame(null);
       stopWatching();
     };
   }, []);

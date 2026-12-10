@@ -12,6 +12,7 @@ import { report } from "@omerdlw/base-framework/utils";
 import { getTmdbConfig } from "@/server/env";
 import { AMBIENT_ANALYSIS } from "@/lib/site";
 import { type AwardsApi, createAwardsApi } from "./awards";
+import { createFeedApi, type FeedApi, type SeriesList } from "./feed";
 import {
   createDiscoverApi,
   type DiscoverApi,
@@ -42,6 +43,7 @@ import {
 interface TmdbClient {
   awards: AwardsApi;
   discover: DiscoverApi;
+  feed: FeedApi;
   movies: MoviesApi;
   series: SeriesApi;
 }
@@ -63,6 +65,7 @@ function createTmdbClient(): TmdbClient {
   return {
     awards: createAwardsApi(transportOptions.onError),
     discover: createDiscoverApi(transport),
+    feed: createFeedApi(transport),
     movies: createMoviesApi(transport),
     series: createSeriesApi(transport),
   };
@@ -92,8 +95,8 @@ export const getSeriesImages = cache((id: number) =>
   getTmdb().series.getImages(id),
 );
 
-export const getSeriesSeasonCount = cache((id: number) =>
-  getTmdb().series.getSeasonCount(id),
+export const getSeriesFacts = cache((id: number) =>
+  getTmdb().series.getFacts(id),
 );
 
 export function discoverSeries(options?: SeriesDiscoverOptions) {
@@ -108,9 +111,9 @@ export async function getSeasonCounts(
 ): Promise<Record<number, number>> {
   const found = await Promise.all(
     [...new Set(ids)].slice(0, limit).map(async (id) => {
-      const result = await getSeriesSeasonCount(id).catch(() => null);
-      return result?.success && result.data > 0
-        ? ([id, result.data] as const)
+      const result = await getSeriesFacts(id).catch(() => null);
+      return result?.success && result.data.seasons > 0
+        ? ([id, result.data.seasons] as const)
         : null;
     }),
   );
@@ -277,3 +280,27 @@ export async function getLogoInk(path: string | null): Promise<LogoInk> {
     return "own";
   }
 }
+
+export function getSeriesList(list: SeriesList, options?: { page?: number }) {
+  return getTmdb().feed.seriesList(list, options);
+}
+
+export function getTrendingSeries(options?: { page?: number }) {
+  return getTmdb().feed.seriesTrending(options);
+}
+
+export function getSeriesAired(options: {
+  from: string;
+  page?: number;
+  to: string;
+}) {
+  return getTmdb().feed.seriesAired(options);
+}
+
+export const getSeriesAiring = cache((id: number) =>
+  getTmdb().feed.seriesAiring(id),
+);
+
+export const getTitleVideos = cache((media: "movie" | "series", id: number) =>
+  getTmdb().feed.videos(media, id),
+);

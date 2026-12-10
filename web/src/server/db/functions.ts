@@ -26,7 +26,8 @@ export interface DbFunctions {
     }[];
   };
   get_home_circle: { args: Record<string, never>; returns: unknown | null };
-  get_home_pulse: { args: Record<string, never>; returns: unknown | null };
+  get_home_live: { args: Record<string, never>; returns: unknown | null };
+  get_home_pulse: { args: { p_media: string }; returns: unknown | null };
   get_list_previews: {
     args: { p_list_ids: string[] | null; p_limit?: number | null };
     returns: { list_id: string; poster_path: string }[];
@@ -50,8 +51,21 @@ export interface DbFunctions {
     args: { p_tmdb_id: number | null; p_username?: string | null };
     returns: { average: number; rated: number; total: number }[];
   };
+  get_series_stats: {
+    args: { p_tmdb_id: number | null };
+    returns: { watched: number; liked: number; listed: number }[];
+  };
   prune_account_data: { args: Record<string, never>; returns: unknown | null };
   refresh_film_stats: { args: Record<string, never>; returns: null };
+  refresh_home_pulse: { args: Record<string, never>; returns: null };
+  refresh_taste_neighbors: {
+    args: {
+      p_batch?: number | null;
+      p_k?: number | null;
+      p_item_cap?: number | null;
+    };
+    returns: number | null;
+  };
   reorder_list_items: {
     args: { p_list_id: string | null; p_tmdb_ids: number[] | null };
     returns: null;
@@ -142,7 +156,8 @@ export const DB_FUNCTIONS = {
     ],
   },
   get_home_circle: { kind: "scalar", args: [] },
-  get_home_pulse: { kind: "scalar", args: [] },
+  get_home_live: { kind: "scalar", args: [] },
+  get_home_pulse: { kind: "scalar", args: [["p_media", "text"]] },
   get_list_previews: {
     kind: "set",
     args: [
@@ -164,8 +179,18 @@ export const DB_FUNCTIONS = {
       ["p_username", "text"],
     ],
   },
+  get_series_stats: { kind: "set", args: [["p_tmdb_id", "integer"]] },
   prune_account_data: { kind: "scalar", args: [] },
   refresh_film_stats: { kind: "scalar", args: [] },
+  refresh_home_pulse: { kind: "scalar", args: [] },
+  refresh_taste_neighbors: {
+    kind: "scalar",
+    args: [
+      ["p_batch", "integer"],
+      ["p_k", "integer"],
+      ["p_item_cap", "integer"],
+    ],
+  },
   reorder_list_items: {
     kind: "scalar",
     args: [

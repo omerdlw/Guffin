@@ -1,3 +1,11 @@
+/*
+ * Cuts a rounded box's corners once, from the finished stack. Cut layer by
+ * layer, the picture bleeds a pale line past the shade lying over it.
+ */
+@utility cut-whole {
+  mask-image: linear-gradient(black, black);
+}
+
 @layer components {
   [data-cinematic] .ui-slide {
     container-type: inline-size;
@@ -27,9 +35,9 @@
       opacity var(--beat--2) var(--curve-settle),
       visibility 0s var(--beat--2);
     visibility: hidden;
-    --liquid-bend: 0.3;
-    --liquid-bezel: 16;
-    --liquid-bezel-share: 0.08;
+    --liquid-bend: 0.5;
+    --liquid-bezel: 26;
+    --liquid-bezel-share: 0.12;
     --liquid-sheen: none;
     --liquid-tint: transparent;
     border-radius: inherit;
@@ -44,6 +52,11 @@
     opacity: 1;
     transition-delay: 0s;
     visibility: visible;
+  }
+
+  html.reticle .cine-card[data-reticle-wait] .cine-lens {
+    opacity: 0;
+    visibility: hidden;
   }
 
   .cine-card [data-slot="frame"] {

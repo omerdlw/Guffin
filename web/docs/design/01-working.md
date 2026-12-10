@@ -11,7 +11,9 @@ src/app/globals.css        imports Tailwind and src/design/styles/index.css
 src/app/layout.tsx         fonts (Geist → --font-geist, Newsreader → --font-newsreader,
                            Zuume → --font-zuume, Ultra → --font-rating)
 src/app/providers.tsx      mounts DesignProvider, GlassEngine, LiquidTouch,
-                           ActionArrival, Cursor, the dock registry
+                           NoTab, TipHost, DockHover, SurfaceStyle,
+                           BackdropPreloader, CardTilt, ActionArrival, Cursor,
+                           the dock registry
 
 src/design/
   index.ts                 @/design, the one door pages import through:
@@ -28,7 +30,7 @@ src/design/
     deal.ts                  DEAL: rows dealt by their own width, dealCss()
     pages.ts                 the per-page class sets: HOME, MOVIE_HERO, PERSON_HERO …
     tones.ts                 TONES, STATE, FILL, WELL, WELL_HOVER, TONE,
-                             PRIMARY, INLINE_LINK; SHELL, FLOAT, TIP, BACKDROP,
+                             PRIMARY, INLINE_LINK, ACTION_TONE; SHELL, FLOAT, TIP, BACKDROP,
                              DIM, CHOSEN: the one glass vocabulary
     motion.ts                module motion vocabulary
     recipe.ts                MERGE (cn vocabulary), cn, recipe(): a Guffin recipe
@@ -49,12 +51,13 @@ src/design/
     type.css               the type-* utilities
     utilities.css          center, lift, scrollbar-none, stars, ui-sheen
     deal.css               deal-*, generated from DEAL (dealCss())
-    loading.css            ui-skeleton(-soft), ui-dots/ui-dot, the loading ghost
+    loading.css            ui-skeleton(-soft, -solid, -text), ui-dots/ui-dot, the
+                           loading ghost
     interaction.css        soft transitions (--soft-in/out/ease); ui-iris
     liquid.css             the glass material (chapter 9); modal-panel
     dock.css               the dock's arrival, fold, hover and ghost cards
     tip.css                the floating tip's words and glide; ui-tooltip motion
-    cinema.css             ui-slide; [data-cinematic] selection, cine-lens,
+    cinema.css             cut-whole, ui-slide; [data-cinematic] selection, cine-lens,
                            cine-card
     cast.css               cast-*: the cast's seats and shelf
   provider.tsx             DesignProvider: module themes and motion, the
@@ -72,6 +75,7 @@ src/design/
                            define.ts (defineSurface, lazySurface)
   dock/action.tsx          ActionIcon, ActionLabel, ActionArrival
   dock/link.tsx            DockLink, FactLink
+  dock/progress-icon.tsx   ProgressIcon: a poster with a series' watched share
   primitives/<component>   one global component per file, named after it:
                            button (+ Link, ExternalLink, TextButton,
                            linkVariants), input, select, switch, segmented,
@@ -79,7 +83,8 @@ src/design/
                            tooltip, image, avatar, carousel,
                            media-card, backdrop, loader, skeleton (the
                            atoms; each page's own skeleton.tsx lives with the
-                           page)
+                           page), tip.ts (TOOLTIP, tipProps, accountTip),
+                           series-tag.ts (useSeriesTag)
   fonts/                   Zuume
 
 src/motion/                the motion engine (chapter 6), imported as @/motion;
@@ -90,35 +95,39 @@ src/<area>/<page>/theme.tsx  a page's choreography
 
 ## 1.2 Where a component comes from
 
-Every component is Guffin's (`src/design/<name>.tsx`, imported from
-`@/design`): its behaviour and
+Every component is Guffin's (`src/design/primitives/<name>.tsx` or
+`src/design/dock/<name>.tsx`, imported from `@/design`): its behaviour and
 its look live in its own file, the look as `recipe()` groups (`BUTTON`, `INPUT`,
 `IMAGE`…) that callers may also call directly. The framework ships no UI
 components to import.
 
-| Component                                                                                                                            | Import from                           | Notes                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `Button`                                                                                                                             | `@/design/primitives/button`          | `BUTTON`; `intent size shape icon width loading`                                                 |
-| `Input`                                                                                                                              | `@/design/primitives/input`           | `INPUT.field` (the shell), `INPUT.control`; `size="md"` by default; `icon`, `start`, `end` slots |
-| `Textarea`                                                                                                                           | `@/design/primitives/input`           | `INPUT.area`, `INPUT.areaControl`                                                                |
-| `Switch`                                                                                                                             | `@/design/primitives/switch`          | Guffin's own: a knob that turns to glass                                                         |
-| `Segmented`                                                                                                                          | `@/design/primitives/segmented`       | Guffin's own: an indicator that turns to glass; `SurfaceSegmented` for the dock's shelf          |
-| `Select`                                                                                                                             | `@/design/primitives/select`          | Guffin's own, drawn by `SELECT`; opens centred on the chosen option                              |
-| `Tooltip`, `TOOLTIP`                                                                                                                 | `@/design/primitives/tooltip`         | CSS-anchored tip; `TOOLTIP` holds its classes for hand-drawn tips                                |
-| `Icon`                                                                                                                               | `@/design/primitives/icon`            | `center`, 20px; Iconify names, `solar:` set first; `Glyph` is the raw icon                       |
-| `Carousel`                                                                                                                           | `@/design/primitives/carousel`        | Arrows on the picture, pans with the stage's `glide`; `deal` (section 5.4)                       |
-| `Image`, `Avatar`                                                                                                                    | `@/design/primitives/image`, `avatar` | `Image layout fit`; never a bare `<img>`                                                         |
-| `Loader`, `Spinner`                                                                                                                  | `@/design/primitives/loader`          | `LOADER`                                                                                         |
-| `HighlightGroup`, `useHighlight`                                                                                                     | `primitives/highlight`                | One shared hover fill for a list                                                                 |
-| `SkeletonBlock`, `SkeletonLines`, `SkeletonText`, `SkeletonCircle`, `SKELETON`                                                       | `@/design/primitives/skeleton`        | The skeleton atoms                                                                               |
-| `Link`, `DockLink`, `ExternalLink`, `TextButton`, `FactLink`, `linkVariants`                                                         | `button`, `dock/link`                 | `variant`: `inline reveal hairline label quiet`                                                  |
-| `MediaCard`                                                                                                                          | `@/design/primitives/media-card`      | A picture that is a target; `aspect framed`; `data-kind="media"`                                 |
-| `ActionLabel`, `ActionIcon`, `ActionArrival`                                                                                         | `@/design/dock/action`                | What a dock action shows, and how it changes                                                     |
-| `SurfaceStage`, `SurfacePart`, `SurfaceSwap`, `SurfaceExtension`, `SurfaceAnchor`, `DockAction`, `SurfaceSearch`, `useSurfaceSearch` | `@/design/dock/surface`               | Inside a dock surface (section 8.3)                                                              |
-| `rowVariants`, `tileVariants`, `SURFACE_*`                                                                                           | `@/design/dock/surface`               | Rows, tiles and their anatomy                                                                    |
-| `SurfaceProse`                                                                                                                       | `@/design/dock/surface`               | Long text inside a surface                                                                       |
-| `Backdrop`, `BackdropProjection`, `BackdropSkeleton`, `BackdropPreloader`                                                            | `@/design/primitives/backdrop`        | The page's hero picture: one `size` (`default`, `short`, `tall`, `fill`) picks frame and mask    |
-| `Icon` with `svg={LOGO}`                                                                                                             | `icon`                                |                                                                                                  |
+| Component                                                                                                                         | Import from                           | Notes                                                                                                                                    |
+| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`                                                                                                                          | `@/design/primitives/button`          | `BUTTON`; `intent size shape icon width loading`                                                                                         |
+| `Input`                                                                                                                           | `@/design/primitives/input`           | `INPUT.field` (the shell), `INPUT.control`; `size="md"` by default; `icon`, `start`, `end` slots                                         |
+| `Textarea`                                                                                                                        | `@/design/primitives/input`           | `INPUT.area`, `INPUT.areaControl`                                                                                                        |
+| `Switch`                                                                                                                          | `@/design/primitives/switch`          | Guffin's own: a knob that turns to glass                                                                                                 |
+| `Segmented`                                                                                                                       | `@/design/primitives/segmented`       | Guffin's own: an indicator that turns to glass; `SurfaceSegmented` for the dock's shelf                                                  |
+| `Select`                                                                                                                          | `@/design/primitives/select`          | Guffin's own, drawn by `SELECT`; opens centred on the chosen option                                                                      |
+| `Tooltip`, `TipHost`                                                                                                              | `@/design/primitives/tooltip`         | CSS-anchored tip; `TipHost` draws the `data-tip` ones                                                                                    |
+| `TOOLTIP`, `tipProps`, `accountTip`                                                                                               | `@/design/primitives/tip`             | The tip's classes for hand-drawn tips, and the `data-tip` attributes                                                                     |
+| `Icon`                                                                                                                            | `@/design/primitives/icon`            | `center`, 20px; Iconify names, `solar:` set first; `Glyph` is the raw icon                                                               |
+| `Carousel`                                                                                                                        | `@/design/primitives/carousel`        | Arrows on the picture, pans with the stage's `glide`; `deal` (section 5.4)                                                               |
+| `Image`, `Avatar`                                                                                                                 | `@/design/primitives/image`, `avatar` | `Image layout fit`; never a bare `<img>`                                                                                                 |
+| `Loader`, `Spinner`                                                                                                               | `@/design/primitives/loader`          | `LOADER`                                                                                                                                 |
+| `HighlightGroup`, `useHighlight`                                                                                                  | `primitives/highlight`                | One shared hover fill for a list                                                                                                         |
+| `SkeletonBlock`, `SkeletonLines`, `SkeletonText`, `SkeletonCircle`, `SkeletonButton`, `SKELETON`                                  | `@/design/primitives/skeleton`        | The skeleton atoms                                                                                                                       |
+| `Link`, `DockLink`, `ExternalLink`, `TextButton`, `FactLink`, `linkVariants`                                                      | `button`, `dock/link`                 | `variant`: `inline reveal hairline label quiet`                                                                                          |
+| `MediaCard`, `MoviePosterLink`, `MoviePosterPlaceholder`                                                                          | `@/design/primitives/media-card`      | A picture that is a target; `aspect framed`; `data-kind="media"`. A card that leads to a series names its year and season count on hover |
+| `ProgressIcon`                                                                                                                    | `@/design/dock/progress-icon`         | A series' progress on the dock's icon: `percent`, `done`                                                                                 |
+| `DockClear`, `useDockCommands`, `DockHover`                                                                                       | `@/design/dock/control`               | Room under the dock, a page's dock actions, the commands' shared hover                                                                   |
+| `CardTilt`                                                                                                                        | `@/motion/effects/tilt`               | Media cards lean toward the pointer; mounted once                                                                                        |
+| `ActionLabel`, `ActionIcon`, `ActionArrival`                                                                                      | `@/design/dock/action`                | What a dock action shows, and how it changes                                                                                             |
+| `SurfaceStage`, `SurfacePart`, `SurfaceSwap`, `SurfaceLoading`, `SurfaceStyle`, `DockAction`, `SurfaceSearch`, `useSurfaceSearch` | `@/design/dock/surface`               | Inside a dock surface (section 8.3)                                                                                                      |
+| `rowVariants`, `tileVariants`, `SURFACE_*`                                                                                        | `@/design/dock/surface`               | Rows, tiles and their anatomy                                                                                                            |
+| `SurfaceProse`                                                                                                                    | `@/design/dock/surface`               | Long text inside a surface                                                                                                               |
+| `Backdrop`, `BackdropProjection`, `BackdropSkeleton`, `BackdropPreloader`                                                         | `@/design/primitives/backdrop`        | The page's hero picture: one `size` (`default`, `short`, `tall`, `fill`) picks frame and mask                                            |
+| `Icon` with `svg={LOGO}`                                                                                                          | `icon`                                |                                                                                                                                          |
 
 | Something else                              | Where                                      |
 | ------------------------------------------- | ------------------------------------------ |

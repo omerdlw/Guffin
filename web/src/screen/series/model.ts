@@ -1,3 +1,4 @@
+import { formatCompact } from "@/lib/format";
 import type { SeriesDetails } from "@/lib/tmdb";
 
 export const SERIES_FALLBACK_ICON = "solar:tv-bold";
@@ -39,6 +40,30 @@ export function airSpan(
 
 export function countLabel(count: number, one: string): string {
   return `${count} ${count === 1 ? one : `${one}s`}`;
+}
+
+export interface SeriesStats {
+  liked: number;
+  listed: number;
+  watched: number;
+}
+
+export function describeSeriesStats(
+  stats: SeriesStats | null,
+  fallback: string,
+): string {
+  const line = stats
+    ? [
+        stats.watched > 0 ? `${formatCompact(stats.watched)} watched` : null,
+        stats.listed > 0
+          ? `${formatCompact(stats.listed)} ${stats.listed === 1 ? "list" : "lists"}`
+          : null,
+        stats.liked > 0
+          ? `${formatCompact(stats.liked)} ${stats.liked === 1 ? "like" : "likes"}`
+          : null,
+      ].filter(Boolean)
+    : [];
+  return line.length > 0 ? line.join(" · ") : fallback;
 }
 
 export function seriesDescription(

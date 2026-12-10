@@ -3,7 +3,7 @@
 Which component to reach for, the named layers, how a dock surface is built, the
 variant API every component shares, and the module themes.
 
-**Source of truth:** each component's recipe group in `src/design/{controls,media,feedback}/`,
+**Source of truth:** each component's recipe group in `src/design/primitives/`,
 `src/design/tokens/tones.ts`,
 `src/design/dock/`, `src/design/framework.theme.ts`.
 
@@ -25,7 +25,7 @@ variant API every component shares, and the module themes.
 | A picture that is a target                | `<MediaCard aspect framed>` in a `<Carousel>`                                                    |
 | A label on hover                          | `<Tooltip>`                                                                                      |
 | A row or tile inside a surface            | `rowVariants({ intent })`, `tileVariants()` and the anatomy                                      |
-| Floating chrome over a picture            | `TONE.glass`; carousel arrows `TONE.arrows` (clear)                                                     |
+| Floating chrome over a picture            | `TONE.glass`; carousel arrows `TONE.arrows` (clear)                                              |
 | A small caps label                        | `TONE.label`                                                                                     |
 | Dividers between rows                     | `TONE.rule`, `TONE.rules`                                                                        |
 | Long-form reading                         | `PROSE_CLASS` (`PROSE_TYPE`)                                                                     |
@@ -38,24 +38,25 @@ material, liquid glass (chapter 9). The named layers live once, in
 `tokens/tones.ts`; tones, recipes and module themes build on those names
 and never spell the glass classes again:
 
-| Name                                       | Classes                                         | For                                       |
-| ------------------------------------------ | ----------------------------------------------- | ----------------------------------------- |
-| `SHELL`                                    | `liquid liquid-lens`                            | Modal, context menu, select menu, toasts  |
-| `FLOAT`                                    | `liquid liquid-flat liquid-lens`                | Dock controls, the dock's status card     |
-| `TIP`                                      | `liquid liquid-lens liquid-tip text-ink-lead`   | Tooltips (`TOOLTIP.content`), dock tips   |
-| `TONES.glass`, `TONE.glass`, `TONE.arrows` | `FLOAT` + `text-ink` (+ `rounded-full`)         | A control over a picture; carousel arrows |
-| `TONE.bar`                                 | `TONE.glass` with a lighter tint and lens tone  | A page's fixed section nav                |
-| `CHOSEN`                                   | the chosen tint and rims on a glass element     | A glass thumb or pill that is chosen      |
-| `BACKDROP`                                 | `bg-veil`                                       | What veils the page behind a layer        |
-| `DIM`                                      | `bg-dim`                                        | A layer left under the top one            |
-| `FILL`                                     | `fill` / `edge`, one step up on hover           | A control inside a layer outside the dock |
-| `WELL` + `WELL_HOVER`                      | `--liquid-well(-hover)`, `--liquid-well-shadow` | A control or tile inside the dock         |
-| `PRIMARY`                                  | `TONES.primary`                                 | The one action a layer exists for         |
+| Name                        | Classes                                         | For                                       |
+| --------------------------- | ----------------------------------------------- | ----------------------------------------- |
+| `SHELL`                     | `liquid liquid-lens`                            | Modal, context menu, select menu, toasts  |
+| `FLOAT`                     | `liquid liquid-flat liquid-lens`                | Dock controls, the dock's status card     |
+| `TIP`                       | `liquid liquid-lens liquid-tip text-ink-lead`   | Tooltips (`TOOLTIP.content`), dock tips   |
+| `TONES.glass`, `TONE.glass` | `FLOAT` + `text-ink` (+ `rounded-full`)         | A control over a picture                  |
+| `TONE.arrows`               | `liquid liquid-clear liquid-flat` + `text-ink`  | Carousel arrows: clear glass              |
+| `TONE.bar`                  | `TONE.glass` with a lighter tint and lens tone  | A page's fixed section nav                |
+| `CHOSEN`                    | the chosen tint and rims on a glass element     | A glass thumb or pill that is chosen      |
+| `BACKDROP`                  | `bg-veil`                                       | What veils the page behind a layer        |
+| `DIM`                       | `bg-dim`                                        | A layer left under the top one            |
+| `FILL`                      | `fill` / `edge`, one step up on hover           | A control inside a layer outside the dock |
+| `WELL` + `WELL_HOVER`       | `--liquid-well(-hover)`, `--liquid-well-shadow` | A control or tile inside the dock         |
+| `PRIMARY`                   | `TONES.primary`                                 | The one action a layer exists for         |
 
 Shells hold content on the card scale: the dock card is `rounded-shell` (32,
 12px padding), the context menu `rounded-sheet` (29), and what sits inside is
-`rounded-card`. A select's menu is `SHELL` at `rounded-card` (a pill select's
-menu: `rounded-sheet`).
+`rounded-card`. A select's menu is `SHELL` at `rounded-card` (a pill `md`
+select's menu: `rounded-panel`).
 
 Controls lying on the page are glass too (`liquid-control`, section 9.4); inside
 a layer they keep their fill. Never glass on glass.
@@ -75,17 +76,17 @@ choreographed (section 6.8).
 ## 8.3 Inside a surface
 
 `@/design/dock/surface` holds the stage a dock surface plays in
-(`SurfaceStage`, `SurfacePart`, `DockAction`); `@/design/dock/surface` the
-row and tile recipes (`rowVariants`, `tileVariants`) and the tile's anatomy
-(`SURFACE_TEXT`, `SURFACE_TITLE`, `SURFACE_META`, `SURFACE_TILE_INNER` …).
+(`SurfaceStage`, `SurfacePart`, `DockAction`), the row and tile recipes
+(`rowVariants`, `tileVariants`) and the tile's anatomy (`SURFACE_TEXT`,
+`SURFACE_TITLE`, `SURFACE_META`, `SURFACE_TILE_INNER` …).
 
 - **A surface is staged.** Its root is `<SurfaceStage>` (it holds the autofocus
   anchor); blocks, rows and notes are `SurfacePart`s and swapped views
   `SurfaceSwap`s (section 7.1). `DockAction` is a stage without a part: its
   buttons rise on their own.
-- **Tiles and rows carry no ring.** A tile or row is a `WELL` (`tileVariants`,
-  `rowVariants`); only a chosen row takes the grade ring
-  (`rowVariants({ intent: "chosen" })`). Rings stay on fields and buttons.
+- **Tiles and rows carry only the well's hairline.** A tile or row is a `WELL`
+  (`tileVariants`, `rowVariants`); only a chosen row takes the grade ring
+  (`rowVariants({ intent: "chosen" })`).
 - **Surfaces don't share one look.** Pick the shape that fits the content rather
   than stacking a card per row:
   - _A list of people or things_ (follows, notifications, the settings overview)
@@ -99,10 +100,8 @@ row and tile recipes (`rowVariants`, `tileVariants`) and the tile's anatomy
     end control sits concentric: as far in from the end as from the top. The
     one action closes the surface as a full-width primary button; a
     destructive one sits beside it as an icon.
-  - _One choice among a few_ (a mode, a status) is a **grid of tiles**
-    (`choiceVariants`, content in `CHOICE_BODY`): glyph above, name below; the
-    chosen tile is the grade itself. What the choice means is one caption under
-    the grid, not a line in every tile.
+  - _One choice among a few that switches a view_ is a `<SurfaceSegmented>`
+    on the dock's shelf.
   - _Things with pictures_ (lists) are **cards with covers** in a two-column
     grid; chosen wears the grade ring and a check on the cover.
   - _Empty or failed_ is a centred note (`StatusTile`), never a row.
@@ -114,12 +113,11 @@ row and tile recipes (`rowVariants`, `tileVariants`) and the tile's anatomy
 - **The action a surface exists for** (Save, Update review, Create, Add passkey)
   is always `<Button intent="primary">`. Grade marks a chosen state, never a
   submit.
-- **A text action at the end of a row** (Unfollow, Remove, Reject) is
-  `<Button intent="outline" shape="thumb" size="chrome">`: a hairline, no fill,
-  36px so it sits 8px from the tile's top, bottom and right, with the `thumb`
-  radius (10, `nested(card, 8)`) so its corners follow the card's. The primary
-  one beside it (Follow, Accept) takes the same size and shape. An action that
-  is hard to undo (Unfollow) asks first with `useConfirm()`.
+- **A text action at the end of a row** is a small pill
+  (`<Button size="sm" shape="pill">`): `outline` for the quiet one (Reject,
+  Following), `neutral` for one revealed on hover (Unfollow, Remove),
+  `primary` for the one beside it (Follow, Accept), `ghost` once sent
+  (Requested). An action that is hard to undo asks first with `useConfirm()`.
 - **A long list is searchable.** From 30 rows (`SURFACE_SEARCH_MIN`) a list in a
   surface opens with `<SurfaceSearch>` above it, driven by `useSurfaceSearch`
   (case, accent and dotless-i insensitive; every word must match). A shorter
@@ -190,8 +188,7 @@ its own content.
 
 The framework's modules (dock, modal, context menu, toast, controls rail, error
 screen, ambient) render unstyled slots; `src/design/framework.theme.ts` fills
-them with `defineTheme(moduleTheme, { slots, styles, motion })`, and
-`src/design/framework.theme.ts` hands the list to `ThemeProvider`.
+them with `defineTheme(moduleTheme, { slots, styles, motion })`, and `src/design/provider.tsx` hands the list to `ThemeProvider`.
 
 - **`slots`** are class strings built from foundations (`SHELL`, `FLOAT`, `TIP`,
   `WELL`, `TONES`, `TOOLTIP`, `SKELETON`), never raw values.
@@ -204,18 +201,18 @@ them with `defineTheme(moduleTheme, { slots, styles, motion })`, and
   `data-anchored`, `data-ghost`, `data-active`), styled with `data-[…]:`
   variants in the slot string.
 
-| Module       | File                                                                   | Notes                                                                                                                                                                                                                                  |
-| ------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Module       | File                                                                   | Notes                                                                                                                                                                                                       |
+| ------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Dock         | `dock/theme.ts`, `dock/motion.ts`, `styles/dock.css`, `styles/tip.css` | Width 520px, card padding 12px, cards `rounded-shell` glass (`--liquid-tint-dock`, the `dock` lens); an anchored ghost card holds 96px (`dock-shelf`); header icon 48px; commands 36px clear with `ui-iris` |
-| Modal        | `framework.theme.ts`                                                   | `SHELL` frame, `BACKDROP` veil, `DIM` under the top one; positions center/top/right/bottom/left                                                                                                                                        |
-| Context menu | `framework.theme.ts`                                                   | `SHELL` at `rounded-sheet`, 8px padding, items 40px `rounded-card`, `TONE.label` eyebrow                                                                                                                                               |
-| Toast        | `framework.theme.ts`                                                   | A 40px `SHELL` pill, `type-meta`, max 380px, docked 6px under the dock                                                                                                                                                                 |
-| Controls     | `framework.theme.ts`                                                   | The side rail for page controls (lg and up)                                                                                                                                                                                            |
-| Error        | `framework.theme.ts`                                                   | The crash screen; retry is `BUTTON.root({ intent: "primary" })`                                                                                                                                                                        |
+| Modal        | `framework.theme.ts`                                                   | `SHELL` frame, `BACKDROP` veil, `DIM` under the top one; positions center/top/right/bottom/left                                                                                                             |
+| Context menu | `framework.theme.ts`                                                   | `SHELL` at `rounded-sheet`, 8px padding, items 40px `rounded-card`, `TONE.label` eyebrow                                                                                                                    |
+| Toast        | `framework.theme.ts`                                                   | A 40px `SHELL` pill, `type-meta`, max 380px, docked 6px under the dock                                                                                                                                      |
+| Controls     | `framework.theme.ts`                                                   | The side rail for page controls (lg and up)                                                                                                                                                                 |
+| Error        | `framework.theme.ts`                                                   | The crash screen; retry is `BUTTON.root({ intent: "primary" })`                                                                                                                                             |
 
-The dock's command row is shared through `src/design/dock/control.tsx`: a
-command can take the whole row over for a moment; every other command steps out
-while it holds it.
+A page puts its own actions in the dock with `useDockCommands`
+(`src/design/dock/control.tsx`); `DockHover` slides one fill between the
+commands.
 
 ## 8.7 Making a dock surface
 
@@ -264,7 +261,7 @@ function PersonBioSurface({ data }: { data: PersonBioData }): JSX.Element {
 import { lazySurface } from "@/design";
 
 export const personBioSurface = lazySurface(() =>
-  import("./bio").then((m) => m.personBioSurface),
+  import("./person/bio.surface").then((m) => m.personBioSurface),
 );
 ```
 

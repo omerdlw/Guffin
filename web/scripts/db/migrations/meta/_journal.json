@@ -36,6 +36,48 @@
       "when": 1796923866000,
       "tag": "0004_series_lists",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797010266000,
+      "tag": "0005_series_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797096666000,
+      "tag": "0006_series_stats",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797183066000,
+      "tag": "0007_taste_neighbors",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797269466000,
+      "tag": "0008_home_pulse",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797355866000,
+      "tag": "0009_home_circle",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797442266000,
+      "tag": "0010_home_pulse_by_media",
+      "breakpoints": true
     }
   ]
 }

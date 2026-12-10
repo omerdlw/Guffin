@@ -4,19 +4,18 @@ import type { JSX } from "react";
 import { Button, cn, DockLink, Icon, Image } from "@/design";
 import { HEADLINE_BOX, HOME, MOVIE_HERO, RADIUS, TONE } from "@/design/tokens";
 import { useOpenSignIn } from "@/social/account/auth/provider";
-import { MoviePosterLink } from "@/design";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { formatCompact, formatWhole } from "@/lib/format";
-import { movieHref, TOP_100_HREF } from "@/lib/site";
+import { TOP_100_HREF, titleHref } from "@/lib/site";
 import {
   FAN_LIMIT,
   type HomeFeed,
-  type HomeFilm,
+  type HomeTitle,
   WALL_COLUMNS,
   WALL_LIMIT,
 } from "./model";
 import { HomePart, HomeSection, HomeText } from "./theme";
-import { GuestOnly } from "./parts";
+import { GuestOnly, TitlePoster } from "./parts";
 
 type Pulse = HomeFeed["pulse"];
 
@@ -24,12 +23,14 @@ const WALL_FADE = "mask-y-from-80%";
 const WALL_COLUMN_CLASS =
   "flex min-w-0 flex-col gap-3 self-center even:translate-y-[-9%] odd:translate-y-[9%]";
 
-function Wall({ films }: { films: HomeFilm[] }): JSX.Element {
+function Wall({ films }: { films: HomeTitle[] }): JSX.Element {
   const posters = films
     .filter(
       (film, index) =>
         film.posterPath &&
-        films.findIndex((other) => other.id === film.id) === index,
+        films.findIndex(
+          (other) => other.id === film.id && other.media === film.media,
+        ) === index,
     )
     .slice(0, WALL_LIMIT);
   const columns = Array.from({ length: WALL_COLUMNS }, (_, column) =>
@@ -48,14 +49,14 @@ function Wall({ films }: { films: HomeFilm[] }): JSX.Element {
                 as="li"
                 className="relative aspect-poster w-full shrink-0 overflow-hidden rounded-tile bg-plate"
                 index={posters.indexOf(film)}
-                key={film.id}
+                key={`${film.media}:${film.id}`}
                 name="slice"
               >
                 <DockLink
                   aria-label={film.title}
                   className="absolute inset-0 block"
                   data-slot="frame"
-                  href={movieHref(film.id)}
+                  href={titleHref(film.media, film.id)}
                 >
                   <Image
                     alt=""
@@ -80,7 +81,7 @@ function Figures({ pulse }: { pulse: Pulse }): JSX.Element | null {
   const figures = [
     { label: "Members", value: pulse.members, floor: 1 },
     { label: "Public lists", value: pulse.lists, floor: 1 },
-    { label: "Logged this week", value: pulse.logs, floor: FIGURE_FLOOR },
+    { label: "Watched this week", value: pulse.events, floor: FIGURE_FLOOR },
     { label: "Reviews this week", value: pulse.reviews, floor: FIGURE_FLOOR },
   ].filter((figure) => figure.value >= figure.floor);
   if (figures.length === 0) return null;
@@ -110,7 +111,7 @@ export function HomeManifesto({
   films,
   pulse,
 }: {
-  films: HomeFilm[];
+  films: HomeTitle[];
   pulse: Pulse;
 }): JSX.Element {
   const openSignIn = useOpenSignIn();
@@ -126,28 +127,28 @@ export function HomeManifesto({
             as="p"
             className={`${TONE.label} text-grade`}
             part="tag"
-            text="The film diary"
+            text="Films and series, together"
           />
           <h2 className="text-balance text-role-title">
             <HomeText
               as="span"
               className={`${HEADLINE_BOX} block font-zuume type-display-md leading-none font-bold uppercase sm:type-display-lg`}
               part="finale"
-              text="Every film you’ve seen."
+              text="Everything you’ve watched."
             />
             <HomeText
               as="span"
               className={`${HEADLINE_BOX} block font-zuume type-display-md leading-none font-bold text-role-note uppercase sm:type-display-lg`}
               index={1}
               part="finale"
-              text="Every one you’re about to."
+              text="Everything you’ll watch next."
             />
           </h2>
           <HomeText
             as="p"
             className="max-w-synopsis type-base text-pretty text-role-copy sm:type-prose"
             part="pitch"
-            text="Log what you watch, rate it, write about it and keep lists worth sharing. Your life in film, kept in one diary."
+            text="Keep the films and series you’ve seen, the ones you want to see and what you thought of them, all on one profile. See what your friends are watching and find your next favourite."
           />
           <HomePart
             className="flex flex-wrap items-center gap-x-6 gap-y-4"
@@ -159,7 +160,7 @@ export function HomeManifesto({
               shape="pill"
               size="lg"
             >
-              Start your diary
+              Build your library
               <span className="font-normal opacity-70">· it’s free</span>
             </Button>
             <DockLink
@@ -185,7 +186,7 @@ export function HomeJoin({
   films,
   members,
 }: {
-  films: HomeFilm[];
+  films: HomeTitle[];
   members: number;
 }): JSX.Element {
   const openSignIn = useOpenSignIn();
@@ -204,14 +205,14 @@ export function HomeJoin({
                 as="li"
                 className={HOME.fanPoster}
                 index={index}
-                key={film.id}
+                key={`${film.media}:${film.id}`}
                 name="fan"
               >
                 <span className={cn("block", HOME.fanTilt[index])}>
-                  <MoviePosterLink
-                    movie={film}
+                  <TitlePoster
                     radius={RADIUS.card}
                     sizes="128px"
+                    title={film}
                   />
                 </span>
               </HomePart>
@@ -229,7 +230,7 @@ export function HomeJoin({
             as="h2"
             className={`${HEADLINE_BOX} font-zuume type-display-lg leading-none font-bold text-balance text-role-title uppercase sm:type-display-xl lg:type-display-2xl`}
             part="finale"
-            text="Start your diary tonight"
+            text="Start your library tonight"
           />
           <HomeText
             as="p"
@@ -239,7 +240,7 @@ export function HomeJoin({
               members > 0
                 ? `Join ${formatWhole(members)} members who keep track of what they watch.`
                 : "Keep track of what you watch."
-            } It’s free, and your first film takes a minute to log.`}
+            } It’s free, and your first title takes a minute to add.`}
           />
           <HomePart className="mt-fib-2" name="cta">
             <Button

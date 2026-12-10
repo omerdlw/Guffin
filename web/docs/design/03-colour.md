@@ -161,18 +161,20 @@ import { TONE } from "@/design/tokens";
 
 ### Surfaces
 
-| Token                    | Value               | Role                                         |
-| ------------------------ | ------------------- | -------------------------------------------- |
-| `bg-fill`                | page-ink 5%         | A surface at rest                            |
-| `bg-fill-hover`          | page-ink 10%        | Hovered                                      |
-| `bg-fill-active`         | page-ink 15%        | Pressed / active                             |
-| `bg-fill-lift`           | `fill-hover`        | A highlight on glass (menu options)          |
-| `ring-edge`              | page-ink 6%         | Its inset ring at rest                       |
-| `ring-edge-hover`        | page-ink 11%        | Hovered                                      |
-| `ring-edge-focus`        | page-ink 18%        | Focused                                      |
-| `bg-rule`, `divide-rule` | page-ink 6%         | Dividers between rows                        |
-| `bg-line`                | page-ink 10%        | Tracks, axes, a timeline spine               |
-| `bg-plate`               | page-ink 5% in page | `fill` made opaque, for a frame over another |
+| Token                    | Value               | Role                                          |
+| ------------------------ | ------------------- | --------------------------------------------- |
+| `bg-fill`                | page-ink 5%         | A surface at rest                             |
+| `bg-fill-hover`          | page-ink 10%        | Hovered                                       |
+| `bg-fill-active`         | page-ink 15%        | Pressed / active                              |
+| `bg-fill-lift`           | `fill-hover`        | A highlight on glass (menu options)           |
+| `ring-edge`              | page-ink 6%         | Its inset ring at rest                        |
+| `ring-edge-hover`        | page-ink 11%        | Hovered                                       |
+| `ring-edge-focus`        | page-ink 18%        | Focused                                       |
+| `bg-rule`, `divide-rule` | page-ink 6%         | Dividers between rows                         |
+| `bg-line`                | page-ink 10%        | Tracks, axes, a timeline spine                |
+| `bg-plate`               | page-ink 5% in page | `fill` made opaque, for a frame over another  |
+| `--skeleton` / `-soft`   | page-ink 8% / 5%    | Loading blocks (`ui-skeleton`, `-soft`)       |
+| `--skeleton-solid`       | page-ink 8% in page | An opaque loading block (`ui-skeleton-solid`) |
 
 Surfaces are light breathed onto the dark page, in the page's own hue. Inside
 the dock, fills and edges become the liquid wells (`.dock-root`, section 8.2).
@@ -268,9 +270,8 @@ eye and a lit star weigh the same, and none outshouts the grade, which sits at
 the same chroma. Across every page a picture can give each stays within 6 Lc of
 60; an unlit star is about 1.5:1 on purpose, and sits beside a lit one or a
 number. A state that is
-on lights its icon in its colour: `COLLECTION_MARKS` (`screen/movie/model.ts`)
-maps like, watched and watchlist to `text-liked`, `text-watched`, `text-listed`;
-the friends surface takes it as its signals.
+on lights its icon in its colour: `text-liked`, `text-watched` and
+`text-listed` are those colours.
 
 Danger takes the grade's steps: text `text-danger`; a soft button `TONES.danger`
 (`bg-danger/15 ring-danger/25`, hover `20 / 30`); a destructive action armed for
@@ -280,7 +281,8 @@ through `useConfirm` (a dock HUD), so `armed` is rarely needed.
 ### The room's atmosphere
 
 The room itself falls from light to dark, the way the iOS app's room does:
-`--page-fall` (`html::before`, fixed to the screen, `src/app/globals.css`)
+`--page-fall` (`html::before`, fixed to the screen,
+`src/design/styles/base.css`)
 runs from `--page-top` through `--page-middle` at 40% of the screen to
 `--page-foot`, and stays put while the page scrolls, so the picture's colour
 is there on every screen, not only the first. All three come from one colour,
@@ -336,7 +338,7 @@ foot is as bright as the picture where it lets go. The bloom's warm share
 falls as the picture's own warmth rises, and the bloom itself falls with the
 exposure. Behind the words of a tall hero the projector lays a scrim, a soft
 shade centred 70% down the frame that takes up to 24% of the light and
-nothing at its edge (`BACKDROP_TALL_SCRIM`).
+nothing at its edge (`TALL_SCRIM`, same file).
 
 ## 3.2 Opacity
 

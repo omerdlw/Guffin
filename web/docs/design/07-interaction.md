@@ -4,8 +4,8 @@ How every control answers a pointer: hover, press and touch, the states it can
 be in, how links are drawn, and how an open layer holds the page.
 
 **Source of truth:** `src/design/tokens/tones.ts` (the states),
-`src/design/liquid-glass.theme.ts` (`TOUCH`) (touch), `src/design/styles/interaction.css`
-(softness, no focus).
+`src/design/liquid-glass.theme.ts` (`TOUCH`) (touch), `src/design/styles/interaction.css` (softness), `src/design/styles/base.css`
+(no focus).
 
 ## 7.1 Response
 
@@ -109,7 +109,7 @@ answer to rest and hover, written against roles only. `STATE.disabled` and
 navigation. `Tab` is swallowed globally (`src/design/provider.tsx`,
 mounted in `src/app/providers.tsx`) and nothing ever draws a focus outline, ring
 or fill: `outline: none` on every `:focus` / `:focus-visible`
-(`styles/interaction.css`). So:
+(`styles/base.css`). So:
 
 - no `focus-visible:`, `group-focus-visible:`, `group-has-focus-visible:`
   classes, and no `:focus-visible` in CSS or choreography (`Moves` has no

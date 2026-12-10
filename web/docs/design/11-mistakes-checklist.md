@@ -77,8 +77,8 @@ token, and a duration or curve written in CSS.
 
 `npm run audit:design` runs stylelint and the same patterns line by line over
 every file (`scripts/design-audit.mjs`, which also catches retired motion
-systems and the animation library outside `src/motion`), then `docs:check` and
-the drift tests, which hold these docs and `docs/design/manifest.json` to the
+systems, the animation library outside `src/motion` and unlisted animation
+loops), then the canonical Tailwind check, `docs:check` and the drift tests, which hold these docs and `docs/design/manifest.json` to the
 code.
 
 `docs/design/manifest.json` is the design system as data (tokens, theme

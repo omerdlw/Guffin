@@ -4,12 +4,16 @@ import { DockClear } from "@/design";
 import { CONTAINER_CLASS, HOME, PAGE_CLASS } from "@/design/tokens";
 import { CANON_LIMIT, type HomeFeed } from "./model";
 import { HomeStage } from "./theme";
-import { HomeCircle, HomeDiary } from "./circle";
+import { HomeCircle } from "./circle";
 import { HomeLists, HomeMembers } from "./community";
 import { HomeCanon, HomeWatch } from "./films";
 import { HomeJoin, HomeManifesto } from "./guest";
+import { HomeContinue, HomeLibrary } from "./library";
+import { HomeLive } from "./live";
 import { HomeReel } from "./reel";
 import { HomeReviews } from "./reviews";
+import { HomeFresh, HomeReturning, HomeSeriesShelf } from "./series";
+import { HomeTrailers } from "./trailers";
 
 export function HomeView({
   feed,
@@ -18,7 +22,9 @@ export function HomeView({
   feed: HomeFeed;
   palette?: AmbientPalette | null;
 }): JSX.Element {
-  const { circle } = feed;
+  const { circle, mode } = feed;
+  const series = mode === "series";
+  const friends = circle !== null && circle.activity.length >= 4;
 
   return (
     <HomeStage
@@ -29,30 +35,76 @@ export function HomeView({
         id="main"
         className={`home-page ui-scene overflow-x-clip ${PAGE_CLASS}`}
         data-cinematic=""
+        data-mode={mode}
+        key={mode}
       >
         <DockClear extra="2rem" />
-        <h1 className="sr-only">Guffin</h1>
+        <h1 className="sr-only">
+          {series ? "Guffin series" : "Guffin movies"}
+        </h1>
         <div className={CONTAINER_CLASS}>
           <HomeReel
             features={feed.features}
+            mode={mode}
             username={circle?.username ?? null}
           />
 
           <div className={HOME.chapters}>
             {circle ? (
-              <HomeCircle circle={circle} />
+              <>
+                {circle.library && circle.username ? (
+                  <HomeLibrary
+                    library={circle.library}
+                    username={circle.username}
+                  />
+                ) : null}
+                {series ? <HomeContinue shows={circle.continuing} /> : null}
+              </>
             ) : (
               <HomeManifesto
-                films={[...feed.popular, ...feed.rated, ...feed.theatres]}
+                films={[
+                  ...feed.popular,
+                  ...feed.rated,
+                  ...feed.theatres,
+                  ...feed.trending,
+                  ...feed.top,
+                ]}
                 pulse={feed.pulse}
               />
             )}
-            <HomeDiary logs={feed.logged} />
+            {series ? (
+              <>
+                <HomeFresh episodes={feed.fresh} />
+                <HomeReturning shows={feed.returning} />
+                <HomeTrailers trailers={feed.trailers} />
+              </>
+            ) : (
+              <HomeTrailers trailers={feed.trailers} />
+            )}
+            <HomeLive
+              entries={friends ? circle.activity : feed.live}
+              following={friends}
+            />
+            {circle ? <HomeCircle circle={circle} /> : null}
             <HomeWatch
               popular={feed.popular}
+              rising={feed.rising}
               soon={feed.soon}
               theatres={feed.theatres}
             />
+            {series ? (
+              <>
+                <HomeSeriesShelf
+                  title="Trending this week"
+                  titles={feed.trending}
+                />
+                <HomeSeriesShelf
+                  text="The best-rated series of all time, ready to binge."
+                  title="Worth the binge"
+                  titles={feed.top}
+                />
+              </>
+            ) : null}
             <HomeCanon films={feed.rated} />
             <HomeReviews reviews={feed.reviews} />
             <HomeLists lists={feed.lists} />

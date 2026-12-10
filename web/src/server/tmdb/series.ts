@@ -3,6 +3,7 @@ import {
   type MovieImages,
   type SeasonDetails,
   type SeriesDetails,
+  type SeriesFacts,
   type SeriesSearchPage,
   TMDB_DEFAULT_LANGUAGE,
   TMDB_REVALIDATE,
@@ -13,7 +14,7 @@ import {
   seriesDetailsSchema,
   seriesImagesSchema,
   seriesSearchPageSchema,
-  seriesSeasonCountSchema,
+  seriesFactsSchema,
 } from "./schemas";
 import {
   checkLanguage,
@@ -73,10 +74,10 @@ export interface SeriesApi {
     id: number,
     options?: Pick<SeriesDetailsOptions, "signal">,
   ): Promise<Result<MovieImages, TmdbError>>;
-  getSeasonCount(
+  getFacts(
     id: number,
     options?: Pick<SeriesDetailsOptions, "signal">,
-  ): Promise<Result<number, TmdbError>>;
+  ): Promise<Result<SeriesFacts, TmdbError>>;
   discover(
     options?: SeriesDiscoverOptions,
   ): Promise<Result<SeriesSearchPage, TmdbError>>;
@@ -112,7 +113,7 @@ export function createSeriesApi(transport: TmdbTransport): SeriesApi {
       });
     },
 
-    async getSeasonCount(id, { signal } = {}) {
+    async getFacts(id, { signal } = {}) {
       if (!isTmdbId(id)) {
         return err(
           tmdbErrors.invalidRequest("Series id must be a positive integer"),
@@ -120,7 +121,7 @@ export function createSeriesApi(transport: TmdbTransport): SeriesApi {
       }
       return transport.request({
         path: `/tv/${id}`,
-        schema: seriesSeasonCountSchema,
+        schema: seriesFactsSchema,
         revalidate: TMDB_REVALIDATE.company,
         tags: [tmdbCacheTag("series", id)],
         signal,

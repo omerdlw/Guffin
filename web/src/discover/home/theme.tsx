@@ -351,7 +351,7 @@ const HOME = defineStage({
     "opening",
     "feature",
     "manifesto",
-    "diary",
+    "library",
     "row",
     "watch",
     "slides",

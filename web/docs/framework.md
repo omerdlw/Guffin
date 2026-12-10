@@ -23,7 +23,7 @@ src/app        Routes only: page, layout, loading, error. Parse params, hand off
 src/discover   Pages to browse from: home, search, top-100
 src/screen     TMDB pages: detail (the shared anatomy), movie, series, person, company
 src/social     What members do: account, diary, reviews, lists, follows
-src/design     The design system: tokens, styles, glass, dock, controls, media, feedback
+src/design     The design system: tokens, styles, glass, dock, primitives
 src/motion     The motion engine: core, choreography, webgl, effects
 src/server     Server-only code: db, tmdb, mdblist, auth, action and route factories
 src/lib        Neutral helpers safe anywhere: result, http, format, site links, stores

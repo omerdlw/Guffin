@@ -207,7 +207,7 @@ function VideoModalView({ data }: CastModalProps<VideoModalData>) {
   );
 }
 
-const VideoModal = defineModal({
+export const VideoModal = defineModal({
   chrome: "bare",
   component: VideoModalView,
   position: "center",

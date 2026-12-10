@@ -12,6 +12,8 @@ import {
   pathsOf,
 } from "@/screen/detail/model";
 import { getPersonDetails } from "@/screen/person/queries";
+import { getViewerSession } from "@/server/auth";
+import { type SeriesStats } from "./model";
 import { type CareerFilm, rankCareerFilms } from "@/screen/movie/recommend";
 
 const NEIGHBOUR_CREATORS = 2;
@@ -157,4 +159,26 @@ export async function getSeriesGallery(
       ),
     ),
   };
+}
+
+export async function getSeriesStats(
+  tmdbId: number,
+): Promise<SeriesStats | null> {
+  try {
+    const session = await getViewerSession();
+    const [row] = await session.call("get_series_stats", {
+      p_tmdb_id: tmdbId,
+    });
+    return row
+      ? {
+          liked: Number(row.liked),
+          listed: Number(row.listed),
+          watched: Number(row.watched),
+        }
+      : null;
+  } catch (error) {
+    unstable_rethrow(error);
+    report("Series stats read", error);
+    return null;
+  }
 }

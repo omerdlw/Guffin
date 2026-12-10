@@ -3,23 +3,23 @@
 import { type JSX, useState } from "react";
 import { DockLink, Icon, Segmented } from "@/design";
 import { HOME, RADIUS, TONE } from "@/design/tokens";
-import { MoviePosterLink } from "@/design";
 import { AvatarStack } from "@/social/follows/social-proof";
 import { formatCompact, formatReleaseDay } from "@/lib/format";
-import { movieHref, TOP_100_HREF } from "@/lib/site";
+import { TOP_100_HREF, titleHref } from "@/lib/site";
 import {
   CANON_LIMIT,
   CAPTION_CLASS,
   type Member,
   POPULAR_LIMIT,
-  type PopularFilm,
-  type RatedFilm,
+  type PopularTitle,
+  type RatedTitle,
+  type RisingTitle,
   type ShowingFilm,
 } from "./model";
 import { HomePart, HomeSection, HomeSwap } from "./theme";
-import { Chapter, FilmTitle } from "./parts";
+import { Chapter, TitleName, TitlePoster } from "./parts";
 
-type WatchShelf = "popular" | "theatres" | "soon";
+type WatchShelf = "popular" | "rising" | "theatres" | "soon";
 
 const WATCH_GRID =
   "grid grid-cols-3 gap-x-3 gap-y-8 sm:grid-cols-4 sm:gap-x-4 lg:grid-cols-6";
@@ -28,7 +28,7 @@ const WATCH_SIZES = "(min-width: 1024px) 15vw, (min-width: 640px) 22vw, 30vw";
 const toAvatarPeople = (members: Member[]) =>
   members.map((member) => ({ ...member, id: member.username }));
 
-function PopularCaption({ film }: { film: PopularFilm }): JSX.Element {
+function PopularCaption({ film }: { film: PopularTitle }): JSX.Element {
   return (
     <span className={CAPTION_CLASS}>
       {film.faces.length > 0 ? (
@@ -51,6 +51,17 @@ function PopularCaption({ film }: { film: PopularFilm }): JSX.Element {
   );
 }
 
+function RisingCaption({ film }: { film: RisingTitle }): JSX.Element {
+  return (
+    <span className={CAPTION_CLASS}>
+      <Icon icon="solar:eye-bold" size={12} />
+      <span className="truncate">
+        {formatCompact(film.week)} watching this week
+      </span>
+    </span>
+  );
+}
+
 function Ticket({
   film,
   shelf,
@@ -69,7 +80,7 @@ function Ticket({
         : "Release day";
 
   return (
-    <span className="mt-1 flex min-w-0 flex-col gap-1.5 border-t border-dashed border-line pt-3">
+    <span className="flex min-w-0 flex-col gap-1">
       <span className="truncate font-zuume type-display-xs leading-none font-bold text-role-title uppercase tabular-nums">
         {big}
       </span>
@@ -82,16 +93,19 @@ function Ticket({
 
 export function HomeWatch({
   popular,
+  rising,
   soon,
   theatres,
 }: {
-  popular: PopularFilm[];
+  popular: PopularTitle[];
+  rising: RisingTitle[];
   soon: ShowingFilm[];
   theatres: ShowingFilm[];
 }): JSX.Element | null {
-  const films = { popular, soon, theatres };
+  const films = { popular, rising, soon, theatres };
   const shelves = [
     { key: "popular" as const, label: "Popular" },
+    { key: "rising" as const, label: "Rising" },
     { key: "theatres" as const, label: "In theatres" },
     { key: "soon" as const, label: "Coming soon" },
   ].filter((entry) => films[entry.key].length > 0);
@@ -105,7 +119,7 @@ export function HomeWatch({
         actions={
           shelves.length > 1 ? (
             <Segmented
-              ariaLabel="Films to watch"
+              ariaLabel="Titles to watch"
               items={shelves}
               onChange={setShelf}
               value={current.key}
@@ -118,27 +132,48 @@ export function HomeWatch({
         <ul className={WATCH_GRID}>
           {current.key === "popular"
             ? popular.slice(0, POPULAR_LIMIT).map((film, index) => (
-                <HomePart as="li" index={index} key={film.id} name="card">
-                  <MoviePosterLink
+                <HomePart
+                  as="li"
+                  index={index}
+                  key={`${film.media}:${film.id}`}
+                  name="card"
+                >
+                  <TitlePoster
                     caption={<PopularCaption film={film} />}
-                    movie={film}
                     radius={RADIUS.card}
                     sizes={WATCH_SIZES}
+                    title={film}
                   />
                 </HomePart>
               ))
-            : (current.key === "theatres" ? theatres : soon)
-                .slice(0, POPULAR_LIMIT)
-                .map((film, index) => (
-                  <HomePart as="li" index={index} key={film.id} name="card">
-                    <MoviePosterLink
-                      caption={<Ticket film={film} shelf={current.key} />}
-                      movie={film}
+            : current.key === "rising"
+              ? rising.slice(0, POPULAR_LIMIT).map((film, index) => (
+                  <HomePart
+                    as="li"
+                    index={index}
+                    key={`${film.media}:${film.id}`}
+                    name="card"
+                  >
+                    <TitlePoster
+                      caption={<RisingCaption film={film} />}
                       radius={RADIUS.card}
                       sizes={WATCH_SIZES}
+                      title={film}
                     />
                   </HomePart>
-                ))}
+                ))
+              : (current.key === "theatres" ? theatres : soon)
+                  .slice(0, POPULAR_LIMIT)
+                  .map((film, index) => (
+                    <HomePart as="li" index={index} key={film.id} name="card">
+                      <TitlePoster
+                        caption={<Ticket film={film} shelf={current.key} />}
+                        radius={RADIUS.card}
+                        sizes={WATCH_SIZES}
+                        title={film}
+                      />
+                    </HomePart>
+                  ))}
         </ul>
       </HomeSwap>
     </HomeSection>
@@ -150,7 +185,7 @@ function Score({
   film,
 }: {
   className: string;
-  film: RatedFilm;
+  film: RatedTitle;
 }): JSX.Element {
   return (
     <span className="flex shrink-0 items-center gap-1.5">
@@ -164,24 +199,24 @@ function Score({
   );
 }
 
-function Crown({ film }: { film: RatedFilm }): JSX.Element {
+function Crown({ film }: { film: RatedTitle }): JSX.Element {
   return (
     <HomePart
       className="flex min-w-0 items-end gap-fib-5 sm:gap-fib-6"
       name="crown"
     >
       <div className="w-36 shrink-0 sm:w-44 lg:w-52">
-        <MoviePosterLink
-          movie={film}
+        <TitlePoster
           radius={RADIUS.card}
           sizes="(min-width: 1024px) 208px, 176px"
+          title={film}
         />
       </div>
       <div className="flex min-w-0 flex-col items-start gap-fib-3">
         <span className={`${TONE.label} text-grade`}>No. 1 with members</span>
         <DockLink
           className="line-clamp-3 font-zuume type-display-sm leading-none font-bold text-balance text-role-title uppercase hover:text-ink-lead sm:type-display-md"
-          href={movieHref(film.id)}
+          href={titleHref(film.media, film.id)}
         >
           {film.title}
         </DockLink>
@@ -202,7 +237,7 @@ function Rank({
   film,
   index,
 }: {
-  film: RatedFilm;
+  film: RatedTitle;
   index: number;
 }): JSX.Element {
   return (
@@ -215,9 +250,9 @@ function Rank({
       <span className="text-right font-zuume type-display-xs leading-none font-bold text-role-mark tabular-nums">
         {index + 1}
       </span>
-      <MoviePosterLink movie={film} radius={RADIUS.thumb} sizes="48px" />
+      <TitlePoster radius={RADIUS.thumb} sizes="48px" title={film} />
       <div className="flex min-w-0 flex-col gap-1">
-        <FilmTitle className="type-copy" film={film} />
+        <TitleName className="type-copy" title={film} />
         <span className="type-meta text-role-meta tabular-nums">
           {formatCompact(film.ratings)} ratings
         </span>
@@ -230,7 +265,7 @@ function Rank({
 export function HomeCanon({
   films,
 }: {
-  films: RatedFilm[];
+  films: RatedTitle[];
 }): JSX.Element | null {
   if (films.length === 0) return null;
   const [crown, ...rest] = films.slice(0, CANON_LIMIT);
@@ -258,7 +293,11 @@ export function HomeCanon({
           className={`flex flex-col divide-y ${TONE.rules} border-y border-rule`}
         >
           {rest.map((film, index) => (
-            <Rank film={film} index={index + 1} key={film.id} />
+            <Rank
+              film={film}
+              index={index + 1}
+              key={`${film.media}:${film.id}`}
+            />
           ))}
         </ol>
       </div>

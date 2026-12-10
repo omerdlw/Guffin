@@ -1,36 +1,24 @@
 "use client";
 
-import { type JSX, useEffect, useMemo, useRef, useState } from "react";
-import {
-  useDockActionClass,
-  useDockActions,
-  useDockRegistration,
-} from "@omerdlw/base-framework/dock";
-import {
-  ActionIcon,
-  ActionLabel,
-  BackdropProjection,
-  Button,
-  cn,
-  DockAction,
-  Icon,
-  Image,
-} from "@/design";
+import { type JSX, useEffect, useRef, useState } from "react";
+import { BackdropProjection, Button, cn, Icon, Image } from "@/design";
 import { DETAIL, HOME, MOVIE_HERO, TONE } from "@/design/tokens";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
 import { AvatarStack } from "@/social/follows/social-proof";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { beat } from "@/motion/choreography/pace";
 import { formatCompact, formatRuntime } from "@/lib/format";
-import { accountHref, movieHref } from "@/lib/site";
+import { accountHref, titleHref } from "@/lib/site";
 import {
   ambientImage,
   type Feature,
+  type HomeMode,
   REEL_BLEED,
   REEL_CLASS,
   REEL_MARK_BOX,
   REEL_MASK,
 } from "./model";
+import { HomeDock, ModeDock } from "./dock";
 import {
   HomePart,
   HomeSection,
@@ -38,8 +26,6 @@ import {
   HomeText,
   useHomeLead,
 } from "./theme";
-
-const FALLBACK_ICON = "solar:clapperboard-play-bold";
 
 const BLEED = REEL_BLEED;
 
@@ -52,44 +38,10 @@ const PICK_LINE =
 
 const REEL_CUT = beat(1);
 
-const featureKey = (film: Feature) => String(film.id);
+const featureKey = (film: Feature) => `${film.media}:${film.id}`;
 
-function FilmDock({ film, shown }: { film: Feature; shown: boolean }): null {
-  const actionClass = useDockActionClass();
-  const { navigate } = useDockActions();
-
-  const config = useMemo(
-    () =>
-      shown
-        ? {
-            action: (
-              <DockAction>
-                <Button
-                  aria-label={`Open ${film.title}`}
-                  className={actionClass({ className: "w-full" })}
-                  onClick={() => void navigate(movieHref(film.id))}
-                  type="button"
-                >
-                  <ActionIcon icon="solar:play-bold" />
-                  <ActionLabel>Open film</ActionLabel>
-                </Button>
-              </DockAction>
-            ),
-            description:
-              [film.year, ...film.genres].filter(Boolean).join(" · ") ||
-              undefined,
-            icon:
-              tmdbImageUrl("poster", film.posterPath, "w185") ?? FALLBACK_ICON,
-            path: "/",
-            title: film.title,
-          }
-        : null,
-    [actionClass, film, navigate, shown],
-  );
-
-  useDockRegistration(config);
-  return null;
-}
+const openLabel = (film: Feature) =>
+  film.media === "series" ? "Open series" : "Open film";
 
 function useInView() {
   const root = useRef<HTMLDivElement>(null);
@@ -200,7 +152,11 @@ function Facts({ film }: { film: Feature }): JSX.Element {
   const facts = [
     film.year,
     film.genres.slice(0, 2).join(" / "),
-    film.runtime ? formatRuntime(film.runtime) : null,
+    film.seasons
+      ? `${film.seasons} ${film.seasons === 1 ? "season" : "seasons"}`
+      : film.runtime
+        ? formatRuntime(film.runtime)
+        : null,
   ].filter(Boolean);
 
   return (
@@ -227,25 +183,30 @@ function Actions({
 
   return (
     <HomePart className="flex flex-wrap items-center gap-3" name="actions">
-      <Button href={movieHref(film.id)} intent="primary" shape="pill" size="lg">
+      <Button
+        href={titleHref(film.media, film.id)}
+        intent="primary"
+        shape="pill"
+        size="lg"
+      >
         <Icon icon="solar:play-bold" size={16} />
-        Open film
+        {openLabel(film)}
       </Button>
       {member ? (
         username ? (
           <Button
-            href={`${accountHref(username)}/diary`}
+            href={accountHref(username)}
             intent="glass"
             shape="pill"
             size="lg"
           >
             <Icon icon="solar:notebook-bold" size={16} />
-            Your diary
+            Your library
           </Button>
         ) : null
       ) : (
         <Button intent="glass" onClick={openSignIn} shape="pill" size="lg">
-          Start your diary
+          Build your library
           <span className="font-normal opacity-70">· free</span>
         </Button>
       )}
@@ -362,7 +323,7 @@ function Picks({
   );
 }
 
-function Welcome(): JSX.Element {
+function Welcome({ mode }: { mode: HomeMode }): JSX.Element {
   return (
     <HomeSection
       as="div"
@@ -374,14 +335,18 @@ function Welcome(): JSX.Element {
         as="p"
         className={`${TONE.label} text-grade`}
         part="eyebrow"
-        text="The film diary"
+        text={mode === "series" ? "Series" : "Films"}
       />
       <h2 className="mt-5 text-balance text-role-title">
         <HomeText
           as="span"
           className={`block ${HOME.reelTitle}`}
           part="headline"
-          text="Every film you’ve seen."
+          text={
+            mode === "series"
+              ? "Find your next binge."
+              : "Find your next watch."
+          }
         />
       </h2>
     </HomeSection>
@@ -392,9 +357,11 @@ const CUT_PATIENCE_MS = 1600;
 
 export function HomeReel({
   features,
+  mode,
   username,
 }: {
   features: Feature[];
+  mode: HomeMode;
   username: string | null;
 }): JSX.Element {
   const setLead = useHomeLead();
@@ -427,7 +394,14 @@ export function HomeReel({
     return () => clearTimeout(wait);
   }, [at, shown]);
 
-  if (!film || !chosen || !first) return <Welcome />;
+  if (!film || !chosen || !first) {
+    return (
+      <>
+        <ModeDock mode={mode} />
+        <Welcome mode={mode} />
+      </>
+    );
+  }
 
   const choose = (index: number) => {
     setAt(index);
@@ -447,7 +421,7 @@ export function HomeReel({
       data-ready={ready ? "" : undefined}
       ref={root}
     >
-      <FilmDock film={film} shown={inView} />
+      <HomeDock film={film} mode={mode} shown={inView} />
 
       <div aria-hidden="true" className={cn(BLEED, "-bottom-24")}>
         <HomePart className="absolute inset-0" name="backdrop">

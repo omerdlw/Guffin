@@ -1,18 +1,29 @@
 "use client";
 
 import type { JSX, ReactNode } from "react";
-import { accountTip, Avatar, Carousel, cn, DockLink } from "@/design";
-import { HEADLINE_BOX, TONE } from "@/design/tokens";
-import { useAuth } from "@/social/account/auth/provider";
-import { accountHref, movieHref } from "@/lib/site";
 import {
+  accountTip,
+  Avatar,
+  Carousel,
+  cn,
+  DockLink,
+  MoviePosterLink,
+} from "@/design";
+import { HEADLINE_BOX, RADIUS, TONE } from "@/design/tokens";
+import { useAuth } from "@/social/account/auth/provider";
+import { AvatarStack } from "@/social/follows/social-proof";
+import { accountHref, titleHref } from "@/lib/site";
+import {
+  CAPTION_CLASS,
   type ChapterKey,
   CHAPTERS,
-  type HomeFilm,
+  type HomeTitle,
   type Member,
+  POSTER_SIZES,
   ROW_ITEM_CLASS,
   TEXT_LINK_CLASS,
 } from "./model";
+import { PosterScrim } from "./scrim";
 import { HomePart, HomeSection, HomeText } from "./theme";
 
 export function MemberLink({
@@ -44,33 +55,105 @@ export function MemberLink({
   );
 }
 
-export function FilmTitle({
+export function TitleName({
   as: Tag = "h3",
   className,
-  film,
+  title,
 }: {
   as?: "h3" | "p";
   className?: string;
-  film: HomeFilm;
+  title: HomeTitle;
 }): JSX.Element {
   return (
     <Tag className={cn("flex min-w-0 items-baseline gap-2", className)}>
       <DockLink
         className={`truncate font-semibold text-role-name ${TEXT_LINK_CLASS}`}
-        href={movieHref(film.id)}
+        href={titleHref(title.media, title.id)}
       >
-        {film.title}
+        {title.title}
       </DockLink>
-      {film.year ? (
+      {title.year ? (
         <span className="shrink-0 text-role-figure tabular-nums">
-          {film.year}
+          {title.year}
         </span>
       ) : null}
     </Tag>
   );
 }
 
-function ChapterHead({
+function SeriesChip(): JSX.Element {
+  return (
+    <span className="absolute top-2 left-2 z-10 rounded-full in-data-[mode=series]:hidden bg-page/70 px-2 py-0.5 type-micro font-semibold tracking-label text-role-label uppercase backdrop-blur-sm">
+      Series
+    </span>
+  );
+}
+
+/** A poster that opens the right page for a film or a series. */
+export function TitlePoster({
+  caption,
+  detail,
+  overlay,
+  radius = RADIUS.card,
+  sizes = POSTER_SIZES,
+  title,
+}: {
+  caption?: ReactNode;
+  detail?: string | null;
+  overlay?: ReactNode;
+  radius?: number;
+  sizes?: string;
+  title: HomeTitle;
+}): JSX.Element {
+  return (
+    <MoviePosterLink
+      detail={detail}
+      href={titleHref(title.media, title.id)}
+      movie={title}
+      overlay={
+        title.media === "series" || overlay || caption ? (
+          <>
+            {title.media === "series" ? <SeriesChip /> : null}
+            {overlay}
+            {caption ? (
+              <PosterScrim className="p-2.5 pt-16" tint>
+                {caption}
+              </PosterScrim>
+            ) : null}
+          </>
+        ) : undefined
+      }
+      radius={radius}
+      sizes={sizes}
+    />
+  );
+}
+
+/** Faces of the members behind a title, with a short line beside them. */
+export function FacesCaption({
+  faces,
+  label,
+}: {
+  faces: Member[];
+  label: string;
+}): JSX.Element {
+  return (
+    <span className={CAPTION_CLASS}>
+      {faces.length > 0 ? (
+        <AvatarStack
+          people={faces
+            .slice(0, 3)
+            .map((member) => ({ ...member, id: member.username }))}
+          round
+          size={16}
+        />
+      ) : null}
+      <span className="truncate">{label}</span>
+    </span>
+  );
+}
+
+export function ChapterHead({
   actions,
   text,
   title,
@@ -129,17 +212,21 @@ export function Chapter({
 
 export function Shelf({
   children,
+  itemClassName = ROW_ITEM_CLASS,
+  text,
   title,
 }: {
   children: ReactNode;
+  itemClassName?: string;
+  text?: string;
   title: string;
 }): JSX.Element {
   return (
     <HomeSection className="flex w-full flex-col" cue="row">
-      <ChapterHead title={title} />
+      <ChapterHead text={text} title={title} />
       <Carousel
         arrowClassName={TONE.arrows}
-        itemClassName={ROW_ITEM_CLASS}
+        itemClassName={itemClassName}
         label={title}
         part="slide"
       >

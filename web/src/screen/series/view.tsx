@@ -53,6 +53,7 @@ import {
   countLabel,
   seriesCertification,
   seriesArtworkKey,
+  describeSeriesStats,
   seriesDescription,
   seriesStatusFact,
 } from "./model";
@@ -61,7 +62,11 @@ import { SeriesBackdropHero, SeriesProjection } from "./hero";
 import { SeriesLogActions } from "./log-actions";
 import { SeriesLogProvider } from "./log-state";
 import { SeasonRail, SeasonRailSkeleton, SeriesNeighbourRows } from "./seasons";
-import { getSeriesGallery, type SeriesGallery } from "./queries";
+import {
+  getSeriesGallery,
+  getSeriesStats,
+  type SeriesGallery,
+} from "./queries";
 
 const MAX_VISIBLE_PEOPLE = 2;
 
@@ -388,9 +393,10 @@ export async function SeriesPageContent({
     ...result.data,
     backdropPath: pickEntryBackdrop(result.data),
   };
-  const [palette, gallery] = await Promise.all([
+  const [palette, gallery, stats] = await Promise.all([
     getAmbientPalette(detailSwatch(series.backdropPath, series.posterPath)),
     getSeriesGallery(series),
+    getSeriesStats(id),
   ]);
 
   const awards = getSeriesAwards(id).then((outcome) =>
@@ -401,7 +407,7 @@ export async function SeriesPageContent({
     <MovieViewProvider>
       <SeriesPageChrome
         artwork={seriesArtworkKey(series.id)}
-        description={seriesDescription(series)}
+        description={describeSeriesStats(stats, seriesDescription(series))}
         hasProviders={Object.keys(series.watchProviders).length > 0}
         palette={palette}
         series={series}

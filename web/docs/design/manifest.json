@@ -731,6 +731,10 @@
       "file": "src/social/reviews/review.surface.tsx",
       "lazy": "src/social/surfaces.ts"
     },
+    "seriesLogSurface": {
+      "file": "src/screen/series/log.surface.tsx",
+      "lazy": "src/screen/surfaces.ts"
+    },
     "signInSurface": {
       "file": "src/social/account/auth/sign-in.surface.tsx",
       "lazy": "src/social/surfaces.ts"

@@ -441,6 +441,7 @@ const seriesSummarySchema = z
     first_air_date: calendarDate,
     poster_path: text,
     backdrop_path: text,
+    genre_ids: genreIds,
     popularity: countOrZero,
     vote_average: countOrZero,
     vote_count: countOrZero,
@@ -450,6 +451,7 @@ const seriesSummarySchema = z
     title: s.name,
     originalTitle: s.original_name,
     overview: s.overview,
+    genreIds: s.genre_ids,
     firstAirYear: yearOf(s.first_air_date),
     posterPath: s.poster_path,
     backdropPath: s.backdrop_path,
@@ -460,9 +462,18 @@ const seriesSummarySchema = z
 
 export const seriesSearchPageSchema = pageSchema(seriesSummarySchema);
 
-export const seriesSeasonCountSchema = z
-  .object({ number_of_seasons: countOrZero })
-  .transform((s) => s.number_of_seasons);
+/** What a card's tag says about a series. */
+export const seriesFactsSchema = z
+  .object({
+    name: z.string(),
+    first_air_date: calendarDate,
+    number_of_seasons: countOrZero,
+  })
+  .transform((s) => ({
+    seasons: s.number_of_seasons,
+    title: s.name,
+    year: yearOf(s.first_air_date),
+  }));
 
 const seriesSeason = z
   .object({
@@ -982,3 +993,48 @@ export const collectionDetailsSchema = z
         a.id - b.id,
     ),
   }));
+
+const airingEpisode = z
+  .object({
+    air_date: calendarDate,
+    episode_number: z.number().int().nonnegative(),
+    name: text,
+    season_number: z.number().int().nonnegative(),
+  })
+  .transform((e) => ({
+    airDate: e.air_date,
+    episode: e.episode_number,
+    name: e.name,
+    season: e.season_number,
+  }));
+
+/** The few facts about a series that say what is airing and what is next. */
+export const seriesAiringSchema = z
+  .object({
+    id,
+    name: z.string(),
+    status: z.enum(SERIES_STATUSES).catch("Ended"),
+    number_of_seasons: countOrZero,
+    first_air_date: calendarDate,
+    poster_path: text,
+    backdrop_path: text,
+    last_episode_to_air: airingEpisode.nullish().catch(null),
+    next_episode_to_air: airingEpisode.nullish().catch(null),
+    networks: lenientList(company),
+  })
+  .transform((s) => ({
+    id: s.id,
+    title: s.name,
+    status: s.status,
+    seasonCount: s.number_of_seasons,
+    firstAirYear: yearOf(s.first_air_date),
+    posterPath: s.poster_path,
+    backdropPath: s.backdrop_path,
+    last: s.last_episode_to_air ?? null,
+    next: s.next_episode_to_air ?? null,
+    networks: s.networks,
+  }));
+
+export const titleVideosSchema = z
+  .object({ results: lenientList(video) })
+  .transform((v) => v.results);

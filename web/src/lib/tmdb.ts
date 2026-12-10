@@ -9,6 +9,7 @@ import type {
   personSearchPageSchema,
   seasonDetailsSchema,
   seriesDetailsSchema,
+  seriesFactsSchema,
   seriesSearchPageSchema,
 } from "@/server/tmdb/schemas";
 
@@ -179,6 +180,7 @@ export type MovieDetails = z.output<typeof movieDetailsSchema>;
 export type SeasonDetails = z.output<typeof seasonDetailsSchema>;
 export type SeriesDetails = z.output<typeof seriesDetailsSchema>;
 export type SeriesSearchPage = z.output<typeof seriesSearchPageSchema>;
+export type SeriesFacts = z.output<typeof seriesFactsSchema>;
 export type MovieSearchPage = z.output<typeof movieSearchPageSchema>;
 
 export type FeaturedMoviePage = z.output<typeof featuredMoviePageSchema>;

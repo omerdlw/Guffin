@@ -57,7 +57,8 @@ them inline.
                       type.ts, colour.ts, shape.ts, layout.ts, deal.ts, pages.ts: computed scales
                       tones.ts: state answers and the chrome's layers; shape.ts also holds stacking
 4. Recipes           src/design/tokens/recipe.ts: recipe() and cn with the token families
-5. Components         src/design/{controls,media,feedback}/: every component, its look and
+5. Components         src/design/primitives/: one file per component, its look and
+
                       behaviour in one file
 6. Module themes      src/design/framework.theme.ts: dock, modal, menu, toast slots;
                       src/design/provider.tsx hands the framework's modules

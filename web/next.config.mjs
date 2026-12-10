@@ -40,6 +40,7 @@ const contentSecurityPolicy = Object.entries({
 const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: false,
+  experimental: { reactDebugChannel: false },
   reactCompiler: {
     environment: { enablePreserveExistingMemoizationGuarantees: true },
   },
