@@ -114,9 +114,11 @@ from the same constants (`CONTENT`, `CONTENT_ON_GLASS`) by a test.
 | `content-quaternary` | 3:1               | 3:1            |   0.58 |    0.68 |
 
 "On the page" is the surface and a resting `fill`. "On glass" is the glass over
-a white picture, and a filled row inside it. On a hovered fill tertiary falls to
-about 4.2:1, so text on a hovered or pressed fill rises one rank (`hover:text-…`,
-or `group-hover:text-content-secondary` for a caption inside a hovered row).
+a white picture, and a filled row inside it. On a hovered fill (10%) tertiary
+falls under 4.5:1 on some pages, so text on a hovered or pressed fill, or on a
+row a `HighlightGroup` lights, rises one rank (`hover:text-…`, or
+`group-hover:text-content-secondary` for a caption inside a hovered row). A
+test holds both halves: tertiary misses 4.5:1 there, secondary reaches it.
 
 Text and surfaces name their role and nothing else (the legal page's eyebrow,
 `src/app/(legal)/_content/view.tsx`, and a surface at rest):
@@ -173,8 +175,11 @@ on one element the later rule wins.
 - **`on-media`** is text and controls on a picture: home's reel and its
   covers. It takes the page's values with tertiary raised and fills a step up.
 - **`prefers-contrast: more`** wins over all of them: tertiary takes
-  secondary's value, every control gets a visible edge, and a `.liquid` layer
-  is solid (`surface-overlay`).
+  secondary's value, and the edges of rows, tiles and cards (`border`,
+  `border-strong`, `border-control`) go to 35 / 35 / 50%. A page control's own
+  glass (`liquid-control`) replaces its ring with its own shadow, so a page
+  field or button does not get a stronger edge yet. The text-bearing glass
+  tints turn solid (`surface-overlay`); see section 9.3.
 
 | Role                              | Page         | Glass                        | `on-media`            | `prefers-contrast: more` |
 | --------------------------------- | ------------ | ---------------------------- | --------------------- | ------------------------ |

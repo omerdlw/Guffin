@@ -256,7 +256,12 @@ const NotificationRow = memo(function NotificationRow({
         >
           {headline}
         </span>
-        <span className={SURFACE_META}>
+        <span
+          className={cn(
+            SURFACE_META,
+            "group-hover/user:text-content-secondary",
+          )}
+        >
           {notificationSummary(notification)}
         </span>
       </div>

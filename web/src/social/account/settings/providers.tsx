@@ -57,7 +57,7 @@ function ProviderRow({
   const { icon, label } = PROVIDER_LABELS[provider];
   return (
     <div
-      className={cn(tileVariants(), "relative isolate pr-2")}
+      className={cn(tileVariants(), "group relative isolate pr-2")}
       {...highlight.props}
     >
       {highlight.node}
@@ -67,7 +67,7 @@ function ProviderRow({
         <span
           className={cn(
             SURFACE_META,
-            "flex items-center gap-1.5",
+            "flex items-center gap-1.5 group-hover:text-content-secondary",
             connected && "text-content-secondary",
           )}
         >

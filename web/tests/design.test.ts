@@ -268,7 +268,7 @@ describe("page and content", () => {
   test("the glass in CSS is the glass the contrast was solved on", () => {
     expect(FLAT_THEMES).toMatch(
       new RegExp(
-        `--liquid-tint: color-mix\\(in oklab, [^;]* ${GLASS_TINT * 100}%, transparent\\)`,
+        `--liquid-tint: color-mix\\(in oklab, oklch\\(from var\\(--color-surface\\) calc\\(l - 0\\.03\\) c h\\) ${GLASS_TINT * 100}%, transparent\\)`,
       ),
     );
     expect(FLAT_THEMES).toContain(
@@ -421,10 +421,41 @@ describe("page and content", () => {
       expect(THEMES).toContain("--liquid-well-shadow:");
     });
 
-    test("more contrast makes glass solid", () => {
-      expect(read("src/design/styles/liquid.css")).toMatch(
-        /@media \(prefers-contrast: more\) \{\s*\.liquid,[^{]*\{[^}]*surface-overlay/,
-      );
+    describe.each([
+      ["prefers-contrast: more"],
+      ["prefers-reduced-transparency: reduce"],
+    ])("under %s", (query) => {
+      const solid = () => {
+        const media = THEMES.match(
+          /@media ([^{]*) \{\s*:root,\s*\[data-page-scope\] \{([^}]*--liquid-tint:[^}]*)\}/,
+        );
+        return { comma: media?.[1] ?? "", body: media?.[2] ?? "" };
+      };
+
+      test.each([
+        "--liquid-tint",
+        "--liquid-tint-hover",
+        "--liquid-tint-dock",
+        "--liquid-tint-deep",
+        "--liquid-tint-card",
+        "--liquid-tint-bar",
+        "--liquid-tint-vivid",
+      ])("%s is solid surface-overlay where it is declared", (name) => {
+        expect(solid().comma).toContain(`(${query})`);
+        expect(flat(solid().body)).toContain(
+          `${name}: var(--color-surface-overlay);`,
+        );
+      });
+
+      test("a poster's tint turns opaque", () => {
+        expect(flat(solid().body)).toContain("--liquid-poster-alpha: 1;");
+      });
+    });
+
+    test("glass is never painted solid by element: clear glass stays clear", () => {
+      const css = read("src/design/styles/liquid.css");
+      expect(css).not.toContain("prefers-contrast");
+      expect(css).not.toContain("prefers-reduced-transparency");
     });
   });
 
@@ -458,6 +489,17 @@ describe("page and content", () => {
           `${rank} on glass`,
         ).toBeGreaterThanOrEqual(ratioOf(onGlass));
     }
+  });
+
+  test("tertiary misses 4.5:1 on a hovered fill and secondary reaches it", () => {
+    const worst = (rank: ContentRank) =>
+      Math.min(
+        ...[...pageGrounds()].map((ground) =>
+          ratio(contentOn(rank, ground), over([1, 1, 1], 0.1, ground)),
+        ),
+      );
+    expect(worst("content-tertiary")).toBeLessThan(4.5);
+    expect(worst("content-secondary")).toBeGreaterThanOrEqual(4.5);
   });
 
   test("the 03 table lists each content rank", () => {

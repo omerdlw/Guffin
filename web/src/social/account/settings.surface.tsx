@@ -116,7 +116,11 @@ function OverviewRow({
         <span className={cn(SURFACE_TITLE, danger && "text-danger")}>
           {title}
         </span>
-        <span className={SURFACE_META}>{description}</span>
+        <span
+          className={cn(SURFACE_META, "group-hover:text-content-secondary")}
+        >
+          {description}
+        </span>
       </span>
       <Icon
         className="center shrink-0 text-content-tertiary group-hover:translate-x-0.5 group-hover:text-content"

@@ -325,7 +325,11 @@ function FriendRow({
         />
         <span className={SURFACE_TEXT}>
           <span className={SURFACE_TITLE}>{friend.displayName}</span>
-          <span className={SURFACE_META}>@{friend.username}</span>
+          <span
+            className={cn(SURFACE_META, "group-hover:text-content-secondary")}
+          >
+            @{friend.username}
+          </span>
         </span>
       </Link>
 

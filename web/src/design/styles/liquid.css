@@ -109,19 +109,6 @@
     --rim-fill: var(--rim-grade-fill);
     --rim-shade: var(--rim-grade-shade);
   }
-
-  @media (prefers-contrast: more) {
-    .liquid,
-    :is(a, button).liquid:hover {
-      background-color: var(--color-surface-overlay);
-    }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .liquid {
-      background-color: var(--color-surface-raised);
-    }
-  }
 }
 
 @utility liquid-frost {

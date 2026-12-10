@@ -66,13 +66,19 @@ gets its shadow back (`--liquid-drop: var(--liquid-shadow)`).
 | `--well-lit`                                   | white with glow ≤ 38.2% folded in: the glass's `fill` / `-hover` / `-pressed` take 6 / 10 / 14% of it    |
 | `--liquid-well-shadow`                         | `inset 0 1px 0` white 5%                                                                                 |
 
-Under `prefers-reduced-transparency: reduce`, `.liquid` is `--color-surface-raised` (solid).
-Under `prefers-contrast: more` it is `--color-surface-overlay` (solid), and the
-colour contexts of section 3.1 take their more-contrast column.
+Under `prefers-reduced-transparency: reduce` and under `prefers-contrast: more`
+the tints that carry text (`--liquid-tint`, `-hover`, `-dock`, `-deep`, `-card`,
+`-bar`, `-vivid`) become `--color-surface-overlay`, where they are declared, and
+a poster's tint turns opaque. Glass that sets its own tint (a lens, a thumb,
+the cursor reticle, a cinema lens) keeps it, so clear glass stays clear over
+what it covers. Under more contrast the colour contexts of section 3.1 also take
+their more-contrast column.
 
 The tint, the frost and the lens tone are the glass the text contrast was
 solved on (`GLASS_TINT` 60%, `GLASS_TONE` 0.5 in `tokens/colour.ts`): every
 content rank passes over pure white on the glass, and on a filled row inside it.
+The page's fixed section nav (`--liquid-tint-bar`, 22%) is outside this glass,
+and so is its text.
 
 ## 9.4 Controls on the page
 

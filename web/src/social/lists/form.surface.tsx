@@ -78,7 +78,9 @@ function TileText({
   return (
     <span className={cn(SURFACE_TEXT, "relative z-10")}>
       <span className={SURFACE_TITLE}>{label}</span>
-      <span className={SURFACE_META}>{description}</span>
+      <span className={cn(SURFACE_META, "group-hover:text-content-secondary")}>
+        {description}
+      </span>
     </span>
   );
 }
@@ -268,7 +270,7 @@ function ListFormSurface({ data }: { data: ListFormData }): JSX.Element {
               <Input
                 aria-label="List name"
                 appearance="bare"
-                className="h-13 bg-transparent px-4 type-title font-semibold text-content placeholder:font-medium placeholder:text-content-quaternary"
+                className="h-13 bg-transparent px-4 type-title font-semibold text-content placeholder:font-medium placeholder:text-content-tertiary hover:placeholder:text-content-secondary focus:placeholder:text-content-secondary"
                 disabled={disabled}
                 maxLength={LIST_TITLE_MAX}
                 onChange={(event) => updateDraft({ title: event.target.value })}

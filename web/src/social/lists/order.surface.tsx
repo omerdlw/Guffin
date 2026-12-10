@@ -107,7 +107,7 @@ const OrderRow = memo(function OrderRow({
       as="li"
       className={cn(
         tileVariants(),
-        "relative isolate pr-1.5",
+        "group relative isolate pr-1.5",
         dragging && "z-10 bg-fill-pressed",
       )}
       dragControls={controls}
@@ -118,7 +118,12 @@ const OrderRow = memo(function OrderRow({
       {...highlight.props}
     >
       {dragging ? null : highlight.node}
-      <span className="w-7 shrink-0 text-center type-meta font-medium text-content-tertiary tabular-nums">
+      <span
+        className={cn(
+          "w-7 shrink-0 text-center type-meta font-medium text-content-tertiary tabular-nums group-hover:text-content-secondary",
+          dragging && "text-content-secondary",
+        )}
+      >
         {index + 1}
       </span>
       <div
@@ -147,7 +152,15 @@ const OrderRow = memo(function OrderRow({
       <div className={cn(SURFACE_TEXT, "select-none")}>
         <span className={SURFACE_TITLE}>{item.title}</span>
         {item.year ? (
-          <span className={cn(SURFACE_META, "tabular-nums")}>{item.year}</span>
+          <span
+            className={cn(
+              SURFACE_META,
+              "tabular-nums group-hover:text-content-secondary",
+              dragging && "text-content-secondary",
+            )}
+          >
+            {item.year}
+          </span>
         ) : null}
       </div>
       <Button

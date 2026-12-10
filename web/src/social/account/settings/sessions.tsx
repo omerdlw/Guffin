@@ -125,7 +125,7 @@ function SessionRow({
   const device = describeDevice(session.user_agent);
   return (
     <div
-      className={cn(tileVariants(), "relative isolate")}
+      className={cn(tileVariants(), "group relative isolate")}
       title={session.user_agent ?? undefined}
       {...highlight.props}
     >
@@ -133,10 +133,14 @@ function SessionRow({
       <Mark icon={device.icon} />
       <span className={SURFACE_TEXT}>
         <span className={SURFACE_TITLE}>{device.title}</span>
-        <span className={SURFACE_META}>{describeSession(session)}</span>
+        <span
+          className={cn(SURFACE_META, "group-hover:text-content-secondary")}
+        >
+          {describeSession(session)}
+        </span>
       </span>
       {session.is_current ? (
-        <span className="flex shrink-0 items-center gap-2 px-3 type-meta font-medium text-content-tertiary">
+        <span className="flex shrink-0 items-center gap-2 px-3 type-meta font-medium text-content-tertiary group-hover:text-content-secondary">
           <span
             aria-hidden="true"
             className="size-1.5 rounded-full bg-content-secondary"

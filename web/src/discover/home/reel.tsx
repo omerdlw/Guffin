@@ -137,7 +137,7 @@ function Eyebrow({ film }: { film: Feature }): JSX.Element {
           ) : null}
           {formatCompact(social.watchers)} members have seen it
           {social.rating ? (
-            <span className="inline-flex items-center gap-1 text-content-tertiary">
+            <span className="inline-flex items-center gap-1 text-content">
               <Icon className="text-rated" icon="solar:star-bold" size={12} />
               {social.rating.toFixed(1)}
             </span>

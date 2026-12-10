@@ -107,4 +107,23 @@
       --color-border-control: oklch(from var(--_light-white) l c h / 0.5);
     }
   }
+  /*
+   * Solid glass is solid tints, not painted elements: a tint is re-valued
+   * where it is declared, so glass that sets its own clear or chosen tint
+   * (a lens, a thumb, the cursor) keeps it and stays clear over what it
+   * covers. Frost and lens stay; a solid tint hides them.
+   */
+  @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+    :root,
+    [data-page-scope] {
+      --liquid-tint: var(--color-surface-overlay);
+      --liquid-tint-hover: var(--color-surface-overlay);
+      --liquid-tint-dock: var(--color-surface-overlay);
+      --liquid-tint-deep: var(--color-surface-overlay);
+      --liquid-tint-card: var(--color-surface-overlay);
+      --liquid-tint-bar: var(--color-surface-overlay);
+      --liquid-tint-vivid: var(--color-surface-overlay);
+      --liquid-poster-alpha: 1;
+    }
+  }
 }
