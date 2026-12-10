@@ -29,13 +29,13 @@ The user chose: planning, analysis and review by Opus; code written by Sonnet. I
 
 ### Where this plan departs from the spec
 
-| Spec                                     | Plan                                             | Why                                                                                                                            |
-| ---------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| 11 type steps                            | 12: adds `text-figure` (40px, fixed)             | 20 or so numerals and titles inside cards are set at a fixed 36 or 48px. A fluid step would grow them to 60px on a wide screen |
-| `rated-off` becomes `content-quaternary` | It becomes `fill-pressed` (15%, its value today) | An unlit star must stay faint beside a lit one                                                                                 |
-| Tertiary text on glass at L 0.79         | L 0.80; quaternary on glass 0.68                 | Measured: 4.77:1 and 3.10:1 over a white scene                                                                                 |
-| Stronger edges on fields and switches    | Token defined here, applied in phase 3           | `.liquid-control` overrides the ring today; phase 3 rebuilds those parts                                                       |
-| `menu` heights folded into `scroll-*`    | One `menu` height kept                           | It reads `--select-room`, which phase 3 replaces                                                                               |
+| Spec                                              | Plan                                                                                   | Why                                                                                                                            |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 11 type steps                                     | 12: adds `text-figure` (40px, fixed)                                                   | 20 or so numerals and titles inside cards are set at a fixed 36 or 48px. A fluid step would grow them to 60px on a wide screen |
+| `rated-off` becomes `content-quaternary`          | It becomes `fill-pressed` (15%, its value today)                                       | An unlit star must stay faint beside a lit one                                                                                 |
+| Tertiary text on glass at L 0.79; glass tone 0.62 | Secondary 0.88, tertiary 0.80, quaternary 0.68; tone 0.50; fills on glass 6 / 10 / 14% | Text in a filled row inside glass measured 3.75:1 over a white picture; now every rank passes there too                        |
+| Stronger edges on fields and switches             | Token defined here, applied in phase 3                                                 | `.liquid-control` overrides the ring today; phase 3 rebuilds those parts                                                       |
+| `menu` heights folded into `scroll-*`             | One `menu` height kept                                                                 | It reads `--select-room`, which phase 3 replaces                                                                               |
 
 ## Review Focus
 
@@ -141,16 +141,16 @@ Two steps that fold into one after renaming (`text-callout sm:text-callout`) col
   - `ratio(a: Rgb, b: Rgb): number`: the WCAG 2 contrast ratio, order-free.
   - `type ContentRank = "content" | "content-secondary" | "content-tertiary" | "content-quaternary"`
   - `CONTENT: Record<ContentRank, { lightness: number; gain: number; cap: number }>`
-  - `CONTENT_ON_GLASS`: the same shape, for `content-tertiary` and `content-quaternary` only.
+  - `CONTENT_ON_GLASS`: the same shape, for every rank but `content`.
   - `contentOn(rank: ContentRank, page: Rgb, context?: "page" | "glass"): Rgb`
   - `pageGrounds(): Generator<Rgb>`: for hue 0 to 355 in steps of 5: `oklch(0.14, 0.065, h)`, `oklch(0.18, 0.065, h)`, and the lit top `oklch(0.29, 0.06, h)`.
   - `glassGround(page: Rgb, scene?: Rgb): Rgb`: `scene` (default white) times `GLASS_TONE` in sRGB, under `page` at `GLASS_TINT` opacity.
-  - `GLASS_TINT = 0.6`, `GLASS_TONE = 0.62`
+  - `GLASS_TINT = 0.6`, `GLASS_TONE = 0.5`, `GLASS_CHROMA = 0.382`, `GLASS_FILL = 0.06`
 
 | Rank                 | lightness |  gain |   cap | on glass |
 | -------------------- | --------: | ----: | ----: | -------: |
 | `content`            |         1 | 0.382 | 0.015 |     same |
-| `content-secondary`  |     0.842 |     2 | 0.055 |     same |
+| `content-secondary`  |     0.842 |     2 | 0.055 |     0.88 |
 | `content-tertiary`   |      0.72 | 2.618 |  0.07 |     0.80 |
 | `content-quaternary` |      0.58 | 2.618 |  0.07 |     0.68 |
 
@@ -359,9 +359,10 @@ test("no retired colour name is left in src", () => {
 
 |                                   | Page         | Glass                        | `on-media`            | `prefers-contrast: more` |
 | --------------------------------- | ------------ | ---------------------------- | --------------------- | ------------------------ |
+| `content-secondary` L             | 0.842        | 0.88                         | page's                | page's                   |
 | `content-tertiary` L              | 0.72         | 0.80                         | = `content-secondary` | = `content-secondary`    |
 | `content-quaternary` L            | 0.58         | 0.68                         | = page's tertiary     | = page's tertiary        |
-| `fill` / `-hover` / `-pressed`    | 5 / 10 / 15% | 8 / 12 / 16% of `--well-lit` | 10 / 15 / 20%         | page's                   |
+| `fill` / `-hover` / `-pressed`    | 5 / 10 / 15% | 6 / 10 / 14% of `--well-lit` | 10 / 15 / 20%         | page's                   |
 | `border` / `-strong` / `-control` | 6 / 11 / 35% | 8 / 12 / 35%                 | page's                | 35 / 35 / 50%            |
 | `--_content-ground` chroma        | × 1          | × 0.382                      | × 1                   | × 1                      |
 
@@ -403,7 +404,7 @@ test("more contrast is honoured", () => {
 ```
 
 - [ ] **Step 2:** Run them. Expected: fail.
-- [ ] **Step 3:** Set the values. All five content ranks are redeclared in the glass context, because they are computed where they are declared. `--liquid-tint` 60%, `--liquid-tint-hover` 52% with page-ink 8%, `--liquid-tint-dock` 0.6, frost brightness 0.62. Under more contrast `.liquid` takes `surface-overlay`. Contexts come last in `themes/index.css`.
+- [ ] **Step 3:** Set the values. All four content ranks are redeclared in the glass context, because they are computed where they are declared. `--liquid-tint` 60%, `--liquid-tint-hover` 52% with page-ink 8%, `--liquid-tint-dock` 0.6, frost and lens brightness 0.5. Under more contrast `.liquid` takes `surface-overlay`. Contexts come last in `themes/index.css`.
 - [ ] **Step 4:** Delete the six `--liquid-well*` colour variables (the shadow stays). `WELL` becomes `bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow)`, `WELL_HOVER` becomes `hover:bg-fill-hover active:bg-fill-pressed`.
 - [ ] **Step 5:** Put `on-media` on the parts that lost their rebinding: `eyebrow`, `meta`, `pick` in `home/reel.tsx` and `cover` in `home/reviews.tsx`.
 - [ ] **Step 6:** Chapter 3 gets the elevation table from spec section 5, the contexts table above, and both contrast columns, held by a test that reads each ratio from `CONTENT`. Chapter 9's token table follows.

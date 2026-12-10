@@ -1,6 +1,6 @@
 # Design system rework (design)
 
-Status: waiting for approval. Nothing is built yet.
+Status: approved 2026-12-11. Phase 1 is being built.
 
 ## 1. Intent
 
@@ -159,9 +159,9 @@ as a second check on order and spacing.
 | Role                 | Must reach                                   |           Page L | On glass L |
 | -------------------- | -------------------------------------------- | ---------------: | ---------: |
 | `content`            | 7:1                                          |                1 |          1 |
-| `content-secondary`  | 7:1 page, 4.5:1 glass                        |  0.842 (today's) |      0.842 |
-| `content-tertiary`   | 4.5:1 on the surface and on a resting `fill` | 0.72 (was 0.669) |       0.79 |
-| `content-quaternary` | 3:1; marks only, never words                 | 0.58 (was 0.506) |     solved |
+| `content-secondary`  | 7:1 page, 4.5:1 glass                        |  0.842 (today's) |       0.88 |
+| `content-tertiary`   | 4.5:1 on the surface and on a resting `fill` | 0.72 (was 0.669) |       0.80 |
+| `content-quaternary` | 3:1; marks only, never words                 | 0.58 (was 0.506) |       0.68 |
 
 On a hovered `fill` the tertiary step drops to about 4.2:1; hover already lifts
 text to `content`, so the rule is that text on a hovered fill rises a step.
@@ -189,8 +189,9 @@ only.
 ### Glass legibility
 
 The standard glass tint goes from 44% to 60% of the page colour, and the
-non-Chromium frost takes the same 0.62 brightness the lens already has. Body text
-over pure white then measures 5.7:1 in every browser. Over ordinary dark scenes
+brightness of what shows through drops to 0.5 in every browser. Fills inside glass
+sit at 6, 10 and 14%. Every rank then passes over pure white, on the glass itself
+and on a filled row inside it. Over ordinary dark scenes
 the glass looks a little denser than today; this is the most visible colour
 change, and the first thing to judge by eye.
 
