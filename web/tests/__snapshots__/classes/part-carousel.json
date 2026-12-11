@@ -24,7 +24,7 @@
     "placed": "shrink-0 m-2 w-auto rounded-full p-0 text-content"
   },
   "track": {
-    "{}": "relative flex cursor-grab touch-pan-y gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain select-none data-[dragging=true]:cursor-grabbing",
+    "{}": "relative -m-1 flex p-1 cursor-grab touch-pan-y gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain select-none data-[dragging=true]:cursor-grabbing",
     "placed": "relative flex cursor-grab touch-pan-y gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain select-none data-[dragging=true]:cursor-grabbing m-2 w-auto rounded-full p-0 text-content"
   }
 }

@@ -7,6 +7,11 @@
   outline-offset: 2px;
 }
 
+/* A row's rounded clip would cut the outline off the card it is on. */
+[data-cursor="drag"]:has(:focus-visible) {
+  clip-path: none !important;
+}
+
 .glass-control:focus-visible,
 .rim:focus-visible {
   --glass-rim: 4.236;

@@ -21,7 +21,8 @@ import { Glyph } from "@/design/primitives/icon";
 export const CAROUSEL = {
   root: recipe({ base: "relative w-full" }),
   track: recipe({
-    base: "relative flex cursor-grab touch-pan-y gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain select-none data-[dragging=true]:cursor-grabbing",
+    // the 4px round the track is room for a card's focus outline
+    base: "relative -m-1 flex p-1 cursor-grab touch-pan-y gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain select-none data-[dragging=true]:cursor-grabbing",
   }),
   slide: recipe({ base: "shrink-0" }),
   arrow: recipe({
@@ -188,20 +189,23 @@ function offsetTopWithin(frame: HTMLElement, track: HTMLElement): number {
 function clipPathFor(
   width: number,
   height: number,
+  inset: number,
   top: number,
   bottom: number,
   r: number,
 ): string {
+  const left = inset;
+  const right = width - inset;
   const arc = (x: number, y: number) => `A${r} ${r} 0 0 1 ${x} ${y}`;
   return `path("${[
-    `M0 0H${width}V${top}L${width - r} ${top}`,
-    arc(width, top + r),
+    `M0 0H${width}V${top}L${right - r} ${top}`,
+    arc(right, top + r),
     `V${bottom - r}`,
-    arc(width - r, bottom),
-    `L${width} ${bottom}V${height}H0V${bottom}L${r} ${bottom}`,
-    arc(0, bottom - r),
+    arc(right - r, bottom),
+    `L${width} ${bottom}V${height}H0V${bottom}L${left + r} ${bottom}`,
+    arc(left, bottom - r),
     `V${top + r}`,
-    arc(r, top),
+    arc(left + r, top),
     `L0 ${top}Z`,
   ].join("")}")`;
 }
@@ -218,7 +222,8 @@ function rackClip(track: HTMLElement, selector: string): string | null {
   const bottom = Math.min(height, offset + frame.offsetHeight);
   const r = Math.min(radius, (bottom - top) / 2, width / 2);
   if (!(r > 0) || width === 0) return null;
-  return clipPathFor(width, height, top, bottom, r);
+  const inset = Number.parseFloat(getComputedStyle(track).paddingLeft) || 0;
+  return clipPathFor(width, height, inset, top, bottom, r);
 }
 
 function syncScroll(
