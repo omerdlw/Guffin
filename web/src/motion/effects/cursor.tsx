@@ -1013,7 +1013,7 @@ function Reticle() {
           style={{ opacity: 0 }}
         />
         <span
-          className="glass-lens [--liquid-drop:0_0_#0000] absolute inset-0 [--liquid-bend:0.32] [--liquid-bezel:10]"
+          className="glass-lens [--liquid-drop:0_0_transparent] absolute inset-0 [--liquid-bend:0.32] [--liquid-bezel:10]"
           ref={lensSheet}
           style={{ opacity: 0 }}
         />

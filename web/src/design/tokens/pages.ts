@@ -114,7 +114,7 @@ export const MOVIE_HERO = {
   proofLine:
     "group relative flex h-control-sm max-w-full min-w-0 cursor-pointer items-center rounded-full pr-3 pl-1 text-footnote font-medium text-content-tertiary hover:text-content",
   proofGlass:
-    "glass-lens [--liquid-drop:0_0_#0000] pointer-events-none absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 [--liquid-tint:var(--liquid-tint-vivid)] [--rim-fill:var(--rim-chosen-fill)] [--rim-key:var(--rim-chosen-key)] [--rim-shade:var(--rim-chosen-shade)]",
+    "glass-lens [--liquid-drop:0_0_transparent] pointer-events-none absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 [--liquid-tint:var(--liquid-tint-vivid)] [--rim-fill:var(--rim-chosen-fill)] [--rim-key:var(--rim-chosen-key)] [--rim-shade:var(--rim-chosen-shade)]",
   proofBody: "relative flex min-w-0 items-center gap-2",
   proofArrow: "shrink-0 text-content-tertiary group-hover:text-content",
   credits:

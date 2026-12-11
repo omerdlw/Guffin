@@ -139,7 +139,7 @@ function RecentTile({
           marks ? (
             <span
               className={cn(
-                "glass-lens [--liquid-drop:0_0_#0000] pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center px-3 py-3",
+                "glass-lens [--liquid-drop:0_0_transparent] pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center px-3 py-3",
                 item.tint
                   ? "liquid-poster"
                   : "[--liquid-tint:var(--liquid-tint-pure)]",

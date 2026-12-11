@@ -151,7 +151,7 @@ function Drawer({
   return (
     <div
       className={cn(
-        "glass-lens [--liquid-drop:0_0_#0000] absolute inset-x-0 [--liquid-tint:var(--liquid-tint-deep)] bottom-0 flex gap-1 px-1 pt-14 pb-1",
+        "glass-lens [--liquid-drop:0_0_transparent] absolute inset-x-0 [--liquid-tint:var(--liquid-tint-deep)] bottom-0 flex gap-1 px-1 pt-14 pb-1",
       )}
       data-glass-lazy=""
       data-slot="actions"
