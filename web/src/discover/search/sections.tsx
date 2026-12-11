@@ -256,16 +256,15 @@ export const Section = memo(function Section({
           name="count"
         >
           {onMore && total > section.hits.length ? (
-            <button
+            <Button
               aria-label={`See all ${total} ${label.toLowerCase()}`}
               className="flex items-center gap-1 text-content-tertiary hover:text-content"
               data-slot="more"
               onClick={onMore}
-              type="button"
             >
               {total}
               <Icon icon="solar:alt-arrow-right-linear" size={12} />
-            </button>
+            </Button>
           ) : (
             total
           )}
@@ -359,7 +358,6 @@ export function PagerButton({
       onClick={onClick}
       shape="pill"
       size="sm"
-      type="button"
     >
       <Icon
         icon={

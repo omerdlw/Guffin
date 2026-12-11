@@ -2,7 +2,7 @@
 
 import { type CSSProperties, Suspense, use } from "react";
 import { useModal } from "@omerdlw/base-framework/modal";
-import { cn, DockLink, Icon, Image, tipProps, Tooltip } from "@/design";
+import { cn, DockLink, Icon, Image, tipProps, Tooltip, Button } from "@/design";
 import { nested, RADIUS } from "@/design/tokens";
 import {
   DetailExpose,
@@ -254,7 +254,7 @@ function CreditRoll({
         </span>
       ))}
       {more > 0 ? (
-        <button
+        <Button
           {...detailPart("cameo")}
           aria-label="Show full cast and crew"
           className={
@@ -263,12 +263,11 @@ function CreditRoll({
           style={{ "--i": first + compact.length } as CSSProperties}
           data-cursor-fit="ink"
           onClick={onMore}
-          type="button"
         >
           {compact.length > 0 ? "and " : ""}
           {more} more
           <Icon icon="solar:alt-arrow-right-linear" size={14} />
-        </button>
+        </Button>
       ) : null}
     </div>
   );
@@ -348,7 +347,7 @@ export function DetailPeople({
               onMore={() => open(tab)}
             />
             {showCrew ? (
-              <button
+              <Button
                 {...detailPart("cameo")}
                 aria-label="Show the crew"
                 className={
@@ -361,11 +360,10 @@ export function DetailPeople({
                     "--i": featured.length + compact.length + 1,
                   } as CSSProperties
                 }
-                type="button"
               >
                 Crew
                 <Icon icon="solar:alt-arrow-right-linear" size={14} />
-              </button>
+              </Button>
             ) : null}
           </div>
         ) : null}

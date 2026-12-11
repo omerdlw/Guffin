@@ -1,7 +1,7 @@
 "use client";
 
 import { type JSX, type ReactNode, useEffect, useRef, useState } from "react";
-import { cn, DockLink } from "@/design";
+import { cn, DockLink, Button } from "@/design";
 import { REVIEW_POSTER } from "@/design/tokens";
 import { formatShortDate } from "@/lib/format";
 import { isRated } from "./model";
@@ -55,13 +55,12 @@ function ReviewText({
     return (
       <p className="text-body text-content-tertiary italic">
         This review may contain spoilers.{" "}
-        <button
+        <Button
           className="font-medium text-content-secondary not-italic hover:text-content"
           onClick={() => setRevealed(true)}
-          type="button"
         >
           Show it anyway
-        </button>
+        </Button>
       </p>
     );
   }
@@ -80,13 +79,9 @@ function ReviewText({
           {paragraphs.join("\n")}
         </p>
         {folds ? (
-          <button
-            className={TOGGLE}
-            onClick={() => setOpen(true)}
-            type="button"
-          >
+          <Button className={TOGGLE} onClick={() => setOpen(true)}>
             More
-          </button>
+          </Button>
         ) : null}
       </div>
     );
@@ -98,9 +93,9 @@ function ReviewText({
           {line}
         </p>
       ))}
-      <button className={TOGGLE} onClick={() => setOpen(false)} type="button">
+      <Button className={TOGGLE} onClick={() => setOpen(false)}>
         Less
-      </button>
+      </Button>
     </div>
   );
 }

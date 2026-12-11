@@ -2,7 +2,7 @@
 
 import { type JSX, useMemo, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { cn, DockLink, Icon, MediaCard, Tooltip } from "@/design";
+import { cn, DockLink, Icon, MediaCard, Tooltip, Button } from "@/design";
 import { useConfirmedAction } from "@/social/confirm";
 import { RADIUS } from "@/design/tokens";
 import { deleteDiaryEntryAction } from "@/social/diary/actions";
@@ -117,20 +117,19 @@ function Step({
   const next = direction === "next";
 
   return (
-    <button
+    <Button
       aria-busy={pending || undefined}
       aria-label={next ? "Next month" : "Previous month"}
       className={cn(
         "liquid-touch center size-control-sm rounded-full",
         href
           ? "text-content-tertiary hover:bg-fill hover:text-content"
-          : "text-content-quaternary opacity-40",
+          : "text-content-quaternary disabled:opacity-40",
       )}
       disabled={!href}
       onClick={() =>
         href && startTransition(() => router.replace(href, { scroll: false }))
       }
-      type="button"
     >
       <Icon
         icon={
@@ -138,7 +137,7 @@ function Step({
         }
         size={16}
       />
-    </button>
+    </Button>
   );
 }
 
@@ -276,7 +275,7 @@ function RemoveEntry({
   });
 
   return (
-    <button
+    <Button
       aria-busy={busy || undefined}
       aria-label={`Remove ${title} from the diary`}
       className={cn(
@@ -295,10 +294,9 @@ function RemoveEntry({
           () => deleteDiaryEntryAction(id),
         )
       }
-      type="button"
     >
       <Icon icon="solar:trash-bin-trash-bold" size={13} />
-    </button>
+    </Button>
   );
 }
 

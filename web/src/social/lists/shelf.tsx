@@ -2,7 +2,7 @@
 
 import type { JSX } from "react";
 import { useDockActions } from "@omerdlw/base-framework/dock";
-import { cn, Icon, useSurfacePreload } from "@/design";
+import { cn, Icon, useSurfacePreload, Button } from "@/design";
 import { ShowMore } from "@/social/pagination";
 import { PosterStack } from "./popular";
 import { ListPreviewTrigger } from "./preview.trigger";
@@ -37,14 +37,13 @@ function NewListCard({
   useSurfacePreload(listFormSurface);
   return (
     <li className="flex min-w-0 flex-col gap-3" data-part="list">
-      <button
+      <Button
         className="group/new relative block w-full cursor-pointer text-left"
         onClick={() =>
           void listFormSurface.open(openSurface, {
             data: { kind, username },
           })
         }
-        type="button"
       >
         <PosterStack
           className="ui-fade group-hover/new:opacity-80"
@@ -53,7 +52,7 @@ function NewListCard({
         <span className="absolute inset-0 center text-content-tertiary group-hover/new:text-content">
           <Icon icon="solar:add-bold" size={28} />
         </span>
-      </button>
+      </Button>
       <div className="flex min-w-0 flex-col gap-1">
         <span className="text-callout font-semibold text-content">
           New list

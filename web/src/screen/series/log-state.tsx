@@ -13,7 +13,7 @@ import { useDockActions } from "@omerdlw/base-framework/dock";
 import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
 import { useToast } from "@omerdlw/base-framework/notification";
 import { report } from "@omerdlw/base-framework/utils";
-import { useSurfacePreload } from "@/design";
+import { useSurfacePreload, Button } from "@/design";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
 import { createStore } from "@/lib/store";
 import { useStore } from "@/lib/use-store";
@@ -177,13 +177,12 @@ export function SeriesLogProvider({
       toast(
         <span className="flex items-center gap-3">
           {result.marked ?? "Unmarked"}
-          <button
+          <Button
             className="font-semibold underline underline-offset-2"
             onClick={() => void undo(before.cursor, result.diaryId)}
-            type="button"
           >
             Undo
-          </button>
+          </Button>
         </span>,
         { duration: 6000 },
       );

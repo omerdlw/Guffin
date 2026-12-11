@@ -25,6 +25,7 @@ import {
   Select,
   tipProps,
   Toggle,
+  Button,
 } from "@/design";
 
 export type AwardsGrouping = "board" | "organizations" | "timeline";
@@ -521,13 +522,12 @@ function BoardLine({
     >
       <div {...TRACE_ROW} className="flex flex-col">
         <div className="relative">
-          <button
+          <Button
             aria-controls={panel}
             aria-expanded={open}
             aria-label={row.label}
             className="absolute inset-0 cursor-pointer rounded-tile"
             onClick={onToggle}
-            type="button"
           />
           <div className="pointer-events-none relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-10 gap-y-3 px-3 py-3.5 @2xl:grid-cols-[13rem_minmax(0,1fr)_auto]">
             <span className="flex min-w-0 items-center gap-3.5">

@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { cn, DockLink } from "@/design";
+import { cn, DockLink, Button } from "@/design";
 import { TONE, TONES } from "@/design/tokens";
 
 const SHAPE = "rounded-full px-5 h-control-sm text-body font-medium";
@@ -14,7 +14,7 @@ export function ShowMore({
   pending: boolean;
 }): JSX.Element {
   return (
-    <button
+    <Button
       aria-busy={pending || undefined}
       className={cn(
         TONES.neutral,
@@ -23,10 +23,9 @@ export function ShowMore({
       )}
       disabled={pending}
       onClick={onClick}
-      type="button"
     >
       {pending ? "Loading…" : "Show more"}
-    </button>
+    </Button>
   );
 }
 

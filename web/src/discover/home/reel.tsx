@@ -270,7 +270,7 @@ function Picks({
             key={featureKey(film)}
             name="pick"
           >
-            <button
+            <Button
               aria-current={active ? "true" : undefined}
               aria-label={`Show ${film.title}`}
               className={HOME.reelPick}
@@ -278,7 +278,6 @@ function Picks({
               data-cursor-shape="[data-slot=frame]"
               data-slot="thumb"
               onClick={() => onChoose(index)}
-              type="button"
             >
               <span
                 className="relative block aspect-video w-20 shrink-0 overflow-hidden rounded-thumb bg-surface-raised opacity-60 group-hover:opacity-80 group-data-active:opacity-100"
@@ -301,7 +300,7 @@ function Picks({
                   {[film.year, film.genres[0]].filter(Boolean).join(" · ")}
                 </span>
               </span>
-            </button>
+            </Button>
             <span className={PICK_LINE}>
               {active && playing ? (
                 <span

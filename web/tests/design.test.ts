@@ -2096,3 +2096,10 @@ describe("segmented values", () => {
     expect(tag.slice(0, tag.indexOf("/>"))).toContain('kind="value"');
   });
 });
+
+test("pages and modules press kit buttons, never a raw one", () => {
+  const raw = walk("src")
+    .filter((file) => file.endsWith(".tsx") && !file.startsWith("src/design/"))
+    .filter((file) => /<button\b/.test(read(file)));
+  expect(raw).toEqual([]);
+});

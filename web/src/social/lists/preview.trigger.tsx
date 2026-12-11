@@ -2,7 +2,7 @@
 
 import type { ComponentProps, JSX } from "react";
 import { useDockActions } from "@omerdlw/base-framework/dock";
-import { useSurfacePreload } from "@/design";
+import { useSurfacePreload, Button } from "@/design";
 import { listPreviewSurface } from "@/social/surfaces";
 import type { ListPreviewData } from "./model";
 
@@ -15,10 +15,9 @@ export function ListPreviewTrigger({
   const { openSurface } = useDockActions();
   useSurfacePreload(listPreviewSurface);
   return (
-    <button
+    <Button
       {...props}
       onClick={() => void listPreviewSurface.open(openSurface, { data })}
-      type="button"
     />
   );
 }

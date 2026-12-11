@@ -10,7 +10,7 @@ import {
   useArrival,
   useNavigationPayload,
 } from "@omerdlw/base-framework/navigation";
-import { cn, DockLink, useSurfacePreload, Backdrop } from "@/design";
+import { cn, DockLink, useSurfacePreload, Backdrop, Button } from "@/design";
 import {
   FILM_CONTAINER_CLASS,
   pageBodyClass,
@@ -108,13 +108,12 @@ function Figures({
             key={cell.tab}
             name="stat"
           >
-            <button
+            <Button
               className={ACCOUNT_HERO.stat}
               onClick={() => follows(cell.tab)}
-              type="button"
             >
               <FigureBody label={cell.label} value={cell.value} />
-            </button>
+            </Button>
           </AccountPart>
         ))}
       </ul>
