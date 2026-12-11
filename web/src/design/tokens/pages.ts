@@ -15,7 +15,7 @@ export const HOME = {
   reelPicks:
     "scrollbar-none -mx-4 flex gap-5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:flex-col lg:gap-3 lg:overflow-visible",
   reelPick:
-    "group flex w-64 cursor-pointer items-center gap-3 text-left opacity-60 hover:opacity-80 data-active:opacity-100 lg:w-full",
+    "group flex w-64 cursor-pointer items-center gap-3 text-left lg:w-full",
   reelLogoGhost: "w-[calc(100%/1.618)]",
   chapters: "mt-16 flex w-full flex-col gap-28 sm:mt-24 sm:gap-40",
   manifesto: "lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)]",

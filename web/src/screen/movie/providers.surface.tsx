@@ -221,7 +221,7 @@ function ProviderTile({
       {href ? (
         <Icon
           className={cn(
-            "center text-content-tertiary opacity-60",
+            "center text-content-quaternary",
             !hero && "absolute top-2.5 right-2.5",
           )}
           data-slot="icon"

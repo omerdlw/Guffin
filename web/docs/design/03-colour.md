@@ -96,6 +96,8 @@ on a golden frame), so the film hero's separators and its rating plate are
 the content colour at an opacity instead (`bg-content/35`, `ring-content/30`, `MOVIE_HERO`):
 they take the picture's own colour through them.
 
+Words are dimmed by moving down a content rank, never with opacity, because opacity escapes the contrast proof; opacity is for pictures.
+
 `content-quaternary` is for marks, never words: a separator, an icon, a
 placeholder glyph, the underline of a link, a disabled or outside-month day,
 and a display numeral of 24px or more. A date, a count, a year or a label is

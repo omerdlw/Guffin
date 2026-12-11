@@ -90,5 +90,5 @@ test("text on glass takes a cut share of the ground's chroma", () => {
   const page = oklch(0.14, 0.02, 250);
   const [, ground] = lch(page);
   const [, chroma] = lch(contentOn("content-quaternary", page, "glass"));
-  expect(chroma).toBeCloseTo(ground * 0.382 * 2.618, 2);
+  expect(chroma).toBeCloseTo(ground * 0.382 * 2.618, 4);
 });

@@ -281,7 +281,7 @@ function Picks({
               type="button"
             >
               <span
-                className="relative block aspect-video w-20 shrink-0 overflow-hidden rounded-thumb bg-surface-raised"
+                className="relative block aspect-video w-20 shrink-0 overflow-hidden rounded-thumb bg-surface-raised opacity-60 group-hover:opacity-80 group-data-active:opacity-100"
                 data-cursor-frame=""
                 data-slot="frame"
               >
@@ -294,7 +294,7 @@ function Picks({
                 />
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate text-body font-semibold text-content">
+                <span className="truncate text-body font-semibold text-content-secondary group-hover:text-content group-data-active:text-content">
                   {film.title}
                 </span>
                 <span className="truncate text-footnote text-content-tertiary tabular-nums">

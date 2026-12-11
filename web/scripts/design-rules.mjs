@@ -47,6 +47,13 @@ export const CLASS_ROLES = [
     under: /^src\/(discover|screen|social|motion|app)\//,
   },
   {
+    name: "a retired token name (text-ink, bg-page, type-meta, p-fib-3 … became text-content, bg-surface, text-footnote, p-8)",
+    stylesheets: true,
+    under: /^src\/.*\.(tsx?|css)$/,
+    pattern:
+      /(?<![\w-])(?:text|bg|ring|border|divide|from|via|to|fill|stroke|decoration|outline|placeholder)-(?:ink(?:-(?:lead|plain|body|muted|faint))?|role-[a-z]+|page|plate|glass|veil|dim|edge(?:-(?:hover|focus))?|rule|line|grade|chosen(?:-(?:hover|edge|edge-hover|ink))?|heat-[1-4]|primary(?:-hover)?|rated-off|on-primary|on-accent|fill-(?:lift|active))(?![\w-])|(?<![\w-])type-(?:micro|label|meta|control|body|copy|base|prose|title|heading)(?![\w-])|(?<![\w-])-?(?:p|m|gap|space|size|w|h|inset|top|left|right|bottom)[xytrbl]?-(?:fib-[1-7]|hair)(?![\w-])|max-w-(?:article|prose|legal|copy|quote|synopsis)(?![\w-])|max-h-(?:scroll-(?:xs|md|xl)|menu-tall)(?![\w-])|tracking-(?:tagline|slate)(?![\w-])/,
+  },
+  {
     name: "an arbitrary transition or animation class",
     pattern: /\[(transition|animation)[:-]/,
   },

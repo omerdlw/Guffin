@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import {
@@ -213,13 +212,6 @@ test("every colour has one name, registered once and valued on every page scope"
     expect(valuesIn(":root, [data-page-scope]"), name).toHaveProperty(
       `--color-${name}`,
     );
-});
-
-test("no retired colour name is left in src", () => {
-  expect(
-    spawnSync("node", ["scripts/rename-tokens.mjs", "colour", "--check"])
-      .status,
-  ).toBe(0);
 });
 
 describe("the maths", () => {
@@ -1184,13 +1176,6 @@ describe("type", () => {
       expect(cn("text-body", `text-${step}`), step).toBe(`text-${step}`);
   });
 
-  test("no retired type name is left in src", () => {
-    expect(
-      spawnSync("node", ["scripts/rename-tokens.mjs", "type", "--check"])
-        .status,
-    ).toBe(0);
-  });
-
   const sign = (n: number, unit = "") =>
     n === 0 ? "0" : `${n > 0 ? "+" : "\u2212"}${Math.abs(n)}${unit}`;
   const px = (rem: string) => parseFloat(rem) * 16;
@@ -1819,13 +1804,6 @@ describe("measures and scroll heights", () => {
     expect(Object.keys(declared("--spacing-menu"))).toEqual(["--spacing-menu"]);
   });
 
-  test("no retired spacing name is left in src", () => {
-    expect(
-      spawnSync("node", ["scripts/rename-tokens.mjs", "space", "--check"])
-        .status,
-    ).toBe(0);
-  });
-
   test("the overflow clip margin is one constant", () => {
     expect(SWELL_CLIP).toBe("overflow-clip [overflow-clip-margin:5px]");
   });
@@ -2018,4 +1996,20 @@ describe("the specimen", () => {
     for (const hex of ["#000000", "#1a2436", "#3a2c10"])
       expect(html).toContain(`--ambient-page:${hex}`);
   });
+});
+
+function customProperties(dir: string): Set<string> {
+  const names = new Set<string>();
+  for (const path of walk(dir).filter((p) => p.endsWith(".css"))) {
+    const css = read(path).replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const m of css.matchAll(/(?:^|[;{\s])(--[\w-]+)\s*:/g))
+      names.add(m[1]);
+    for (const m of css.matchAll(/@property\s+(--[\w-]+)/g)) names.add(m[1]);
+  }
+  return names;
+}
+
+test("the design system stays small", () => {
+  // Phase 2 takes this to 170, phase 4 to 150 (spec, section 4).
+  expect(customProperties("src").size).toBeLessThanOrEqual(196);
 });

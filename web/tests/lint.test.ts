@@ -28,6 +28,18 @@ tester.run(
       },
       { code: "const a = `ring-1 ring-border ${x} shadow-(--liquid-shadow)`;" },
       { code: `const a = "shadow-none font-medium tracking-label";` },
+      {
+        code: `const a = "text-content ring-border bg-surface bg-surface-raised text-content-inverse";`,
+      },
+      {
+        code: `const a = "text-footnote text-callout p-8 gap-3 max-w-measure";`,
+      },
+      {
+        code: `const a = "primary page plate edge rule line glass ink the type of a role";`,
+      },
+      {
+        code: `const a = { intent: "primary", tone: "chosen", type: "body" };`,
+      },
       { code: `const a = "text-sm";`, filename: "src/server/x.ts" },
       {
         code: `const MARQUEE_SIZE = "text-[96px]";`,
@@ -55,6 +67,11 @@ tester.run(
       raw(`const a = "tracking-wide";`),
       raw(`const a = "bg-white";`),
       raw(`const a = "hover:underline";`),
+      raw(`const a = "text-ink-body hover:text-ink";`),
+      raw(`const a = "ring-edge bg-page";`),
+      raw(`const a = "text-role-meta";`),
+      raw(`const a = "type-meta";`),
+      raw(`const a = "p-fib-3 max-w-prose tracking-tagline";`),
       raw(`const a = "max-w-[40ch]";`),
       raw("const a = `grid ${x} lg:grid-cols-[minmax(0,28rem)_1fr]`;"),
       raw(`const a = "[transition:opacity_1s]";`),

@@ -69,7 +69,8 @@ The rules are enforced, not only listed. `npm run lint` runs
 `guffin/class-roles` (`scripts/eslint-guffin.mjs`), which rejects a class string
 that names a raw value: arbitrary opacity, a shadow outside a token, Tailwind
 palette colours, type sizes, radii, tracking and weights, raw white and black,
-`hover:underline`, arbitrary transition classes. The patterns live in
+`hover:underline`, arbitrary transition classes and the names the design system
+retired (`text-ink`, `bg-page`, `type-meta`, `p-fib-3`). The patterns live in
 `scripts/design-rules.mjs`, with the files allowed an animation loop of their
 own. `npm run lint:css` (stylelint, `stylelint.config.mjs`) rejects raw colours
 outside `styles/tokens/` and `styles/themes/`, a radius that is not a `--radius-*`
@@ -80,6 +81,9 @@ every file (`scripts/design-audit.mjs`, which also catches retired motion
 systems, the animation library outside `src/motion` and unlisted animation
 loops), then the canonical Tailwind check, `docs:check` and the drift tests, which hold these docs and `docs/design/manifest.json` to the
 code.
+
+A test also holds the stylesheets to a budget of custom properties (196 now,
+lower in later phases): a new property has to replace one or be used twice.
 
 `docs/design/manifest.json` is the design system as data (tokens, theme
 variables, radii, z-indexes, the motion vocabulary, every stage's tempo, parts
