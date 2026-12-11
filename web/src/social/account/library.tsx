@@ -40,7 +40,7 @@ export async function LibraryView({
   const noun = "films";
 
   return (
-    <section className="flex flex-col gap-fib-5" data-section={kind}>
+    <section className="flex flex-col gap-8" data-section={kind}>
       {facets ? (
         <ListsToolbar
           base={`${accountHref(account.username)}/${kind === "watched" ? "movies" : kind}`}

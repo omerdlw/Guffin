@@ -176,7 +176,7 @@ function ReviewSheet({
         <div
           className={cn(
             SURFACE_SCROLL,
-            "mt-4 max-h-scroll-xs px-4 select-text [overflow-wrap:anywhere]",
+            "mt-4 max-h-scroll-sm px-4 select-text [overflow-wrap:anywhere]",
           )}
         >
           <div className="border-l-2 border-accent/40 pl-4 text-pretty [&_p]:text-callout [&_p]:leading-7 [&_p]:text-content">

@@ -66,7 +66,7 @@ export default async function AccountListPage({
   const noun = LIST_KINDS[list.kind].nouns;
 
   return (
-    <section className="flex flex-col gap-fib-6" data-section="list">
+    <section className="flex flex-col gap-14" data-section="list">
       <ListDock
         comment={own}
         isOwner={isOwner}
@@ -75,7 +75,7 @@ export default async function AccountListPage({
         username={account.username}
       />
       <ListHeader list={list} username={account.username} />
-      <div className="flex flex-col gap-fib-5">
+      <div className="flex flex-col gap-8">
         {list.itemsCount > 0 ? (
           <ListsToolbar
             base={listHref(account.username, list.slug)}

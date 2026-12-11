@@ -1002,7 +1002,7 @@ function Reticle() {
         ref={body}
       >
         <span
-          className="liquid liquid-clear absolute top-1/2 left-1/2 size-fib-5 rounded-full"
+          className="liquid liquid-clear absolute top-1/2 left-1/2 size-8 rounded-full"
           ref={bead}
           style={{ transform: "translate(-50%, -50%)" }}
         />

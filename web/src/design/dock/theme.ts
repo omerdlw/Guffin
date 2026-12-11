@@ -2,7 +2,7 @@ import { dockTheme } from "@omerdlw/base-framework/dock";
 import { defineTheme } from "@omerdlw/base-framework/theme";
 import { SKELETON } from "@/design/primitives/skeleton";
 import { TOOLTIP } from "@/design/primitives/tip";
-import { RADIUS, Z_INDEX } from "@/design/tokens/shape";
+import { RADIUS, SWELL_CLIP, Z_INDEX } from "@/design/tokens/shape";
 import {
   BACKDROP,
   FLOAT,
@@ -15,11 +15,12 @@ import { dockMotion } from "./motion";
 
 const INNER = "rounded-card";
 
-const SWELL_CLIP = "overflow-clip [overflow-clip-margin:var(--spacing-swell)]";
+// 36px belongs to the dock and modal only; every other control sits on the 24/32/40/48 ladder.
+const CHROME = { size: "size-9", text: "data-[text=true]:h-9" } as const;
 
 const WELL = `${WELL_FILL} ${WELL_HOVER}`;
 
-const CONTROL_BUTTON = `liquid-touch ui-iris center relative size-control-chrome shrink-0 cursor-pointer text-content-secondary hover:text-content ${FLOAT}`;
+const CONTROL_BUTTON = `liquid-touch ui-iris center relative ${CHROME.size} shrink-0 cursor-pointer text-content-secondary hover:text-content ${FLOAT}`;
 
 const MEDIA_ICON_BUTTON = `liquid-touch ui-iris center relative size-control-sm cursor-pointer rounded-full text-content-secondary hover:text-content ${WELL}`;
 
@@ -86,8 +87,7 @@ export const dockThemeConfig = defineTheme(dockTheme, {
 
     commandBar: "dock-commands relative flex shrink-0 items-center",
     commandTooltip: "hidden",
-    command:
-      "dock-command liquid-touch ui-iris center relative size-control-chrome cursor-pointer rounded-full bg-transparent text-content-secondary hover:text-content select-none data-[banner=true]:[--iris:var(--color-fill-hover)]",
+    command: `dock-command liquid-touch ui-iris center relative ${CHROME.size} cursor-pointer rounded-full bg-transparent text-content-secondary hover:text-content select-none data-[banner=true]:[--iris:var(--color-fill-hover)]`,
     commandBadge:
       "center bg-accent absolute -right-0.5 -top-0.5 h-4 min-w-4 px-1 rounded-full text-caption leading-none font-semibold tabular-nums text-content-inverse",
 
@@ -108,7 +108,7 @@ export const dockThemeConfig = defineTheme(dockTheme, {
     controlClose: "pointer-events-auto shrink-0",
     controlButton: CONTROL_BUTTON,
     controlBackIcon: "rtl:rotate-180",
-    controlHeaderButton: `pointer-events-auto ${CONTROL_BUTTON} disabled:opacity-50 disabled:pointer-events-none data-[text=true]:h-control-chrome data-[text=true]:w-auto data-[text=true]:px-4 data-[text=true]:text-body data-[text=true]:font-medium data-[text=true]:whitespace-nowrap`,
+    controlHeaderButton: `pointer-events-auto ${CONTROL_BUTTON} disabled:opacity-50 disabled:pointer-events-none ${CHROME.text} data-[text=true]:w-auto data-[text=true]:px-4 data-[text=true]:text-body data-[text=true]:font-medium data-[text=true]:whitespace-nowrap`,
     controlRadiusSingle: "rounded-full",
     controlRadiusFirst: "rounded-full",
     controlRadiusLast: "rounded-full",

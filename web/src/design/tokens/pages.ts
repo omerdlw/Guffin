@@ -11,7 +11,7 @@ export const HOME = {
   reelTitle:
     "line-clamp-2 text-display-sm font-semibold text-balance wrap-anywhere text-content",
   reelLogline:
-    "mt-fib-4 line-clamp-3 min-h-[3lh] max-w-synopsis font-sans text-title font-normal text-pretty text-content-secondary sm:line-clamp-2 sm:min-h-[2lh]",
+    "mt-5 line-clamp-3 min-h-[3lh] max-w-measure-narrow font-sans text-title font-normal text-pretty text-content-secondary sm:line-clamp-2 sm:min-h-[2lh]",
   reelPicks:
     "scrollbar-none -mx-4 flex gap-5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:flex-col lg:gap-3 lg:overflow-visible",
   reelPick:
@@ -45,7 +45,7 @@ export const DETAIL = {
   peopleModal: "w-[min(40rem,calc(100vw-2rem))]",
   personPhoto: "h-19 w-14",
   personRow: "h-21",
-  logo: "max-h-32 w-auto max-w-[min(calc(100vw/1.236),var(--container-article))] object-contain lg:max-h-40",
+  logo: "max-h-32 w-auto max-w-[min(calc(100vw/1.236),var(--container-measure))] object-contain lg:max-h-40",
   logoMono: "h-20 brightness-0 invert lg:h-24",
   logoLit: "brightness-0 invert",
 } as const;
@@ -83,18 +83,18 @@ export function tileGridItem(index: number, count: number): string {
 }
 
 export const MOVIE_HERO = {
-  head: "flex min-h-[calc(100svh-10rem)] w-full flex-col items-center justify-end gap-fib-5 pt-24",
-  marquee: "flex flex-col items-center gap-fib-5",
+  head: "flex min-h-[calc(100svh-10rem)] w-full flex-col items-center justify-end gap-8 pt-24",
+  marquee: "flex flex-col items-center gap-8",
   kicker:
     "text-caption font-semibold tracking-label text-center text-content uppercase",
   facts:
     "flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-body font-medium text-content/80 tabular-nums sm:gap-x-2.5 sm:text-callout",
-  fact: "flex items-center gap-2 before:size-hair before:rounded-full before:bg-content/35 first:before:hidden sm:gap-2.5",
+  fact: "flex items-center gap-2 before:size-0.75 before:rounded-full before:bg-content/35 first:before:hidden sm:gap-2.5",
   genres: "max-sm:basis-full max-sm:justify-center max-sm:before:hidden",
   plate:
     "inline-flex h-6 min-w-6 items-center justify-center rounded-mark px-1.5 pt-px font-rating text-footnote leading-none text-content/80 uppercase ring-1 ring-content/30 ring-inset",
   scores:
-    "my-fib-2 flex flex-wrap items-stretch justify-center gap-y-fib-4 empty:hidden lg:flex-nowrap",
+    "my-2 flex flex-wrap items-stretch justify-center gap-y-5 empty:hidden lg:flex-nowrap",
   score:
     "relative flex min-w-20 basis-1/4 flex-col items-center gap-1 px-1 text-center lg:basis-auto lg:px-7 lg:before:absolute lg:before:inset-y-2 lg:before:left-0 lg:before:w-px lg:before:bg-border-strong lg:first:before:hidden",
   scoreValue:
@@ -118,17 +118,17 @@ export const MOVIE_HERO = {
   proofBody: "relative flex min-w-0 items-center gap-2",
   proofArrow: "shrink-0 text-content-tertiary group-hover:text-content",
   credits:
-    "mt-fib-6 mb-fib-4 grid w-full max-w-article grid-cols-2 gap-x-fib-5 gap-y-fib-5 border-y border-border py-fib-6 text-callout sm:grid-cols-3 sm:text-reading",
-  credit: "flex min-w-0 flex-col items-center gap-fib-2",
+    "mt-14 mb-5 grid w-full max-w-measure grid-cols-2 gap-x-8 gap-y-8 border-y border-border py-14 text-callout sm:grid-cols-3 sm:text-reading",
+  credit: "flex min-w-0 flex-col items-center gap-2",
   creditLabel: "text-caption tracking-label text-content-tertiary uppercase",
   creditValue:
-    "flex flex-col items-center gap-fib-1 text-callout font-medium text-balance text-content tabular-nums",
+    "flex flex-col items-center gap-1 text-callout font-medium text-balance text-content tabular-nums",
   tagline:
-    "mt-fib-6 font-serif text-title font-normal text-balance text-content italic [text-box:trim-start_cap_alphabetic] sm:text-heading",
+    "mt-14 font-serif text-title font-normal text-balance text-content italic [text-box:trim-start_cap_alphabetic] sm:text-heading",
   synopsisEnd: "[text-box:trim-end_cap_alphabetic]",
-  story: "mt-fib-6 [text-box:trim-both_cap_alphabetic]",
+  story: "mt-14 [text-box:trim-both_cap_alphabetic]",
   synopsis:
-    "mt-fib-3 max-w-article text-justify text-callout text-pretty hyphens-auto text-content-secondary [text-align-last:center] sm:text-reading",
+    "mt-3 max-w-measure text-justify text-callout text-pretty hyphens-auto text-content-secondary [text-align-last:center] sm:text-reading",
 } as const;
 
 export const PERSON_HERO = {
@@ -143,30 +143,30 @@ export const PERSON_HERO = {
   statValue: MOVIE_HERO.scoreValue,
   statLabel: MOVIE_HERO.scoreLabel,
   links: "flex flex-wrap items-center justify-center gap-1",
-  strip: "w-full border-t border-border pt-fib-6",
+  strip: "w-full border-t border-border pt-14",
   bio: "w-full font-sans text-callout text-pretty text-content-secondary",
-  roles: "grid grid-cols-2 gap-x-fib-4 gap-y-fib-6 lg:grid-cols-4 lg:pb-fib-7",
-  roleDrop: "mt-fib-7",
+  roles: "grid grid-cols-2 gap-x-5 gap-y-14 lg:grid-cols-4 lg:pb-22",
+  roleDrop: "mt-22",
 } as const;
 
 export const ACCOUNT_HERO = {
-  head: "flex w-full flex-col items-center gap-fib-4",
-  bare: "pt-fib-7",
+  head: "flex w-full flex-col items-center gap-5",
+  bare: "pt-22",
   avatar: "@container w-24 lg:w-36",
   avatarFrame: `${PERSON_HERO.portraitFrame} rim relative overflow-hidden bg-fill shadow-(--liquid-shadow)`,
   name: PERSON_HERO.name,
   stats:
-    "flex flex-wrap items-stretch justify-center gap-y-fib-4 sm:flex-nowrap sm:divide-x sm:divide-border-strong",
+    "flex flex-wrap items-stretch justify-center gap-y-5 sm:flex-nowrap sm:divide-x sm:divide-border-strong",
   statCell: "basis-1/3 sm:basis-auto",
   stat: "group flex w-full cursor-pointer flex-col items-center gap-1 px-1 sm:min-w-20 sm:px-5 lg:px-7",
   statValue: PERSON_HERO.statValue,
   statLabel: `${PERSON_HERO.statLabel} group-hover:text-content-secondary`,
   bio: "w-full max-w-lg",
-  favorites: "grid grid-cols-5 gap-fib-2 sm:gap-fib-3",
+  favorites: "grid grid-cols-5 gap-2 sm:gap-3",
 } as const;
 
 export const ACCOUNT_SHELF =
-  "grid grid-cols-3 gap-fib-2 sm:grid-cols-4 sm:gap-fib-3 lg:grid-cols-6";
+  "grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6";
 
 export const ACCOUNT_SHELF_SIZES =
   "(min-width: 1024px) 160px, (min-width: 640px) 24vw, 32vw";
@@ -191,8 +191,8 @@ export const COMPANY_HERO = {
   statValue: PERSON_HERO.statValue,
   statLabel: PERSON_HERO.statLabel,
   intro:
-    "mx-auto max-w-article text-center text-callout text-pretty text-content-secondary sm:text-reading",
-  grid: `grid gap-fib-3 ${STUDIO.grid}`,
+    "mx-auto max-w-measure text-center text-callout text-pretty text-content-secondary sm:text-reading",
+  grid: `grid gap-3 ${STUDIO.grid}`,
 } as const;
 
 export const SPOTLIGHT = {
@@ -203,4 +203,4 @@ export const SPOTLIGHT = {
 export const FOLLOW_BUTTON = "min-w-22";
 export const FOLLOW_BUTTON_GHOST = "w-22";
 
-export const BACK_ICON_GHOST = "size-fib-3";
+export const BACK_ICON_GHOST = "size-3";

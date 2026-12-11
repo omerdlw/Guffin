@@ -47,9 +47,7 @@ export default function AccountLayout({
         <Suspense fallback={<AccountHeadSkeleton />}>
           <AccountHead params={params} />
         </Suspense>
-        <div className={`${FILM_CONTAINER_CLASS} gap-fib-5 pt-fib-6`}>
-          {children}
-        </div>
+        <div className={`${FILM_CONTAINER_CLASS} gap-8 pt-14`}>{children}</div>
       </main>
     </AccountStageRoot>
   );

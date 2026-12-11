@@ -33,7 +33,7 @@ import {
 import { ShowMore } from "@/social/pagination";
 
 const CHIP =
-  "liquid-touch center h-control-sm rounded-full px-fib-3 text-body font-medium whitespace-nowrap";
+  "liquid-touch center h-control-sm rounded-full px-3 text-body font-medium whitespace-nowrap";
 
 const SORT_OPTIONS = (Object.keys(REVIEW_SORTS) as ReviewSort[]).map(
   (value) => ({ label: REVIEW_SORTS[value], value }),
@@ -52,17 +52,14 @@ export function ReviewsSummary({
 
   return (
     <header
-      className="flex flex-wrap items-end justify-between gap-fib-4"
+      className="flex flex-wrap items-end justify-between gap-5"
       data-part="header"
     >
-      <p className="flex flex-wrap items-center gap-x-fib-2 text-footnote text-content-tertiary tabular-nums">
+      <p className="flex flex-wrap items-center gap-x-2 text-footnote text-content-tertiary tabular-nums">
         {parts.map((part, index) => (
           <span key={part}>
             {index > 0 ? (
-              <span
-                aria-hidden="true"
-                className="mr-fib-2 text-content-quaternary"
-              >
+              <span aria-hidden="true" className="mr-2 text-content-quaternary">
                 ·
               </span>
             ) : null}
@@ -82,15 +79,15 @@ export function ReviewsSummary({
       {summary.rated > 0 ? (
         <figure
           aria-label="How the ratings spread, half a star to five"
-          className="flex items-end gap-fib-2"
+          className="flex items-end gap-2"
           data-part="spread"
         >
           <Star fill={0.5} size={10} />
-          <ol className="flex h-fib-6 items-end gap-0.5">
+          <ol className="flex h-14 items-end gap-0.5">
             {summary.distribution.map((total, step) => (
               <li
                 className={cn(
-                  "w-fib-2 rounded-t-mark",
+                  "w-2 rounded-t-mark",
                   total > 0 ? "bg-rated" : "bg-fill",
                 )}
                 key={step}
@@ -137,10 +134,10 @@ export function ReviewsFilters({
 
   return (
     <div
-      className="flex flex-wrap items-center justify-between gap-fib-3"
+      className="flex flex-wrap items-center justify-between gap-3"
       data-part="filters"
     >
-      <nav aria-label="Kinds of review" className="flex flex-wrap gap-fib-1">
+      <nav aria-label="Kinds of review" className="flex flex-wrap gap-1">
         {(Object.keys(REVIEW_KINDS) as ReviewKind[]).map((key) => (
           <button
             aria-pressed={key === chosen.kind}
@@ -198,7 +195,7 @@ function RatingTile({
           <span
             className={cn(
               FLOAT,
-              "liquid-clear pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-fib-2 px-fib-3 py-fib-3 text-center",
+              "liquid-clear pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 px-3 py-3 text-center",
               review.tint
                 ? "liquid-poster"
                 : "[--liquid-tint:var(--liquid-tint-pure)]",
@@ -317,7 +314,7 @@ export function ReviewsList({
   });
 
   return (
-    <div className="flex flex-col gap-fib-5">
+    <div className="flex flex-col gap-8">
       {kind === "ratings" ? (
         <ul className={ACCOUNT_SHELF}>
           {items.map((review) => (

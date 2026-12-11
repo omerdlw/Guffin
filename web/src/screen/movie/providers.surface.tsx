@@ -110,7 +110,7 @@ const REGION_SELECT = {
   trigger:
     "h-control-sm w-auto gap-1.5 rounded-full px-3 text-footnote font-medium text-content-secondary hover:text-content aria-expanded:text-content **:data-name:hidden",
   chevron: "size-3 text-(length:--text-footnote)",
-  content: "w-60 max-h-menu-tall **:data-code:hidden",
+  content: "w-60 max-h-menu **:data-code:hidden",
   option: "rounded-inset",
 };
 

@@ -19,7 +19,7 @@ function PopularListItem({
   return (
     <Part
       as="li"
-      className="flex min-w-0 flex-col gap-fib-3"
+      className="flex min-w-0 flex-col gap-3"
       index={index}
       name="list"
     >

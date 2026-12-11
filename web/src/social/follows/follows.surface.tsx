@@ -37,7 +37,11 @@ import {
   useSurfaceSearch,
 } from "@/design";
 import { useConfirm } from "@/social/confirm";
-import { FOLLOW_BUTTON, FOLLOW_BUTTON_GHOST } from "@/design/tokens";
+import {
+  FOLLOW_BUTTON,
+  FOLLOW_BUTTON_GHOST,
+  SWELL_CLIP,
+} from "@/design/tokens";
 import { useAuth } from "@/social/account/auth/provider";
 import { accountHref } from "@/lib/site";
 import { fetchFollowPage } from "./api";
@@ -478,7 +482,7 @@ function AccountSocialSurface({
   } else {
     view = "list";
     body = (
-      <div className={`${SURFACE_SCROLL} max-h-scroll-md w-full touch-pan-y`}>
+      <div className={`${SURFACE_SCROLL} max-h-scroll-sm w-full touch-pan-y`}>
         <HighlightGroup className={SURFACE_GROUP}>
           {search.matches.map((user, index) => (
             <SurfacePart index={index} key={user.id} name="row">
@@ -508,7 +512,7 @@ function AccountSocialSurface({
   }
 
   return (
-    <SurfaceStage className="flex flex-col overflow-clip [overflow-clip-margin:var(--spacing-swell)]">
+    <SurfaceStage className={`flex flex-col ${SWELL_CLIP}`}>
       <SurfaceSegmented
         ariaLabel="Followers and following"
         items={tabs}

@@ -84,7 +84,7 @@ function useWarmMarks(features: Feature[]) {
 function Title({ film }: { film: Feature }): JSX.Element {
   if (!film.logo) {
     return (
-      <div className="mt-fib-4 min-w-0">
+      <div className="mt-5 min-w-0">
         <HomeText
           as="h2"
           className={HOME.reelTitle}
@@ -96,7 +96,7 @@ function Title({ film }: { film: Feature }): JSX.Element {
   }
   const { full, w500 } = logoSources(film.logo.path);
   return (
-    <HomePart as="h2" className="mt-fib-4 flex" name="logo">
+    <HomePart as="h2" className="mt-5 flex" name="logo">
       <img
         alt={film.title}
         className={cn(
@@ -227,7 +227,7 @@ function Copy({
         <Eyebrow film={film} />
         <Title film={film} />
       </div>
-      <div className="mt-fib-5">
+      <div className="mt-8">
         <Facts film={film} />
       </div>
       <HomeText
@@ -236,7 +236,7 @@ function Copy({
         part="copy"
         text={film.logline ?? ""}
       />
-      <div className="mt-fib-5">
+      <div className="mt-8">
         <Actions film={film} username={username} />
       </div>
     </div>

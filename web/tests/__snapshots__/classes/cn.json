@@ -2,9 +2,9 @@
   "rounded-card + rounded-sheet": "rounded-sheet",
   "text-footnote + text-body": "text-body",
   "h-control-sm + h-control-md": "h-control-md",
-  "gap-fib-2 + gap-fib-3": "gap-fib-3",
-  "max-w-prose + max-w-article": "max-w-article",
-  "tracking-label + tracking-slate": "tracking-slate",
+  "gap-2 + gap-3": "gap-3",
+  "max-w-measure + max-w-measure": "max-w-measure",
+  "tracking-label + tracking-[0.32em]": "tracking-[0.32em]",
   "aspect-poster + aspect-banner": "aspect-banner",
   "text-content + text-footnote": "text-content text-footnote"
 }

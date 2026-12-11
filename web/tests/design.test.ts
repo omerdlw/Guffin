@@ -69,14 +69,12 @@ import {
 import {
   CONTROL,
   CONTROL_PITCH,
-  FIB_SPACING,
-  HAIR,
   nested,
   RADIUS,
   RADIUS_PITCH,
-  SWELL,
   Z_INDEX,
 } from "@/design/tokens/shape";
+import { SWELL_CLIP } from "@/design/tokens";
 import {
   fib,
   fixed,
@@ -764,8 +762,8 @@ describe("radius", () => {
 
 describe("control ladder", () => {
   test("the 05 table's heights are the tokens'", () => {
-    const table = rows(SHAPE, /^`(xs|sm|chrome|md|lg)`$/);
-    expect(table).toHaveLength(5);
+    const table = rows(SHAPE, /^`(xs|sm|md|lg)`$/);
+    expect(table).toHaveLength(4);
     for (const [size, , px] of table) {
       const rem = token(TOKENS, `--spacing-control-${size.slice(1, -1)}`);
       expect(rem, size).toMatch(/rem$/);
@@ -1244,15 +1242,6 @@ describe("type", () => {
 });
 
 describe("Fibonacci", () => {
-  test("spacing-fib-k is F(k + 4) px", () => {
-    const spacing = declared("--spacing-fib-");
-    expect(Object.keys(spacing)).toHaveLength(7);
-    for (const [name, rem] of Object.entries(spacing)) {
-      const k = Number(name.slice("--spacing-fib-".length));
-      expect(parseFloat(rem) * 16, name).toBe(fib(k + 4));
-    }
-  });
-
   test("the stagger ladder is F(8) … F(11) ms", () => {
     expect(Object.values(pace.STAGGER).map((s) => s * 1000)).toEqual([
       fib(8),
@@ -1803,9 +1792,8 @@ describe("radius", () => {
 });
 
 describe("control ladder", () => {
-  test("is 24, 32, 36, 40, 48", () => {
-    expect(CONTROL).toEqual({ xs: 24, sm: 32, chrome: 36, md: 40, lg: 48 });
-  });
+  test("the control ladder is 24, 32, 40, 48", () =>
+    expect(CONTROL).toEqual({ xs: 24, sm: 32, md: 40, lg: 48 }));
 
   test.each(Object.keys(CONTROL_PITCH) as (keyof typeof CONTROL)[])(
     "--spacing-control-%s is its pitch",
@@ -1816,18 +1804,28 @@ describe("control ladder", () => {
   );
 });
 
-describe("spacing", () => {
-  test.each(Object.entries(FIB_SPACING))(
-    "--spacing-fib-%s is F(k + 4)",
-    (k, n) => {
-      expect(px(`--spacing-fib-${k}`)).toBe(n);
-    },
-  );
+describe("measures and scroll heights", () => {
+  test("two measures, two scroll heights, one menu height", () => {
+    expect(Object.keys(declared("--container-"))).toEqual([
+      "--container-measure",
+      "--container-measure-narrow",
+    ]);
+    expect(Object.keys(declared("--spacing-scroll-"))).toEqual([
+      "--spacing-scroll-sm",
+      "--spacing-scroll-lg",
+    ]);
+    expect(Object.keys(declared("--spacing-menu"))).toEqual(["--spacing-menu"]);
+  });
 
-  test("hair and swell are F(4) and F(5)", () => {
-    expect([HAIR, SWELL]).toEqual([3, 5]);
-    expect(px("--spacing-hair")).toBe(HAIR);
-    expect(px("--spacing-swell")).toBe(SWELL);
+  test("no retired spacing name is left in src", () => {
+    expect(
+      spawnSync("node", ["scripts/rename-tokens.mjs", "space", "--check"])
+        .status,
+    ).toBe(0);
+  });
+
+  test("the overflow clip margin is one constant", () => {
+    expect(SWELL_CLIP).toBe("overflow-clip [overflow-clip-margin:5px]");
   });
 });
 
@@ -1975,9 +1973,9 @@ describe("design classes", () => {
       ["rounded-card", "rounded-sheet"],
       ["text-footnote", "text-body"],
       ["h-control-sm", "h-control-md"],
-      ["gap-fib-2", "gap-fib-3"],
-      ["max-w-prose", "max-w-article"],
-      ["tracking-label", "tracking-slate"],
+      ["gap-2", "gap-3"],
+      ["max-w-measure", "max-w-measure"],
+      ["tracking-label", "tracking-[0.32em]"],
       ["aspect-poster", "aspect-banner"],
       ["text-content", "text-footnote"],
     ];

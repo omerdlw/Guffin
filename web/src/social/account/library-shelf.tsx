@@ -4,7 +4,6 @@ import type { JSX } from "react";
 import { Button, cn, Icon, MediaCard, Tooltip } from "@/design";
 import { useConfirmedAction } from "@/social/confirm";
 import {
-  FIB_SPACING,
   FLOAT,
   nested,
   ACCOUNT_SHELF,
@@ -51,7 +50,7 @@ const REMOVE: Record<
   },
 };
 
-const DRAWER_PAD = FIB_SPACING[1];
+const DRAWER_PAD = 5;
 const BUTTON_RADIUS = nested(RADIUS.card, DRAWER_PAD);
 
 function PinButton({
@@ -154,7 +153,7 @@ function Drawer({
     <div
       className={cn(
         FLOAT,
-        "liquid-clear absolute inset-x-0 [--liquid-tint:var(--liquid-tint-deep)] bottom-0 flex gap-fib-1 px-fib-1 pt-fib-6 pb-fib-1",
+        "liquid-clear absolute inset-x-0 [--liquid-tint:var(--liquid-tint-deep)] bottom-0 flex gap-1 px-1 pt-14 pb-1",
       )}
       data-glass-lazy=""
       data-slot="actions"
@@ -213,7 +212,7 @@ function Tile({
       {!owner && kind === "likes" && item.pinned ? (
         <span
           aria-label="Favorite"
-          className="pointer-events-none absolute top-fib-2 right-fib-2 text-rated"
+          className="pointer-events-none absolute top-2 right-2 text-rated"
           role="img"
         >
           <Icon icon="solar:star-bold" size={15} />
@@ -253,7 +252,7 @@ export function LibraryShelf({
 
   if (items.length === 0) {
     return (
-      <p className="py-fib-6 text-center text-body text-content-tertiary">
+      <p className="py-14 text-center text-body text-content-tertiary">
         {empty}
       </p>
     );
@@ -269,7 +268,7 @@ export function LibraryShelf({
     drop((item) => item.tmdbId === tmdbId);
 
   return (
-    <div className="flex flex-col gap-fib-5">
+    <div className="flex flex-col gap-8">
       <ul className={ACCOUNT_SHELF}>
         {items.map((item) => (
           <Tile

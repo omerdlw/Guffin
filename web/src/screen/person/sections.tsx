@@ -139,7 +139,7 @@ export function PersonBiography({
         }
         title="Biography"
       />
-      <div className="flex w-full flex-col gap-fib-5">
+      <div className="flex w-full flex-col gap-8">
         <PersonPart as="p" className={PERSON_HERO.bio} name="prose">
           {excerpt}
         </PersonPart>

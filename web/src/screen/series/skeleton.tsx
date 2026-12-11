@@ -41,7 +41,7 @@ function HeroSkeleton(): JSX.Element {
           />
         ))}
       </div>
-      <div className="mt-fib-6 w-full">
+      <div className="mt-14 w-full">
         <SeasonRailSkeleton count={4} />
       </div>
       <CreditsSkeleton facts={SERIES_FACTS} />
@@ -108,11 +108,11 @@ export function SeasonSkeleton(): JSX.Element {
       main={
         <div
           aria-hidden="true"
-          className="flex w-full flex-col items-center gap-fib-7"
+          className="flex w-full flex-col items-center gap-22"
         >
           {Array.from({ length: EPISODES }, (_, index) => (
             <div
-              className="flex w-full flex-col items-center gap-fib-5"
+              className="flex w-full flex-col items-center gap-8"
               key={index}
             >
               <SkeletonBlock className="h-10 w-64 rounded-card" />

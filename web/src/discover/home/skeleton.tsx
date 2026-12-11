@@ -105,7 +105,7 @@ function Heading({
 }): JSX.Element {
   const entry = CHAPTERS[chapter];
   return (
-    <div className="relative z-10 mb-8 flex flex-col gap-fib-4 sm:mb-10">
+    <div className="relative z-10 mb-8 flex flex-col gap-5 sm:mb-10">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <SkeletonText
           as="h2"
@@ -117,7 +117,7 @@ function Heading({
       {member ? null : (
         <SkeletonText
           as="p"
-          className="max-w-copy text-callout text-pretty"
+          className="max-w-measure-narrow text-callout text-pretty"
           text={entry.text}
         />
       )}
@@ -169,10 +169,10 @@ function Opening({ member }: { member: boolean }): JSX.Element {
             <div className={REEL_MARK_BOX}>
               <SkeletonText className={TONE.label} text="Trending · No. 1" />
               <SkeletonBlock
-                className={`mt-fib-4 h-24 rounded-card sm:h-32 ${HOME.reelLogoGhost}`}
+                className={`mt-5 h-24 rounded-card sm:h-32 ${HOME.reelLogoGhost}`}
               />
             </div>
-            <div className={cn(HOME.reelFacts, "mt-fib-5")}>
+            <div className={cn(HOME.reelFacts, "mt-8")}>
               <Bar width="2.5rem" />
               <Bar width="9rem" />
               <Bar width="3.5rem" />
@@ -182,7 +182,7 @@ function Opening({ member }: { member: boolean }): JSX.Element {
               phone={["100%", "100%", "70%"]}
               widths={["100%", "78%"]}
             />
-            <div className="mt-fib-5 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <SkeletonButton icon label="Open film" size="lg" />
               {member ? (
                 <SkeletonButton icon label="Your library" size="lg" />
@@ -262,7 +262,7 @@ function Manifesto(): JSX.Element {
     <section
       className={`grid w-full grid-cols-1 items-center gap-x-16 gap-y-12 ${HOME.manifesto}`}
     >
-      <div className="flex min-w-0 flex-col items-start gap-fib-5">
+      <div className="flex min-w-0 flex-col items-start gap-8">
         <SkeletonText
           as="p"
           className={TONE.label}
@@ -280,14 +280,14 @@ function Manifesto(): JSX.Element {
         </h2>
         <SkeletonText
           as="p"
-          className="max-w-synopsis text-callout text-pretty sm:text-reading"
+          className="max-w-measure-narrow text-callout text-pretty sm:text-reading"
           text="Keep the films and series you’ve seen, the ones you want to see and what you thought of them, all on one profile. See what your friends are watching and find your next favourite."
         />
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
           <SkeletonButton label="Build your library · it’s free" size="lg" />
           <SkeletonText className={TONE.label} text="Explore the top 100" />
         </div>
-        <div className="mt-fib-3 w-full border-t border-border pt-fib-5">
+        <div className="mt-3 w-full border-t border-border pt-8">
           <div className="flex items-stretch divide-x divide-border-strong">
             {["Members", "Public lists"].map((label) => (
               <div
@@ -377,7 +377,7 @@ function Reviews({ member }: { member: boolean }): JSX.Element {
           <SkeletonBlock className="aspect-video w-full rounded-panel" />
           <div className="flex flex-col gap-6">
             <Lines
-              className="max-w-quote text-heading font-medium"
+              className="max-w-measure-narrow text-heading font-medium"
               phone={["100%", "100%", "100%", "100%", "100%", "45%"]}
               widths={["100%", "100%", "100%", "62%"]}
             />
@@ -394,21 +394,21 @@ function Reviews({ member }: { member: boolean }): JSX.Element {
         <ul className="flex flex-col">
           {range(3).map((index) => (
             <li className={REVIEW_ROW} key={index}>
-              <div className="flex min-w-0 gap-fib-3 sm:gap-fib-4">
+              <div className="flex min-w-0 gap-3 sm:gap-5">
                 <div className={`shrink-0 self-start ${REVIEW_POSTER}`}>
                   <Poster radius="rounded-tile" />
                 </div>
-                <div className="flex min-w-0 flex-1 flex-col gap-fib-3">
+                <div className="flex min-w-0 flex-1 flex-col gap-3">
                   <div className="flex min-w-0 flex-col gap-1">
                     <Bar className="text-callout" width="10rem" />
-                    <div className="flex min-w-0 items-center gap-x-fib-3">
+                    <div className="flex min-w-0 items-center gap-x-3">
                       <Bar className="text-footnote" width="4.5rem" />
                       <Bar className="text-footnote" width="6rem" />
                       <Bar className="text-footnote" width="4rem" />
                     </div>
                   </div>
                   <Lines
-                    className="max-w-prose text-body leading-6"
+                    className="max-w-measure text-body leading-6"
                     widths={["100%", "100%", "100%", "48%"]}
                   />
                   <div className="flex items-center gap-5">
@@ -439,16 +439,16 @@ function Canon({ member }: { member: boolean }): JSX.Element {
       <div
         className={`grid grid-cols-1 items-center gap-x-16 gap-y-10 ${HOME.canonGrid}`}
       >
-        <div className="flex min-w-0 items-end gap-fib-5 sm:gap-fib-6">
+        <div className="flex min-w-0 items-end gap-8 sm:gap-14">
           <div className="w-36 shrink-0 sm:w-44 lg:w-52">
             <Poster />
           </div>
-          <div className="flex min-w-0 flex-col items-start gap-fib-3">
+          <div className="flex min-w-0 flex-col items-start gap-3">
             <SkeletonText className={TONE.label} text="No. 1 with members" />
             <Bar className="text-display-sm" width="12rem" />
             <Bar className="text-footnote" width="7rem" />
             <SkeletonText
-              className="mt-fib-3 font-zuume text-display-md tabular-nums"
+              className="mt-3 font-zuume text-display-md tabular-nums"
               text="4.50"
             />
           </div>
@@ -560,7 +560,7 @@ function Members({ member }: { member: boolean }): JSX.Element {
 function Join(): JSX.Element {
   return (
     <section className="flex w-full flex-col items-center text-center">
-      <div className="mb-fib-7 flex items-start justify-center gap-2 sm:gap-3">
+      <div className="mb-22 flex items-start justify-center gap-2 sm:gap-3">
         {range(FAN_LIMIT).map((index) => (
           <div className={HOME.fanPoster} key={index}>
             <span className={cn("block", HOME.fanTilt[index])}>
@@ -569,7 +569,7 @@ function Join(): JSX.Element {
           </div>
         ))}
       </div>
-      <div className="flex flex-col items-center gap-fib-5">
+      <div className="flex flex-col items-center gap-8">
         <SkeletonText as="p" className={TONE.label} text="Roll credits" />
         <SkeletonText
           as="h2"
@@ -578,10 +578,10 @@ function Join(): JSX.Element {
         />
         <SkeletonText
           as="p"
-          className="max-w-synopsis text-callout text-pretty sm:text-reading"
+          className="max-w-measure-narrow text-callout text-pretty sm:text-reading"
           text="Join 1,000 members who keep track of what they watch. It’s free, and your first title takes a minute to add."
         />
-        <div className="mt-fib-2">
+        <div className="mt-2">
           <SkeletonButton label="Create your account" size="lg" />
         </div>
       </div>

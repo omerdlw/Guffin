@@ -1,4 +1,4 @@
-import { fib, semitone } from "@/design/tokens/harmony";
+import { semitone } from "@/design/tokens/harmony";
 
 export const RADIUS_PITCH = {
   mark: -29,
@@ -24,19 +24,14 @@ export const RADIUS = pitched(RADIUS_PITCH);
 export const CONTROL_PITCH = {
   xs: 7,
   sm: 12,
-  chrome: 14,
   md: 16,
   lg: 19,
 } as const;
 
 export const CONTROL = pitched(CONTROL_PITCH);
 
-export const FIB_SPACING = Object.fromEntries(
-  [1, 2, 3, 4, 5, 6, 7].map((k) => [k, fib(k + 4)]),
-) as Record<1 | 2 | 3 | 4 | 5 | 6 | 7, number>;
-
-export const HAIR = fib(4);
-export const SWELL = fib(5);
+/** Clips overflow but leaves room for the 5px a pressed glass swell grows into. */
+export const SWELL_CLIP = "overflow-clip [overflow-clip-margin:5px]";
 
 export const nested = (outer: number, padding: number) =>
   Math.max(0, outer - padding);

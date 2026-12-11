@@ -25,7 +25,7 @@ the rules are enforced.
 | A second theme, a `data-theme` branch or a `prefers-color-scheme` query | One role, one value in `styles/themes/`                                                     |
 | `${a} ${on ? "x" : "y"}` class strings                                  | A variant: `<Button intent={on ? "chosen" : "neutral"}>`                                    |
 | A component's keyframes in `globals.css`, or a file for a few lines     | the component's file in `styles/` (or `utilities.css` for a utility)                        |
-| `h-9` / `h-11` on a control                                             | A rung of the ladder: `h-control-chrome`, `h-control-lg`                                    |
+| `h-9` / `h-11` on a control                                             | A rung of the ladder: `h-control-md`, `h-control-lg`                                        |
 | A copied input style                                                    | `<Input>`                                                                                   |
 | `tabIndex`, a skip link, a focus ring or outline                        | Nothing: Tab is blocked globally (`provider.tsx`), outlines are off                         |
 | `opacity` or `transform` classes on a part                              | A wrapper element that owns the class                                                       |

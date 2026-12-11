@@ -472,7 +472,7 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
                 aria-label="Search results"
                 className={cn(
                   SURFACE_SCROLL,
-                  "relative isolate -mx-1 flex max-h-scroll-xl scroll-p-1 flex-col gap-4 p-1 aria-busy:opacity-60",
+                  "relative isolate -mx-1 flex max-h-scroll-lg scroll-p-1 flex-col gap-4 p-1 aria-busy:opacity-60",
                 )}
                 id={listId}
                 onPointerLeave={() => {

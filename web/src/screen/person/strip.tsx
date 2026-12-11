@@ -59,17 +59,17 @@ export function PersonStrip({ films }: { films: readonly PersonFilm[] }) {
   const film = bars[lit]!.film;
   const row = cn(
     "flex w-full justify-between",
-    bars.length > DENSE_FILMS ? "gap-px" : "gap-hair",
+    bars.length > DENSE_FILMS ? "gap-px" : "gap-0.75",
   );
   const column = "flex min-w-0 max-w-4 flex-1 flex-col justify-end";
 
   return (
     <PersonSection
-      className={cn(PERSON_HERO.strip, "flex flex-col gap-fib-4")}
+      className={cn(PERSON_HERO.strip, "flex flex-col gap-5")}
       cue="strip"
     >
       <PersonPart
-        className="flex min-h-12 flex-col items-center justify-end gap-fib-2 text-center"
+        className="flex min-h-12 flex-col items-center justify-end gap-2 text-center"
         name="readout"
       >
         <span className={cn(TONE.label, "text-content-tertiary")}>

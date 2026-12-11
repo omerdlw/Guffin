@@ -80,7 +80,7 @@ export function ListsToolbar({
   const single = fields.length === 1;
 
   return (
-    <div className="flex flex-wrap items-center gap-fib-3" data-part="filters">
+    <div className="flex flex-wrap items-center gap-3" data-part="filters">
       <Input
         aria-label={label}
         className={single ? "flex-1" : "basis-full md:basis-0 md:flex-1"}
@@ -135,7 +135,7 @@ export function AccountTabs({ username }: { username: string }): JSX.Element {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 top-0 flex justify-center px-4 pt-fib-5 sm:px-6"
+      className="pointer-events-none fixed inset-x-0 top-0 flex justify-center px-4 pt-8 sm:px-6"
       data-part="tabs"
       style={{ zIndex: Z_INDEX.PAGE_NAV }}
     >

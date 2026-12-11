@@ -39,7 +39,7 @@ import {
   useHighlight,
   useSurfaceSearch,
 } from "@/design";
-import { MASK_KEEP, TONE } from "@/design/tokens";
+import { MASK_KEEP, SWELL_CLIP, TONE } from "@/design/tokens";
 import { useAuth } from "@/social/account/auth/provider";
 import {
   AccountAvatarImage,
@@ -309,7 +309,7 @@ const NotificationRow = memo(function NotificationRow({
               className={SURFACE_TILE_INNER}
               icon
               intent="ghost"
-              size="chrome"
+              size="md"
               onClick={(event) => onMarkRead(notification.id, event)}
               title="Mark as read"
             >
@@ -321,7 +321,7 @@ const NotificationRow = memo(function NotificationRow({
             className={SURFACE_TILE_INNER}
             icon
             intent="ghost"
-            size="chrome"
+            size="md"
             onClick={(event) => onDelete(notification.id, event)}
             title="Delete notification"
           >
@@ -541,7 +541,7 @@ function NotificationList({
   }
 
   return (
-    <div className={`${SURFACE_SCROLL} max-h-scroll-md w-full touch-pan-y`}>
+    <div className={`${SURFACE_SCROLL} max-h-scroll-sm w-full touch-pan-y`}>
       <SurfaceSwap className="flex flex-col gap-4" cue="rows" id={filter}>
         {groupByDay(notifications).map((group, index) => (
           <SurfacePart
@@ -614,7 +614,7 @@ function AccountNotificationsSurface({ close }: { close?: () => void }) {
           : `empty-${filter}`;
 
   return (
-    <SurfaceStage className="flex flex-col overflow-clip [overflow-clip-margin:var(--spacing-swell)]">
+    <SurfaceStage className={`flex flex-col ${SWELL_CLIP}`}>
       <SurfaceSegmented
         ariaLabel="Filter notifications"
         items={[

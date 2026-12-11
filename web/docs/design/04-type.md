@@ -63,13 +63,11 @@ line heights are off.
 Tracking lives in the step: small text opens, large text closes in a little, and
 Zuume sets its own spacing, so the figure and display steps have none. A
 `tracking-*` class beside a step wins over the step's own. Never add tracking by
-hand, except through these three roles:
+hand, except through the one role:
 
-| Token              | Value  | For                                            |
-| ------------------ | ------ | ---------------------------------------------- |
-| `tracking-label`   | 0.08em | Small caps labels                              |
-| `tracking-tagline` | 0.12em | A spaced caps line set larger (the cast stage) |
-| `tracking-slate`   | 0.32em | The intermission card                          |
+| Token            | Value  | For               |
+| ---------------- | ------ | ----------------- |
+| `tracking-label` | 0.08em | Small caps labels |
 
 ## 4.5 Weight
 
@@ -127,4 +125,4 @@ headlineClass(title, TITLE_LIMITS); // movie: TITLE_LIMITS = [26, 37, 49]
   tracking with `-mr-(--tracking-label)`.
 - **`TONE.link`** is a label-sized action ("More", "Read more"): the label,
   `content-tertiary` rising to `content`.
-- **Prose** is `PROSE_CLASS`: `max-w-article text-left font-serif text-reading text-pretty`.
+- **Prose** is `PROSE_CLASS`: `max-w-measure text-left font-serif text-reading text-pretty`.

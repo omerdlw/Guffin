@@ -199,10 +199,7 @@ function Score({
 
 function Crown({ film }: { film: RatedTitle }): JSX.Element {
   return (
-    <HomePart
-      className="flex min-w-0 items-end gap-fib-5 sm:gap-fib-6"
-      name="crown"
-    >
+    <HomePart className="flex min-w-0 items-end gap-8 sm:gap-14" name="crown">
       <div className="w-36 shrink-0 sm:w-44 lg:w-52">
         <TitlePoster
           radius={RADIUS.card}
@@ -210,7 +207,7 @@ function Crown({ film }: { film: RatedTitle }): JSX.Element {
           title={film}
         />
       </div>
-      <div className="flex min-w-0 flex-col items-start gap-fib-3">
+      <div className="flex min-w-0 flex-col items-start gap-3">
         <span className={`${TONE.label} text-accent`}>No. 1 with members</span>
         <DockLink
           className="line-clamp-3 font-zuume text-display-sm text-balance text-content uppercase underline decoration-transparent underline-offset-2 hover:decoration-current"
@@ -223,7 +220,7 @@ function Crown({ film }: { film: RatedTitle }): JSX.Element {
             .filter(Boolean)
             .join(" · ")}
         </span>
-        <span className="mt-fib-3">
+        <span className="mt-3">
           <Score className="text-display-md" film={film} />
         </span>
       </div>

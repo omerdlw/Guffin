@@ -63,12 +63,12 @@ export function PersonSkeleton(): JSX.Element {
             </div>
           </div>
 
-          <div className={cn(PERSON_HERO.strip, "flex flex-col gap-fib-4")}>
-            <div className="flex flex-col items-center gap-fib-2">
+          <div className={cn(PERSON_HERO.strip, "flex flex-col gap-5")}>
+            <div className="flex flex-col items-center gap-2">
               <SkeletonBlock className="h-4 w-20 rounded-tile" />
               <SkeletonBlock className="h-5 w-56 rounded-tile" />
             </div>
-            <div className="flex h-28 items-end justify-between gap-hair sm:h-36">
+            <div className="flex h-28 items-end justify-between gap-0.75 sm:h-36">
               {range(STRIP_TICKS).map((index) => (
                 <SkeletonBlock
                   className="max-w-4 min-w-0 flex-1 rounded-t-mark"

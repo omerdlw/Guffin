@@ -266,7 +266,7 @@ function SeriesHeader({
         />
       ) : null}
       {series.seasons.length > 0 ? (
-        <div className="mt-fib-6 w-full">
+        <div className="mt-14 w-full">
           <Suspense
             fallback={<SeasonRailSkeleton count={series.seasons.length} />}
           >

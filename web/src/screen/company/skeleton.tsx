@@ -53,7 +53,7 @@ export function CompanySkeleton(): JSX.Element {
             </div>
           </div>
           <div className={VIEW_CLASS}>
-            <div className="grid grid-cols-3 gap-fib-3 sm:grid-cols-4 lg:grid-cols-6">
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
               {range(ROW_TILES).map((index) => (
                 <SkeletonBlock
                   className={cn(

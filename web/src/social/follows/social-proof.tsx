@@ -413,7 +413,7 @@ function SocialProofSurface({
 
       <SurfaceSwap cue="rows" id={tab}>
         <div
-          className={`${SURFACE_SCROLL} flex max-h-scroll-md flex-col gap-4`}
+          className={`${SURFACE_SCROLL} flex max-h-scroll-sm flex-col gap-4`}
         >
           {groups.map((group, index) => (
             <SurfacePart

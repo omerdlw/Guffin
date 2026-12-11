@@ -59,20 +59,19 @@ share a baseline and a centre line. A rung fixes the whole box: height, inline
 padding, gap, glyph and type step travel together (`BUTTON.root` in
 `button.tsx`).
 
-| Size     | Height class       | px  | Pitch | Padding | Gap | Type      | For                                    |
-| -------- | ------------------ | --- | ----- | ------- | --- | --------- | -------------------------------------- |
-| `xs`     | `h-control-xs`     | 24  | +7    | 10      | 4   | `label`   | Badges, inline chips                   |
-| `sm`     | `h-control-sm`     | 32  | +12   | 14      | 6   | `meta`    | Compact toolbars, media controls       |
-| `chrome` | `h-control-chrome` | 36  | +14   | 16      | 8   | `control` | Dock and modal chrome, carousel arrows |
-| `md`     | `h-control-md`     | 40  | +16   | 16      | 8   | `control` | The default; menu items; toasts        |
-| `lg`     | `h-control-lg`     | 48  | +19   | 20      | 10  | `body`    | Hero actions, touch-first rows         |
+| Size | Height class   | px  | Pitch | Padding | Gap | Type      | For                                              |
+| ---- | -------------- | --- | ----- | ------- | --- | --------- | ------------------------------------------------ |
+| `xs` | `h-control-xs` | 24  | +7    | 10      | 4   | `label`   | Badges, inline chips                             |
+| `sm` | `h-control-sm` | 32  | +12   | 14      | 6   | `meta`    | Compact toolbars, media controls                 |
+| `md` | `h-control-md` | 40  | +16   | 16      | 8   | `control` | The default; menu items; carousel arrows; toasts |
+| `lg` | `h-control-lg` | 48  | +19   | 20      | 10  | `body`    | Hero actions, touch-first rows                   |
 
 The heights are pitches too (`CONTROL_PITCH`): xs a fifth over the root, sm the
-octave, then a whole tone, a whole tone and a minor third.
+octave, then a whole tone and a minor third.
 
 A square control is `size-control-*` (`<Button icon>` adds it and drops the
-padding). Fields (`Input`) take `sm md lg`, selects `sm md`. A height off the ladder (`h-7`, `h-9`, `h-11`) on a control is a bug;
-on an avatar, a picture or a mark it is not a control and is free.
+padding). Fields (`Input`) take `sm md lg`, selects `sm md`. A height off the ladder (`h-7`, `h-9`, `h-11`) on a control is a bug, with one exception: the dock's
+and the modal's own 36px buttons (`CHROME` in `dock/theme.ts`). On an avatar, a picture or a mark it is not a control and is free.
 
 Fields step off the type column: `Input` is sm `text-footnote` 12px in, md
 `text-body` 16px in, lg `text-body` 20px in; a select's trigger sm `text-footnote`
@@ -84,31 +83,27 @@ carousel arrows, 12px in a segmented control.
 
 ## 5.3 Spacing
 
-Tailwind's 4px spacing scale is in use for padding and gaps. Two named sets sit
-beside it (`styles/tokens/`, `@theme static`):
+Tailwind's 4px spacing scale is used for padding and gaps; there is no second
+scale beside it. A few named heights sit with it (`styles/tokens/`,
+`@theme static`):
 
-| Token                     | px                                                                      | For                                                                                                                                                   |
-| ------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fib-1` … `fib-7`         | 5, 8, 13, 21, 34, 55, 89                                                | Fibonacci rhythm, `fib-k` = F(k + 4) (`gap-fib-5`, `p-fib-3`): pages written on the golden ratio                                                      |
-| `dock-shelf`              | 96                                                                      | The dock's shelf card (`min-h-dock-shelf`)                                                                                                            |
-| `swell`                   | 5                                                                       | A field's swell as it takes focus                                                                                                                     |
-| `hair`                    | 3                                                                       | The finest gap: calendar cells and strip bars (`gap-hair`)                                                                                            |
-| `scroll-xs` … `scroll-xl` | min(44dvh, 20rem), min(52dvh, 24rem), min(56dvh, 26rem / 28rem / 34rem) | How tall a scrolling block in a dock surface grows (`max-h-scroll-md` on `SURFACE_SCROLL`): review text, prose, lists, the order list, search results |
-| `menu`, `menu-tall`       | min(16rem / 20rem, `--select-room`)                                     | A select menu's height (`@theme inline`, so the room is read on the menu)                                                                             |
+| Token                    | Value                                | For                                                                                                                                                   |
+| ------------------------ | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scroll-sm`, `scroll-lg` | min(52dvh, 24rem), min(56dvh, 34rem) | How tall a scrolling block in a dock surface grows (`max-h-scroll-sm` on `SURFACE_SCROLL`): review text, prose, lists, the order list, search results |
+| `menu`                   | min(20rem, `--select-room`)          | A select menu's height (`@theme inline`, so the room is read on the menu)                                                                             |
+
+A glass swell grows 5px past its box, so a container that clips overflow keeps
+5px of room: `SWELL_CLIP` (`overflow-clip [overflow-clip-margin:5px]`).
 
 **Measures and ratios** (`@theme`):
 
-| Token            | Value  | For                                                      |
-| ---------------- | ------ | -------------------------------------------------------- |
-| `max-w-copy`     | 40ch   | A paragraph of page copy                                 |
-| `max-w-quote`    | 44ch   | A quote set at heading size                              |
-| `max-w-synopsis` | 46ch   | A film's synopsis beside its picture                     |
-| `max-w-legal`    | 52ch   | Legal prose                                              |
-| `max-w-article`  | 62ch   | Long prose (`PROSE_BOX`)                                 |
-| `max-w-prose`    | 65ch   | A review or list description                             |
-| `aspect-poster`  | 2 / 3  | A poster: a fifth, stood up                              |
-| `aspect-video`   | 16 / 9 | A still or backdrop (Tailwind's): the just minor seventh |
-| `aspect-banner`  | 2 / 1  | A wide banner (the list picker's cover): the octave      |
+| Token                  | Value  | For                                                           |
+| ---------------------- | ------ | ------------------------------------------------------------- |
+| `max-w-measure`        | 62ch   | Long reading: prose, a review, a list description, legal      |
+| `max-w-measure-narrow` | 44ch   | A short block: page copy, a quote, a synopsis beside a poster |
+| `aspect-poster`        | 2 / 3  | A poster: a fifth, stood up                                   |
+| `aspect-video`         | 16 / 9 | A still or backdrop (Tailwind's): the just minor seventh      |
+| `aspect-banner`        | 2 / 1  | A wide banner (the list picker's cover): the octave           |
 
 Shared sizes that CSS reads go in `@theme static`: Tailwind v4 drops a custom
 property declared on a class inside `@layer components` while keeping its

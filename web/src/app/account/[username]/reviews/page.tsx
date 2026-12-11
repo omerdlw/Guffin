@@ -30,7 +30,7 @@ export default async function AccountReviewsPage({
   const base = `${accountHref(account.username)}/reviews`;
   if (readMedia(query) === "series") {
     return (
-      <section className="flex flex-col gap-fib-5" data-section="reviews">
+      <section className="flex flex-col gap-8" data-section="reviews">
         <MediaSegments base={base} media="series" />
         <SeriesReviewsList
           accountId={account.id}
@@ -55,9 +55,9 @@ export default async function AccountReviewsPage({
 
   if (summary.rated + summary.written === 0) {
     return (
-      <section className="flex flex-col gap-fib-5" data-section="reviews">
+      <section className="flex flex-col gap-8" data-section="reviews">
         <MediaSegments base={base} media="movies" />
-        <p className="py-fib-6 text-center text-body text-content-tertiary">
+        <p className="py-14 text-center text-body text-content-tertiary">
           {isOwner
             ? "Rate or review a title from its page and it shows up here"
             : "No reviews yet"}
@@ -67,7 +67,7 @@ export default async function AccountReviewsPage({
   }
 
   return (
-    <section className="flex flex-col gap-fib-5" data-section="reviews">
+    <section className="flex flex-col gap-8" data-section="reviews">
       <MediaSegments base={base} media="movies" />
       <ReviewsSummary summary={summary} />
       <ReviewsFilters base={base} kind={kind} sort={sort} />
@@ -81,7 +81,7 @@ export default async function AccountReviewsPage({
           username={account.username}
         />
       ) : (
-        <p className="py-fib-6 text-center text-body text-content-tertiary">
+        <p className="py-14 text-center text-body text-content-tertiary">
           No {REVIEW_KINDS[kind].toLowerCase()} yet
         </p>
       )}

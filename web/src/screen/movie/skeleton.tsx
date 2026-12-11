@@ -152,8 +152,8 @@ function ReviewCardSkeleton({
 }): JSX.Element {
   return (
     <li className={REVIEW_ROW}>
-      <div className="flex min-w-0 flex-col gap-fib-3">
-        <div className="flex min-w-0 items-center gap-x-fib-3">
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 items-center gap-x-3">
           <SkeletonCircle size={32} />
           <SkeletonText
             className="text-callout font-medium"
@@ -165,8 +165,8 @@ function ReviewCardSkeleton({
             ))}
           </span>
         </div>
-        <SkeletonLines className="max-w-prose text-callout" widths={lines} />
-        <div className="flex items-center gap-x-fib-2 text-footnote">
+        <SkeletonLines className="max-w-measure text-callout" widths={lines} />
+        <div className="flex items-center gap-x-2 text-footnote">
           <SkeletonText className="tabular-nums" text="Nov 16" />
           <SkeletonCircle size={14} />
         </div>
@@ -205,7 +205,7 @@ function PopularListsSkeleton(): JSX.Element {
       <DetailHeadingSkeleton title="Popular Lists" />
       <ul className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {range(3).map((index) => (
-          <li className="flex min-w-0 flex-col gap-fib-3" key={index}>
+          <li className="flex min-w-0 flex-col gap-3" key={index}>
             <PosterStackSkeleton />
             <div className="flex min-w-0 flex-col gap-1.5">
               <SkeletonLines className="text-title" widths={["12rem"]} />

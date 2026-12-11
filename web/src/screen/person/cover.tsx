@@ -124,7 +124,7 @@ function AccountLink({
         <Tooltip position="top" text={link.label}>
           <ExternalLink
             aria-label={`${name} on ${link.label}`}
-            className="center relative z-10 size-control-chrome rounded-full text-content-tertiary hover:text-content"
+            className="center relative z-10 size-control-sm rounded-full text-content-tertiary hover:text-content"
             href={link.url}
             referrerPolicy="no-referrer"
             {...highlight.props}

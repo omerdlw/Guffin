@@ -22,7 +22,7 @@ export default async function AccountDiaryPage({
   const root = `${accountHref(account.username)}/diary`;
   if (readMedia(query) === "series") {
     return (
-      <section className="flex flex-col gap-fib-5" data-section="diary">
+      <section className="flex flex-col gap-8" data-section="diary">
         <MediaSegments base={root} media="series" />
         <SeriesDiaryList
           accountId={account.id}
@@ -55,7 +55,7 @@ export default async function AccountDiaryPage({
       : "Nothing in the diary yet";
 
   return (
-    <section className="flex flex-col gap-fib-5" data-section="diary">
+    <section className="flex flex-col gap-8" data-section="diary">
       <MediaSegments base={root} media="movies" />
       <DiaryMonthView
         empty={empty}

@@ -94,7 +94,7 @@ function ListAction({
 
   return (
     <DockAction>
-      <div className="flex w-full items-center gap-fib-2">
+      <div className="flex w-full items-center gap-2">
         <ListLikeButton
           liked={list.liked}
           likesCount={list.likesCount}
@@ -164,16 +164,16 @@ export function ListHeader({
   username: string;
 }): JSX.Element {
   return (
-    <header className="flex flex-col gap-fib-4" data-part="header">
+    <header className="flex flex-col gap-5" data-part="header">
       <DockLink
-        className="inline-flex w-fit items-center gap-fib-1 text-footnote font-medium text-content-tertiary hover:text-content"
+        className="inline-flex w-fit items-center gap-1 text-footnote font-medium text-content-tertiary hover:text-content"
         href={`${accountHref(username)}/lists${list.kind === "series" ? "?media=series" : ""}`}
       >
         <Icon icon="solar:alt-arrow-left-linear" size={13} />
         All lists
       </DockLink>
-      <div className="flex min-w-0 flex-col gap-fib-3">
-        <h2 className="flex min-w-0 items-center gap-fib-2 text-heading break-words text-content">
+      <div className="flex min-w-0 flex-col gap-3">
+        <h2 className="flex min-w-0 items-center gap-2 text-heading break-words text-content">
           {list.title}
           {list.isPrivate ? (
             <Icon
@@ -185,7 +185,7 @@ export function ListHeader({
           ) : null}
         </h2>
         {list.description ? (
-          <p className="max-w-prose text-body leading-6 whitespace-pre-line text-pretty text-content-secondary">
+          <p className="max-w-measure text-body leading-6 whitespace-pre-line text-pretty text-content-secondary">
             {list.description}
           </p>
         ) : null}
@@ -203,7 +203,7 @@ function EntryTile({
 }): JSX.Element {
   const label = entry.year ? `${entry.title} (${entry.year})` : entry.title;
   return (
-    <li className="flex min-w-0 flex-col gap-fib-2" data-part="tile">
+    <li className="flex min-w-0 flex-col gap-2" data-part="tile">
       <MediaCard
         fallbackIcon={LIST_KINDS[list.kind].fallbackIcon}
         fallbackIconSize={20}
@@ -253,14 +253,14 @@ export function ListEntries({
 
   if (items.length === 0) {
     return (
-      <p className="py-fib-6 text-center text-body text-content-tertiary">
+      <p className="py-14 text-center text-body text-content-tertiary">
         {empty}
       </p>
     );
   }
 
   return (
-    <div className="flex flex-col gap-fib-5">
+    <div className="flex flex-col gap-8">
       <ol className={ACCOUNT_SHELF}>
         {items.map((entry) => (
           <EntryTile entry={entry} key={entry.tmdbId} list={list} />
@@ -287,9 +287,9 @@ export function ListComments({
   useSurfacePreload(reviewEditorSurface);
 
   return (
-    <section className="flex flex-col gap-fib-4" data-section="comments">
+    <section className="flex flex-col gap-5" data-section="comments">
       <h3
-        className="flex items-baseline gap-fib-2 text-callout font-semibold text-content"
+        className="flex items-baseline gap-2 text-callout font-semibold text-content"
         data-part="heading"
       >
         Comments
@@ -298,7 +298,7 @@ export function ListComments({
         </span>
       </h3>
       {comments.length === 0 ? (
-        <p className="py-fib-5 text-center text-body text-content-tertiary">
+        <p className="py-8 text-center text-body text-content-tertiary">
           No comments yet
         </p>
       ) : (
@@ -307,7 +307,7 @@ export function ListComments({
             const profile = accountHref(comment.author.username);
             return (
               <li
-                className="flex gap-fib-3 border-t border-border py-fib-4 first:border-t-0 first:pt-0"
+                className="flex gap-3 border-t border-border py-5 first:border-t-0 first:pt-0"
                 data-part="row"
                 key={comment.id}
               >
@@ -323,8 +323,8 @@ export function ListComments({
                     src={comment.author.avatarUrl ?? undefined}
                   />
                 </DockLink>
-                <article className="flex min-w-0 flex-1 flex-col gap-fib-2">
-                  <header className="flex min-w-0 flex-wrap items-baseline gap-x-fib-2">
+                <article className="flex min-w-0 flex-1 flex-col gap-2">
+                  <header className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                     <DockLink
                       className={cn(STRONG, "text-body")}
                       href={profile}
@@ -339,7 +339,7 @@ export function ListComments({
                       {formatShortDate(comment.createdAt)}
                     </time>
                   </header>
-                  <div className="max-w-prose [&_p]:text-body [&_p]:leading-6 [&_p]:text-content-secondary">
+                  <div className="max-w-measure [&_p]:text-body [&_p]:leading-6 [&_p]:text-content-secondary">
                     <ReviewBody content={comment.content} isSpoiler={false} />
                   </div>
                   <footer className="-mb-2 -ml-2">

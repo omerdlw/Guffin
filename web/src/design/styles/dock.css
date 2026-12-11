@@ -21,7 +21,7 @@
 
     #dock-card-stack:has(> .dock-card[data-anchored="true"])
       > .dock-card[data-ghost="true"] {
-      min-height: var(--spacing-dock-shelf);
+      min-height: 6rem;
     }
 
     #dock-card-stack

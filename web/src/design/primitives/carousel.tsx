@@ -26,7 +26,7 @@ export const CAROUSEL = {
   slide: recipe({ base: "shrink-0" }),
   arrow: recipe({
     base: [
-      "liquid-touch center absolute top-(--arrow-y,50%) z-10 size-control-chrome -translate-y-1/2 cursor-pointer sm:size-control-md",
+      "liquid-touch center absolute top-(--arrow-y,50%) z-10 size-control-md -translate-y-1/2 cursor-pointer",
       TONE.arrows,
     ],
     variants: {

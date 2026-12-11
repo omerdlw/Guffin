@@ -1,4 +1,4 @@
-export { FIB_SPACING, nested, RADIUS } from "@/design/tokens/shape";
+export { nested, RADIUS, SWELL_CLIP } from "@/design/tokens/shape";
 
 export { CHOSEN, FLOAT, SHELL } from "@/design/tokens/tones";
 export {

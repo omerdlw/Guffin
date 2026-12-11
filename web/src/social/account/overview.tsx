@@ -140,7 +140,7 @@ function RecentTile({
             <span
               className={cn(
                 FLOAT,
-                "liquid-clear pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center px-fib-3 py-fib-3",
+                "liquid-clear pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center px-3 py-3",
                 item.tint
                   ? "liquid-poster"
                   : "[--liquid-tint:var(--liquid-tint-pure)]",
@@ -152,7 +152,7 @@ function RecentTile({
                 } as CSSProperties
               }
             >
-              <span className="flex items-center gap-fib-2 text-content-tertiary">
+              <span className="flex items-center gap-2 text-content-tertiary">
                 {isRated(item.rating) ? (
                   <RatingStars
                     offClassName="bg-content/30"
@@ -195,7 +195,7 @@ function Recent({
   return (
     <Section name="recent">
       <AccountHeading href={href} more="All" title="Recently watched" />
-      <ul className="grid grid-cols-3 gap-fib-2 sm:grid-cols-6 sm:gap-fib-3">
+      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
         {items.map((item) => (
           <RecentTile item={item} key={item.tmdbId} username={username} />
         ))}
@@ -256,12 +256,12 @@ function Ratings({
   return (
     <Section className={className} name="ratings">
       <AccountHeading href={href} more="All" title="Ratings" />
-      <div className="flex flex-col gap-fib-4">
-        <div className="flex items-end justify-between gap-fib-3">
+      <div className="flex flex-col gap-5">
+        <div className="flex items-end justify-between gap-3">
           <span className="font-zuume text-figure text-content tabular-nums">
             {average.toFixed(1)}
           </span>
-          <span className="flex flex-col items-end gap-fib-1 pb-1">
+          <span className="flex flex-col items-end gap-1 pb-1">
             <RatingStars rating={Math.round(average * 2) / 2} size={12} />
             <span className="text-footnote text-content-tertiary tabular-nums">
               {pluralize(summary.rated, "rating")}
@@ -270,9 +270,9 @@ function Ratings({
         </div>
         <figure
           aria-label="How the ratings spread, half a star to five"
-          className="flex flex-col gap-fib-2"
+          className="flex flex-col gap-2"
         >
-          <ol className="flex h-fib-7 items-end gap-0.5">
+          <ol className="flex h-22 items-end gap-0.5">
             {summary.distribution.map((total, step) => (
               <li
                 className={cn(
@@ -316,7 +316,7 @@ export function AccountOverviewView({
   const { thisYear } = numbers.stats;
 
   return (
-    <div className="flex flex-col gap-fib-6">
+    <div className="flex flex-col gap-14">
       <Favorites href={link("likes")} isOwner={isOwner} items={favorites} />
 
       <ActivityCalendar
@@ -348,7 +348,7 @@ export function AccountOverviewView({
       {reviews.length > 0 || rated ? (
         <div
           className={cn(
-            "grid gap-fib-6",
+            "grid gap-14",
             reviews.length > 0 && rated && "md:grid-cols-[minmax(0,1fr)_15rem]",
           )}
         >

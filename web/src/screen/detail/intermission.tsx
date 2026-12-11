@@ -176,14 +176,14 @@ export function Intermission({
           />
           <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 p-8 sm:p-12">
             <div className="flex min-w-0 flex-col gap-3">
-              <span className="text-caption font-semibold tracking-slate text-content-tertiary uppercase">
+              <span className="text-caption font-semibold tracking-[0.32em] text-content-tertiary uppercase">
                 {label}
               </span>
               <span className="font-zuume text-display-lg text-content uppercase">
                 {title}
               </span>
             </div>
-            <span className="hidden shrink-0 text-caption font-semibold tracking-slate text-content-tertiary uppercase sm:block">
+            <span className="hidden shrink-0 text-caption font-semibold tracking-[0.32em] text-content-tertiary uppercase sm:block">
               Move to resume
             </span>
           </div>

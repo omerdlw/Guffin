@@ -92,7 +92,7 @@ export const SELECT = {
     variants: {
       size: {
         sm: "py-1.5 pr-2.5 pl-7.5 text-footnote",
-        md: "py-2 pr-3 pl-fib-5 text-body",
+        md: "py-2 pr-3 pl-8 text-body",
       },
       shape: { card: "", pill: "" },
     },

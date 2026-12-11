@@ -64,13 +64,13 @@ export async function SeriesLibraryView({
         : "No series in progress";
 
   return (
-    <section className="flex flex-col gap-fib-5" data-section="series">
+    <section className="flex flex-col gap-8" data-section="series">
       <SeriesSegments
         base={`${accountHref(account.username)}/series`}
         segment={segment}
       />
       {rows.length === 0 ? (
-        <p className="py-fib-6 text-center text-body text-content-tertiary">
+        <p className="py-14 text-center text-body text-content-tertiary">
           {empty}
         </p>
       ) : segment === "watching" ? (

@@ -24,7 +24,7 @@ const STRONG =
   "underline decoration-transparent underline-offset-2 hover:decoration-current";
 
 const PILL =
-  "center h-control-sm gap-fib-2 rounded-full px-fib-4 text-body font-medium";
+  "center h-control-sm gap-2 rounded-full px-5 text-body font-medium";
 
 function NewListCard({
   kind,
@@ -36,7 +36,7 @@ function NewListCard({
   const { openSurface } = useDockActions();
   useSurfacePreload(listFormSurface);
   return (
-    <li className="flex min-w-0 flex-col gap-fib-3" data-part="list">
+    <li className="flex min-w-0 flex-col gap-3" data-part="list">
       <button
         className="group/new relative block w-full cursor-pointer text-left"
         onClick={() =>
@@ -54,7 +54,7 @@ function NewListCard({
           <Icon icon="solar:add-bold" size={28} />
         </span>
       </button>
-      <div className="flex min-w-0 flex-col gap-fib-1">
+      <div className="flex min-w-0 flex-col gap-1">
         <span className="text-callout font-semibold text-content">
           New list
         </span>
@@ -85,7 +85,7 @@ function ListCard({
     title: list.title,
   };
   return (
-    <li className="flex min-w-0 flex-col gap-fib-3" data-part="list">
+    <li className="flex min-w-0 flex-col gap-3" data-part="list">
       <ListPreviewTrigger
         aria-label={list.title}
         className="block w-full cursor-pointer text-left hover:opacity-80"
@@ -93,8 +93,8 @@ function ListCard({
       >
         <PosterStack paths={list.previews} />
       </ListPreviewTrigger>
-      <div className="flex min-w-0 flex-col gap-fib-1">
-        <h3 className="flex min-w-0 items-center gap-fib-2">
+      <div className="flex min-w-0 flex-col gap-1">
+        <h3 className="flex min-w-0 items-center gap-2">
           <ListPreviewTrigger
             className={cn(
               STRONG,
@@ -113,7 +113,7 @@ function ListCard({
             />
           ) : null}
         </h3>
-        <p className="flex flex-wrap items-center gap-x-fib-3 gap-y-1 text-footnote text-content-tertiary tabular-nums">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-footnote text-content-tertiary tabular-nums">
           <span>
             {countTitles(list.itemsCount, list.kind)}
             {list.isRanked ? " · Ranked" : ""}
@@ -135,7 +135,7 @@ function ListCard({
           </time>
         </p>
         {list.description ? (
-          <p className="mt-fib-1 line-clamp-2 text-body text-pretty text-content-secondary">
+          <p className="mt-1 line-clamp-2 text-body text-pretty text-content-secondary">
             {list.description}
           </p>
         ) : null}
@@ -176,8 +176,8 @@ export function ListsShelf({
   });
 
   return (
-    <div className="flex flex-col gap-fib-5">
-      <ul className="grid grid-cols-1 gap-x-fib-5 gap-y-fib-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="flex flex-col gap-8">
+      <ul className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
         {isOwner && !query ? (
           <NewListCard kind={kind} username={username} />
         ) : null}
@@ -186,7 +186,7 @@ export function ListsShelf({
         ))}
       </ul>
       {empty && items.length === 0 ? (
-        <p className="py-fib-5 text-center text-body text-content-tertiary">
+        <p className="py-8 text-center text-body text-content-tertiary">
           {empty}
         </p>
       ) : null}

@@ -94,6 +94,6 @@ export function personNameClass(name: string): string {
     HEADLINE_SIZES[step === -1 ? PERSON_NAME_LIMITS.length + 1 : step + 1];
   return `${HEADLINE_BOX} ${HEADLINE_FACE} ${size} text-balance wrap-anywhere`;
 }
-const PROSE_BOX = "max-w-article";
+const PROSE_BOX = "max-w-measure";
 const PROSE_TYPE = "text-left font-serif text-reading";
 export const PROSE_CLASS = `${PROSE_BOX} ${PROSE_TYPE} text-pretty`;

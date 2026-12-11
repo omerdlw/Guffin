@@ -162,7 +162,7 @@ const ACCOUNT = defineStage({
         slots: {
           actions: {
             hover: {
-              y: "calc(100% - var(--spacing-fib-6) + var(--spacing-fib-1) + var(--spacing-hair))",
+              y: "calc(100% - 3.5rem + 0.25rem + 3px)",
               duration: beat(-2),
               ease: SPRING,
             },

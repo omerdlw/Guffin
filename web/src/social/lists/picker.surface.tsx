@@ -433,7 +433,7 @@ function ListPickerSurface({ data }: { data: ListPickerData }): JSX.Element {
           </form>
         </SurfacePart>
 
-        <div className={cn(SURFACE_SCROLL, "flex max-h-scroll-md flex-col")}>
+        <div className={cn(SURFACE_SCROLL, "flex max-h-scroll-sm flex-col")}>
           <SurfaceSwap cue="rows" id={shelfKeyOf(library)} now>
             <ListShelf
               kind={kind}

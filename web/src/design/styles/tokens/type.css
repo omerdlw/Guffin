@@ -53,8 +53,6 @@
 
   --tracking-*: initial;
   --tracking-label: 0.08em;
-  --tracking-tagline: 0.12em;
-  --tracking-slate: 0.32em;
 }
 
 @theme inline {

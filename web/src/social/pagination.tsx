@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { cn, DockLink } from "@/design";
 import { TONE, TONES } from "@/design/tokens";
 
-const SHAPE = "rounded-full px-fib-4 h-control-sm text-body font-medium";
+const SHAPE = "rounded-full px-5 h-control-sm text-body font-medium";
 
 export function ShowMore({
   className = SHAPE,

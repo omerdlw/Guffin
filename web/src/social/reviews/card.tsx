@@ -8,14 +8,14 @@ import { isRated } from "./model";
 import { RatingStars } from "./rating";
 
 export const REVIEW_ROW =
-  "border-t border-border py-fib-4 first:border-t-0 first:pt-0";
+  "border-t border-border py-5 first:border-t-0 first:pt-0";
 
 const TITLE =
   "text-callout font-medium text-content underline decoration-transparent underline-offset-2 hover:decoration-current";
 
 const FOLD = "line-clamp-5";
 
-const TEXT = "max-w-prose text-callout text-pretty text-content-secondary";
+const TEXT = "max-w-measure text-callout text-pretty text-content-secondary";
 
 const TOGGLE =
   "self-start text-footnote font-medium text-content-secondary hover:text-content";
@@ -75,7 +75,7 @@ function ReviewText({
   }
   if (!open) {
     return (
-      <div className="flex flex-col gap-fib-1">
+      <div className="flex flex-col gap-1">
         <p className={cn(FOLD, TEXT, "whitespace-pre-line")} ref={folded}>
           {paragraphs.join("\n")}
         </p>
@@ -92,7 +92,7 @@ function ReviewText({
     );
   }
   return (
-    <div className="flex max-w-prose flex-col gap-fib-3">
+    <div className="flex max-w-measure flex-col gap-3">
       {paragraphs.map((line, index) => (
         <p className={TEXT} key={index}>
           {line}
@@ -150,17 +150,17 @@ export function ReviewCard({
   const avatar = leadShape === "avatar";
 
   return (
-    <article className="flex min-w-0 gap-fib-3 sm:gap-fib-4" data-kind="review">
+    <article className="flex min-w-0 gap-3 sm:gap-5" data-kind="review">
       {avatar ? null : (
         <div className={cn("flex shrink-0 self-start", REVIEW_POSTER)}>
           {lead}
         </div>
       )}
-      <div className="flex min-w-0 flex-1 flex-col gap-fib-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
         <header className="flex min-w-0 flex-col gap-1">
-          <div className="flex min-w-0 items-center gap-x-fib-3">
+          <div className="flex min-w-0 items-center gap-x-3">
             {avatar ? <span className="flex shrink-0">{lead}</span> : null}
-            <h3 className="flex min-w-0 items-baseline gap-x-fib-2">
+            <h3 className="flex min-w-0 items-baseline gap-x-2">
               <DockLink
                 className={cn(TITLE, "min-w-0 truncate")}
                 href={href}
@@ -169,13 +169,13 @@ export function ReviewCard({
                 {title}
               </DockLink>
               {meta ? (
-                <span className="flex shrink-0 items-baseline gap-x-fib-2">
+                <span className="flex shrink-0 items-baseline gap-x-2">
                   {meta}
                 </span>
               ) : null}
             </h3>
             {scored || marks ? (
-              <span className="ml-auto flex shrink-0 items-center gap-fib-2">
+              <span className="ml-auto flex shrink-0 items-center gap-2">
                 {scored}
                 {marks}
               </span>
@@ -188,7 +188,7 @@ export function ReviewCard({
         {content ? (
           <ReviewText clamp={clamp} content={content} isSpoiler={isSpoiler} />
         ) : null}
-        <footer className="flex min-w-0 items-center gap-x-fib-2 text-footnote text-content-tertiary tabular-nums">
+        <footer className="flex min-w-0 items-center gap-x-2 text-footnote text-content-tertiary tabular-nums">
           <time className="shrink-0" dateTime={date}>
             {dateLabel ?? formatShortDate(date)}
           </time>

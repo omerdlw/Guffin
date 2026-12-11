@@ -163,7 +163,7 @@ export function ChapterHead({
   title: string;
 }): JSX.Element {
   return (
-    <div className="relative z-10 mb-8 flex flex-col gap-fib-4 sm:mb-10">
+    <div className="relative z-10 mb-8 flex flex-col gap-5 sm:mb-10">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <HomeText
           as="h2"
@@ -181,7 +181,7 @@ export function ChapterHead({
         <GuestOnly>
           <HomeText
             as="p"
-            className="max-w-copy text-callout text-pretty text-content-tertiary"
+            className="max-w-measure-narrow text-callout text-pretty text-content-tertiary"
             part="blurb"
             text={text}
           />

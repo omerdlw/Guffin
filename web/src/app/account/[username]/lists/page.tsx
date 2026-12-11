@@ -36,9 +36,9 @@ export default async function AccountListsPage({
 
   if (page.items.length === 0 && !text && !isOwner) {
     return (
-      <section className="flex flex-col gap-fib-5" data-section="lists">
+      <section className="flex flex-col gap-8" data-section="lists">
         <MediaSegments base={root} media={media} />
-        <p className="py-fib-6 text-center text-body text-content-tertiary">
+        <p className="py-14 text-center text-body text-content-tertiary">
           No {kind === "series" ? "series " : ""}lists yet
         </p>
       </section>
@@ -46,7 +46,7 @@ export default async function AccountListsPage({
   }
 
   return (
-    <section className="flex flex-col gap-fib-5" data-section="lists">
+    <section className="flex flex-col gap-8" data-section="lists">
       <MediaSegments base={root} media={media} />
       {page.items.length > 0 || text ? (
         <ListsToolbar

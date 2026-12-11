@@ -23,7 +23,6 @@ const BUTTON_TONES = {
 const BUTTON_SIZES = {
   xs: "h-control-xs gap-1 px-2.5 text-caption",
   sm: "h-control-sm gap-1.5 px-3.5 text-footnote",
-  chrome: "h-control-chrome gap-2 px-4 text-body",
   md: "h-control-md gap-2 px-4 text-body",
   lg: "h-control-lg gap-2.5 px-5 text-body",
 } as const;
@@ -49,7 +48,6 @@ export const BUTTON = {
     compoundVariants: [
       { icon: true, size: "xs", class: "size-control-xs" },
       { icon: true, size: "sm", class: "size-control-sm" },
-      { icon: true, size: "chrome", class: "size-control-chrome" },
       { icon: true, size: "md", class: "size-control-md" },
       { icon: true, size: "lg", class: "size-control-lg" },
     ],

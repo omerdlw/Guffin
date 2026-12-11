@@ -232,7 +232,7 @@ export function LegalPage({
                 as="p"
                 className={cn(
                   PROSE_CLASS,
-                  "max-w-legal text-content-secondary",
+                  "max-w-measure text-content-secondary",
                 )}
               >
                 {document.intro}
@@ -249,11 +249,7 @@ export function LegalPage({
           />
 
           <div className="grid grid-cols-1 items-start gap-x-16 gap-y-10 pt-10 sm:pt-14 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)]">
-            <LegalPart
-              as="aside"
-              className="lg:sticky lg:top-fib-6"
-              name="index"
-            >
+            <LegalPart as="aside" className="lg:sticky lg:top-14" name="index">
               <LegalIndex document={document} />
             </LegalPart>
 

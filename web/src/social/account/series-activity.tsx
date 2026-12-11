@@ -17,7 +17,7 @@ export function readMedia(query: SearchParams): Media {
   return readParam(query, "media") === "series" ? "series" : "movies";
 }
 
-const EMPTY = "py-fib-6 text-center text-body text-content-tertiary";
+const EMPTY = "py-14 text-center text-body text-content-tertiary";
 
 function Poster({
   id,
@@ -70,9 +70,9 @@ export async function SeriesReviewsList({
     );
   }
   return (
-    <ul className="flex flex-col gap-fib-5">
+    <ul className="flex flex-col gap-8">
       {rows.map((row) => (
-        <li className="flex gap-fib-4" key={row.tmdbId}>
+        <li className="flex gap-5" key={row.tmdbId}>
           <Poster id={row.tmdbId} path={row.posterPath} title={row.title} />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="text-body font-semibold text-content">
@@ -127,9 +127,9 @@ export async function SeriesDiaryList({
     );
   }
   return (
-    <ul className="flex flex-col gap-fib-4">
+    <ul className="flex flex-col gap-5">
       {rows.map((row) => (
-        <li className="flex items-center gap-fib-4" key={row.id}>
+        <li className="flex items-center gap-5" key={row.id}>
           <Poster id={row.tmdbId} path={row.posterPath} title={row.title} />
           <div className="flex min-w-0 flex-col gap-0.5">
             <span className="text-body font-semibold text-content">

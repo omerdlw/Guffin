@@ -148,7 +148,7 @@ The props mean the same thing on every component:
 | Prop     | Values                                                                                                                    |
 | -------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `intent` | `neutral`, `outline`, `chosen`, `primary`, `danger`, `armed`, `glass`, `ghost`; `lit` on a `Button` (over a hero picture) |
-| `size`   | a rung of the ladder: `xs`, `sm`, `chrome`, `md`, `lg`                                                                    |
+| `size`   | a rung of the ladder: `xs`, `sm`, `md`, `lg`                                                                              |
 | `shape`  | `card`, `pill` (and `thumb` for a button)                                                                                 |
 | `width`  | `auto`, `full`, `fill` (shares a row with its siblings); the segmented control `fit`, `fill`                              |
 
@@ -201,14 +201,14 @@ them with `defineTheme(moduleTheme, { slots, styles, motion })`, and `src/design
   `data-anchored`, `data-ghost`, `data-active`), styled with `data-[…]:`
   variants in the slot string.
 
-| Module       | File                                                                   | Notes                                                                                                                                                                                                       |
-| ------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dock         | `dock/theme.ts`, `dock/motion.ts`, `styles/dock.css`, `styles/tip.css` | Width 520px, card padding 12px, cards `rounded-shell` glass (`--liquid-tint-dock`, the `dock` lens); an anchored ghost card holds 96px (`dock-shelf`); header icon 48px; commands 36px clear with `ui-iris` |
-| Modal        | `framework.theme.ts`                                                   | `SHELL` frame, `BACKDROP` veil, `DIM` under the top one; positions center/top/right/bottom/left                                                                                                             |
-| Context menu | `framework.theme.ts`                                                   | `SHELL` at `rounded-sheet`, 8px padding, items 40px `rounded-card`, `TONE.label` eyebrow                                                                                                                    |
-| Toast        | `framework.theme.ts`                                                   | A 40px `SHELL` pill, `text-footnote`, max 380px, docked 6px under the dock                                                                                                                                  |
-| Controls     | `framework.theme.ts`                                                   | The side rail for page controls (lg and up)                                                                                                                                                                 |
-| Error        | `framework.theme.ts`                                                   | The crash screen; retry is `BUTTON.root({ intent: "primary" })`                                                                                                                                             |
+| Module       | File                                                                   | Notes                                                                                                                                                                                                               |
+| ------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dock         | `dock/theme.ts`, `dock/motion.ts`, `styles/dock.css`, `styles/tip.css` | Width 520px, card padding 12px, cards `rounded-shell` glass (`--liquid-tint-dock`, the `dock` lens); an anchored ghost card holds 96px (`6rem` in `dock.css`); header icon 48px; commands 36px clear with `ui-iris` |
+| Modal        | `framework.theme.ts`                                                   | `SHELL` frame, `BACKDROP` veil, `DIM` under the top one; positions center/top/right/bottom/left                                                                                                                     |
+| Context menu | `framework.theme.ts`                                                   | `SHELL` at `rounded-sheet`, 8px padding, items 40px `rounded-card`, `TONE.label` eyebrow                                                                                                                            |
+| Toast        | `framework.theme.ts`                                                   | A 40px `SHELL` pill, `text-footnote`, max 380px, docked 6px under the dock                                                                                                                                          |
+| Controls     | `framework.theme.ts`                                                   | The side rail for page controls (lg and up)                                                                                                                                                                         |
+| Error        | `framework.theme.ts`                                                   | The crash screen; retry is `BUTTON.root({ intent: "primary" })`                                                                                                                                                     |
 
 A page puts its own actions in the dock with `useDockCommands`
 (`src/design/dock/control.tsx`); `DockHover` slides one fill between the

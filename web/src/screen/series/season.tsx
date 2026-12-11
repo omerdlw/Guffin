@@ -46,7 +46,7 @@ const COVER_SIZES = "(min-width: 768px) 48rem, 100vw";
 const COVER_WIDTHS = ["w780", "w1280", "original"] as const;
 
 const EPISODE_ROW =
-  "flex w-full flex-col items-center gap-fib-5 text-center not-first:border-t not-first:border-border not-first:pt-fib-7";
+  "flex w-full flex-col items-center gap-8 text-center not-first:border-t not-first:border-border not-first:pt-22";
 
 const EPISODE_TITLE =
   "font-zuume text-figure text-balance wrap-anywhere text-content uppercase";
@@ -160,7 +160,7 @@ function SeasonHeader({
         />
       ) : null}
       {others.length > 0 ? (
-        <div className="mt-fib-6 w-full">
+        <div className="mt-14 w-full">
           <Suspense fallback={<SeasonRailSkeleton count={others.length} />}>
             <SeasonRail seasons={others} series={series} />
           </Suspense>
@@ -182,7 +182,7 @@ function SeasonEpisodes({
 
   return (
     <DetailSection className="flex w-full flex-col" cue="shelf">
-      <ol className="mx-auto flex w-full max-w-article flex-col gap-fib-7">
+      <ol className="mx-auto flex w-full max-w-measure flex-col gap-22">
         {episodes.map((episode, index) => {
           const src = tmdbImageUrl("backdrop", episode.stillPath, "original");
           const line = [

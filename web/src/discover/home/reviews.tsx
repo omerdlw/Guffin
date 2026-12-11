@@ -102,7 +102,7 @@ function Lead({ review }: { review: HomeReview }): JSX.Element {
       <blockquote className="flex flex-col gap-6">
         <HomeText
           as="p"
-          className="line-clamp-8 max-w-quote font-serif text-heading font-normal text-pretty text-content sm:line-clamp-6"
+          className="line-clamp-8 max-w-measure-narrow font-serif text-heading font-normal text-pretty text-content sm:line-clamp-6"
           part="lead"
           text={`“${review.content}”`}
         />

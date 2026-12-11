@@ -122,7 +122,7 @@ export function HomeManifesto({
         className={`grid w-full grid-cols-1 items-center gap-x-16 gap-y-12 ${HOME.manifesto}`}
         cue="manifesto"
       >
-        <div className="flex min-w-0 flex-col items-start gap-fib-5">
+        <div className="flex min-w-0 flex-col items-start gap-8">
           <HomeText
             as="p"
             className={`${TONE.label} text-accent`}
@@ -146,7 +146,7 @@ export function HomeManifesto({
           </h2>
           <HomeText
             as="p"
-            className="max-w-synopsis text-callout text-pretty text-content-secondary sm:text-reading"
+            className="max-w-measure-narrow text-callout text-pretty text-content-secondary sm:text-reading"
             part="pitch"
             text="Keep the films and series you’ve seen, the ones you want to see and what you thought of them, all on one profile. See what your friends are watching and find your next favourite."
           />
@@ -172,7 +172,7 @@ export function HomeManifesto({
               <Icon icon="solar:alt-arrow-right-linear" size={14} />
             </DockLink>
           </HomePart>
-          <div className="mt-fib-3 w-full border-t border-border pt-fib-5">
+          <div className="mt-3 w-full border-t border-border pt-8">
             <Figures pulse={pulse} />
           </div>
         </div>
@@ -199,7 +199,7 @@ export function HomeJoin({
         cue="join"
       >
         {fan.length === FAN_LIMIT ? (
-          <ul className="mb-fib-7 flex items-start justify-center gap-2 sm:gap-3">
+          <ul className="mb-22 flex items-start justify-center gap-2 sm:gap-3">
             {fan.map((film, index) => (
               <HomePart
                 as="li"
@@ -219,7 +219,7 @@ export function HomeJoin({
             ))}
           </ul>
         ) : null}
-        <div className="flex flex-col items-center gap-fib-5">
+        <div className="flex flex-col items-center gap-8">
           <HomeText
             as="p"
             className={`${TONE.label} text-accent`}
@@ -234,7 +234,7 @@ export function HomeJoin({
           />
           <HomeText
             as="p"
-            className="max-w-synopsis text-callout text-pretty text-content-secondary sm:text-reading"
+            className="max-w-measure-narrow text-callout text-pretty text-content-secondary sm:text-reading"
             part="pitch"
             text={`${
               members > 0
@@ -242,7 +242,7 @@ export function HomeJoin({
                 : "Keep track of what you watch."
             } It’s free, and your first title takes a minute to add.`}
           />
-          <HomePart className="mt-fib-2" name="cta">
+          <HomePart className="mt-2" name="cta">
             <Button
               intent="primary"
               onClick={openSignIn}

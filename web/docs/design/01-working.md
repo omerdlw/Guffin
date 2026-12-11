@@ -36,7 +36,7 @@ src/design/
     recipe.ts                MERGE (cn vocabulary), cn, recipe(): a Guffin recipe
   styles/                  index.css imports, in this order:
     tokens/                @theme: type.css, colour.css, shape.css, motion.css
-                           (type scale, radii, control heights, spacing-fib-*,
+                           (type scale, radii, control heights, scroll heights,
                            beats and curves; every colour token mapped to a
                            CSS variable); Tailwind's own palette, sizes, radii,
                            shadows and easings are off
@@ -164,7 +164,7 @@ components to import.
 1. **Colour comes from roles.** Tailwind's palette is off.
 2. **Opacity moves in 5% steps.** No `/[0.07]`.
 3. **Type is a step.** `text-caption` … `text-display-xl` carry size, line, tracking and weight; no other `text-*` size.
-4. **Controls sit on the ladder:** xs 24, sm 32, chrome 36, md 40, lg 48.
+4. **Controls sit on the ladder:** xs 24, sm 32, md 40, lg 48.
 5. **Radius is a named token.** A frame nested in a frame uses `nested()`.
 6. **Stacking comes from `Z_INDEX`** (`src/design/tokens/shape.ts`).
 7. **Depth is glass, ring and `lift`.** Tailwind's shadows are off; a shadow is

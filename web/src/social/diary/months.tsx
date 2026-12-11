@@ -29,7 +29,7 @@ const WEEKDAY = new Intl.DateTimeFormat("en-US", {
 });
 
 const LEDGER =
-  "grid grid-cols-[2rem_2.5rem_minmax(0,1fr)_auto] items-center gap-x-fib-3";
+  "grid grid-cols-[2rem_2.5rem_minmax(0,1fr)_auto] items-center gap-x-3";
 
 const dayId = (date: string) => `diary-${date}`;
 
@@ -81,14 +81,11 @@ function Summary({
   ].filter(Boolean);
 
   return (
-    <p className="flex flex-wrap items-center gap-x-fib-2 text-footnote text-content-tertiary tabular-nums">
+    <p className="flex flex-wrap items-center gap-x-2 text-footnote text-content-tertiary tabular-nums">
       {parts.map((part, index) => (
         <span key={part}>
           {index > 0 ? (
-            <span
-              aria-hidden="true"
-              className="mr-fib-2 text-content-quaternary"
-            >
+            <span aria-hidden="true" className="mr-2 text-content-quaternary">
               ·
             </span>
           ) : null}
@@ -159,9 +156,9 @@ function Header({
   previous: string | null;
 }): JSX.Element {
   return (
-    <header className="flex flex-col gap-fib-2" data-part="header">
-      <div className="flex items-center justify-between gap-fib-3">
-        <h2 className="flex items-baseline gap-fib-2 font-zuume text-figure uppercase">
+    <header className="flex flex-col gap-2" data-part="header">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="flex items-baseline gap-2 font-zuume text-figure uppercase">
           <span className="text-content">
             {MONTH_NAME.format(new Date(`${month}-01T00:00:00Z`))}
           </span>
@@ -169,7 +166,7 @@ function Header({
             {month.slice(0, 4)}
           </span>
         </h2>
-        <div className="flex gap-fib-1">
+        <div className="flex gap-1">
           <Step direction="previous" href={previous} />
           <Step direction="next" href={next} />
         </div>
@@ -194,7 +191,7 @@ function PosterCalendar({
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <div className="flex flex-col gap-fib-2" data-part="calendar">
+    <div className="flex flex-col gap-2" data-part="calendar">
       <div
         aria-hidden="true"
         className="grid grid-cols-7 gap-1 text-caption text-content-tertiary"
@@ -345,7 +342,7 @@ function Entry({
     <li
       className={cn(
         LEDGER,
-        "group/entry scroll-mt-fib-7 py-fib-2",
+        "group/entry scroll-mt-22 py-2",
         first && "border-t border-border first:border-t-0",
       )}
       id={first ? dayId(entry.watchedOn) : undefined}
@@ -374,7 +371,7 @@ function Entry({
         radius={RADIUS.mark}
       />
 
-      <div className="flex min-w-0 items-baseline gap-fib-2">
+      <div className="flex min-w-0 items-baseline gap-2">
         <DockLink className={cn(STRONG, "truncate text-body")} href={href}>
           {entry.title}
         </DockLink>
@@ -399,7 +396,7 @@ function Entry({
         </span>
       </div>
 
-      <div className="flex items-center gap-fib-1">
+      <div className="flex items-center gap-1">
         {isRated(entry.rating) ? (
           <RatingStars rating={entry.rating} size={11} />
         ) : null}
@@ -439,7 +436,7 @@ export function DiaryMonthView({
   };
 
   return (
-    <section className="flex flex-col gap-fib-5" data-section="diary">
+    <section className="flex flex-col gap-8" data-section="diary">
       <Header
         days={byDate.size}
         entries={entries}
@@ -448,12 +445,12 @@ export function DiaryMonthView({
         previous={previous}
       />
       {entries.length === 0 ? (
-        <p className="py-fib-6 text-center text-body text-content-tertiary">
+        <p className="py-14 text-center text-body text-content-tertiary">
           {empty}
         </p>
       ) : (
-        <div className="grid items-start gap-fib-5 sm:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-fib-6">
-          <aside className="sm:sticky sm:top-fib-7">
+        <div className="grid items-start gap-8 sm:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-14">
+          <aside className="sm:sticky sm:top-22">
             <PosterCalendar byDate={byDate} month={month} onPick={pick} />
           </aside>
           <ol className="flex min-w-0 flex-col">

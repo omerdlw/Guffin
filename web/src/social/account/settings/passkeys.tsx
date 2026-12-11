@@ -53,7 +53,7 @@ function PasskeyRow({
           className={SURFACE_TILE_INNER}
           icon
           intent="ghost"
-          size="chrome"
+          size="md"
           disabled={disabled}
           onClick={onEdit}
         >
@@ -64,7 +64,7 @@ function PasskeyRow({
           className={SURFACE_TILE_INNER}
           icon
           intent="ghost"
-          size="chrome"
+          size="md"
           disabled={disabled}
           onClick={onRemove}
         >
