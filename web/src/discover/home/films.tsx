@@ -18,7 +18,7 @@ import {
   type ShowingFilm,
 } from "./model";
 import { HomeCount, HomePart, HomeSection, HomeSwap } from "./theme";
-import { Chapter, TitleName, TitlePoster, useSlideCue } from "./parts";
+import { Arrow, Chapter, TitleName, TitlePoster, useSlideCue } from "./parts";
 
 type WatchShelf =
   "popular" | "rising" | "theatres" | "soon" | "trending" | "top";
@@ -319,7 +319,7 @@ export function HomeCanon({
             variant="label"
           >
             The top 100
-            <Icon icon="solar:alt-arrow-right-linear" size={14} />
+            <Arrow />
           </DockLink>
         }
         chapter="rate"

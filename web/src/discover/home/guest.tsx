@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
-import { Button, cn, DockLink, Icon, Image } from "@/design";
+import { Button, cn, DockLink, Image } from "@/design";
 import { HEADLINE_BOX, HOME, MOVIE_HERO, RADIUS, TONE } from "@/design/tokens";
 import { useOpenSignIn } from "@/social/account/auth/provider";
 import { tmdbImageUrl } from "@/lib/tmdb";
@@ -15,7 +15,7 @@ import {
   WALL_LIMIT,
 } from "./model";
 import { HomePart, HomeSection, HomeText } from "./theme";
-import { GuestOnly, TitlePoster } from "./parts";
+import { Arrow, GuestOnly, TitlePoster } from "./parts";
 
 type Pulse = HomeFeed["pulse"];
 
@@ -169,7 +169,7 @@ export function HomeManifesto({
               variant="label"
             >
               Explore the top 100
-              <Icon icon="solar:alt-arrow-right-linear" size={14} />
+              <Arrow />
             </DockLink>
           </HomePart>
           <div className="mt-3 w-full border-t border-border pt-8">

@@ -7,6 +7,7 @@ import {
   Carousel,
   cn,
   DockLink,
+  Icon,
   MoviePosterLink,
 } from "@/design";
 import { HOME, RADIUS, TONE } from "@/design/tokens";
@@ -166,6 +167,15 @@ export function useSlideCue(index: number): "slidesBack" | "slidesNext" {
     });
   }
   return state.cue;
+}
+
+/** An arrow that nudges toward where the link goes when it is hovered. */
+export function Arrow(): JSX.Element {
+  return (
+    <span className="inline-flex" data-arrow="">
+      <Icon icon="solar:alt-arrow-right-linear" size={14} />
+    </span>
+  );
 }
 
 const pad = (number: number) => String(number).padStart(2, "0");

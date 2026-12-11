@@ -109,7 +109,9 @@ export function HomeGreeting({
               className="inline-flex size-11 items-center justify-center text-content-tertiary hover:text-content"
               href={accountHref(username)}
             >
-              <Icon icon="solar:arrow-right-linear" size={16} />
+              <span className="inline-flex" data-arrow="">
+                <Icon icon="solar:arrow-right-linear" size={16} />
+              </span>
             </DockLink>
           </li>
         </ul>

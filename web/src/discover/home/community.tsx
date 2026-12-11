@@ -123,7 +123,29 @@ function FollowButton({ member }: { member: HomeMember }): JSX.Element {
       disabled={pending}
       onClick={toggle}
     >
-      {status === "pending" ? "Requested" : status ? "Following" : "Follow"}
+      {status === "pending" ? (
+        "Requested"
+      ) : status ? (
+        <>
+          <svg
+            aria-hidden="true"
+            className="check-draw"
+            fill="none"
+            height="12"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            viewBox="0 0 12 12"
+            width="12"
+          >
+            <path d="M2 6.5 5 9.5 10 3" />
+          </svg>
+          Following
+        </>
+      ) : (
+        "Follow"
+      )}
     </Toggle>
   );
 }

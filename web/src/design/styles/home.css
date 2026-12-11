@@ -1,0 +1,91 @@
+/*
+ * The home page answers the hand. Posters tilt a few degrees toward the
+ * pointer and a sheen follows it; links draw their underline; an arrow nudges;
+ * a row's arrows show while the row is being looked at. All of it waits for a
+ * fine pointer and for motion to be welcome.
+ */
+
+[data-choreo="home"] .link-draw {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0%
+    1px;
+  transition: background-size var(--spring-touch-time) var(--spring-touch);
+}
+
+[data-choreo="home"] .link-draw:is(:hover, :focus-visible) {
+  background-size: 100% 1px;
+}
+
+[data-choreo="home"] [data-arrow] {
+  transition: translate var(--spring-touch-time) var(--spring-touch);
+}
+
+[data-choreo="home"] :is(a, button):is(:hover, :focus-visible) [data-arrow] {
+  translate: 3px 0;
+}
+
+[data-choreo="home"] .check-draw path {
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  animation: check-draw var(--spring-snappy-time) var(--spring-snappy) forwards;
+}
+
+@keyframes check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-choreo="home"] .link-draw,
+  [data-choreo="home"] [data-arrow] {
+    transition: none;
+  }
+
+  [data-choreo="home"] .check-draw path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-choreo="home"] [data-kind="media"] {
+    transform: perspective(900px) rotateX(calc(var(--ty, 0) * -3deg))
+      rotateY(calc(var(--tx, 0) * 3deg));
+    transition: transform var(--spring-smooth-time) var(--spring-smooth);
+  }
+
+  [data-choreo="home"] [data-kind="media"]:hover {
+    transition-duration: var(--spring-touch-time);
+    transition-timing-function: var(--spring-touch);
+  }
+
+  [data-choreo="home"] [data-kind="media"] [data-slot="frame"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      60% 60% at calc(50% + var(--tx, 0) * 40%) calc(50% + var(--ty, 0) * 40%),
+      color-mix(in oklab, var(--color-content) 18%, transparent),
+      transparent
+    );
+    transition: opacity var(--spring-smooth-time) var(--spring-smooth);
+  }
+
+  [data-choreo="home"] [data-kind="media"]:hover [data-slot="frame"]::after {
+    opacity: 1;
+  }
+
+  /* a row's arrows show while the row is looked at */
+  [data-choreo="home"] [data-section="row"] .choreo-arrow {
+    opacity: 0;
+  }
+
+  [data-choreo="home"]
+    [data-section="row"]:is(:hover, :focus-within)
+    .choreo-arrow {
+    opacity: 1;
+  }
+}

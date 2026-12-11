@@ -32,11 +32,14 @@ import {
 } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 import { ambientImage } from "./model";
+import { Lean } from "@/motion/effects/lean";
 
 /** How long the reel holds a picture; reel.tsx cuts on the same time. */
 const REEL_HOLD = 8.472;
 
 const press = { scale: 0.96, ...spring("touch") };
+
+const pressPoster = { scale: 0.97, ...spring("touch") };
 
 const lift: Moves = {
   hover: { y: -5, ...spring("touch") },
@@ -119,6 +122,15 @@ const HOME = defineStage({
       },
       cutRack: {
         enter: rack({ delay: 0 }),
+      },
+      // a liked heart pops once as its count comes into view
+      heart: {
+        enter: {
+          on: "view",
+          from: { opacity: 0, scale: 0.6 },
+          delay: BEAT * 3,
+          ...spring("snappy"),
+        },
       },
       greet: {
         text: words(),
@@ -278,11 +290,12 @@ const HOME = defineStage({
     },
     kinds: {
       media: {
-        press,
-        rest: { ...spring("touch") },
+        hover: { y: -4, ...spring("touch") },
+        press: pressPoster,
+        rest: { ...spring("smooth") },
         slots: {
           image: {
-            hover: { scale: 1.055, ...spring("smooth") },
+            hover: { scale: 1.04, ...spring("smooth") },
             rest: { ...spring("smooth") },
           },
         },
@@ -319,6 +332,7 @@ const HOME = defineStage({
     "meta",
     "picks",
     "greet",
+    "heart",
     "pick",
     "stripLine",
     "cutLogo",
@@ -403,7 +417,10 @@ export function HomeStage({
       light={lead ?? ambientImage(backdrop)}
       lightPalette={palette}
     >
-      <LightContext value={lighting}>{children}</LightContext>
+      <LightContext value={lighting}>
+        <Lean />
+        {children}
+      </LightContext>
     </HomeStageRoot>
   );
 }

@@ -43,7 +43,9 @@ function Likes({ count }: { count: number }): JSX.Element | null {
   if (count <= 0) return null;
   return (
     <span className="inline-flex shrink-0 items-center gap-1.5 text-footnote text-content-tertiary tabular-nums">
-      <Icon className="text-liked" icon="solar:heart-bold" size={13} />
+      <HomePart className="inline-flex" name="heart">
+        <Icon className="text-liked" icon="solar:heart-bold" size={13} />
+      </HomePart>
       {formatCompact(count)}
     </span>
   );

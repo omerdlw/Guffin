@@ -292,8 +292,7 @@ export const WIDE_ITEM_CLASS =
 export const WIDE_SIZES =
   "(min-width: 1024px) 30vw, (min-width: 768px) 46vw, 80vw";
 
-export const TEXT_LINK_CLASS =
-  "underline underline-offset-2 decoration-transparent hover:decoration-current";
+export const TEXT_LINK_CLASS = "link-draw";
 
 export const CAPTION_CLASS =
   "flex min-h-5 min-w-0 items-center gap-1.5 text-footnote font-medium text-content-tertiary tabular-nums";
