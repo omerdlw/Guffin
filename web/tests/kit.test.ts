@@ -2,6 +2,7 @@ import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 
+import { firstInView, slideFor } from "@/design/primitives/carousel";
 import { Field } from "@/design/primitives/field";
 import { Input } from "@/design/primitives/input";
 import { OtpField } from "@/design/primitives/otp-field";
@@ -69,5 +70,28 @@ describe("otp field", () => {
     expect(html.match(/<input(?![^>]*aria-hidden)/g)).toHaveLength(6);
     expect(html).toContain('aria-label="Verification code"');
     expect(html).toContain('autoComplete="one-time-code"');
+  });
+});
+
+describe("carousel keys", () => {
+  // which slides hold something to focus
+  const slides = [true, false, true, true];
+
+  test.each([
+    ["ArrowRight", 0, 2],
+    ["ArrowLeft", 2, 0],
+    ["ArrowLeft", 0, null],
+    ["ArrowRight", 3, null],
+    ["Home", 3, 0],
+    ["End", 0, 3],
+    ["a", 0, null],
+  ])("%s from %i lands on %s", (key, from, expected) => {
+    expect(slideFor(key, from, slides)).toBe(expected);
+  });
+
+  test("Tab starts at the first slide in view", () => {
+    expect(firstInView([0, 100, 200, 300], 0)).toBe(0);
+    expect(firstInView([0, 100, 200, 300], 150)).toBe(2);
+    expect(firstInView([0, 100], 500)).toBe(1);
   });
 });

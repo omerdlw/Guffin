@@ -288,6 +288,121 @@ function useDragScroll(ref: { current: HTMLElement | null }): void {
   }, [ref]);
 }
 
+/** The slide an arrow, Home or End moves to; null when there is none. */
+export function slideFor(
+  key: string,
+  from: number,
+  holds: readonly boolean[],
+): number | null {
+  const step =
+    key === "ArrowRight" || key === "Home"
+      ? 1
+      : key === "ArrowLeft" || key === "End"
+        ? -1
+        : 0;
+  if (!step) return null;
+  let index =
+    key === "Home" ? 0 : key === "End" ? holds.length - 1 : from + step;
+  for (; index >= 0 && index < holds.length; index += step) {
+    if (holds[index]) return index;
+  }
+  return null;
+}
+
+export function firstInView(
+  edges: readonly number[],
+  scrollLeft: number,
+): number {
+  const index = edges.findIndex((edge) => edge >= scrollLeft - EDGE_TOLERANCE);
+  return index < 0 ? edges.length - 1 : index;
+}
+
+const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]";
+const ROVED = "data-roved";
+
+const focusables = (slide: Element) =>
+  Array.from(slide.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (element) =>
+      element.hasAttribute(ROVED) || element.getAttribute("tabindex") !== "-1",
+  );
+
+/*
+ * One Tab stop for the whole row: only the current slide's controls stay in
+ * the Tab order, and the arrow keys move which slide that is.
+ */
+function useRovingSlides(ref: { current: HTMLElement | null }) {
+  const current = useRef(0);
+
+  useEffect(() => {
+    const track = ref.current;
+    if (!track) return;
+    const slides = () => Array.from(track.children) as HTMLElement[];
+
+    const seat = (index: number) => {
+      current.current = index;
+      slides().forEach((slide, at) => {
+        for (const element of focusables(slide)) {
+          if (at === index) {
+            if (element.hasAttribute(ROVED)) {
+              element.removeAttribute(ROVED);
+              element.removeAttribute("tabindex");
+            }
+          } else {
+            element.setAttribute(ROVED, "");
+            element.setAttribute("tabindex", "-1");
+          }
+        }
+      });
+    };
+
+    const settle = () => {
+      if (track.contains(document.activeElement)) return seat(current.current);
+      const edges = slides().map(
+        (slide) => slide.offsetLeft - track.offsetLeft,
+      );
+      seat(Math.max(0, firstInView(edges, track.scrollLeft)));
+    };
+
+    const onFocus = (event: FocusEvent) => {
+      const index = slides().findIndex((slide) =>
+        slide.contains(event.target as Node),
+      );
+      if (index >= 0) seat(index);
+    };
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      const all = slides();
+      const from = all.findIndex((slide) =>
+        slide.contains(event.target as Node),
+      );
+      if (from < 0) return;
+      const next = slideFor(
+        event.key,
+        from,
+        all.map((slide) => focusables(slide).length > 0),
+      );
+      if (next === null) return;
+      event.preventDefault();
+      seat(next);
+      focusables(all[next]!)[0]?.focus();
+    };
+
+    const changes = new MutationObserver(settle);
+    changes.observe(track, { childList: true, subtree: true });
+    track.addEventListener("scroll", settle, { passive: true });
+    track.addEventListener("focusin", onFocus);
+    track.addEventListener("keydown", onKey);
+    settle();
+    return () => {
+      changes.disconnect();
+      track.removeEventListener("scroll", settle);
+      track.removeEventListener("focusin", onFocus);
+      track.removeEventListener("keydown", onKey);
+    };
+  }, [ref]);
+}
+
 interface RackProps {
   children: ReactNode;
   className?: string;
@@ -315,6 +430,7 @@ function Rack({
   });
   const nearEnd = useRef(onNearEnd);
   useDragScroll(track);
+  useRovingSlides(track);
 
   useEffect(() => {
     nearEnd.current = onNearEnd;
@@ -395,7 +511,8 @@ function Rack({
             })}
             key={side}
             onClick={() => scrollBy(arrow.direction)}
-            tabIndex={visible ? 0 : -1}
+            // The keyboard moves with the arrow keys instead.
+            tabIndex={-1}
           >
             <Glyph className={CAROUSEL.icon()} icon={arrow.icon} />
           </Button>
