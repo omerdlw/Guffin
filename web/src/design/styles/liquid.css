@@ -82,10 +82,7 @@
     backdrop-filter: var(--_glass-lens, none);
   }
 
-  :is(.glass, .glass-sheer, .glass-lens, .rim)::after,
-  .liquid-control:not(
-      :where(.dock-root, .glass, .glass-sheer, .glass-lens, [role="dialog"]) *
-    )::after {
+  :is(.glass, .glass-sheer, .glass-lens, .rim, .glass-control)::after {
     background: conic-gradient(
       from var(--_glass-light-turn, 0deg),
       rgb(from var(--glass-light) r g b / calc(0.146 * var(--glass-rim))) 0deg,
@@ -110,62 +107,22 @@
     pointer-events: none;
     position: absolute;
   }
-  .rim {
+  .rim,
+  .glass-control {
     position: relative;
   }
 }
 
-.liquid-control:not(
-  :where(.dock-root, .glass, .glass-sheer, .glass-lens, [role="dialog"]) *
-) {
-  background-color: var(--glass-control);
-  box-shadow: var(--glass-control-lift), var(--glass-control-bevel);
+/* A control lying on the page is its tone's fill and the shared rim. */
+.glass-control {
+  box-shadow: none;
 
-  &.liquid-control-clear {
-    background-color: transparent;
-  }
-  &.liquid-control-lit {
-    background-color: var(--glass-control-lit);
-    box-shadow: var(--glass-control-lit-bevel);
-  }
-  &.ui-iris::before {
-    display: none;
-  }
-
-  @media (hover: hover) {
-    &:hover:not([role="tablist"]) {
-      background-color: var(--glass-control-hover);
-    }
-  }
   &[aria-expanded="true"],
   &:has(:is(input, textarea):focus) {
-    background-color: var(--glass-control-hover);
-    box-shadow:
-      var(--glass-control-lift), var(--glass-control-bevel),
-      var(--glass-control-focus);
+    background-color: var(--color-fill-hover);
+    box-shadow: inset 0 0 0 1px var(--color-border-control);
   }
   &:is(button, a[href], [role="button"]):active {
-    background-color: var(--glass-control-active);
-  }
-
-  &.liquid-control-lit {
-    @media (hover: hover) {
-      &:hover {
-        background-color: var(--glass-control-lit-hover);
-      }
-    }
-    &[aria-expanded="true"] {
-      background-color: var(--glass-control-lit-hover);
-      box-shadow: var(--glass-control-lit-bevel), var(--glass-control-focus);
-    }
-    &:is(button, a[href], [role="button"]):active {
-      background-color: var(--glass-control-lit-active);
-    }
-  }
-}
-
-@layer components {
-  .modal-panel {
-    opacity: var(--modal-glass, 1);
+    background-color: var(--color-fill-pressed);
   }
 }

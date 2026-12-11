@@ -137,7 +137,7 @@ export function AwardsAction(): JSX.Element {
       aria-label="Awards"
       aria-pressed={open}
       icon
-      intent={open ? "chosen" : "lit"}
+      intent={open ? "chosen" : "neutral"}
       onClick={() => toggle("awards")}
       shape="pill"
       size="lg"

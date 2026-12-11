@@ -221,7 +221,7 @@ const UserAction = memo(function UserAction({
   const button = (
     action: SocialAction,
     label: string,
-    intent: "outline" | "primary",
+    intent: "neutral" | "primary",
   ) => {
     return (
       <Button
@@ -243,7 +243,7 @@ const UserAction = memo(function UserAction({
     return (
       <div className="flex shrink-0 items-center gap-2">
         {button("accept", "Accept", "primary")}
-        {button("reject", "Reject", "outline")}
+        {button("reject", "Reject", "neutral")}
       </div>
     );
   }
@@ -271,7 +271,7 @@ const UserAction = memo(function UserAction({
 
   const requested = followStatus === "pending";
   const following = followStatus === "accepted";
-  if (following) return button("unfollow", "Following", "outline");
+  if (following) return button("unfollow", "Following", "neutral");
   return (
     <Button
       aria-label={requested ? "Requested" : "Follow"}

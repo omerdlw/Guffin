@@ -99,6 +99,7 @@ import {
   dealGap,
 } from "@/design/tokens/deal";
 import * as tones from "@/design/tokens/tones";
+import { MOVIE_HERO } from "@/design/tokens/pages";
 import {
   READING_WIDE,
   TYPE,
@@ -284,9 +285,11 @@ describe("page and content", () => {
   test.each(Object.entries(CONTENT_ON_GLASS))(
     "glass raises --color-%s",
     (rank, { lightness }) => {
-      expect(valuesIn(":is(.dock-root, .glass, .glass-sheer, .glass-lens)")[`--color-${rank}`]).toContain(
-        `var(--_content-ground) ${lightness} `,
-      );
+      expect(
+        valuesIn(":is(.dock-root, .glass, .glass-sheer, .glass-lens)")[
+          `--color-${rank}`
+        ],
+      ).toContain(`var(--_content-ground) ${lightness} `);
     },
   );
 
@@ -312,7 +315,8 @@ describe("page and content", () => {
   });
 
   describe("contexts", () => {
-    const glass = () => valuesIn(":is(.dock-root, .glass, .glass-sheer, .glass-lens)");
+    const glass = () =>
+      valuesIn(":is(.dock-root, .glass, .glass-sheer, .glass-lens)");
     const media = () => {
       const block =
         THEMES.split("@media (prefers-contrast: more)")[0].match(
@@ -427,10 +431,12 @@ describe("page and content", () => {
 
     test("contexts come last, in the order glass, media, more contrast", () => {
       const at = (needle: string) => THEMES.indexOf(needle);
-      expect(at(":is(.dock-root, .glass, .glass-sheer, .glass-lens)")).toBeGreaterThan(
-        at("--color-content-quaternary:"),
+      expect(
+        at(":is(.dock-root, .glass, .glass-sheer, .glass-lens)"),
+      ).toBeGreaterThan(at("--color-content-quaternary:"));
+      expect(at(".on-media {")).toBeGreaterThan(
+        at(":is(.dock-root, .glass, .glass-sheer, .glass-lens)"),
       );
-      expect(at(".on-media {")).toBeGreaterThan(at(":is(.dock-root, .glass, .glass-sheer, .glass-lens)"));
       expect(at("@media (prefers-contrast: more)")).toBeGreaterThan(
         at(".on-media {"),
       );
@@ -581,16 +587,6 @@ describe("surfaces", () => {
       "--color-fill-pressed",
     ]);
     even(states);
-  });
-
-  test("--glass-control's hover and press are even steps", () => {
-    const [rest, ...states] = lift([
-      "--glass-control",
-      "--glass-control-hover",
-      "--glass-control-active",
-    ]);
-    even(states);
-    expect(rest).toBeGreaterThan(states[0]);
   });
 });
 
@@ -1583,19 +1579,12 @@ const RENDER_CASES: Record<string, ReactNode> = {
   "button bare": h(Button, null, "Save"),
   "button bare placed": h(Button, { className: "w-full" }, "Save"),
   ...Object.fromEntries(
-    [
-      "neutral",
-      "outline",
-      "chosen",
-      "primary",
-      "danger",
-      "armed",
-      "glass",
-      "ghost",
-    ].map((intent) => [
-      `button ${intent}`,
-      h(Button, { intent: intent as "neutral" }, "Save"),
-    ]),
+    ["neutral", "chosen", "primary", "danger", "armed", "glass", "ghost"].map(
+      (intent) => [
+        `button ${intent}`,
+        h(Button, { intent: intent as "neutral" }, "Save"),
+      ],
+    ),
   ),
   ...Object.fromEntries(
     (["xs", "sm", "chrome", "md", "lg"] as const).map((size) => [
@@ -2074,4 +2063,49 @@ describe("twelve glass variables", () => {
       expect(name).toMatch(/^--_glass-/);
     expect(GLASS.vars.glint("chosen")).toBe("--_glass-glint");
   });
+});
+
+describe("a page control is fill and rim", () => {
+  const css = read("src/design/styles/liquid.css").replace(/\s+/g, " ");
+
+  test("it has no values of its own", () => {
+    expect(
+      [...customProperties("src")].filter((name) =>
+        name.startsWith("--glass-control"),
+      ),
+    ).toEqual([]);
+    expect(css).not.toContain("liquid-control");
+  });
+
+  test("it swaps the tone's ring for the shared rim, wherever it sits", () => {
+    expect(css).toContain(
+      ":is(.glass, .glass-sheer, .glass-lens, .rim, .glass-control)::after",
+    );
+    expect(css).toContain(".glass-control { box-shadow: none;");
+  });
+
+  test("outline and lit are gone", () => {
+    const button = read("src/design/primitives/button.tsx");
+    expect(Object.keys(tones.TONES)).not.toContain("outline");
+    expect(button).not.toMatch(/\b(lit|outline):/);
+  });
+
+  test("the film hero's actions take their values from the picture", () => {
+    expect(MOVIE_HERO.actions).toContain("on-media");
+  });
+});
+
+// A <Button> without an intent draws no box at all: dropping "lit" must not
+// drop the intent with it.
+test.each([
+  "src/screen/movie/log-actions.tsx",
+  "src/screen/series/log-actions.tsx",
+  "src/screen/series/progress-picker.tsx",
+])("every pill button in %s says its intent", (path) => {
+  const buttons = read(path).match(/<Button\n[\s\S]*?\n\s*>\n/g) ?? [];
+  const bare = buttons.filter(
+    (jsx) => jsx.includes('shape="pill"') && !jsx.includes("intent="),
+  );
+  expect(buttons.length).toBeGreaterThan(0);
+  expect(bare).toEqual([]);
 });

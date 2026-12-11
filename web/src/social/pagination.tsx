@@ -17,7 +17,7 @@ export function ShowMore({
     <button
       aria-busy={pending || undefined}
       className={cn(
-        TONES.outline,
+        TONES.neutral,
         className,
         "self-center disabled:opacity-50",
       )}

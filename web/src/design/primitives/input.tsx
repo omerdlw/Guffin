@@ -14,7 +14,7 @@ export const INPUT = {
     variants: {
       appearance: {
         field: [
-          "ui-fade liquid-control liquid-touch liquid-field relative flex w-full cursor-text items-center gap-2 bg-fill text-content ring-1 ring-border ring-inset",
+          "ui-fade glass-control liquid-touch liquid-field relative flex w-full cursor-text items-center gap-2 bg-fill text-content ring-1 ring-border ring-inset",
           "hover:bg-fill-hover hover:ring-border-strong has-[:is(input,textarea):focus]:bg-fill-hover has-[:is(input,textarea):focus]:ring-border-control",
           "aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
         ],

@@ -12,8 +12,6 @@ export const POSTER_TINT =
 export const TONES = {
   neutral:
     "bg-fill text-content-secondary ring-1 ring-border ring-inset hover:bg-fill-hover hover:text-content hover:ring-border-strong",
-  outline:
-    "ui-iris bg-transparent text-content-secondary ring-1 ring-border-strong ring-inset hover:text-content",
   chosen:
     "rim bg-accent-fill text-accent-content ring-1 ring-accent-border ring-inset hover:bg-accent-fill-hover [--glass-rim:2.2]",
   primary:

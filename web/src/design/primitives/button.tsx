@@ -15,9 +15,7 @@ import { Loader, STACKED } from "@/design/primitives/loader";
 
 const BUTTON_TONES = {
   ...TONES,
-  neutral: `${TONES.neutral} liquid-control`,
-  outline: `${TONES.outline} liquid-control liquid-control-clear`,
-  lit: `${TONES.neutral} liquid-control liquid-control-lit text-content`,
+  neutral: `${TONES.neutral} glass-control`,
 } as const;
 
 const BUTTON_SIZES = {

@@ -200,7 +200,9 @@ export function MovieLogActions({
   const openLists = () => {
     if (!ready) return;
     if (signedIn) {
-      void listPickerSurface.open(openSurface, { data: { kind: "movie", tmdbId: movieId } });
+      void listPickerSurface.open(openSurface, {
+        data: { kind: "movie", tmdbId: movieId },
+      });
     } else openSignIn();
   };
 
@@ -212,7 +214,7 @@ export function MovieLogActions({
           aria-label="Add to list"
           disabled={!ready}
           icon
-          intent="lit"
+          intent="neutral"
           onClick={openLists}
           shape="pill"
           size="lg"
@@ -226,7 +228,7 @@ export function MovieLogActions({
           <Button
             aria-haspopup={watchlist ? "menu" : undefined}
             disabled={disabled}
-            intent={watchlist ? "chosen" : "lit"}
+            intent={watchlist ? "chosen" : "neutral"}
             onClick={
               watchlist ? openWatchlistMenu : () => void setWatchlist(true)
             }
@@ -246,7 +248,7 @@ export function MovieLogActions({
         {released || watched ? (
           <Button
             disabled={!ready || busy}
-            intent={watched ? "chosen" : "lit"}
+            intent={watched ? "chosen" : "neutral"}
             onClick={openLog}
             ref={pill}
             shape="pill"

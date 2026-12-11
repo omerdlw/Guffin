@@ -108,7 +108,7 @@ export const MOVIE_HERO = {
   scoreMarkDots: "h-3.5 w-auto",
   scoreMarkWord: "h-3 w-auto",
   actions:
-    "flex flex-wrap-reverse items-center justify-center gap-3 max-sm:gap-2",
+    "on-media flex flex-wrap-reverse items-center justify-center gap-3 max-sm:gap-2",
   actionGroup: "flex items-center justify-center gap-3 max-sm:gap-2",
   proof: "flex w-full max-w-sm justify-center empty:hidden",
   proofLine:

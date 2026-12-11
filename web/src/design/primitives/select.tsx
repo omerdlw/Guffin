@@ -40,7 +40,7 @@ export const SELECT = {
   }),
   trigger: recipe({
     base: [
-      "ui-fade liquid-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-content ring-1 ring-border ring-inset",
+      "ui-fade glass-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-content ring-1 ring-border ring-inset",
       "hover:bg-fill-hover hover:ring-border-strong aria-expanded:bg-fill-hover aria-expanded:ring-border-control",
       "disabled:cursor-not-allowed disabled:opacity-50",
       "",

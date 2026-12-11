@@ -318,7 +318,7 @@ export function Segmented<K extends string>({
     <div
       aria-label={ariaLabel}
       className={cn(
-        "choreo-segmented liquid-control liquid-touch relative h-control-sm max-w-full items-stretch gap-0.5 rounded-full bg-fill p-0.5 ring-1 ring-border ring-inset select-none",
+        "choreo-segmented glass-control liquid-touch relative h-control-sm max-w-full items-stretch gap-0.5 rounded-full bg-fill p-0.5 ring-1 ring-border ring-inset select-none",
         width === "fill" ? "flex w-full" : "inline-flex w-fit",
         overflow
           ? "touch-pan-x touch-pan-y overflow-x-auto scrollbar-none"

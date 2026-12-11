@@ -98,9 +98,8 @@ const RADIUS_CLASS: Record<keyof typeof RADIUS, string> = {
   shell: "rounded-shell",
 };
 
-const INTENTS: readonly (keyof typeof TONES | "lit")[] = [
+const INTENTS: readonly (keyof typeof TONES)[] = [
   ...(Object.keys(TONES) as (keyof typeof TONES)[]),
-  "lit",
 ];
 
 const SIZES = ["xs", "sm", "md", "lg"] as const;
