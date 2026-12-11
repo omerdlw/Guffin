@@ -5,17 +5,23 @@ import type { AmbientPalette } from "@omerdlw/base-framework/ambient";
 import type { Moves } from "@/motion/choreography/choreo";
 import {
   LINEAR,
+  BEAT,
   OPENING,
   STAGGER,
+  TITLES,
   deal,
   draw,
   exit,
   expose,
   land,
   pan,
-  riseLines,
+  emerge,
+  focus,
+  letters,
+  rack,
   settle,
   spring,
+  unveil,
 } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 import { ambientImage } from "./model";
@@ -41,7 +47,7 @@ const soft: Moves = {
 };
 
 const cutAway: Moves = {
-  leave: { to: { opacity: 0 }, ...exit("snappy") },
+  leave: { to: { opacity: 0, y: -8 }, ...exit("snappy") },
 };
 
 const HOME = defineStage({
@@ -65,38 +71,54 @@ const HOME = defineStage({
         },
       },
       eyebrow: {
-        enter: settle({ on: "load", delay: 0 }),
+        enter: focus({ on: "load", delay: TITLES.kicker }),
       },
       headline: {
-        enter: riseLines({ on: "load", delay: 0 }),
-      },
-      copy: {
-        enter: settle({ on: "load", delay: STAGGER * 3 }),
-      },
-      actions: {
-        enter: settle({ on: "load", delay: STAGGER * 4 }),
+        text: letters({ delay: TITLES.title }),
       },
       logo: {
-        enter: riseLines({ on: "load", delay: 0 }),
+        enter: emerge({ delay: TITLES.title }),
+      },
+      copy: {
+        enter: unveil({ on: "load", delay: TITLES.tagline }),
       },
       meta: {
-        enter: settle({ on: "load", delay: STAGGER * 2 }),
+        enter: focus({ on: "load", delay: TITLES.facts, stagger: BEAT }),
       },
-      picks: {
-        enter: settle({ on: "load", delay: STAGGER * 5 }),
-      },
-      pick: {
-        ...lift,
-        enter: deal({ on: "load", delay: STAGGER * 5, stagger: STAGGER }),
+      actions: {
         slots: {
-          thumb: {
-            follow: { of: ["opacity"], ...spring("smooth") },
+          // the frame is there at once and what it says racks in inside
+          control: {
+            enter: settle({
+              on: "load",
+              from: { opacity: 0, scale: 0.94 },
+              delay: TITLES.actions,
+              stagger: STAGGER,
+              cover: 0.3,
+            }),
           },
-          image: {
-            hover: { scale: 1.055, ...spring("smooth") },
-            rest: { ...spring("smooth") },
+          face: {
+            enter: rack({
+              on: "load",
+              delay: TITLES.actions + STAGGER * 2,
+              stagger: STAGGER,
+            }),
           },
         },
+      },
+      // the same copy after a reel cut: short, in view, no waiting
+      cutLogo: {
+        enter: emerge({ on: "view", duration: 1.1, cover: 0.5 }),
+      },
+      cutRack: {
+        enter: rack({ delay: 0 }),
+      },
+      pick: {
+        enter: focus({ on: "load", delay: TITLES.friends, stagger: BEAT }),
+      },
+      stripLine: {
+        origin: "left center",
+        enter: draw({ on: "load", delay: TITLES.friends, stagger: BEAT }),
       },
       tick: {
         origin: "left center",
@@ -265,6 +287,9 @@ const HOME = defineStage({
     "meta",
     "picks",
     "pick",
+    "stripLine",
+    "cutLogo",
+    "cutRack",
     "tick",
     "mark",
     "slice",

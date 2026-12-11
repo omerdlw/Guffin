@@ -1,7 +1,7 @@
 export const POSTER_FRAME = "h-[round(150cqw,1px)]";
 
 export const HOME = {
-  reel: "min-h-[max(34rem,calc(100svh-11rem))] sm:min-h-[max(38rem,calc(100svh-12rem))]",
+  reel: "min-h-svh pb-28 sm:pb-32",
   reelGrid: "lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)]",
   reelCopy: "max-w-xl",
   reelLogo: "max-h-28 max-w-[min(100%,32rem)] sm:max-h-40 lg:max-h-44",
@@ -14,8 +14,12 @@ export const HOME = {
     "mt-5 line-clamp-3 min-h-[3lh] max-w-measure-narrow font-sans text-title font-normal text-pretty text-content-secondary sm:line-clamp-2 sm:min-h-[2lh]",
   reelPicks:
     "scrollbar-none -mx-4 flex gap-5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:flex-col lg:gap-3 lg:overflow-visible",
+  reelStrip:
+    "scrollbar-none -mx-4 flex snap-x gap-6 overflow-x-auto px-4 sm:mx-0 sm:gap-8 sm:px-0",
+  reelStripItem:
+    "group w-44 shrink-0 snap-start sm:w-auto sm:min-w-0 sm:flex-1",
   reelPick:
-    "group flex w-64 cursor-pointer items-center gap-3 text-left lg:w-full",
+    "flex min-h-11 w-full cursor-pointer items-baseline gap-3 text-left",
   reelLogoGhost: "w-[calc(100%/1.618)]",
   chapters: "mt-16 flex w-full flex-col gap-24 sm:mt-24 sm:gap-32",
   chapterTitle:

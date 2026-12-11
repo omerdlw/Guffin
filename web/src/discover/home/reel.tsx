@@ -1,7 +1,7 @@
 "use client";
 
 import { type JSX, useEffect, useRef, useState } from "react";
-import { BackdropProjection, Button, cn, Icon, Image } from "@/design";
+import { BackdropProjection, Button, cn, Icon } from "@/design";
 import { DETAIL, HOME, MOVIE_HERO, TONE } from "@/design/tokens";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
 import { AvatarStack } from "@/social/follows/social-proof";
@@ -33,7 +33,9 @@ const SCRIM_FADE = "mask-b-from-40%";
 const original = (path: string) => tmdbImageUrl("backdrop", path, "original")!;
 
 const PICK_LINE =
-  "relative mt-2 block h-0.5 overflow-hidden rounded-full bg-border-strong";
+  "relative mt-1 block h-0.5 overflow-hidden rounded-full bg-border-strong group-hover:bg-content-quaternary";
+
+const pad = (number: number) => String(number).padStart(2, "0");
 
 const REEL_CUT = 1.618;
 
@@ -80,14 +82,14 @@ function useWarmMarks(features: Feature[]) {
   }, [features]);
 }
 
-function Title({ film }: { film: Feature }): JSX.Element {
+function Title({ cut, film }: { cut: boolean; film: Feature }): JSX.Element {
   if (!film.logo) {
     return (
       <div className="mt-5 min-w-0">
         <HomeText
           as="h2"
           className={HOME.reelTitle}
-          part="headline"
+          part={cut ? "cutRack" : "headline"}
           text={film.title}
         />
       </div>
@@ -95,7 +97,7 @@ function Title({ film }: { film: Feature }): JSX.Element {
   }
   const { full, w500 } = logoSources(film.logo.path);
   return (
-    <HomePart as="h2" className="mt-5 flex" name="logo">
+    <HomePart as="h2" className="mt-5 flex" name={cut ? "cutLogo" : "logo"}>
       <img
         alt={film.title}
         className={cn(
@@ -113,12 +115,12 @@ function Title({ film }: { film: Feature }): JSX.Element {
   );
 }
 
-function Eyebrow({ film }: { film: Feature }): JSX.Element {
+function Eyebrow({ cut, film }: { cut: boolean; film: Feature }): JSX.Element {
   const social = film.social;
   return (
     <HomePart
       className="flex flex-wrap items-center gap-x-3 gap-y-2 on-media"
-      name="eyebrow"
+      name={cut ? "cutRack" : "eyebrow"}
     >
       <span className={`${TONE.label} text-accent`}>
         {film.trending ? `Trending · No. ${film.trending}` : "Members’ pick"}
@@ -147,7 +149,7 @@ function Eyebrow({ film }: { film: Feature }): JSX.Element {
   );
 }
 
-function Facts({ film }: { film: Feature }): JSX.Element {
+function Facts({ cut, film }: { cut: boolean; film: Feature }): JSX.Element {
   const facts = [
     film.year,
     film.genres.slice(0, 2).join(" / "),
@@ -159,20 +161,28 @@ function Facts({ film }: { film: Feature }): JSX.Element {
   ].filter(Boolean);
 
   return (
-    <HomePart as="ul" className={`${HOME.reelFacts} on-media`} name="meta">
-      {facts.map((fact) => (
-        <li className={MOVIE_HERO.fact} key={String(fact)}>
+    <ul className={`${HOME.reelFacts} on-media`}>
+      {facts.map((fact, index) => (
+        <HomePart
+          as="li"
+          className={MOVIE_HERO.fact}
+          index={index}
+          key={String(fact)}
+          name={cut ? "cutRack" : "meta"}
+        >
           {fact}
-        </li>
+        </HomePart>
       ))}
-    </HomePart>
+    </ul>
   );
 }
 
 function Actions({
+  cut,
   film,
   username,
 }: {
+  cut: boolean;
   film: Feature;
   username: string | null;
 }): JSX.Element {
@@ -181,7 +191,10 @@ function Actions({
   const member = Boolean(username) || auth.isAuthenticated;
 
   return (
-    <HomePart className="flex flex-wrap items-center gap-3" name="actions">
+    <HomePart
+      className="flex flex-wrap items-center gap-3"
+      name={cut ? "cutRack" : "actions"}
+    >
       <Button
         href={titleHref(film.media, film.id)}
         intent="primary"
@@ -214,35 +227,37 @@ function Actions({
 }
 
 function Copy({
+  cut,
   film,
   username,
 }: {
+  cut: boolean;
   film: Feature;
   username: string | null;
 }): JSX.Element {
   return (
     <div className={`flex ${HOME.reelCopy} flex-col`}>
       <div className={MARK_BOX}>
-        <Eyebrow film={film} />
-        <Title film={film} />
+        <Eyebrow cut={cut} film={film} />
+        <Title cut={cut} film={film} />
       </div>
       <div className="mt-8">
-        <Facts film={film} />
+        <Facts cut={cut} film={film} />
       </div>
       <HomeText
         as="p"
         className={HOME.reelLogline}
-        part="copy"
+        part={cut ? "cutRack" : "copy"}
         text={film.logline ?? ""}
       />
       <div className="mt-8">
-        <Actions film={film} username={username} />
+        <Actions cut={cut} film={film} username={username} />
       </div>
     </div>
   );
 }
 
-function Picks({
+function Strip({
   at,
   features,
   onChoose,
@@ -258,66 +273,58 @@ function Picks({
   round: number;
 }): JSX.Element {
   return (
-    <HomePart as="ol" className={HOME.reelPicks} name="picks">
+    <ol className={HOME.reelStrip}>
       {features.map((film, index) => {
         const active = index === at;
         return (
-          <HomePart
-            as="li"
-            className="shrink-0 on-media lg:shrink"
-            index={index}
+          <li
+            className={`${HOME.reelStripItem} on-media`}
             key={featureKey(film)}
-            name="pick"
           >
-            <Button
-              aria-current={active ? "true" : undefined}
-              aria-label={`Show ${film.title}`}
-              className={HOME.reelPick}
-              data-active={active ? "" : undefined}
-              data-cursor-shape="[data-slot=frame]"
-              data-slot="thumb"
-              onClick={() => onChoose(index)}
-            >
-              <span
-                className="relative block aspect-video w-20 shrink-0 overflow-hidden rounded-thumb bg-surface-raised opacity-60 group-hover:opacity-80 group-data-active:opacity-100"
-                data-cursor-frame=""
-                data-slot="frame"
+            <HomePart className="group" index={index} name="pick">
+              <Button
+                aria-current={active ? "true" : undefined}
+                aria-label={`Show ${film.title}`}
+                className={HOME.reelPick}
+                data-active={active ? "" : undefined}
+                onClick={() => onChoose(index)}
               >
-                <Image
-                  alt=""
-                  className="object-cover"
-                  sizes="80px"
-                  src={tmdbImageUrl("backdrop", film.backdropPath, "w300")!}
-                  wrapperClassName="absolute inset-0"
-                />
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate text-body font-semibold text-content-secondary group-hover:text-content group-data-active:text-content">
+                <span
+                  className={`text-caption font-medium tabular-nums group-hover:text-content-secondary ${
+                    active
+                      ? "text-content-secondary"
+                      : "text-content-quaternary"
+                  }`}
+                >
+                  {pad(index + 1)}
+                </span>
+                <span
+                  className={`truncate text-body font-semibold group-hover:text-content ${
+                    active ? "text-content" : "text-content-tertiary"
+                  }`}
+                >
                   {film.title}
                 </span>
-                <span className="truncate text-footnote text-content-tertiary tabular-nums">
-                  {[film.year, film.genres[0]].filter(Boolean).join(" · ")}
-                </span>
-              </span>
-            </Button>
-            <span className={PICK_LINE}>
-              {active && playing ? (
-                <span
-                  className="absolute inset-0 block rounded-full bg-content"
-                  data-part="tick"
-                  key={`${featureKey(film)}-${round}`}
-                  onAnimationEnd={(event) => {
-                    if (event.target === event.currentTarget) onDone();
-                  }}
-                />
-              ) : active ? (
-                <span className="absolute inset-0 block rounded-full bg-content" />
-              ) : null}
-            </span>
-          </HomePart>
+              </Button>
+              <HomePart className={PICK_LINE} index={index} name="stripLine">
+                {active && playing ? (
+                  <span
+                    className="absolute inset-0 block rounded-full bg-content"
+                    data-part="tick"
+                    key={`${featureKey(film)}-${round}`}
+                    onAnimationEnd={(event) => {
+                      if (event.target === event.currentTarget) onDone();
+                    }}
+                  />
+                ) : active ? (
+                  <span className="absolute inset-0 block rounded-full bg-content" />
+                ) : null}
+              </HomePart>
+            </HomePart>
+          </li>
         );
       })}
-    </HomePart>
+    </ol>
   );
 }
 
@@ -370,15 +377,17 @@ export function HomeReel({
   const [round, setRound] = useState(0);
   const [ready, setReady] = useState(false);
   const [visible, setVisible] = useState(true);
+  const [cut, setCut] = useState(false);
   const chosen = features[at] ?? features[0] ?? null;
   const film = features[shown] ?? chosen;
   const first = features[0] ?? null;
   const following =
     features.length > 1 ? features[(at + 1) % features.length] : null;
 
+  // the page's light follows the reel only while the reel is on screen
   useEffect(() => {
-    setLead(ambientImage(film?.backdropPath ?? null));
-  }, [film, setLead]);
+    if (inView) setLead(ambientImage(film?.backdropPath ?? null));
+  }, [film, inView, setLead]);
 
   useEffect(() => {
     const sync = () => setVisible(document.visibilityState === "visible");
@@ -388,7 +397,10 @@ export function HomeReel({
 
   useEffect(() => {
     if (shown === at) return;
-    const wait = setTimeout(() => setShown(at), CUT_PATIENCE_MS);
+    const wait = setTimeout(() => {
+      setShown(at);
+      setCut(true);
+    }, CUT_PATIENCE_MS);
     return () => clearTimeout(wait);
   }, [at, shown]);
 
@@ -410,7 +422,10 @@ export function HomeReel({
     const index = features.findIndex(
       (feature) => original(feature.backdropPath) === src,
     );
-    if (index !== -1) setShown(index);
+    if (index !== -1) {
+      setShown(index);
+      setCut(true);
+    }
   };
 
   return (
@@ -453,16 +468,14 @@ export function HomeReel({
         )}
       />
 
-      <div
-        className={`relative z-10 grid w-full grid-cols-1 items-end gap-x-16 gap-y-10 ${HOME.reelGrid}`}
-      >
+      <div className="relative z-10 flex w-full flex-col gap-12 sm:gap-14">
         <HomeSection as="div" className="min-w-0" cue="opening" now>
           <HomeSwap cue="feature" id={featureKey(film)}>
-            <Copy film={film} username={username} />
+            <Copy cut={cut} film={film} username={username} />
           </HomeSwap>
         </HomeSection>
         {features.length > 1 ? (
-          <Picks
+          <Strip
             at={at}
             features={features}
             onChoose={choose}
