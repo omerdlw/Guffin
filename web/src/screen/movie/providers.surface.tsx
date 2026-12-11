@@ -135,6 +135,7 @@ function RegionSelect({
             <span data-code="">{code}</span>
           </span>
         ),
+        text: regionName(code),
         value: code,
       })),
     [codes],

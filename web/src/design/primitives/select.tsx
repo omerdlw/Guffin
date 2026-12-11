@@ -1,17 +1,16 @@
 "use client";
 
 import {
-  type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  useCallback,
   useEffect,
-  useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
-import { createPortal } from "react-dom";
-import { useEscapeKey, useScrollLock } from "@omerdlw/base-framework/hooks";
+import { Select as Base } from "@base-ui/react/select";
+import { useScrollLock } from "@omerdlw/base-framework/hooks";
 import { CONTROL_BOX, type ControlSize } from "@/design/tokens/shape";
 import { SHELL } from "@/design/tokens/tones";
 import {
@@ -104,7 +103,7 @@ export const SELECT = {
   option: recipe({
     base: [
       "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none",
-      "data-highlighted:text-content aria-selected:text-content aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+      "data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50",
     ],
     variants: {
       size: {
@@ -161,6 +160,8 @@ interface SelectOption<T extends string = string> {
   disabled?: boolean;
   icon?: string;
   label: ReactNode;
+  /** What type-to-find matches, when the label is not a plain string. */
+  text?: string;
   value: T;
 }
 
@@ -207,11 +208,9 @@ interface Row {
 }
 
 interface Controller {
+  aim: (index: number) => void;
   close: () => void;
-  key: (event: KeyboardEvent<HTMLButtonElement>) => void;
   listDown: (event: PointerEvent<HTMLDivElement>) => void;
-  listHover: (event: PointerEvent<HTMLDivElement>) => void;
-  mounted: () => void;
   open: () => void;
   triggerDown: (event: PointerEvent<HTMLButtonElement>) => void;
 }
@@ -255,7 +254,6 @@ export function Select<T extends string = string>({
   size,
   value,
 }: SelectProps<T>) {
-  const listboxId = `select-listbox-${useId()}`;
   const [inner, setInner] = useState(defaultValue);
   const selected = value !== undefined ? value : inner;
   const selectedIndex = options.findIndex(
@@ -263,9 +261,11 @@ export function Select<T extends string = string>({
   );
   const selectedOption = options[selectedIndex] ?? null;
 
+  // Base UI owns whether the list is open; it stays mounted until the shell
+  // has sprung back into its trigger.
+  const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [expanded, setExpanded] = useState(false);
-  const [lit, setLit] = useState(NONE);
+  const actions = useRef<Base.Root.Actions>(null);
 
   const trigger = useRef<HTMLButtonElement>(null);
   const shell = useRef<HTMLDivElement>(null);
@@ -274,7 +274,6 @@ export function Select<T extends string = string>({
   const lens = useRef<HTMLSpanElement>(null);
   const ghost = useRef<HTMLDivElement>(null);
   const engine = useRef<Controller | null>(null);
-  const touched = useRef(false);
 
   const latest = useRef({
     collisionPadding,
@@ -282,6 +281,7 @@ export function Select<T extends string = string>({
     onChange,
     options,
     selectedIndex,
+    value: selected,
   });
   useLayoutEffect(() => {
     latest.current = {
@@ -290,8 +290,17 @@ export function Select<T extends string = string>({
       onChange,
       options,
       selectedIndex,
+      value: selected,
     };
   });
+
+  const change = useCallback((next: T) => {
+    const { onChange: report, options: all } = latest.current;
+    const option = all.find((item) => item.value === next);
+    if (!option || option.disabled) return;
+    setInner(option.value);
+    report?.(option.value, option);
+  }, []);
 
   useEffect(() => {
     const reduced = reducedMotion();
@@ -318,7 +327,6 @@ export function Select<T extends string = string>({
     let looks: string[] = [];
 
     let target = NONE;
-    let shownLit = NONE;
     let pointer: number | null = null;
     let fromTrigger = false;
     let pressed = false;
@@ -329,16 +337,7 @@ export function Select<T extends string = string>({
     let startY = 0;
     let pointerX = 0;
     let pointerY = 0;
-
-    const light = (index: number) => {
-      if (index === shownLit) return;
-      shownLit = index;
-      setLit(index);
-    };
-    const aim = (index: number) => {
-      target = index;
-      light(index);
-    };
+    let waiting = 0;
 
     const inside = (cx: number, cy: number) =>
       cx >= to.left && cx <= to.right && cy >= to.top && cy <= to.bottom;
@@ -449,13 +448,13 @@ export function Select<T extends string = string>({
       glass.style.transform = `translate(${f(rowX - (lw - rowW) / 2)}px, ${f(y.x - (lh - h.x) / 2)}px)`;
       showGlass(glass, g);
       glass.style.backgroundColor = tintFor(motionTint(y.v, STRIDE));
-      if (dragging) light(rowAt(rows, y.x + h.x / 2));
     };
 
     const settle = () => {
       if (state === "closing") {
         state = "closed";
         trigger.current?.style.removeProperty("opacity");
+        actions.current?.unmount();
         setMounted(false);
       }
     };
@@ -562,31 +561,35 @@ export function Select<T extends string = string>({
       wake();
     };
 
-    const open = () => {
+    const show = () => {
       if (state === "open") return;
       const reopening = state === "closing";
       state = "open";
       const chosen = latest.current.selectedIndex;
-      aim(
+      target =
         chosen >= 0 && !latest.current.options[chosen]?.disabled
           ? chosen
-          : NONE,
-      );
-      setExpanded(true);
-      if (reopening) place(false);
-      else setMounted(true);
+          : NONE;
+      setMounted(true);
+      // Base UI renders the popup a frame after it opens.
+      const seat = () => {
+        if (state !== "open") return;
+        if (list.current?.offsetHeight) place(!reopening);
+        else waiting = requestAnimationFrame(seat);
+      };
+      seat();
     };
 
     const close = () => {
       if (state !== "open") return;
       state = "closing";
+      cancelAnimationFrame(waiting);
       pressed = dragging = false;
       pointer = null;
-      setExpanded(false);
       const button = trigger.current;
       if (button) from = edgesOf(button);
       if (reduced.matches) {
-        settle();
+        queueMicrotask(settle);
         return;
       }
       wake();
@@ -594,12 +597,10 @@ export function Select<T extends string = string>({
     };
 
     const choose = (index: number) => {
-      const { onChange: report, options: all } = latest.current;
-      const option = all[index];
+      const option = latest.current.options[index];
       if (!option || option.disabled) return;
-      setInner(option.value);
-      report?.(option.value, option);
-      close();
+      if (option.value !== latest.current.value) change(option.value);
+      actions.current?.close();
     };
 
     const release = (event: globalThis.PointerEvent, cancel: boolean) => {
@@ -617,7 +618,7 @@ export function Select<T extends string = string>({
             : tapped;
       pressed = dragging = false;
       if (picked !== NONE) {
-        aim(picked);
+        target = picked;
         choose(picked);
         return;
       }
@@ -636,26 +637,17 @@ export function Select<T extends string = string>({
       ) {
         dragging = true;
         pressed = true;
-        if (target === NONE) aim(rowAt(rows, localY(pointerY)));
+        if (target === NONE) target = rowAt(rows, localY(pointerY));
       }
       if (dragging) wake();
     };
     const onUp = (event: globalThis.PointerEvent) => release(event, false);
     const onCancel = (event: globalThis.PointerEvent) => release(event, true);
-    const onOutside = (event: globalThis.PointerEvent) => {
-      if (state !== "open") return;
-      const node = event.target as Node;
-      if (trigger.current?.contains(node) || shell.current?.contains(node)) {
-        return;
-      }
-      close();
-    };
-    const onResize = () => close();
+    const onResize = () => actions.current?.close();
 
     addEventListener("pointermove", onMove);
     addEventListener("pointerup", onUp);
     addEventListener("pointercancel", onCancel);
-    addEventListener("pointerdown", onOutside, true);
     addEventListener("resize", onResize);
 
     const press = (
@@ -670,47 +662,13 @@ export function Select<T extends string = string>({
       canDrag = true;
     };
 
-    const scrollTo = (index: number) => {
-      const menu = list.current;
-      const row = rows[index];
-      if (!menu || !row) return;
-      if (row.top < menu.scrollTop) menu.scrollTop = row.top;
-      else if (row.top + row.height > menu.scrollTop + menu.clientHeight) {
-        menu.scrollTop = row.top + row.height - menu.clientHeight;
-      }
-    };
-
     engine.current = {
-      close,
-      key(event) {
-        const step =
-          event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
-        if (step) {
-          event.preventDefault();
-          if (state !== "open") {
-            open();
-            return;
-          }
-          for (
-            let index = target + step;
-            index >= 0 && index < rows.length;
-            index += step
-          ) {
-            if (rows[index]!.disabled) continue;
-            aim(index);
-            scrollTo(index);
-            wake();
-            return;
-          }
-          return;
-        }
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          if (state !== "open") open();
-          else if (target !== NONE) choose(target);
-          else close();
-        }
+      aim(index) {
+        if (state !== "open" || dragging || rows[index]?.disabled) return;
+        target = index;
+        wake();
       },
+      close,
       listDown(event) {
         event.nativeEvent.stopImmediatePropagation();
         if (event.button !== 0 || state !== "open") return;
@@ -722,37 +680,15 @@ export function Select<T extends string = string>({
         if (tapped === NONE) return;
         const menu = list.current;
         const scrolls = menu ? menu.scrollHeight > menu.clientHeight : false;
-        if (event.pointerType === "touch" && scrolls) {
-          canDrag = false;
-          aim(tapped);
-          wake();
-          return;
-        }
-        aim(tapped);
-        pressed = true;
+        target = tapped;
+        if (event.pointerType === "touch" && scrolls) canDrag = false;
+        else pressed = true;
         wake();
       },
-      listHover(event) {
-        if (event.pointerType !== "mouse" || pointer !== null) return;
-        const item = (event.target as Element).closest('[role="option"]');
-        const items = list.current?.querySelectorAll('[role="option"]');
-        if (!item || !items) return;
-        const index = Array.from(items).indexOf(item);
-        if (index === target || rows[index]?.disabled) return;
-        aim(index);
-        wake();
-      },
-      mounted: () => place(true),
-      open,
+      open: show,
       triggerDown(event) {
-        if (event.button !== 0) return;
-        if (event.pointerType === "touch") return;
-        if (state === "open") {
-          close();
-          return;
-        }
+        if (event.button !== 0 || event.pointerType === "touch") return;
         press(event, "trigger");
-        open();
       },
     };
 
@@ -760,19 +696,19 @@ export function Select<T extends string = string>({
       removeEventListener("pointermove", onMove);
       removeEventListener("pointerup", onUp);
       removeEventListener("pointercancel", onCancel);
-      removeEventListener("pointerdown", onOutside, true);
       removeEventListener("resize", onResize);
+      cancelAnimationFrame(waiting);
       motion.stop();
       engine.current = null;
     };
-  }, []);
+  }, [change]);
 
   useLayoutEffect(() => {
-    if (mounted) engine.current?.mounted();
-  }, [mounted]);
+    if (open) engine.current?.open();
+    else engine.current?.close();
+  }, [open]);
 
   useScrollLock(mounted);
-  useEscapeKey(() => engine.current?.close(), expanded);
 
   const face = (
     <>
@@ -809,152 +745,166 @@ export function Select<T extends string = string>({
     className: classNames.trigger,
   });
 
-  const menu: ReactNode = mounted ? (
-    <div
-      className={SELECT.menu({ shape, size, className: classNames.menu })}
-      data-cinematic=""
-      onPointerDown={(event) => engine.current?.listDown(event)}
-      ref={shell}
-      style={{ visibility: "hidden" }}
-    >
-      <div
-        aria-hidden="true"
-        className={cn(
-          triggerClass.replace(/\bliquid-touch\b/g, ""),
-          "pointer-events-none absolute bg-transparent shadow-none ring-0",
-        )}
-        ref={ghost}
-      >
-        {face}
-      </div>
-      <div
-        className={cn(
-          "absolute max-h-menu overflow-y-auto overscroll-contain",
-          size === "xs" || size === "sm" ? "p-1" : "p-1.5",
-          classNames.content,
-        )}
-        id={listboxId}
-        onPointerMove={(event) => engine.current?.listHover(event)}
-        ref={list}
-        role="listbox"
-      >
-        {options.length === 0 ? (
-          <div className={SELECT.empty({ className: classNames.empty })}>
-            {empty ?? EMPTY}
-          </div>
-        ) : (
-          <>
-            <span
-              aria-hidden="true"
-              className={SELECT.highlight({
-                className: classNames.highlight,
-              })}
-              ref={fill}
-              style={{ visibility: "hidden" }}
-            />
-            {options.map((option, index) => {
-              const chosen = option.value === selected;
-              return (
-                <div
-                  aria-disabled={option.disabled || undefined}
-                  aria-selected={chosen}
-                  className={SELECT.option({
-                    shape,
-                    size,
-                    className: classNames.option,
-                  })}
-                  data-highlighted={index === lit || undefined}
-                  key={option.value}
-                  role="option"
-                >
-                  {chosen ? (
-                    <Icon
-                      className={SELECT.check({
-                        className: classNames.check,
-                      })}
-                      icon={SELECTED}
-                    />
-                  ) : null}
-                  <span
-                    className={SELECT.optionBody({
-                      className: classNames.optionBody,
-                    })}
-                  >
-                    {option.icon ? (
-                      <Icon
-                        className={SELECT.icon({
-                          className: classNames.icon,
-                        })}
-                        icon={option.icon}
-                      />
-                    ) : null}
-                    <span
-                      className={SELECT.text({
-                        className: classNames.text,
-                      })}
-                    >
-                      <span
-                        className={SELECT.label({
-                          className: classNames.label,
-                        })}
-                      >
-                        {option.label}
-                      </span>
-                      {option.description ? (
-                        <span
-                          className={SELECT.description({
-                            className: classNames.description,
-                          })}
-                        >
-                          {option.description}
-                        </span>
-                      ) : null}
-                    </span>
-                  </span>
-                </div>
-              );
-            })}
-            <span
-              aria-hidden="true"
-              className="glass-lens pointer-events-none absolute top-0 left-0 z-10 [--glass-bezel:8] [--glass-tint:color-mix(in_oklab,var(--color-accent)_calc(var(--ambient-presence,0)*17%+3%),transparent)] [--glass-rim:2.2]"
-              ref={lens}
-              style={{ opacity: 0, visibility: "hidden" }}
-            />
-          </>
-        )}
-      </div>
-    </div>
-  ) : null;
-
   return (
     <div className={SELECT.root({ className: [classNames.root, className] })}>
-      {name ? <input name={name} type="hidden" value={selected ?? ""} /> : null}
-      <button
-        aria-controls={listboxId}
-        aria-expanded={expanded}
-        aria-haspopup="listbox"
-        aria-label={ariaLabel}
-        className={triggerClass}
+      <Base.Root
+        actionsRef={actions}
         disabled={disabled}
-        onClick={(event) => {
-          if (event.detail !== 0 && !touched.current) return;
-          if (expanded) engine.current?.close();
-          else engine.current?.open();
+        modal={false}
+        name={name}
+        onOpenChange={(next, details) => {
+          if (!next) details.preventUnmountOnClose();
+          setOpen(next);
         }}
-        onKeyDown={(event) => engine.current?.key(event)}
-        onPointerDown={(event) => {
-          touched.current = event.pointerType === "touch";
-          engine.current?.triggerDown(event);
-        }}
-        ref={trigger}
-        role="combobox"
-        type="button"
+        onValueChange={(next) => change(next as T)}
+        open={open}
+        value={selected ?? null}
       >
-        {face}
-      </button>
-      {menu && typeof document !== "undefined"
-        ? createPortal(menu, document.body)
-        : null}
+        <Base.Trigger
+          aria-label={ariaLabel}
+          className={triggerClass}
+          onPointerDown={(event) => engine.current?.triggerDown(event)}
+          ref={trigger}
+        >
+          {face}
+        </Base.Trigger>
+        <Base.Portal>
+          <Base.Positioner
+            alignItemWithTrigger={false}
+            // The dock's focus trap lets focus into a modal dialog only.
+            aria-label={ariaLabel ?? "Options"}
+            aria-modal="true"
+            role="dialog"
+            // The shell places and moves itself.
+            style={{ position: "static", transform: "none" }}
+          >
+            <Base.Popup
+              className={SELECT.menu({
+                shape,
+                size,
+                className: classNames.menu,
+              })}
+              data-cinematic=""
+              onPointerDown={(event) => engine.current?.listDown(event)}
+              ref={shell}
+              style={{ visibility: "hidden" }}
+            >
+              <div
+                aria-hidden="true"
+                className={cn(
+                  triggerClass.replace(/\bliquid-touch\b/g, ""),
+                  "pointer-events-none absolute bg-transparent shadow-none ring-0",
+                )}
+                ref={ghost}
+              >
+                {face}
+              </div>
+              <Base.List
+                className={cn(
+                  "absolute max-h-menu overflow-y-auto overscroll-contain",
+                  size === "xs" || size === "sm" ? "p-1" : "p-1.5",
+                  classNames.content,
+                )}
+                ref={list}
+              >
+                {options.length === 0 ? (
+                  <div
+                    className={SELECT.empty({ className: classNames.empty })}
+                  >
+                    {empty ?? EMPTY}
+                  </div>
+                ) : (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className={SELECT.highlight({
+                        className: classNames.highlight,
+                      })}
+                      ref={fill}
+                      style={{ visibility: "hidden" }}
+                    />
+                    {options.map((option, index) => (
+                      <Base.Item
+                        className={SELECT.option({
+                          shape,
+                          size,
+                          className: classNames.option,
+                        })}
+                        disabled={option.disabled}
+                        key={option.value}
+                        label={
+                          option.text ??
+                          (typeof option.label === "string"
+                            ? option.label
+                            : undefined)
+                        }
+                        // A pointer's pick belongs to the lens, on release.
+                        onClick={(event) => {
+                          if (event.detail !== 0) event.preventBaseUIHandler();
+                        }}
+                        onFocus={() => engine.current?.aim(index)}
+                        onMouseUp={(event) => event.preventBaseUIHandler()}
+                        value={option.value}
+                      >
+                        {option.value === selected ? (
+                          <Icon
+                            className={SELECT.check({
+                              className: classNames.check,
+                            })}
+                            icon={SELECTED}
+                          />
+                        ) : null}
+                        <span
+                          className={SELECT.optionBody({
+                            className: classNames.optionBody,
+                          })}
+                        >
+                          {option.icon ? (
+                            <Icon
+                              className={SELECT.icon({
+                                className: classNames.icon,
+                              })}
+                              icon={option.icon}
+                            />
+                          ) : null}
+                          <span
+                            className={SELECT.text({
+                              className: classNames.text,
+                            })}
+                          >
+                            <span
+                              className={SELECT.label({
+                                className: classNames.label,
+                              })}
+                            >
+                              {option.label}
+                            </span>
+                            {option.description ? (
+                              <span
+                                className={SELECT.description({
+                                  className: classNames.description,
+                                })}
+                              >
+                                {option.description}
+                              </span>
+                            ) : null}
+                          </span>
+                        </span>
+                      </Base.Item>
+                    ))}
+                    <span
+                      aria-hidden="true"
+                      className="glass-lens pointer-events-none absolute top-0 left-0 z-10 [--glass-bezel:8] [--glass-tint:color-mix(in_oklab,var(--color-accent)_calc(var(--ambient-presence,0)*17%+3%),transparent)] [--glass-rim:2.2]"
+                      ref={lens}
+                      style={{ opacity: 0, visibility: "hidden" }}
+                    />
+                  </>
+                )}
+              </Base.List>
+            </Base.Popup>
+          </Base.Positioner>
+        </Base.Portal>
+      </Base.Root>
     </div>
   );
 }

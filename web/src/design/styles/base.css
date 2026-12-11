@@ -12,6 +12,16 @@
   --glass-rim: 4.236;
 }
 
+/* Rows in a list draw it inside, where the list cannot clip it. */
+[role="option"]:focus-visible {
+  animation: none;
+  outline-offset: -2px;
+}
+
+[role="listbox"]:focus-visible {
+  outline: none;
+}
+
 /* A text field matches :focus-visible under a mouse too, so its shell asks
    the keyboard first. */
 .liquid-field :focus-visible {
