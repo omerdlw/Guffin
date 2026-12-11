@@ -1,28 +1,9 @@
 "use client";
 
-import {
-  beat,
-  HERO,
-  load,
-  OPENING,
-  rise,
-  TEMPO,
-} from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 
-const AT = {
-  eyebrow: 0,
-  title: beat(-5),
-  intro: beat(-3),
-  links: beat(-2),
-  rule: HERO,
-};
-
+/* A legal page is read, not staged: its roles are named and stay still. */
 export const LEGAL = defineStage({
-  scope: "legal",
-  tempo: TEMPO,
-  opening: OPENING,
-  inset: 0.05,
   parts: [
     "eyebrow",
     "title",
@@ -34,32 +15,4 @@ export const LEGAL = defineStage({
     "prose",
   ],
   sections: ["block"],
-  motion: {
-    parts: {
-      eyebrow: {
-        enter: load({ opacity: 0, blur: 8 }, { delay: AT.eyebrow }),
-      },
-      title: {
-        enter: load({ opacity: 0, blur: 12 }, { delay: AT.title }),
-      },
-      intro: {
-        enter: load({ opacity: 0, blur: 10 }, { delay: AT.intro }),
-      },
-      links: {
-        enter: load({ opacity: 0, blur: 8 }, { delay: AT.links }),
-      },
-      rule: {
-        enter: load({ opacity: 0, blur: 6 }, { delay: AT.rule }),
-      },
-      index: {
-        enter: rise(2),
-      },
-      heading: {
-        enter: rise(2),
-      },
-      prose: {
-        enter: rise(2),
-      },
-    },
-  },
 });

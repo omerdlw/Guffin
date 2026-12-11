@@ -3,18 +3,17 @@
 Nothing animates by default. Each page writes its own choreography from one
 shared vocabulary, and the choreography compiles to CSS.
 
-**Source of truth:** `src/motion/choreography/pace.ts` (the `beat` ladder, the
-curves, `STAGGER`, `TEMPO`, `load` / `rise` / `reveal`, the spring lattice),
+**Source of truth:** `src/motion/choreography/pace.ts` (the springs, the two
+curves, `STAGGER`, one entrance per material),
 `src/motion/choreography/stage.tsx` (`defineStage`),
-`src/design/tokens/motion.ts` (the same values for modules).
+`src/design/tokens/motion.ts` (the same springs for modules).
 
 No `transition-*`, `duration-*`, `ease-*` or `animate-*` class exists
-(`--ease-*: initial`). CSS reads the vocabulary as tokens (`styles/tokens/`):
-`--beat-N` is `beat(N)` (`--beat--2` is 0.382s), `--curve-settle` / `-develop` /
-`-leave` / `-touch` are the curves, `--stagger-item` is `STAGGER.item`,
-`--glide` is `GLIDE`, and the softness tokens `--soft-in` / `--soft-out` /
-`--soft-ease` (section 6.11) point at them. `npm test` holds every one equal to
-`pace.ts`.
+(`--ease-*: initial`). CSS reads the vocabulary as tokens
+(`styles/tokens/motion.css`): `--spring-touch` / `-snappy` / `-smooth` /
+`-heavy` with their `-time`, `--curve-light`, `--curve-exit`, `--stagger` and
+`--glide`; the softness tokens `--soft-in` / `--soft-out` / `--soft-ease`
+(section 6.11) point at them. `npm test` holds every one equal to `pace.ts`.
 
 ## 6.1 The contract
 
@@ -32,63 +31,62 @@ No `transition-*`, `duration-*`, `ease-*` or `animate-*` class exists
   `prefers-reduced-motion: reduce` every role keeps opacity only and an entrance
   lasts at most 0.3s.
 
-| Stage scope | File                                 | Carries                                                                             |
-| ----------- | ------------------------------------ | ----------------------------------------------------------------------------------- |
-| `home`      | `src/discover/home/theme.tsx`        | The home page; the template for the others                                          |
-| `detail`    | `src/screen/detail/theme.tsx`        | Movie, series, reviews                                                              |
-| `person`    | `src/screen/person/theme.tsx`        | The person page, on detail's timeline: the portrait draws in, the name a beat after |
-| `account`   | `src/social/account/theme.tsx`       | The profile and every tab                                                           |
-| `company`   | `src/screen/company/theme.tsx`       | The company page, the film's sibling on detail's timeline                           |
-| `search`    | `src/discover/search/theme.tsx`      | The search surface and results                                                      |
-| `surface`   | `src/design/dock/surface.tsx`        | Every dock surface (`SurfaceStage`)                                                 |
-| `legal`     | `src/app/(legal)/_content/theme.tsx` | Privacy and terms                                                                   |
-| `salon`     | `src/discover/top-100/shell.tsx`     | Top 100: the chrome around the scene                                                |
+| Stage scope | File                                 | Carries                                                   |
+| ----------- | ------------------------------------ | --------------------------------------------------------- |
+| `home`      | `src/discover/home/theme.tsx`        | The home page; the template for the others                |
+| `detail`    | `src/screen/detail/theme.tsx`        | Movie, series, reviews                                    |
+| `person`    | `src/screen/person/theme.tsx`        | The person page: the portrait lands, the name rises after |
+| `account`   | `src/social/account/theme.tsx`       | The profile and every tab                                 |
+| `company`   | `src/screen/company/theme.tsx`       | The company page, the film's sibling on detail's timeline |
+| `search`    | `src/discover/search/theme.tsx`      | The search surface and results                            |
+| `surface`   | `src/design/dock/surface.tsx`        | Every dock surface (`SurfaceStage`)                       |
+| `legal`     | `src/app/(legal)/_content/theme.tsx` | Privacy and terms: roles only, the page is still          |
+| `salon`     | `src/discover/top-100/shell.tsx`     | Top 100: the chrome around the scene                      |
 
 ## 6.2 `defineStage`
 
-The legal page has the smallest complete stage. Here it is cut to three of its
-parts (`src/app/(legal)/_content/theme.tsx`); copy it as the shape of a new one:
+A small stage has this shape; copy it for a new one:
 
 ```tsx
 "use client";
 
-import { OPENING, TEMPO, beat, load, rise } from "@/motion/choreography/pace";
+import {
+  OPENING,
+  STAGGER,
+  riseLines,
+  settle,
+} from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 
-export const LEGAL = defineStage({
-  scope: "legal",
-  tempo: TEMPO,
+export const PAGE = defineStage({
+  scope: "page",
   opening: OPENING,
   inset: 0.05,
 
-  parts: ["eyebrow", "title", "prose"],
+  parts: ["title", "prose"],
   sections: ["block"],
   motion: {
     parts: {
-      eyebrow: { enter: load({ opacity: 0, blur: 8 }) },
-      title: { enter: load({ opacity: 0, blur: 12 }, { delay: beat(-5) }) },
-      prose: { enter: rise(2) },
+      title: { enter: riseLines({ on: "load" }) },
+      prose: { enter: settle({ on: "load", delay: STAGGER * 3 }) },
     },
   },
 });
 ```
 
-The page renders the stage's components, which only name roles
-(`src/app/(legal)/_content/view.tsx`):
+The page renders the stage's components, which only name roles:
 
 ```tsx
-const LegalStage = LEGAL.StageRoot;
-const LegalPart = LEGAL.Part;
-const LegalHeadline = LEGAL.Text;
+const PageStage = PAGE.StageRoot;
+const PagePart = PAGE.Part;
 
-<LegalStage light={null}>
+<PageStage light={null}>
   <main className="ui-scene">
-    <LegalPart name="eyebrow" as="p">
-      Legal
-    </LegalPart>
-    <LegalHeadline part="title" text={document.title} as="h1" />
+    <PagePart name="title" as="h1">
+      {title}
+    </PagePart>
   </main>
-</LegalStage>;
+</PageStage>;
 ```
 
 | Option              | What it sets                                                         |
@@ -96,29 +94,11 @@ const LegalHeadline = LEGAL.Text;
 | `parts`, `sections` | The role names the page may use (typed)                              |
 | `scope`             | The stylesheet's scope; without `scope` and `motion` all stays still |
 | `motion`            | `parts`, `sections`, `kinds`: what each role does (6.3)              |
+| `glide`             | How a carousel's arrows pan: `pan("smooth")`                         |
+| `opening`           | How long in-view roles wait for the opening to play                  |
+| `inset`             | How far up the screen a role plays (a fraction of the height)        |
 
-| `glide` | How a carousel's arrows pan (`{ duration, ease }`) |
-| `opening` | How long in-view roles wait for the opening to play |
-| `inset` | How far up the screen a role plays (a fraction of the height) |
-| `tempo`, `reach` | Entrances' time and travel, × this (below) |
-
-**Tempo and reach** (`choreography/choreo.ts` `paced`) are the stage's pace,
-applied to the choreography before it compiles, so the sequenced opening,
-staggers and text budgets all stretch together. They touch entrances and leaves
-only; touch, drift and follow keep their own time. A page writes its moves on
-the φ ladder and sets its pace here:
-
-| Stages                                        | `tempo`       | `reach` | Feel                                            |
-| --------------------------------------------- | ------------- | ------- | ----------------------------------------------- |
-| home, detail, person, company, account, legal | `TEMPO` (1.5) | 1       | One cinematic pace; every opening ends together |
-| salon                                         | `TEMPO` (1.5) | 1.618 φ | The same pace, one Fibonacci step farther       |
-| surface, search                               | 1.236         | 1.272   | The hand's pace                                 |
-
-`OPENING` (`HERO + 0.236`) is the hold for every page except account (0.1).
-
-Modules (modal, context menu, toast) are timed in `design/framework.theme.ts` (section
-6.8): the modal blooms over `beat(0)`, the menu springs over `beat(-1)` without
-bounce, the toast over `beat(0)`; leaving is always quicker than arriving.
+`OPENING` (0.35s) is the hold for every page except account (0.1).
 
 It returns the stage's typed components:
 
@@ -154,7 +134,7 @@ It returns the stage's typed components:
 
 A **Look** is `x`, `y` (px or CSS length), `scale` (number, string or `[x, y]`),
 `rotate`, `tilt` (about the horizontal axis; wins over `rotate`), `opacity`,
-`blur` (px or CSS length), `bright` and `saturate` (filters), `clip` (a
+`bright` and `saturate` (filters), `clip` (a
 `clip-path`; entrances open it to `inset(0)`). `scale`, `rotate`, `tilt` and
 `bright` accept CSS expressions (`"calc(var(--fan-r) * 1.3)"`) so one rule can
 move each item by its own variables.
@@ -203,8 +183,9 @@ Entrances are timed CSS animations, paused on their first frame until a trigger:
 | `"view"`   | `data-seen` on the role (or its section with `along: "section"`) | One IntersectionObserver, the first time it is `inset` (default 16%) into the viewport from the foot |
 | `"ready"`  | the nearest `data-ready`                                         | The backdrop's picture has loaded (2.5s fallback)                                                    |
 
-- `delay`, `stagger` (seconds per `index`), `wrap` (restart the count every n,
-  so a grid cascades across a row), `budget` (cap a text's total spread).
+- `delay`, `stagger` (seconds per `index`; it stops growing at the eighth),
+  `wrap` (restart the count every n, so a grid cascades across a row),
+  `budget` (cap a text's total spread).
 - Every `view` and `ready` gate also waits for `data-play`: nothing in view
   plays behind the opening or a curtain.
 - **Curtain**: an element with `data-curtain` holds `data-play` until the
@@ -220,83 +201,49 @@ Entrances are timed CSS animations, paused on their first frame until a trigger:
 - A carousel is entered as its section (scrollers and `overflow: hidden`
   ancestors break per-item observation); items use `along: "section"`.
 
-## 6.6 Timing: the golden ratio
+## 6.6 Springs and materials
 
-Every value here is exported by `src/motion/choreography/pace.ts`, computed from
-the seeds in `src/design/tokens/harmony.ts` (`PHI`, `fib()`); a page
-imports what it uses and never writes its own number. Modules take the same
-values through `design/tokens/motion.ts` (section 6.8).
+A spring is the pair SwiftUI uses, so a value carries to the iOS app. Nothing
+else writes a duration or a curve for a move.
 
-| Rank            | Values                                                                            |
-| --------------- | --------------------------------------------------------------------------------- |
-| Durations, cues | `beat(n) = φⁿ s`: 0.056, 0.09, 0.146, 0.236, 0.382, 0.618, 1, 1.618, 2.618, 4.236 |
-| Staggers        | `STAGGER`, Fibonacci ms: char 21, word 34, item 55, row 89                        |
-| Travel          | Fibonacci px: 3, 5, 8, 13, 21                                                     |
-| Reveals         | `rise(weight)`: block / line / mark over `beat(-w)`, from blur 13 / 8 / 5px       |
-| Press           | `scale: 0.96` over `beat(-3)` (0.236s)                                            |
+| Spring   | Duration | Bounce | For                              |
+| -------- | -------- | ------ | -------------------------------- |
+| `touch`  | 0.25s    | 0      | Hover, press, colour             |
+| `snappy` | 0.35s    | 0.15   | Thumbs, toggles, menus, small    |
+| `smooth` | 0.55s    | 0      | Text, layout, sheets             |
+| `heavy`  | 0.9s     | 0.1    | Posters, hero pictures, the dock |
 
-| Curve     | Bezier                         | For                                          |
-| --------- | ------------------------------ | -------------------------------------------- |
-| `SETTLE`  | `0.236, 0.382, 0.146, 1`       | Gathers softly, long tail to rest            |
-| `DEVELOP` | `0.382, 0, 0.146, 1`           | Pictures and shade: slow start, long resolve |
-| `SWEEP`   | `0.618, 0, 0.382, 1`           | Travel the eye follows                       |
-| `LEAVE`   | `0.618, 0, 0.854, 0.382`       | Gathers, then goes                           |
-| `TOUCH`   | `0.382, 0.236, 0.146, 1`       | Soft at both ends; `--soft-ease`             |
-| `PRESS`   | `0.382, 0, 0.236, 1`           | Direct                                       |
-| `SPRING`  | `springEase(8, 1 - PHI ** -4)` | A hair of overshoot, soft start: hovers      |
-| `FOCUS`   | `0.236, 0, 0.146, 1`           | A backdrop's lens racking into focus         |
-| `DOLLY`   | `0.146, 0.618, 0.146, 1`       | A backdrop's camera pull: most travel early  |
+`spring(name)` gives a stage the sampled `linear()` curve and the time the
+spring takes to rest; `tokens/motion.ts` gives modules the same pair as a
+framer spring. `exit(name)` is the way out: 60% of the arrival on `--curve-exit`,
+never bouncing. `EASE_LIGHT` is light and colour coming up on a picture.
+`STAGGER` is 40ms and stops at the eighth. Press is `scale: 0.96` on `touch`.
 
-`SPRING` is not a bezier: `springEase(n, peak)` samples a spring's exact motion
-(overshoot φ⁻ⁿ, first crest at `peak` of the run) into a CSS `linear()` curve of
-32 even steps. `SPRING` overshoots φ⁻⁸ (2.1%) and crests at 1 − φ⁻⁴ of the run.
-Framer modules and the carousel glide take beziers only (`Bezier`); `linear()`
-curves are for stages.
+| Material           | Function                     | How it arrives                                              |
+| ------------------ | ---------------------------- | ----------------------------------------------------------- |
+| Picture            | `expose()` (screen, picture) | Dark and slightly close, lights up while pulling back       |
+| Card               | `deal()`                     | 28px from the side its row scrolls from, turned 2°, `heavy` |
+| Portrait           | `land()`                     | Comes up and settles, `heavy`                               |
+| Headline           | `riseLines()` (`lines()`)    | Rises from behind its own baseline, masked                  |
+| Text               | `settle()`                   | 12px as one block, `smooth`; reading starts at once         |
+| Line, figure, mark | `draw()`                     | Drawn from its origin                                       |
+| Glass              | its own touch (section 9.9)  | Grows out of what opened it and goes back; it never fades   |
 
-`GLIDE` (0.32s, the carousel arrows' pan) is the one duration set by hand, not
-on the ladder.
+Opacity covers the first 120ms of a move and never the whole of it. No entrance
+blurs. Reduced, a move is opacity only, at most 0.3s.
 
-**Softness is the first rule.** No curve starts with a jolt: a curve's opening
-slope (`y1 / x1`) stays under ~2× the average speed; a steeper start makes a
-move look as if it happened at once. `DOLLY` (4.2×) is the one exception: the
-backdrop's pull back from a close-up is meant to travel at once and settle long.
-`UNHURRIED` is `SETTLE`'s values; `npm test` holds the table and the rule to
-`pace.ts`.
+What opens each page: Home's reel exposes, then rows deal from the right; a
+film or series exposes its picture, raises the title and deals the cast; a
+person's portrait lands first and the films deal after; a company's mark draws
+and the films fill as a wall, nearest the mark first; a profile's avatar lands;
+search and dock surfaces answer on `snappy` with no delay; legal pages are
+still. Further down a page a section moves once, on entering, and never again.
 
-**Springs: one lattice.** A spring is two whole numbers, `tone(q, n)`
-(`pace.ts`; modules take it from `design/tokens/motion.ts`):
-
-- `q`, its natural period: `period(q) = φ^(−q/4)` s, the beat split into
-  quarters as the type scale splits the octave into semitones. `q = 4` is
-  `beat(−1)`, `q = 12` is `beat(−3)`; a higher `q` is a quicker spring.
-- `n`, its overshoot: the first swing past the target is `φ^(−n)` of the travel.
-  3 is lively (24%), 4 a jelly (15%), 9 a soft settle (1.3%), 13 a hair (0.2%);
-  `CRITICAL` (the default) none.
-
-`tone()` gives stiffness and damping at unit mass (damping ratio
-`ζ = n·ln φ / √(π² + (n·ln φ)²)`). A visual-duration spring takes the same `n`:
-`spring(beat(-2), 9)` (bounce `1 − ζ`). Nothing writes a stiffness, damping,
-mass or bounce by hand; `npm test` (`tests/motion.test.ts`) rejects one.
-The glass touch keeps Apple's measured profile (response and damping fraction,
-`liquid-glass.theme.ts`), the one reference not on the lattice.
-
-| Family         | Springs                                                                                                                                                |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Glass controls | press `tone(8, 9)`, hover `tone(8)`, slide `tone(7, 7)`, drag `tone(15)`, glass on/off `tone(11, 8)` / `tone(7, 13)`, jelly `tone(7, 4)` (section 9.9) |
-| Cursor         | follow `tone(10, 9)`, glyph `tone(11, 6)`, press `tone(9, 3)`, jelly `tone(8, 4)`                                                                      |
-| Backdrop       | camera `tone(1, 5)`, lens `tone(4)`; tilt `tone(2, 11)`                                                                                                |
-
-**Exact motion.** Every hand-driven spring (glass, cursor, projector) moves by
-its closed-form solution, `oscillate()` (`src/motion/core/math.ts`): the
-damped harmonic oscillator solved over each frame, under-, critically or
-over-damped. It is exact at any frame rate, needs no sub-steps, and keeps the
-overshoot the lattice names (a fixed-step integrator loses some of it to
-numerical damping).
-
-A page keeps its own rhythm by **choosing**: which rung of `STAGGER`, which
-curve, which `beat`, and its stage's `tempo` / `reach`. Search, a dense list,
-staggers its rows at `STAGGER.item`; the account charts step their bars at
-`STAGGER.word`. A value the ladder does not have goes into `pace.ts` first.
+**Following a hand** is not a transition. The glass lens, cursor, tilt and
+projector keep their own springs, `tone(q, n)` in
+`src/motion/core/lattice.ts`, solved exactly over each frame by `oscillate()`
+(`core/math.ts`). Nothing writes a stiffness, damping, mass or bounce by hand;
+`npm test` rejects one.
 
 **Scroll**: the page scrolls natively; there is no smooth-scroll driver. The
 backdrop drifts down 13% and closes in (`screen` scale 1.055) over the first
@@ -304,23 +251,20 @@ screen of scroll.
 
 ## 6.7 Do and don't
 
-- **Blur only through `rise`.** Entrances develop out of focus (`rise`, 13 / 8 /
-  5px) and settle once; nothing else animates blur. Never on glass or a glass
-  ancestor (it smears the frost), never in a hover, follow or scroll drift,
-  which would repaint every frame.
-- Never blur or scale the canvas inside the masked hero picture (a pixel seam at
-  the foot): move the `screen` slot.
-- Never blur a masked text (`text.mask`): the clip cuts the blur into a sliver
-  under each word.
+- **Pick a material, not numbers.** A role takes one of the functions above; a
+  move takes a named spring. A new need goes into `pace.ts` first.
+- Never blur in an entrance, and never animate blur in a hover, follow or
+  scroll drift.
+- Never scale the canvas inside the masked hero picture (a pixel seam at the
+  foot): move the `screen` slot.
 - `scroll` drift composes with `enter`; keep them on different properties.
 - No `requestAnimationFrame` loop or smooth-scroll library of your own: use
   `mountScene` (`src/motion/core/scene.ts`) and the engine
   (`src/motion/core/engine.ts`). ESLint rejects one outside the files listed in
   `ANIMATION_LOOPS` (`scripts/design-rules.mjs`).
 - CSS writes no duration or curve of its own: stylelint rejects one that is not
-  a token (`var(--beat--2)`, `var(--curve-settle)`; `0s` is free). Only the
-  engine's own effects under `src/motion` keep their timing (the ticker), the
-  way they keep their own loops.
+  a token (`var(--spring-snappy-time)`, `var(--spring-snappy)`; `0s` is free).
+  Only the engine's own effects under `src/motion` keep their timing.
 - The animation library is imported only through `@/motion/index` (ESLint).
 - Leave a page with `useDockActions().navigate` (or `DockLink`), which waits for
   the stage, not `router.push`.
@@ -329,27 +273,23 @@ screen of scroll.
 
 ## 6.8 Modules
 
-| Module        | Motion                                                                                                                                                                                                                                                                                                                                               |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dock          | `src/design/dock/motion.ts` (springs for glass, credits-roll for words) + `styles/dock.css` (arrival rise, deck fold, control warmth 0.236s)                                                                                                                                                                                                         |
-| Dock surfaces | the `surface` stage — blocks rise 8px after the glass blooms (0.236s, then 0.618s), 55ms apart by their place; rows by `index`, restarting every 8; tiles rise 8px from 0.96, restarting every 9; a swapped view lifts 5px and fades (0.146s)                                                                                                        |
-| Dock actions  | `dock/action.tsx` (section 7.1)                                                                                                                                                                                                                                                                                                                      |
-| Modal         | `framework.theme.ts` (modal) — the frame travels (center: 13px up from 0.96; edges 21px, sides 34px) on a 1s spring (`beat(0)`) and never fades; its visibility goes down as `--modal-glass` to the panel (`.modal-panel` in `styles/liquid.css`, 0.382s); header, body, footer rise 13px over 1s from 0.146s, 55ms and 89ms apart; leaves in 0.382s |
-| Context menu  | `framework.theme.ts` (context menu) — blooms from its corner (0.94 → 1, 0.618s spring, no bounce; fades in 0.236s), rows rise 5px over 0.618s, 55ms apart after 0.09s; leaves to 0.97 in 0.236s; a pressed row gives to 0.98                                                                                                                         |
-| Toast         | `framework.theme.ts` (notification) — rises 13px from under the dock on a 1s spring (`beat(0)`), fades in 0.382s, leaves lifting 5px in 0.382s                                                                                                                                                                                                       |
-| Select menu   | `select.tsx` — grows out of its trigger (up or down) on `FEEL.open` and goes back on `FEEL.close`; the trigger's words blur out and the options blur in, row by row (section 9.9)                                                                                                                                                                    |
+| Module        | Motion                                                                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dock          | `src/design/dock/motion.ts` (frame and deck on `heavy`, controls on `snappy`, words and opacity quick) + `styles/dock.css`                                         |
+| Dock surfaces | the `surface` stage — rows and tiles rise on `snappy` with no delay, 40ms apart; a swapped view lifts 5px and fades                                                |
+| Dock actions  | `dock/action.tsx` (section 7.1)                                                                                                                                    |
+| Modal         | `framework.theme.ts` (modal) — the frame travels on `smooth` and never fades; its glass is `--modal-glass`; header, body, footer follow 40ms apart; leaves quicker |
+| Context menu  | `framework.theme.ts` (context menu) — blooms from its corner on `snappy`, rows 40ms apart; a pressed row gives to 0.98                                             |
+| Toast         | `framework.theme.ts` (notification) — rises from under the dock on `snappy`, leaves lifting 5px                                                                    |
+| Select menu   | `select.tsx` — grows out of its trigger on `FEEL.open` and goes back on `FEEL.close`; the options fade in row by row (section 9.9)                                 |
 
 `moduleMotion` follows the visitor's reduced-motion setting
 (`reducedMotion: "user"`): reduced, every module transition is instant. Modules
-import from `tokens/motion.ts`: it re-exports `beat` and the curves from
-`pace.ts` and adds the module helpers (`TRAVEL`, `tween`, `spring`, `at`,
-`away`, `here`). Its `STAGGER` is the page ladder one rung down (`item` =
-`word`, `line` = `item`, `step` = `row`), bound to `pace.ts`, not a second set
-of numbers. Why two files: pages compile their stage to CSS, while modules
-(dock, modal, toast, menus) animate through the framework's motion API, which
-wants tween and spring objects. `pace.ts` holds the values; `tokens/motion.ts`
-only puts them in that shape, and its one set of numbers of its own is `TRAVEL`.
-A missing time or curve goes into `pace.ts`, never into `tokens/motion.ts`. A
+import from `tokens/motion.ts`: `spring(name)`, `leave(name)`, `cover()` (the
+opacity beside a move), `light()` (a backdrop), `TRAVEL`, `STAGGER`, `at`,
+`away`, `here`. Pages compile their stage to CSS, while modules animate through
+the framework's motion API, which wants tween and spring objects: `pace.ts`
+holds the values and `tokens/motion.ts` only puts them in that shape. A
 module's glass is the element that moves: never fade or scale an ancestor of it
 (the modal's frame is one, hence `--modal-glass`).
 
@@ -366,7 +306,7 @@ Isolated from the page contract; they keep their own clocks:
   `webgl/gl.ts`; textures capped at 2560px, decoded off-thread) and the
   Top 100 wall's scene (`core/scene.ts`).
   The projector's opening: the first picture arrives out of focus, a little
-  pushed in and under-exposed, and racks into place over `beat(1)` (the
+  pushed in and under-exposed, and racks into place over 1.6s (the
   `uIntro` uniform, off under reduced motion). Resting, the camera breathes
   (a slow hand-held sway and a hair of roll), the dolly parallaxes by depth
   (distance from the vanishing area, the picture's own light and the
@@ -399,8 +339,8 @@ every role, before calling it done.
 `styles/interaction.css` gives every control, and every element carrying a
 `hover:` class, a transition on colour, fill, border, decoration,
 `fill`/`stroke` and box-shadow (`--soft-props`), plus opacity where a class
-swaps it (`hover:opacity-*`). Coming in takes `--soft-in` (0.382s), going back
-`--soft-out` (0.618s), both on `--soft-ease` (`TOUCH`). `ui-iris` fills and the
+swaps it (`hover:opacity-*`). Coming in takes `--soft-in` and going back
+`--soft-out`, both on the `touch` spring. `ui-iris` fills and the
 dock's controls use the same tokens. It sits in `@layer base` under `:where()`,
 so any rule of a component's own wins.
 

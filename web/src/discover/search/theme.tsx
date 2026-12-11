@@ -2,112 +2,83 @@
 
 import type { ReactNode } from "react";
 import { cn } from "@/design";
-import type { Enter, Look, Moves } from "@/motion/choreography/choreo";
-import {
-  beat,
-  LEAVE,
-  PRESS,
-  SETTLE,
-  STAGGER,
-  SWEEP,
-  TOUCH,
-} from "@/motion/choreography/pace";
+import type { Enter, Moves } from "@/motion/choreography/choreo";
+import { exit, settle, spring, STAGGER } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 
-const show = (from: Look, more: Partial<Enter> = {}): Enter => ({
-  on: "load",
-  from,
-  duration: beat(-1),
-  ease: SETTLE,
-  ...more,
-});
+/* Search answers at once: one short step up, no delay. */
+const show = (more: Partial<Enter> = {}): Enter =>
+  settle({ on: "load", ...spring("snappy"), ...more });
 
-const press = { scale: 0.96, duration: beat(-3), ease: PRESS };
+const press = { scale: 0.96, ...spring("touch") };
 
 const button: Moves = {
-  rest: { duration: beat(-1), ease: SETTLE },
+  rest: { ...spring("smooth") },
   press,
 };
 
 const SEARCH = defineStage({
   scope: "search",
-  tempo: 1.236,
-  reach: 1.272,
   motion: {
     parts: {
       drawer: {
         follow: {
           of: ["grid-template-rows", "opacity"],
-          duration: beat(-1),
-          ease: SWEEP,
+          ...spring("smooth"),
         },
       },
       scopes: {
         follow: {
           of: ["translate", "scale"],
-          duration: beat(-1),
-          ease: SETTLE,
+          ...spring("smooth"),
         },
       },
       label: {
-        text: {
-          by: "char",
-          order: "random",
-          stagger: STAGGER.char,
-          line: STAGGER.item,
-          enter: show({ opacity: 0 }),
-        },
+        enter: show(),
       },
       count: {
-        enter: show(
-          { opacity: 0, y: 5 },
-          { delay: beat(-3), stagger: STAGGER.item },
-        ),
+        enter: show({ stagger: STAGGER }),
       },
       row: {
-        enter: show({ opacity: 0, y: 8 }, { stagger: STAGGER.item }),
-        press: { scale: 0.98, duration: beat(-3), ease: PRESS },
-        rest: { duration: beat(-2), ease: SETTLE },
+        enter: show({ stagger: STAGGER }),
+        press: { scale: 0.98, ...spring("touch") },
+        rest: { ...spring("touch") },
         slots: {
-          thumb: { follow: { of: ["scale"], duration: beat(-2), ease: TOUCH } },
+          thumb: { follow: { of: ["scale"], ...spring("touch") } },
         },
       },
       tile: {
-        enter: show(
-          { opacity: 0, y: 13, scale: 0.944 },
-          { stagger: STAGGER.item },
-        ),
+        enter: show({ stagger: STAGGER }),
       },
       results: {
-        follow: { of: ["opacity"], duration: beat(-2), ease: SWEEP },
+        follow: { of: ["opacity"], ...spring("touch") },
       },
       sheet: {
         follow: {
           of: ["transform", "width", "height", "opacity"],
-          duration: beat(-2),
-          ease: TOUCH,
+          ...spring("touch"),
         },
       },
       footer: {
-        enter: show({ opacity: 0, y: 8 }, { stagger: STAGGER.item }),
+        enter: show({ stagger: STAGGER }),
       },
       note: {
-        enter: show({ opacity: 0, y: 5 }),
+        enter: show(),
       },
     },
     sections: {
       rows: {
-        leave: { to: { opacity: 0, y: -5 }, duration: beat(-4), ease: LEAVE },
+        leave: { to: { opacity: 0, y: -5 }, ...exit("snappy") },
       },
     },
     kinds: {
       media: {
         press,
-        rest: { duration: beat(-1), ease: SETTLE },
+        rest: { ...spring("smooth") },
         slots: {
           image: {
-            hover: { scale: 1.146, duration: beat(0), ease: SETTLE },
-            rest: { duration: beat(0), ease: SETTLE },
+            hover: { scale: 1.146, ...spring("smooth") },
+            rest: { ...spring("smooth") },
           },
         },
       },
@@ -115,7 +86,7 @@ const SEARCH = defineStage({
       segmented: {
         slots: {
           tab: {
-            follow: { of: ["color"], duration: beat(-2), ease: SWEEP },
+            follow: { of: ["color"], ...spring("touch") },
             press,
           },
         },

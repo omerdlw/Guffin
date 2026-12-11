@@ -2,155 +2,131 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test, vi } from "vitest";
 import { PHI } from "@/design/tokens/harmony";
-import { spring, STAGGER as MODULE_STAGGER } from "@/design/tokens/motion";
 import {
   type Bezier,
   type Choreography,
-  paced,
+  compile,
 } from "@/motion/choreography/choreo";
 import * as pace from "@/motion/choreography/pace";
-import {
-  beat,
-  bounce,
-  CRITICAL,
-  period,
-  ratioFor,
-  reveal,
-  tone,
-} from "@/motion/choreography/pace";
 import { bezier, oscillate } from "@/motion/core/math";
+import { CRITICAL, period, ratioFor, tone } from "@/motion/core/lattice";
 
-const FIBONACCI_MS = [5, 8, 13, 21, 34, 55, 89, 144];
-
-const CURVES: Record<string, Bezier> = {
-  SETTLE: pace.SETTLE,
-  DEVELOP: pace.DEVELOP,
-  SWEEP: pace.SWEEP,
-  LEAVE: pace.LEAVE,
-  TOUCH: pace.TOUCH,
-  PRESS: pace.PRESS,
-  FOCUS: pace.FOCUS,
-  DOLLY: pace.DOLLY,
-};
-
-describe("beat", () => {
-  test("is φⁿ seconds, rounded to the millisecond", () => {
-    expect(pace.beat(0)).toBe(1);
-    expect(pace.beat(-1)).toBe(0.618);
-    expect(pace.beat(-2)).toBe(0.382);
-    expect(pace.beat(-3)).toBe(0.236);
-    expect(pace.beat(1)).toBe(1.618);
-  });
-
-  test("uses the same φ as the motion core", () => {
-    expect(pace.beat(5)).toBe(Math.round(PHI ** 5 * 1000) / 1000);
-  });
-});
-
-describe("STAGGER", () => {
-  test("every rung is a Fibonacci number of milliseconds, rising", () => {
-    const rungs = [
-      pace.STAGGER.char,
-      pace.STAGGER.word,
-      pace.STAGGER.item,
-      pace.STAGGER.row,
-    ];
-    for (const rung of rungs)
-      expect(FIBONACCI_MS).toContain(Math.round(rung * 1000));
-    expect([...rungs].sort((a, b) => a - b)).toEqual(rungs);
-  });
-
-  test("modules step on the page ladder, one rung down", () => {
-    expect(MODULE_STAGGER).toEqual({
-      item: pace.STAGGER.word,
-      line: pace.STAGGER.item,
-      step: pace.STAGGER.row,
+describe("springs", () => {
+  test("are the four SwiftUI pairs", () => {
+    expect(pace.SPRINGS).toEqual({
+      touch: { duration: 0.25, bounce: 0 },
+      snappy: { duration: 0.35, bounce: 0.15 },
+      smooth: { duration: 0.55, bounce: 0 },
+      heavy: { duration: 0.9, bounce: 0.1 },
     });
   });
-});
 
-describe("curves", () => {
-  test.each(Object.entries(CURVES))(
-    "%s keeps x inside 0…1",
-    (_, [x1, , x2]) => {
-      for (const x of [x1, x2]) {
-        expect(x).toBeGreaterThanOrEqual(0);
-        expect(x).toBeLessThanOrEqual(1);
-      }
+  test.each(["touch", "snappy", "smooth", "heavy"] as const)(
+    "%s is written to CSS from 0 to 1 and rests there",
+    (name) => {
+      const { ease, duration } = pace.spring(name);
+      const points = ease.slice(7, -1).split(", ").map(Number);
+      expect(points[0]).toBe(0);
+      expect(points.at(-1)).toBe(1);
+      expect(Math.abs(points.at(-2)! - 1)).toBeLessThan(0.01);
+      expect(duration).toBeGreaterThan(pace.SPRINGS[name].duration * 0.5);
+      const peak = Math.max(...points);
+      if (pace.SPRINGS[name].bounce) expect(peak).toBeGreaterThan(1);
+      else expect(peak).toBe(1);
     },
   );
 
-  test.each(Object.entries(CURVES).filter(([name]) => name !== "DOLLY"))(
-    "%s starts under twice the average speed",
-    (_, [x1, y1]) => {
-      expect(x1 === 0 ? y1 : y1 / x1).toBeLessThan(2);
+  test("leaving is 60% of the arrival and never bounces", () => {
+    expect(pace.exit("smooth")).toEqual({
+      duration: 0.33,
+      ease: pace.EASE_EXIT,
+    });
+  });
+
+  test.each([pace.EASE_LIGHT, pace.EASE_EXIT])(
+    "a curve runs 0 to 1",
+    (...c) => {
+      const ease = bezier(...(c as unknown as Bezier));
+      expect(ease(0)).toBe(0);
+      expect(ease(1)).toBe(1);
     },
   );
-
-  test.each(Object.entries(CURVES))("%s runs from 0 to 1", (_, curve) => {
-    const ease = bezier(...curve);
-    expect(ease(0)).toBe(0);
-    expect(ease(1)).toBe(1);
-  });
 });
 
-describe("SPRING, a spring's own motion", () => {
-  const points = pace.SPRING.slice(7, -1).split(", ").map(Number);
-
-  test("runs from 0 to 1", () => {
-    expect(points[0]).toBe(0);
-    expect(points.at(-1)).toBe(1);
+describe("materials", () => {
+  test("each arrives its own way, none in a blur", () => {
+    const { screen, picture } = pace.expose();
+    const all = [
+      pace.deal(),
+      pace.land(),
+      pace.riseLines(),
+      pace.settle(),
+      pace.draw(),
+      screen,
+      picture,
+    ];
+    for (const enter of all) expect(enter.from).not.toHaveProperty("blur");
   });
 
-  test("overshoots by φ^−8 at 1 − φ^−4 of the run", () => {
-    const peak = Math.max(...points);
-    expect(peak - 1).toBeCloseTo(PHI ** -8, 2);
-    const crest = points.flatMap((p, i) => (p === peak ? [i] : []));
-    const at = (crest[0] + crest.at(-1)!) / 2 / (points.length - 1);
-    expect(Math.abs(at - (1 - PHI ** -4))).toBeLessThan(1 / 32);
+  test("a card is dealt from the side its row scrolls from", () => {
+    expect(pace.deal().from).toEqual({ opacity: 0, x: 28, rotate: 2 });
+    expect(pace.deal().duration).toBe(pace.spring("heavy").duration);
   });
 
-  test("starts under twice the average speed", () => {
-    expect(points[1] * (points.length - 1)).toBeLessThan(2);
-  });
-});
-
-describe("enters", () => {
-  test("rise develops heavier roles longer and deeper out of focus", () => {
-    const [block, line, mark] = ([1, 2, 3] as const).map((w) => pace.rise(w));
-    expect(block.duration).toBe(pace.beat(-1));
-    expect(mark.duration).toBe(pace.beat(-3));
-    expect([block.from, line.from, mark.from]).toEqual([
-      { opacity: 0, blur: 13 },
-      { opacity: 0, blur: 8 },
-      { opacity: 0, blur: 5 },
-    ]);
+  test("text moves 12px as one block", () => {
+    expect(pace.settle().from).toEqual({ opacity: 0, y: 12 });
   });
 
-  test("load plays with the opening, reveal when in view", () => {
-    expect(pace.load({ opacity: 0 }).on).toBe("load");
-    expect(pace.reveal({ opacity: 0 }).on).toBe("view");
+  test("a line is drawn, a headline rises behind its baseline", () => {
+    expect(pace.draw().from).toEqual({ clip: "inset(0 100% 0 0)" });
+    expect(pace.riseLines().from).toEqual({
+      y: "100%",
+      clip: "inset(0 0 100% 0)",
+    });
   });
 });
 
 const CHOREO: Choreography<"title", "list"> = {
   parts: {
-    title: {
-      enter: reveal({ opacity: 0, y: 8 }, { delay: beat(-2), stagger: 0.034 }),
-    },
+    title: { enter: pace.settle({ on: "load", stagger: pace.STAGGER }) },
   },
 };
 
-test("tempo 1 and reach 1 leave the choreography untouched", () => {
-  expect(paced(CHOREO, { tempo: 1, reach: 1 })).toBe(CHOREO);
-});
+describe("compiled entrances", () => {
+  const css = compile("t", CHOREO);
 
-test("tempo stretches time, reach stretches travel", () => {
-  const enter = paced(CHOREO, { tempo: 1.5, reach: 2 }).parts?.title?.enter;
-  expect(enter?.duration).toBeCloseTo(beat(-1) * 1.5);
-  expect(enter?.delay).toBeCloseTo(beat(-2) * 1.5);
-  expect(enter?.stagger).toBeCloseTo(0.034 * 1.5);
-  expect(enter?.from).toMatchObject({ opacity: 0, y: 16 });
+  test("opacity covers only the first 120ms of a move", () => {
+    const [motion, reduced] = css.split("prefers-reduced-motion: reduce");
+    expect(motion).toMatch(
+      /c-t-p-title-o 120ms linear\(|c-t-p-title-o 120ms cubic-bezier\(0, 0, 1, 1\)/,
+    );
+    expect(motion).toMatch(/@keyframes c-t-p-title\{from\{translate:[^}]*\}/);
+    expect(reduced).not.toContain("translate");
+  });
+
+  test("every animation keeps its own timeline beside a scroll drift", () => {
+    const drifting = compile("d", {
+      parts: {
+        title: {
+          enter: pace.expose().screen,
+          scroll: { to: { scale: 1.055 }, range: ["0px", "100vh"] },
+        },
+      },
+    } as Choreography<"title", "list">);
+    const rules = [
+      ...drifting.matchAll(/animation: ([^;}]*);animation-timeline: ([^;}]*)/g),
+    ];
+    expect(rules.length).toBeGreaterThan(0);
+    for (const [, animations, timelines] of rules) {
+      const names = animations!.replace(/\([^()]*\)/g, "").split(",");
+      const lines = timelines!.replace(/\([^()]*\)/g, "").split(",");
+      expect(lines.length).toBe(names.length);
+    }
+  });
+
+  test("the stagger stops growing at the eighth", () => {
+    expect(css).toContain("min(var(--i, 0), 7) * 40ms");
+  });
 });
 
 function run(q: number, n: number, hz = 60) {
@@ -184,13 +160,12 @@ describe("the lattice", () => {
   test("four quarter-beats are one beat", () => {
     for (let q = -8; q <= 16; q++)
       expect(period(q + 4)).toBeCloseTo(period(q) / PHI, 12);
-    expect(period(4)).toBeCloseTo(beat(-1), 3);
+    expect(period(4)).toBeCloseTo(1 / PHI, 3);
   });
 
   test("a critical spring has a damping ratio of 1 and never overshoots", () => {
     expect(ratioFor(CRITICAL)).toBe(1);
     expect(run(8, CRITICAL).overshoot).toBeLessThan(1e-9);
-    expect(bounce()).toBe(0);
   });
 
   test("the damping ratio rises with n toward critical", () => {
@@ -247,11 +222,6 @@ describe("the lattice", () => {
     for (let q = 4; q < 14; q++)
       expect(run(q + 1, 6, 4800).crossed).toBeLessThan(run(q, 6, 4800).crossed);
   });
-
-  test("a module spring's bounce is 1 − ζ", () => {
-    expect(spring(beat(-2), 9).bounce).toBeCloseTo(1 - ratioFor(9), 12);
-    expect(spring(beat(-2)).bounce).toBe(0);
-  });
 });
 
 describe("no hand-tuned springs", () => {
@@ -297,7 +267,6 @@ const STAGES = {
   person: () => import("@/screen/person/theme"),
   profile: () => import("@/social/account/theme"),
   search: () => import("@/discover/search/theme"),
-  legal: () => import("@/app/(legal)/_content/theme"),
   company: () => import("@/screen/company/theme"),
   salon: () => import("@/discover/top-100/shell"),
 };

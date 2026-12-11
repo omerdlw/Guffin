@@ -6,52 +6,54 @@ import { gpuTransform } from "@omerdlw/base-framework/utils";
 import {
   at,
   away,
-  beat,
-  DEVELOP,
+  cover,
   here,
-  LEAVE,
-  SETTLE,
+  leave,
+  light,
   spring,
+  SPRINGS,
   STAGGER,
-  tone,
-  TOUCH,
   TRAVEL,
-  tween,
 } from "../tokens/motion";
+import { tone } from "@/motion/core/lattice";
 
 const DOCK_WIDTH = 520;
 
 const DOCK_PADDING = 12;
 
-const GLIDE = spring(beat(-1));
-const FAN = spring(beat(-1), 12);
-const NUDGE = spring(beat(-2));
+const GLIDE = spring("heavy");
+const FAN = spring("heavy");
+const NUDGE = spring("snappy");
 
-const resize = (distancePx: number) =>
-  spring(
-    Math.min(
-      beat(0),
-      Math.max(beat(-2), beat(-1) * Math.sqrt(Math.max(distancePx, 0) / 233)),
+/* A longer way takes longer, between a snappy and a heavy arrival. */
+const resize = (distancePx: number) => ({
+  ...spring("heavy"),
+  visualDuration: Math.min(
+    SPRINGS.heavy.duration,
+    Math.max(
+      SPRINGS.snappy.duration,
+      SPRINGS.smooth.duration * Math.sqrt(Math.max(distancePx, 0) / 233),
     ),
-  );
-
-const lift = (travel: number, enter = tween(beat(-2), SETTLE)) => ({
-  hidden: away(travel),
-  visible: { ...here(), transition: enter },
-  exit: { ...away(-travel), transition: tween(beat(-3), LEAVE) },
+  ),
 });
 
-const SURFACE_IN = tween(beat(-1), SETTLE, beat(-4));
-const SURFACE_OUT = tween(beat(-3), LEAVE);
+const lift = (travel: number, enter = spring("snappy")) => ({
+  hidden: away(travel),
+  visible: { ...here(), transition: enter },
+  exit: { ...away(-travel), transition: leave("touch") },
+});
 
-const HEADER_RETURN = tween(beat(-1), SETTLE, STAGGER.line);
+const SURFACE_IN = spring("smooth", STAGGER * 3);
+const SURFACE_OUT = leave("touch");
+
+const HEADER_RETURN = spring("smooth", STAGGER);
 
 const REST_PHASE: DockSurfacePhaseMotion = {
   deck: null,
   transform: null,
   scale: 1,
   body: SURFACE_IN,
-  header: tween(beat(-2), SETTLE),
+  header: spring("snappy"),
   headerReturn: null,
 };
 
@@ -67,8 +69,8 @@ const controlSlot = {
     transition: {
       width: NUDGE,
       marginRight: NUDGE,
-      transform: spring(beat(-2), 9),
-      opacity: tween(beat(-3), SETTLE, STAGGER.item),
+      transform: spring("snappy"),
+      opacity: cover(STAGGER),
     },
   },
   exit: {
@@ -77,50 +79,50 @@ const controlSlot = {
     marginRight: -2,
     transform: at(0, 0.6),
     transition: {
-      opacity: tween(beat(-4), LEAVE),
-      width: spring(beat(-2)),
-      marginRight: spring(beat(-2)),
-      transform: tween(beat(-3), LEAVE),
+      opacity: leave("touch"),
+      width: spring("snappy"),
+      marginRight: spring("snappy"),
+      transform: leave("touch"),
     },
   },
 };
 
 export const dockMotion: DockMotion = {
   transitions: {
-    stack: tween(beat(-1), SETTLE),
+    stack: spring("smooth"),
     expand: GLIDE,
     surfaceExit: SURFACE_OUT,
     layout: NUDGE,
     card: GLIDE,
     cardExpanded: FAN,
     cardPeek: NUDGE,
-    fade: tween(beat(0), DEVELOP),
-    text: tween(beat(-2), SETTLE),
-    headerSwap: tween(beat(-1), SETTLE),
-    actionDismiss: tween(beat(-3), LEAVE),
-    icon: tween(beat(-2), SETTLE),
-    badge: spring(beat(-2), 6),
-    hud: tween(beat(-2), SETTLE),
-    press: spring(beat(-3), 6),
-    scrubberTooltip: tween(beat(-3), SETTLE),
+    fade: light(),
+    text: spring("snappy"),
+    headerSwap: spring("smooth"),
+    actionDismiss: leave("touch"),
+    icon: spring("snappy"),
+    badge: spring("snappy"),
+    hud: spring("snappy"),
+    press: spring("touch"),
+    scrubberTooltip: spring("touch"),
     scrubberFollow: { ...tone(11), mass: 1 },
-    mediaVolume: tween(beat(-4), TOUCH),
+    mediaVolume: spring("touch"),
   },
   variants: {
     fade: lift(TRAVEL.step),
-    textCrossfade: lift(TRAVEL.nudge, tween(beat(-2), SETTLE, beat(-4))),
+    textCrossfade: lift(TRAVEL.nudge, spring("snappy", STAGGER * 3)),
     description: (opacity = 0.7) => ({
       hidden: away(TRAVEL.nudge),
       visible: {
         ...here(opacity),
-        transition: tween(beat(-2), SETTLE, STAGGER.line),
+        transition: spring("snappy", STAGGER),
       },
       exit: {
         ...away(-TRAVEL.nudge),
-        transition: tween(beat(-3), LEAVE),
+        transition: leave("touch"),
       },
     }),
-    headerSwap: lift(TRAVEL.rise, tween(beat(-1), SETTLE, beat(-4))),
+    headerSwap: lift(TRAVEL.rise, spring("smooth", STAGGER * 3)),
     headerRestore: {
       hidden: away(-TRAVEL.step),
       visible: { ...here(), transition: HEADER_RETURN },
@@ -132,69 +134,65 @@ export const dockMotion: DockMotion = {
       visible: here(),
       exit: {
         ...away(TRAVEL.step, 0.96),
-        transition: tween(beat(-3), LEAVE),
+        transition: leave("touch"),
       },
     },
     commandBar: {
       hidden: away(TRAVEL.nudge, 0.9),
       visible: (index: unknown = 0) => ({
         ...here(),
-        transition: tween(
-          beat(-2),
-          SETTLE,
-          Math.min(Number(index) || 0, 4) * STAGGER.line,
-        ),
+        transition: spring("snappy", Math.min(Number(index) || 0, 7) * STAGGER),
       }),
       exit: {
         ...away(-TRAVEL.hair, 0.9),
-        transition: tween(beat(-4), LEAVE),
+        transition: leave("touch"),
       },
     },
     icon: {
       hidden: away(0, 0.84),
-      visible: { ...here(), transition: tween(beat(-2), SETTLE) },
-      exit: { ...away(0, 1.12), transition: tween(beat(-3), LEAVE) },
+      visible: { ...here(), transition: spring("snappy") },
+      exit: { ...away(0, 1.12), transition: leave("touch") },
     },
     badge: {
       hidden: away(0, 0.5),
       visible: {
         ...here(),
         transition: {
-          transform: spring(beat(-2), 6),
-          opacity: tween(beat(-3), SETTLE),
+          transform: spring("snappy"),
+          opacity: cover(),
         },
       },
-      exit: { ...away(0, 0.7), transition: tween(beat(-4), LEAVE) },
+      exit: { ...away(0, 0.7), transition: leave("touch") },
     },
     hud: lift(TRAVEL.step),
     scrubberTooltip: {
       hidden: away(-TRAVEL.hair, 0.94),
-      visible: { ...here(), transition: tween(beat(-3), SETTLE) },
-      exit: { ...away(-TRAVEL.hair, 0.94), transition: tween(beat(-4), LEAVE) },
+      visible: { ...here(), transition: spring("touch") },
+      exit: { ...away(-TRAVEL.hair, 0.94), transition: leave("touch") },
     },
     breadcrumbs: {
       hidden: away(-TRAVEL.step, 0.96),
       visible: {
         ...here(),
         transition: {
-          transform: { ...spring(beat(-1), 13), delay: beat(-4) },
-          opacity: tween(beat(-2), SETTLE, beat(-4)),
+          transform: spring("snappy", STAGGER * 3),
+          opacity: spring("snappy", STAGGER * 3),
         },
       },
       exit: {
         ...away(-TRAVEL.nudge, 0.98),
-        transition: tween(beat(-3), LEAVE),
+        transition: leave("touch"),
       },
     },
     compact: {
       hidden: away(0, 0.92),
-      visible: { ...here(), transition: tween(beat(-2), SETTLE) },
-      exit: { ...away(0, 0.96), transition: tween(beat(-4), LEAVE) },
+      visible: { ...here(), transition: spring("snappy") },
+      exit: { ...away(0, 0.96), transition: leave("touch") },
     },
     backdrop: {
       hidden: { opacity: 0 },
-      visible: { opacity: 1, transition: tween(beat(-1), DEVELOP) },
-      exit: { opacity: 0, transition: tween(beat(-2), LEAVE) },
+      visible: { opacity: 1, transition: light() },
+      exit: { opacity: 0, transition: leave("snappy") },
     },
     surfaceBody: {
       hidden: away(TRAVEL.rise),
@@ -210,16 +208,16 @@ export const dockMotion: DockMotion = {
         opacity: 1,
         transform: at(Number(y) || 0),
         transition: {
-          opacity: tween(beat(-3), SETTLE, beat(-4)),
-          transform: spring(beat(-1), 11),
+          opacity: cover(STAGGER * 3),
+          transform: spring("snappy"),
         },
       }),
       exit: (y: unknown = 0) => ({
         opacity: 0,
         transform: at((Number(y) || 0) + TRAVEL.nudge, 0.96),
         transition: {
-          opacity: tween(beat(-4), LEAVE),
-          transform: tween(beat(-3), LEAVE),
+          opacity: leave("touch"),
+          transform: leave("touch"),
         },
       }),
     },
@@ -230,16 +228,16 @@ export const dockMotion: DockMotion = {
       visible: {
         ...here(),
         transition: {
-          transform: spring(beat(-2), 9),
-          opacity: tween(beat(-3), SETTLE),
+          transform: spring("snappy"),
+          opacity: cover(),
         },
       },
-      exit: { ...away(0, 0.6), transition: tween(beat(-4), LEAVE) },
+      exit: { ...away(0, 0.6), transition: leave("touch") },
     },
     press: { idle: {}, hover: {}, tap: {} },
     mediaVolumeThumb: {
-      idle: { scale: 1, transition: spring(beat(-3)) },
-      dragging: { scale: 1.3, transition: spring(beat(-3), 6) },
+      idle: { scale: 1, transition: spring("touch") },
+      dragging: { scale: 1.3, transition: spring("touch") },
     },
     cardContent: {
       hidden: { opacity: 0 },
@@ -250,27 +248,27 @@ export const dockMotion: DockMotion = {
     idle: REST_PHASE,
     dismissAction: {
       ...REST_PHASE,
-      transform: tween(beat(-3), SETTLE),
+      transform: spring("touch"),
       scale: INHALE,
-      header: tween(beat(-3), LEAVE),
+      header: leave("touch"),
     },
     expandBody: {
       ...REST_PHASE,
-      deck: spring(beat(-1)),
-      transform: spring(beat(-1), 12),
+      deck: spring("heavy"),
+      transform: spring("heavy"),
       body: SURFACE_IN,
     },
     open: { ...REST_PHASE, deck: resize },
     anticipation: {
       ...REST_PHASE,
       deck: resize,
-      transform: tween(beat(-4), TOUCH),
+      transform: spring("touch"),
       scale: INHALE,
     },
     collapseBody: {
       ...REST_PHASE,
       deck: GLIDE,
-      transform: spring(beat(-1), 13),
+      transform: spring("heavy"),
       headerReturn: HEADER_RETURN,
     },
     restoreHeader: { ...REST_PHASE, deck: GLIDE },
@@ -284,7 +282,7 @@ export const dockMotion: DockMotion = {
     exit: ({ y, scale }) => ({
       opacity: 0,
       transform: gpuTransform(y, scale ?? 1),
-      transition: tween(beat(-4), LEAVE),
+      transition: leave("touch"),
     }),
     tapScale: 0.98,
     heightVar: false,
@@ -316,16 +314,16 @@ export const dockMotion: DockMotion = {
   },
   skeleton: "",
   timings: {
-    dismissAction: beat(-3),
-    anticipation: beat(-4),
-    expandBody: beat(-2),
-    collapseBody: beat(-3),
-    restoreHeader: beat(-3),
-    expandStagger: STAGGER.item,
-    expandStaggerCap: beat(-4),
+    dismissAction: SPRINGS.touch.duration,
+    anticipation: STAGGER * 3,
+    expandBody: SPRINGS.snappy.duration,
+    collapseBody: SPRINGS.touch.duration,
+    restoreHeader: SPRINGS.touch.duration,
+    expandStagger: STAGGER,
+    expandStaggerCap: STAGGER * 7,
     peekStagger: 0,
     peekStaggerCap: 0,
     staggerExponent: 1,
-    pendingSkeleton: beat(-4),
+    pendingSkeleton: STAGGER * 3,
   },
 };

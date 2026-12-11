@@ -6,13 +6,8 @@ import { type ReactNode, useMemo, useState } from "react";
 import { Button } from "@/design/primitives/button";
 import { Loader } from "@/design/primitives/loader";
 import { useAheadOfOpen } from "@/design/dock/define";
-import type {
-  Curve,
-  Enter,
-  Followed,
-  Look,
-} from "@/motion/choreography/choreo";
-import { beat, LEAVE, SETTLE } from "@/motion/choreography/pace";
+import type { Enter, Followed, Look } from "@/motion/choreography/choreo";
+import { exit, spring, STAGGER } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 import { Icon } from "@/design/primitives/icon";
 import { Input } from "@/design/primitives/input";
@@ -95,31 +90,25 @@ export function SurfaceProse({ text }: { text: string }) {
   );
 }
 
-const LINE = 0.055;
-const STAGGER_METER = 0.089;
-const AFTER_GLASS = beat(-3);
-
+/* A surface answers at once; its rows follow one another. */
 const rise = (from: Look, more: Partial<Enter> = {}): Enter => ({
   on: "load",
   from,
-  duration: beat(-1),
-  ease: SETTLE,
-  delay: AFTER_GLASS,
-  stagger: LINE,
+  ...spring("snappy"),
+  stagger: STAGGER,
   ...more,
 });
 
-const GLIDE: Curve = [0.382, 0, 0.382, 1];
 const glow = (of: Followed[]) => ({
-  follow: { of, duration: beat(0), ease: GLIDE },
-  hover: { duration: beat(-1), ease: GLIDE },
+  follow: { of, ...spring("touch") },
+  hover: { ...spring("touch") },
 });
 
-const lift = { to: { opacity: 0, y: -5 }, duration: beat(-4), ease: LEAVE };
+const lift = { to: { opacity: 0, y: -5 }, ...exit("snappy") };
 
-const REST = { duration: beat(0), ease: GLIDE };
+const REST = spring("smooth");
 const lifted = (y: number, scale = 1) => ({
-  hover: { y, scale, duration: beat(-1), ease: GLIDE },
+  hover: { y, scale, ...spring("smooth") },
   rest: REST,
 });
 const fan = {
@@ -127,20 +116,17 @@ const fan = {
     x: "calc(var(--fan, 0) * 78%)",
     y: "calc(var(--fan-lift, 0) * -4%)",
     rotate: "calc(var(--fan, 0) * 11deg)",
-    duration: beat(-1),
-    ease: GLIDE,
+    ...spring("smooth"),
   },
   rest: REST,
 };
 const nudge = {
-  hover: { x: 2, y: -2, opacity: 1, duration: beat(-1), ease: GLIDE },
+  hover: { x: 2, y: -2, opacity: 1, ...spring("smooth") },
   rest: REST,
 };
 
 const SURFACE = defineStage({
   scope: "surface",
-  tempo: 1.236,
-  reach: 1.272,
   motion: {
     parts: {
       item: { enter: rise({ opacity: 0, y: 8 }) },
@@ -161,7 +147,7 @@ const SURFACE = defineStage({
       meter: {
         enter: rise(
           { clip: "inset(0 100% 0 0 round 999px)" },
-          { duration: beat(0), stagger: STAGGER_METER },
+          { ...spring("smooth"), stagger: STAGGER },
         ),
       },
     },

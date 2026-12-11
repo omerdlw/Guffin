@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Z_INDEX } from "@/design/tokens/shape";
-import { tone } from "@/motion/choreography/pace";
+import { tone } from "@/motion/core/lattice";
 import { pointerSample, watchPointer } from "@/motion/core/engine";
 import { oscillate } from "@/motion/core/math";
 import { useHydratedReducedMotion } from "@/motion/core/react";

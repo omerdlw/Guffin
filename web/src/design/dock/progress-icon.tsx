@@ -47,7 +47,7 @@ export function ProgressIcon({
           <circle
             style={{
               transition:
-                "stroke-dashoffset var(--beat--2) var(--curve-settle)",
+                "stroke-dashoffset var(--spring-snappy-time) var(--spring-snappy)",
             }}
             cx={SIZE / 2}
             cy={SIZE / 2}

@@ -126,7 +126,7 @@ import * as surface from "@/design/dock/surface";
 import { FRAMEWORK_ICONS, themes } from "@/design/framework.theme";
 import { listMarkVariants, listRowVariants } from "@/social/lists/model";
 import * as pace from "@/motion/choreography/pace";
-import { tone } from "@/motion/choreography/pace";
+import { tone } from "@/motion/core/lattice";
 
 const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 const THEMES = [
@@ -769,33 +769,20 @@ describe("stacking", () => {
 });
 
 describe("motion vocabulary", () => {
-  test("the 06 staggers row is pace.ts's STAGGER", () => {
-    const [row] = rows(MOTION, /^Staggers$/);
+  test("the 06 spring table is pace.ts's springs", () => {
+    const table = rows(MOTION, /^`(touch|snappy|smooth|heavy)`$/);
     const named = Object.fromEntries(
-      [...row[1].matchAll(/(\w+) (\d+)/g)].map(([, name, ms]) => [
-        name,
-        Number(ms) / 1000,
+      table.map(([name, duration, bounce]) => [
+        name.slice(1, -1),
+        { duration: parseFloat(duration), bounce: Number(bounce) },
       ]),
     );
-    expect(named).toEqual(pace.STAGGER);
+    expect(named).toEqual(pace.SPRINGS);
   });
 
-  test("the 06 curve table is pace.ts's curves", () => {
-    const table = rows(MOTION, /^`[A-Z]+`$/);
-    expect(table.length).toBeGreaterThan(0);
-    for (const [name, bezier] of table) {
-      const curve = pace[name.slice(1, -1) as keyof typeof pace];
-      if (typeof curve === "string") {
-        const [, n, k] = bezier.match(
-          /^`springEase\((\d+), 1 - PHI \*\* -(\d+)\)`$/,
-        )!;
-        expect(curve, name).toBe(
-          pace.springEase(Number(n), 1 - PHI ** -Number(k)),
-        );
-        continue;
-      }
-      expect(bezier.slice(1, -1).split(", ").map(Number), name).toEqual(curve);
-    }
+  test("no entrance blurs", () => {
+    for (const file of STAGE_FILES) expect(read(file)).not.toMatch(/\bblur:/);
+    expect(read("src/design/styles/tip.css")).not.toContain("blur(");
   });
 });
 
@@ -837,27 +824,29 @@ describe("token names", () => {
 });
 
 describe("motion tokens", () => {
-  const seconds = (value: string | undefined) =>
-    Number(value?.replace(/s$/, ""));
-  const beats = [...TOKENS.matchAll(/--beat-(-?\d+):/g)].map(([, n]) =>
-    Number(n),
-  );
-  const curves = [...TOKENS.matchAll(/--curve-([a-z]+):/g)].map(
-    ([, name]) => name,
-  );
+  const value = (name: string) =>
+    token(TOKENS, name)!
+      .replace(/\s+/g, " ")
+      .replace("( ", "(")
+      .replace(" )", ")");
 
-  test.each(beats)("--beat-%i is the same beat in pace.ts", (n) => {
-    expect(seconds(token(TOKENS, `--beat-${n}`))).toBe(pace.beat(n));
-  });
-  test.each(curves)("--curve-%s is pace's curve", (name) => {
-    const curve = pace[name.toUpperCase() as keyof typeof pace];
-    expect(token(TOKENS, `--curve-${name}`)).toBe(
-      `cubic-bezier(${(curve as readonly number[]).join(", ")})`,
+  test.each(Object.keys(pace.SPRINGS) as pace.SpringName[])(
+    "--spring-%s is pace's spring",
+    (name) => {
+      const { duration, ease } = pace.spring(name);
+      expect(value(`--spring-${name}`)).toBe(ease);
+      expect(value(`--spring-${name}-time`)).toBe(`${duration}s`);
+    },
+  );
+  test("the two curves, the stagger and the glide", () => {
+    expect(value("--curve-light")).toBe(
+      `cubic-bezier(${pace.EASE_LIGHT.join(", ")})`,
     );
-  });
-  test("--stagger-item and --glide", () => {
-    expect(seconds(token(TOKENS, "--stagger-item"))).toBe(pace.STAGGER.item);
-    expect(seconds(token(TOKENS, "--glide"))).toBe(pace.GLIDE);
+    expect(value("--curve-exit")).toBe(
+      `cubic-bezier(${pace.EASE_EXIT.join(", ")})`,
+    );
+    expect(value("--stagger")).toBe(`${pace.STAGGER}s`);
+    expect(value("--glide")).toBe(`${pace.GLIDE}s`);
   });
 });
 
@@ -897,14 +886,14 @@ describe("hover swell", () => {
 });
 
 describe("content hand-off", () => {
-  test("the leaving content goes from sharp to blurred and gone", () => {
-    expect(handoffOut(0)).toEqual({ opacity: 1, blur: 0 });
-    expect(handoffOut(0.3)).toEqual({ opacity: 0, blur: 3 });
+  test("the leaving content fades away", () => {
+    expect(handoffOut(0)).toEqual({ opacity: 1 });
+    expect(handoffOut(0.3)).toEqual({ opacity: 0 });
   });
 
-  test("the arriving content comes in blurred and sharpens", () => {
-    expect(handoffIn(0.4)).toEqual({ opacity: 0, blur: 6 });
-    expect(handoffIn(0.9)).toEqual({ opacity: 1, blur: 0 });
+  test("the arriving content fades in", () => {
+    expect(handoffIn(0.4)).toEqual({ opacity: 0 });
+    expect(handoffIn(0.9)).toEqual({ opacity: 1 });
   });
 
   test("later rows arrive later", () => {
@@ -922,10 +911,10 @@ describe("rows of a long list", () => {
     expect(handoffRow(0.9, 12, 10)).toEqual(handoffIn(0.9, 2));
   });
 
-  test("rows out of the window never blur and wait hidden until the list lands", () => {
-    expect(handoffRow(0.95, 40, 10)).toEqual({ opacity: 0, blur: 0 });
-    expect(handoffRow(0.95, 3, 10)).toEqual({ opacity: 0, blur: 0 });
-    expect(handoffRow(1, 40, 10)).toEqual({ opacity: 1, blur: 0 });
+  test("rows out of the window wait hidden until the list lands", () => {
+    expect(handoffRow(0.95, 40, 10)).toEqual({ opacity: 0 });
+    expect(handoffRow(0.95, 3, 10)).toEqual({ opacity: 0 });
+    expect(handoffRow(1, 40, 10)).toEqual({ opacity: 1 });
   });
 });
 
@@ -1117,21 +1106,6 @@ describe("type", () => {
   );
 });
 
-describe("Fibonacci", () => {
-  test("the stagger ladder is F(8) … F(11) ms", () => {
-    expect(Object.values(pace.STAGGER).map((s) => s * 1000)).toEqual([
-      fib(8),
-      fib(9),
-      fib(10),
-      fib(11),
-    ]);
-  });
-
-  test("a beat is a power of φ", () => {
-    for (let n = -6; n <= 1; n++) expect(pace.beat(n)).toBeCloseTo(PHI ** n, 3);
-  });
-});
-
 const spacing = (classes: string, prefix: string) =>
   [...classes.matchAll(new RegExp(`(?:^|[\\s:])${prefix}-(\\d+)\\b`, "g"))].map(
     (m) => Number(m[1]) * 4,
@@ -1244,35 +1218,19 @@ describe("golden grids", () => {
 });
 
 const stages = vi.hoisted(
-  () =>
-    new Map<
-      string,
-      { tempo: number; reach: number; parts: string[]; sections: string[] }
-    >(),
+  () => new Map<string, { parts: string[]; sections: string[] }>(),
 );
 
 vi.mock("@/motion/choreography/choreo", async (original) => {
   const real = await original<typeof import("@/motion/choreography/choreo")>();
-  let last: {
-    tempo: number;
-    reach: number;
-    parts: string[];
-    sections: string[];
-  };
   return {
     ...real,
-    paced: (...args: Parameters<typeof real.paced>) => {
-      const [choreo, { tempo = 1, reach = 1 }] = args;
-      last = {
-        tempo,
-        reach,
+    compile: (...args: Parameters<typeof real.compile>) => {
+      const [scope, choreo] = args;
+      stages.set(scope, {
         parts: Object.keys(choreo.parts ?? {}).sort(),
         sections: Object.keys(choreo.sections ?? {}).sort(),
-      };
-      return real.paced(...args);
-    },
-    compile: (...args: Parameters<typeof real.compile>) => {
-      stages.set(args[0], last);
+      });
       return real.compile(...args);
     },
   };
@@ -1343,7 +1301,6 @@ test("docs/design/manifest.json is the code's design system", async () => {
   const { RADIUS } = await import("@/design/tokens/shape");
   const { Z_INDEX } = await import("@/design/tokens/shape");
   const pace = await import("@/motion/choreography/pace");
-  const modules = await import("@/design/tokens/motion");
 
   const scopes: Record<string, unknown> = {};
   for (const file of STAGE_FILES) {
@@ -1364,17 +1321,10 @@ test("docs/design/manifest.json is the code's design system", async () => {
     zIndex: Z_INDEX,
     motion: {
       vocabulary: "src/motion/choreography/pace.ts",
-      tempo: pace.TEMPO,
-      hero: pace.HERO,
+      springs: pace.SPRINGS,
       opening: pace.OPENING,
       stagger: pace.STAGGER,
-      moduleStagger: modules.STAGGER,
-      curves: Object.fromEntries(
-        Object.entries(pace).filter(
-          ([name, value]) =>
-            /^[A-Z]+$/.test(name) && Array.isArray(value) && value.length === 4,
-        ),
-      ),
+      curves: { light: pace.EASE_LIGHT, exit: pace.EASE_EXIT },
       stages: Object.fromEntries(
         Object.entries(scopes).sort(([a], [b]) => a.localeCompare(b)),
       ),

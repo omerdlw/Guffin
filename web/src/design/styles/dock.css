@@ -8,15 +8,15 @@
     }
 
     .dock-root {
-      animation: dock-arrive var(--beat-1) var(--curve-settle) var(--beat--2)
-        backwards;
+      animation: dock-arrive var(--spring-heavy-time) var(--spring-heavy)
+        var(--spring-snappy-time) backwards;
     }
 
     #dock-card-stack[data-controls-hidden="false"]
       > .dock-card[data-ghost="true"],
     #dock-card-stack:has(> .dock-card[data-anchored="true"])
       > .dock-card[data-ghost="true"] {
-      transition: visibility 0s var(--beat--1);
+      transition: visibility 0s var(--spring-smooth-time);
     }
 
     #dock-card-stack:has(> .dock-card[data-anchored="true"])
@@ -48,14 +48,14 @@
     }
 
     .dock-root .dock-action {
-      animation: dock-action-arrive var(--beat--1) var(--curve-settle)
-        var(--beat--5) backwards;
+      animation: dock-action-arrive var(--spring-smooth-time)
+        var(--spring-smooth) calc(2 * var(--stagger)) backwards;
     }
     .dock-root .dock-action:nth-child(2) {
-      animation-delay: calc(var(--beat--5) + var(--stagger-item));
+      animation-delay: calc(calc(2 * var(--stagger)) + var(--stagger));
     }
     .dock-root .dock-action:nth-child(n + 3) {
-      animation-delay: calc(var(--beat--5) + 2 * var(--stagger-item));
+      animation-delay: calc(calc(2 * var(--stagger)) + 2 * var(--stagger));
     }
 
     .dock-surface [data-part="item"]:nth-child(2 of [data-part="item"]) {
@@ -99,7 +99,7 @@
     transition-duration:
       var(--soft-in), var(--glide), var(--glide), var(--glide);
     transition-timing-function:
-      var(--soft-ease), var(--curve-settle), var(--curve-settle),
-      var(--curve-settle);
+      var(--soft-ease), var(--spring-smooth), var(--spring-smooth),
+      var(--spring-smooth);
   }
 }

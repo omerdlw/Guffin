@@ -16,7 +16,7 @@ import {
 } from "motion/react";
 import { glare } from "@/design/tokens/colour";
 import { cn } from "@/design/tokens/recipe";
-import { tone } from "@/motion/choreography/pace";
+import { tone } from "@/motion/core/lattice";
 
 interface TiltLight {
   glow: MotionValue<number>;

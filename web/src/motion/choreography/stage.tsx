@@ -19,17 +19,15 @@ import {
   useAmbientTheme,
 } from "@omerdlw/base-framework/ambient";
 import { PAGE_NEUTRAL } from "@/design/tokens/colour";
-import { PHI } from "@/design/tokens/harmony";
 import { useEngine } from "@/motion/core/react";
 import {
-  type Bezier,
   type Choreography,
   compile,
   LEAVING,
   type Moves,
-  paced,
   type TextMoves,
 } from "@/motion/choreography/choreo";
+import { SPRINGS, STAGGER } from "@/motion/choreography/pace";
 
 interface StageRoles<P extends string, S extends string> {
   parts: readonly P[];
@@ -39,13 +37,11 @@ interface StageRoles<P extends string, S extends string> {
   glide?: Glide;
   opening?: number;
   inset?: number;
-  tempo?: number;
-  reach?: number;
 }
 
 interface Glide {
   duration: number;
-  ease: Bezier;
+  ease: (t: number) => number;
 }
 
 const GlideContext = createContext<Glide | null>(null);
@@ -555,8 +551,8 @@ interface Pulse {
 }
 
 const PULSE: Pulse = {
-  tick: 0.09,
-  span: 0.618,
+  tick: STAGGER,
+  span: SPRINGS.smooth.duration,
   reach: 0.382,
   floor: 0.236,
 };
@@ -671,7 +667,7 @@ function useCue(
         if (start > latest) start = Math.max(now, beat(latest) - tick);
         lane = start;
         row.forEach(({ node }, column) => {
-          const fan = tick * PHI * (1 - PHI ** -column) * pace;
+          const fan = tick * Math.min(column, 7) * pace;
           const wait = `${Math.round((start - now + fan) * 1000)}ms`;
           const style = (node as HTMLElement).style;
           style.setProperty("--cue", wait);
@@ -956,13 +952,10 @@ export function defineStage<
   const P extends string,
   const S extends string = never,
 >(roles: StageRoles<P, S>) {
-  const { scope, glide = null, inset, tempo = 1, reach = 1 } = roles;
-  const motion = roles.motion && paced(roles.motion, { tempo, reach });
-  const opening = (roles.opening ?? 0) * tempo;
+  const { scope, glide = null, inset, motion, opening = 0 } = roles;
   const pulse: Pulse = {
     ...PULSE,
-    tick: PULSE.tick * tempo,
-    span: longestReveal(motion) || PULSE.span * tempo,
+    span: longestReveal(motion) || PULSE.span,
   };
   const css = scope && motion ? compile(scope, motion) : "";
   const cued = viewRoles(motion);

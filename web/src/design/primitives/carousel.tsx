@@ -13,7 +13,6 @@ import type { Deal } from "@/design/tokens/deal";
 import { TONE } from "@/design/tokens/tones";
 import { cn, recipe } from "@/design/tokens/recipe";
 import { Part, useGlide } from "@/motion/choreography/stage";
-import { bezier } from "@/motion/core/math";
 import { useHydratedReducedMotion } from "@/motion/core/react";
 import { Button } from "@/design/primitives/button";
 import { Glyph } from "@/design/primitives/icon";
@@ -59,7 +58,7 @@ function usePan(): CarouselGlide {
   const reduced = useHydratedReducedMotion();
   return useMemo(() => {
     if (!spec || reduced) return jump;
-    const ease = bezier(...spec.ease);
+    const { ease } = spec;
     const span = spec.duration * 1000;
     return (track, target) => {
       const from = track.scrollLeft;

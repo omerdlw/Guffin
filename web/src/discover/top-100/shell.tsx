@@ -2,7 +2,7 @@
 
 import { type JSX, type ReactNode, useEffect, useMemo } from "react";
 import { useDockRegistration } from "@omerdlw/base-framework/dock";
-import { beat, DEVELOP, TEMPO } from "@/motion/choreography/pace";
+import { settle } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 import type { Engine } from "@/motion/core/engine";
 import { mountScene } from "@/motion/core/scene";
@@ -13,19 +13,11 @@ const URL_SYNC_DELAY_MS = 500;
 
 const SALON = defineStage({
   scope: "salon",
-  tempo: TEMPO,
-  reach: 1.618,
   parts: ["scene", "chrome"],
   motion: {
     parts: {
       chrome: {
-        enter: {
-          on: "load",
-          from: { opacity: 0, blur: 8 },
-          delay: beat(-2),
-          duration: beat(1),
-          ease: DEVELOP,
-        },
+        enter: settle({ on: "load" }),
       },
     },
   },

@@ -28,7 +28,7 @@ import {
   tintFor,
 } from "@/design/liquid-glass.theme";
 import { cn, recipe, type RecipeProps } from "@/design/tokens/recipe";
-import { tone } from "@/design/tokens/motion";
+import { tone } from "@/motion/core/lattice";
 import { clamp } from "@/motion/core/math";
 import { Icon } from "@/design/primitives/icon";
 
@@ -191,8 +191,6 @@ const SWELL_X = 0.035;
 const SWELL_Y = 0.3;
 
 const NONE = -1;
-
-const blurOf = (px: number) => (px < 0.05 ? "" : `blur(${px.toFixed(2)}px)`);
 
 interface Edges {
   bottom: number;
@@ -408,21 +406,18 @@ export function Select<T extends string = string>({
       if (face) {
         const out = handoffOut(r);
         face.style.opacity = out.opacity.toFixed(3);
-        face.style.filter = blurOf(still ? 0 : out.blur);
       }
       menu.style.opacity = items.length ? "1" : handoffIn(r).opacity.toFixed(3);
       menu.style.transform = `scale(${(0.92 + 0.08 * r).toFixed(4)})`;
       menu.style.transformOrigin = origin;
       items.forEach((item, index) => {
         const arrive = still
-          ? { opacity: r >= 1 ? 1 : 0, blur: 0 }
+          ? { opacity: r >= 1 ? 1 : 0 }
           : handoffRow(r, index, firstShown);
-        const look = `${arrive.opacity.toFixed(3)}|${arrive.blur.toFixed(2)}`;
+        const look = arrive.opacity.toFixed(3);
         if (looks[index] === look) return;
         looks[index] = look;
-        item.style.opacity =
-          arrive.opacity >= 1 ? "" : arrive.opacity.toFixed(3);
-        item.style.filter = blurOf(arrive.blur);
+        item.style.opacity = arrive.opacity >= 1 ? "" : look;
       });
 
       const chosenFill = fill.current;

@@ -54,7 +54,8 @@
     }
 
     [data-loading-ghost] {
-      animation: loading-leave var(--beat--2) var(--curve-develop) forwards;
+      animation: loading-leave var(--spring-snappy-time) var(--curve-light)
+        forwards;
     }
   }
 }

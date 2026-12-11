@@ -12,7 +12,6 @@ export interface Look {
   opacity?: number;
   bright?: number | string;
   saturate?: number | string;
-  blur?: number | string;
   clip?: string;
 }
 
@@ -59,6 +58,8 @@ interface Leave {
 }
 
 export const LEAVING = "-x";
+
+const STAGGER_CAP = 8;
 
 export type Followed =
   | "color"
@@ -132,6 +133,9 @@ export interface Choreography<P extends string, S extends string> {
 
 const STANDARD: Curve = [0.2, 0, 0, 1];
 
+/** Opacity only covers the start of a move, never the whole of it. */
+const COVER = 0.12;
+
 const curve = (c: Curve = STANDARD) =>
   typeof c === "string" ? c : `cubic-bezier(${c.join(", ")})`;
 const offset = (v: Offset | undefined) =>
@@ -155,10 +159,6 @@ function declare(look: Look, reduced: boolean): string[] {
   const filters: string[] = [];
   if (look.bright !== undefined) filters.push(`brightness(${look.bright})`);
   if (look.saturate !== undefined) filters.push(`saturate(${look.saturate})`);
-  if (look.blur !== undefined)
-    filters.push(
-      `blur(${typeof look.blur === "number" ? `${look.blur}px` : look.blur})`,
-    );
   if (filters.length) out.push(`filter: ${filters.join(" ")}`);
   if (look.clip !== undefined) out.push(`clip-path: ${look.clip}`);
   return out;
@@ -203,6 +203,8 @@ function gate(place: Place, enter: Enter): string {
 interface Track {
   keyframes: string;
   shorthand: string;
+  /** How many animations the shorthand lists. */
+  count?: number;
   timeline?: string;
   range?: string;
   gate?: string;
@@ -222,7 +224,11 @@ function enterTrack(
   const from = declare(enter.from, reduced);
   if (!from.length) return null;
   const duration = reduced ? Math.min(enter.duration, 0.3) : enter.duration;
-  const at = enter.wrap ? `mod(${order}, ${enter.wrap})` : order;
+  const at = enter.wrap
+    ? `mod(${order}, ${enter.wrap})`
+    : text
+      ? order
+      : `min(${order}, ${STAGGER_CAP - 1})`;
   const parts = [seconds(enter.delay ?? 0)];
   const cued = enter.on === "view";
   const own = cued && enter.along !== "section" && !text;
@@ -248,9 +254,21 @@ function enterTrack(
       : inner;
   const length = cued ? `calc(${paced(seconds(duration))})` : seconds(duration);
   const open = enter.from.clip !== undefined && !reduced;
+  const fades = from.filter((entry) => property(entry) === "opacity");
+  const covered = fades.length > 0 && fades.length < from.length;
+  const moved = covered
+    ? from.filter((entry) => property(entry) !== "opacity")
+    : from;
+  const main = `${name} ${length} ${curve(enter.ease)} ${delay} backwards`;
+  const fade = cued ? `calc(${paced(seconds(COVER))})` : seconds(COVER);
   return {
-    keyframes: `@keyframes ${name}{from{${from.join(";")}}${open ? "to{clip-path: inset(0 0 0 0)}" : ""}}`,
-    shorthand: `${name} ${length} ${curve(enter.ease)} ${delay} backwards`,
+    keyframes:
+      `@keyframes ${name}{from{${moved.join(";")}}${open ? "to{clip-path: inset(0 0 0 0)}" : ""}}` +
+      (covered ? `@keyframes ${name}-o{from{${fades.join(";")}}}` : ""),
+    shorthand: covered
+      ? `${main}, ${name}-o ${fade} ${curve([0, 0, 1, 1])} ${delay} backwards`
+      : main,
+    count: covered ? 2 : 1,
     gate: gate(place, enter),
     hold: from,
     props: from.map(property),
@@ -281,12 +299,17 @@ function trackRules(selector: string, tracks: (Track | null)[]): string {
   const gated = all.filter((t) => t.gate);
   const open = (track: Track) => all.filter((t) => !t.gate || t === track);
 
+  const each = (list: Track[], value: (track: Track) => string) =>
+    list
+      .flatMap((track) => Array<string>(track.count ?? 1).fill(value(track)))
+      .join(", ");
+
   const declare = (list: Track[], timelines: boolean) => [
     `animation: ${list.length ? list.map((t) => t.shorthand).join(", ") : "none"}`,
     ...(timelines && list.length
       ? [
-          `animation-timeline: ${list.map((t) => t.timeline ?? "auto").join(", ")}`,
-          `animation-range: ${list.map((t) => t.range ?? "normal").join(", ")}`,
+          `animation-timeline: ${each(list, (t) => t.timeline ?? "auto")}`,
+          `animation-range: ${each(list, (t) => t.range ?? "normal")}`,
         ]
       : []),
   ];
@@ -524,67 +547,4 @@ export function compile<P extends string, S extends string>(
   };
 
   return `@media (prefers-reduced-motion: no-preference){${build(false)}}@media (prefers-reduced-motion: reduce){${build(true)}}`;
-}
-
-interface Pace {
-  tempo?: number;
-  reach?: number;
-}
-
-export function paced<P extends string, S extends string>(
-  choreo: Choreography<P, S>,
-  { tempo = 1, reach = 1 }: Pace,
-): Choreography<P, S> {
-  if (tempo === 1 && reach === 1) return choreo;
-  const t = (v: number | undefined) =>
-    v === undefined ? undefined : Math.round(v * tempo * 1000) / 1000;
-  const far = (v: Offset | undefined) =>
-    typeof v === "number" ? Math.round(v * reach * 10) / 10 : v;
-  const enter = (e: Enter): Enter => ({
-    ...e,
-    from: { ...e.from, x: far(e.from.x), y: far(e.from.y) },
-    duration: t(e.duration)!,
-    delay: t(e.delay),
-    stagger: t(e.stagger),
-    budget: t(e.budget),
-  });
-  const moves = <M extends Omit<Moves, "slots" | "text">>(m: M): M => ({
-    ...m,
-    ...(m.enter ? { enter: enter(m.enter) } : {}),
-    ...(m.leave
-      ? { leave: { ...m.leave, duration: t(m.leave.duration)! } }
-      : {}),
-  });
-  const role = (m: Moves | undefined): Moves | undefined =>
-    m && {
-      ...moves(m),
-      ...(m.text
-        ? {
-            text: {
-              ...m.text,
-              stagger: t(m.text.stagger)!,
-              line: t(m.text.line),
-              budget: t(m.text.budget),
-              enter: enter(m.text.enter),
-            },
-          }
-        : {}),
-      ...(m.slots
-        ? {
-            slots: Object.fromEntries(
-              Object.entries(m.slots).map(([k, s]) => [k, s && moves(s)]),
-            ),
-          }
-        : {}),
-    };
-  const group = <K extends string>(g: Partial<Record<K, Moves>> | undefined) =>
-    g &&
-    (Object.fromEntries(
-      Object.entries(g).map(([k, m]) => [k, role(m as Moves)]),
-    ) as Partial<Record<K, Moves>>);
-  return {
-    parts: group(choreo.parts),
-    sections: group(choreo.sections),
-    kinds: group(choreo.kinds),
-  };
 }

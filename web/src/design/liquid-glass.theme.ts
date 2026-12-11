@@ -5,7 +5,7 @@ import {
   type Material,
   type TouchOptions,
 } from "@omerdlw/liquid-glass";
-import { tone } from "@/design/tokens/motion";
+import { tone } from "@/motion/core/lattice";
 
 const BASE: Material = {
   ior: 1.5,
@@ -78,10 +78,8 @@ export function pressScale(width: number, height: number) {
 const HANDOFF = {
   outFrom: 0.02,
   outTo: 0.3,
-  outBlur: 3,
   inFrom: 0.4,
   inTo: 0.9,
-  inBlur: 6,
   staggerMost: 8,
 } as const;
 
@@ -94,13 +92,13 @@ const smooth = (from: number, to: number, x: number) => {
 
 export function handoffOut(progress: number) {
   const t = smooth(HANDOFF.outFrom, HANDOFF.outTo, progress);
-  return { opacity: 1 - t, blur: HANDOFF.outBlur * t };
+  return { opacity: 1 - t };
 }
 
 export function handoffIn(progress: number, index = 0) {
   const delay = ROW_DELAY * clamp(index, 0, HANDOFF.staggerMost);
   const t = smooth(HANDOFF.inFrom + delay, HANDOFF.inTo + delay, progress);
-  return { opacity: t, blur: HANDOFF.inBlur * (1 - t) };
+  return { opacity: t };
 }
 
 export function handoffRow(
@@ -112,7 +110,7 @@ export function handoffRow(
   if (offset >= 0 && offset <= HANDOFF.staggerMost) {
     return handoffIn(progress, offset);
   }
-  return { opacity: progress >= 1 ? 1 : 0, blur: 0 };
+  return { opacity: progress >= 1 ? 1 : 0 };
 }
 
 const MOTION_TINT_MOST = 0.3;

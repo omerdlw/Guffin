@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import { cancelFrame, frame } from "motion/react";
 import { hexRgb, PAGE_NEUTRAL } from "@/design/tokens/colour";
-import { beat, tone } from "../choreography/pace";
+import { tone } from "../core/lattice";
 import { pointerFromCentre, pointerSample, watchPointer } from "../core/engine";
 import { oscillate } from "../core/math";
 import {
@@ -154,7 +154,7 @@ const PROJECTION_GRAIN = 0.09;
 
 const PROJECTION_FRAME_MS = 1000 / 24;
 
-const PROJECTION_INTRO = beat(1);
+const PROJECTION_INTRO = 1.618;
 
 const PROJECTION_CAMERA = tone(1, 5);
 

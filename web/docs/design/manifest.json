@@ -55,18 +55,17 @@
       "--spacing-control-lg": "3rem",
       "--spacing-scroll-sm": "min(52dvh, 24rem)",
       "--spacing-scroll-lg": "min(56dvh, 34rem)",
-      "--beat-1": "1.618s",
-      "--beat--1": "0.618s",
-      "--beat--2": "0.382s",
-      "--beat--3": "0.236s",
-      "--beat--4": "0.146s",
-      "--beat--5": "0.09s",
-      "--beat--6": "0.056s",
-      "--curve-settle": "cubic-bezier(0.236, 0.382, 0.146, 1)",
-      "--curve-develop": "cubic-bezier(0.382, 0, 0.146, 1)",
-      "--curve-leave": "cubic-bezier(0.618, 0, 0.854, 0.382)",
-      "--curve-touch": "cubic-bezier(0.382, 0.236, 0.146, 1)",
-      "--stagger-item": "0.055s",
+      "--spring-touch-time": "0.368s",
+      "--spring-touch": "linear( 0, 0.034, 0.114, 0.215, 0.321, 0.423, 0.517, 0.599, 0.671, 0.732, 0.783, 0.826, 0.86, 0.888, 0.911, 0.93, 0.945, 0.956, 0.966, 0.973, 0.979, 0.984, 0.987, 0.99, 0.992, 0.994, 0.995, 0.996, 0.997, 0.998, 0.998, 0.999, 1 )",
+      "--spring-snappy-time": "0.49s",
+      "--spring-snappy": "linear( 0, 0.032, 0.111, 0.213, 0.324, 0.435, 0.538, 0.63, 0.71, 0.778, 0.833, 0.878, 0.914, 0.941, 0.962, 0.977, 0.988, 0.996, 1.001, 1.004, 1.005, 1.006, 1.006, 1.006, 1.005, 1.005, 1.004, 1.003, 1.003, 1.002, 1.002, 1.001, 1 )",
+      "--spring-smooth-time": "0.808s",
+      "--spring-smooth": "linear( 0, 0.034, 0.114, 0.215, 0.321, 0.423, 0.517, 0.599, 0.671, 0.732, 0.783, 0.826, 0.86, 0.888, 0.911, 0.93, 0.945, 0.956, 0.966, 0.973, 0.979, 0.984, 0.987, 0.99, 0.992, 0.994, 0.995, 0.996, 0.997, 0.998, 0.998, 0.999, 1 )",
+      "--spring-heavy-time": "1.206s",
+      "--spring-heavy": "linear( 0, 0.03, 0.101, 0.195, 0.298, 0.4, 0.497, 0.585, 0.662, 0.729, 0.785, 0.832, 0.871, 0.902, 0.926, 0.946, 0.961, 0.972, 0.981, 0.988, 0.992, 0.996, 0.998, 0.999, 1, 1.001, 1.001, 1.002, 1.002, 1.001, 1.001, 1.001, 1 )",
+      "--curve-light": "cubic-bezier(0.382, 0, 0.146, 1)",
+      "--curve-exit": "cubic-bezier(0.618, 0, 0.854, 0.382)",
+      "--stagger": "0.04s",
       "--glide": "0.32s"
     },
     "@theme inline": {
@@ -277,75 +276,43 @@
   },
   "motion": {
     "vocabulary": "src/motion/choreography/pace.ts",
-    "tempo": 1.5,
-    "hero": 0.618,
-    "opening": 0.854,
-    "stagger": {
-      "char": 0.021,
-      "word": 0.034,
-      "item": 0.055,
-      "row": 0.089
+    "springs": {
+      "touch": {
+        "duration": 0.25,
+        "bounce": 0
+      },
+      "snappy": {
+        "duration": 0.35,
+        "bounce": 0.15
+      },
+      "smooth": {
+        "duration": 0.55,
+        "bounce": 0
+      },
+      "heavy": {
+        "duration": 0.9,
+        "bounce": 0.1
+      }
     },
-    "moduleStagger": {
-      "item": 0.034,
-      "line": 0.055,
-      "step": 0.089
-    },
+    "opening": 0.35,
+    "stagger": 0.04,
     "curves": {
-      "SETTLE": [
-        0.236,
-        0.382,
-        0.146,
-        1
-      ],
-      "DEVELOP": [
+      "light": [
         0.382,
         0,
         0.146,
         1
       ],
-      "SWEEP": [
-        0.618,
-        0,
-        0.382,
-        1
-      ],
-      "LEAVE": [
+      "exit": [
         0.618,
         0,
         0.854,
         0.382
-      ],
-      "TOUCH": [
-        0.382,
-        0.236,
-        0.146,
-        1
-      ],
-      "PRESS": [
-        0.382,
-        0,
-        0.236,
-        1
-      ],
-      "FOCUS": [
-        0.236,
-        0,
-        0.146,
-        1
-      ],
-      "DOLLY": [
-        0.146,
-        0.618,
-        0.146,
-        1
       ]
     },
     "stages": {
       "account": {
         "file": "src/social/account/theme.tsx",
-        "tempo": 1.5,
-        "reach": 1,
         "parts": [
           "avatar",
           "backdrop",
@@ -387,8 +354,6 @@
       },
       "detail": {
         "file": "src/screen/detail/theme.tsx",
-        "tempo": 1.5,
-        "reach": 1,
         "parts": [
           "action",
           "awards",
@@ -450,8 +415,6 @@
       },
       "home": {
         "file": "src/discover/home/theme.tsx",
-        "tempo": 1.5,
-        "reach": 1,
         "parts": [
           "actions",
           "backdrop",
@@ -495,26 +458,8 @@
           "slides"
         ]
       },
-      "legal": {
-        "file": "src/app/(legal)/_content/theme.tsx",
-        "tempo": 1.5,
-        "reach": 1,
-        "parts": [
-          "eyebrow",
-          "heading",
-          "index",
-          "intro",
-          "links",
-          "prose",
-          "rule",
-          "title"
-        ],
-        "sections": []
-      },
       "person": {
         "file": "src/screen/person/theme.tsx",
-        "tempo": 1.5,
-        "reach": 1,
         "parts": [
           "alias",
           "awards",
@@ -550,8 +495,6 @@
       },
       "salon": {
         "file": "src/discover/top-100/shell.tsx",
-        "tempo": 1.5,
-        "reach": 1.618,
         "parts": [
           "chrome"
         ],
@@ -559,8 +502,6 @@
       },
       "search": {
         "file": "src/discover/search/theme.tsx",
-        "tempo": 1.236,
-        "reach": 1.272,
         "parts": [
           "count",
           "drawer",

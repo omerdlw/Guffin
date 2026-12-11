@@ -32,8 +32,8 @@
   .cine-lens {
     opacity: 0;
     transition:
-      opacity var(--beat--2) var(--curve-settle),
-      visibility 0s var(--beat--2);
+      opacity var(--spring-snappy-time) var(--spring-snappy),
+      visibility 0s var(--spring-snappy-time);
     visibility: hidden;
     --glass-bend: 0.5;
     --glass-bezel: 26;
@@ -59,7 +59,7 @@
   }
 
   .cine-card [data-slot="frame"] {
-    transition: transform var(--beat--2) var(--curve-settle);
+    transition: transform var(--spring-snappy-time) var(--spring-snappy);
   }
   .cine-card:hover [data-slot="frame"] {
     transform: perspective(900px) rotateX(calc(var(--tilt-y, 0) * -6deg))
@@ -67,7 +67,7 @@
   }
 
   .cine-card [data-slot="dim"] {
-    transition: opacity var(--beat--2) var(--curve-settle);
+    transition: opacity var(--spring-snappy-time) var(--spring-snappy);
   }
   .cine-card:hover [data-slot="dim"],
   [data-active] .cine-card [data-slot="dim"] {

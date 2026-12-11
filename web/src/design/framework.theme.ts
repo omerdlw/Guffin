@@ -13,16 +13,13 @@ import { BACKDROP, DIM, FILL, SHELL, TONE } from "@/design/tokens/tones";
 import {
   at,
   away,
-  beat,
-  DEVELOP,
+  cover,
   here,
-  LEAVE,
-  SETTLE,
+  leave,
+  light,
   spring,
   STAGGER,
-  TOUCH,
   TRAVEL,
-  tween,
 } from "@/design/tokens/motion";
 import {
   type ModalMotion,
@@ -44,15 +41,15 @@ const contextMenuMotion: ContextMenuMotion = {
       transform: at(),
       transformOrigin: ORIGIN,
       transition: {
-        transform: spring(beat(-1)),
-        opacity: tween(beat(-3), SETTLE),
+        transform: spring("snappy"),
+        opacity: cover(),
       },
     },
     exit: {
       opacity: 0,
       transform: at(0, 0.97),
       transformOrigin: ORIGIN,
-      transition: tween(beat(-3), LEAVE),
+      transition: leave("touch"),
     },
   },
   content: {
@@ -60,7 +57,7 @@ const contextMenuMotion: ContextMenuMotion = {
     visible: {
       opacity: 1,
       transform: at(),
-      transition: tween(beat(-1), SETTLE, beat(-5)),
+      transition: spring("smooth", STAGGER * 2),
     },
   },
   item: {
@@ -68,11 +65,11 @@ const contextMenuMotion: ContextMenuMotion = {
     visible: (index: number) => ({
       opacity: 1,
       transform: at(),
-      transition: tween(beat(-1), SETTLE, beat(-5) + index * STAGGER.line),
+      transition: spring("smooth", STAGGER * 2 + Math.min(index, 7) * STAGGER),
     }),
   },
   itemTap: { transform: at(0, 0.98) },
-  itemTransition: tween(beat(-3), TOUCH),
+  itemTransition: spring("touch"),
 };
 
 const contextMenuThemeConfig = defineTheme(contextMenuTheme, {
@@ -105,8 +102,8 @@ const shift = (x: number, y: number, scale = 1) =>
   `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
 const REST = shift(0, 0);
 
-const BLOOM = spring(beat(0));
-const GATHER = tween(beat(-2), LEAVE);
+const BLOOM = spring("smooth");
+const GATHER = leave("snappy");
 
 const position = (from: string): ModalPositionMotion => ({
   variants: {
@@ -116,7 +113,7 @@ const position = (from: string): ModalPositionMotion => ({
       transform: REST,
       transition: {
         transform: BLOOM,
-        "--modal-glass": tween(beat(-2), SETTLE),
+        "--modal-glass": spring("smooth"),
       },
     },
     exit: { "--modal-glass": 0, transform: from, transition: GATHER },
@@ -125,18 +122,18 @@ const position = (from: string): ModalPositionMotion => ({
 
 const rise = (delay: number) => ({
   hidden: away(TRAVEL.rise),
-  visible: { ...here(), transition: tween(beat(0), SETTLE, delay) },
+  visible: { ...here(), transition: spring("smooth", delay) },
 });
 
 const modalMotion: ModalMotion = {
   backdrop: {
     hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: tween(beat(0), DEVELOP) },
-    exit: { opacity: 0, transition: tween(beat(-1), LEAVE) },
+    visible: { opacity: 1, transition: light() },
+    exit: { opacity: 0, transition: leave("smooth") },
   },
-  header: rise(beat(-4)),
-  content: rise(beat(-4) + STAGGER.line),
-  footer: rise(beat(-4) + STAGGER.step),
+  header: rise(STAGGER * 3),
+  content: rise(STAGGER * 4),
+  footer: rise(STAGGER * 5),
   positions: {
     center: position(shift(0, TRAVEL.rise, 0.96)),
     top: position(shift(0, -TRAVEL.reach)),
@@ -211,15 +208,15 @@ const modalThemeConfig = defineTheme(modalTheme, {
 
 const notificationMotion: NotificationMotion = {
   transition: {
-    transform: spring(beat(0)),
-    opacity: tween(beat(-2), SETTLE),
+    transform: spring("snappy"),
+    opacity: cover(),
   },
   toast: {
     hidden: away(TRAVEL.rise),
     visible: here(),
     exit: {
       ...away(-TRAVEL.nudge),
-      transition: tween(beat(-2), LEAVE),
+      transition: leave("snappy"),
     },
   },
 };

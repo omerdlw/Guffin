@@ -17,8 +17,8 @@
     transition-duration:
       var(--soft-in), var(--soft-in), var(--glide), var(--glide), var(--glide);
     transition-timing-function:
-      var(--soft-ease), var(--soft-ease), var(--curve-settle),
-      var(--curve-settle), var(--curve-settle);
+      var(--soft-ease), var(--soft-ease), var(--spring-smooth),
+      var(--spring-smooth), var(--spring-smooth);
   }
 
   [data-part="tip"] {
@@ -30,21 +30,20 @@
   @keyframes tip-words-in {
     from {
       opacity: 0;
-      filter: blur(3px);
     }
   }
   @keyframes tip-words-out {
     to {
       opacity: 0;
-      filter: blur(3px);
     }
   }
   [data-part="tip"] > [data-entering] {
-    animation: tip-words-in var(--beat--3) var(--curve-settle) var(--beat--6)
-      backwards;
+    animation: tip-words-in var(--spring-touch-time) var(--spring-touch)
+      var(--stagger) backwards;
   }
   [data-part="tip"] > [data-leaving] {
-    animation: tip-words-out var(--beat--4) var(--curve-leave) forwards;
+    animation: tip-words-out calc(var(--spring-touch-time) * 0.6)
+      var(--curve-exit) forwards;
   }
 
   [data-part="tip"] [data-layout] {
@@ -184,13 +183,14 @@
       --tip-y: 0px;
     }
     .ui-tooltip[data-open] {
-      animation: tip-in var(--beat--3) var(--curve-settle) both;
+      animation: tip-in var(--spring-touch-time) var(--spring-touch) both;
     }
     .ui-tooltip[data-open][data-instant] {
-      animation: tip-fade var(--beat--4) var(--curve-settle) both;
+      animation: tip-fade var(--spring-touch-time) var(--spring-touch) both;
     }
     .ui-tooltip[data-closed] {
-      animation: tip-out var(--beat--4) var(--curve-leave) forwards;
+      animation: tip-out calc(var(--spring-touch-time) * 0.6) var(--curve-exit)
+        forwards;
     }
   }
 

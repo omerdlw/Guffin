@@ -6,7 +6,6 @@ import { DETAIL, HOME, MOVIE_HERO, TONE } from "@/design/tokens";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
 import { AvatarStack } from "@/social/follows/social-proof";
 import { tmdbImageUrl } from "@/lib/tmdb";
-import { beat } from "@/motion/choreography/pace";
 import { formatCompact, formatRuntime } from "@/lib/format";
 import { accountHref, titleHref } from "@/lib/site";
 import {
@@ -36,7 +35,7 @@ const original = (path: string) => tmdbImageUrl("backdrop", path, "original")!;
 const PICK_LINE =
   "relative mt-2 block h-0.5 overflow-hidden rounded-full bg-border-strong";
 
-const REEL_CUT = beat(1);
+const REEL_CUT = 1.618;
 
 const featureKey = (film: Feature) => `${film.media}:${film.id}`;
 

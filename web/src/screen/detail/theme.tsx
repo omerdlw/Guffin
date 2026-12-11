@@ -2,54 +2,32 @@
 
 import type { Moves } from "@/motion/choreography/choreo";
 import {
-  beat,
-  DOLLY,
-  FOCUS,
-  HERO,
-  LEAVE,
-  load,
   OPENING,
-  PRESS,
-  fade,
-  SETTLE,
-  SPRING,
   STAGGER,
-  SWEEP,
-  TEMPO,
-  TOUCH,
+  deal,
+  draw,
+  exit,
+  expose,
+  land,
+  pan,
+  riseLines,
+  settle,
+  spring,
 } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 
-const AT = {
-  picture: 0,
-  kicker: beat(-5),
-  title: beat(-5),
-  poster: beat(-5),
-  rule: beat(-3),
-  along: beat(-3) + beat(-5),
-  tagline: beat(-2) + beat(-6),
-  overview: beat(-2) + beat(-4),
-  tags: HERO,
-};
-
-const press = { scale: 0.96, duration: beat(-3), ease: PRESS };
-
-const HEADING = {
-  rule: { at: beat(-6) },
-  actions: { at: beat(-6) },
-};
+const press = { scale: 0.96, ...spring("touch") };
 
 const soft: Moves = {
-  enter: fade(1),
-  leave: { to: { opacity: 0 }, duration: beat(-2), ease: SETTLE },
+  enter: settle(),
+  leave: { to: { opacity: 0 }, ...exit("snappy") },
 };
 
 const DETAIL = defineStage({
   scope: "detail",
-  tempo: TEMPO,
   opening: OPENING,
   inset: 0.05,
-  glide: { duration: beat(-1), ease: SWEEP },
+  glide: pan("smooth"),
   motion: {
     parts: {
       backdrop: {
@@ -57,151 +35,126 @@ const DETAIL = defineStage({
         slots: {
           screen: {
             origin: "center 38%",
-            enter: load(
-              { opacity: 0, scale: 1.236 },
-              {
-                on: "ready",
-                delay: AT.picture,
-                duration: beat(0) + beat(-2),
-                ease: DOLLY,
-              },
-            ),
+            enter: expose().screen,
             scroll: { to: { scale: 1.055 }, range: ["0px", "100vh"] },
           },
           picture: {
-            enter: load(
-              { bright: 0.236, saturate: 0 },
-              {
-                on: "ready",
-                delay: AT.picture,
-                duration: beat(0),
-                ease: FOCUS,
-              },
-            ),
+            enter: expose().picture,
           },
         },
       },
       kicker: {
-        enter: load({ opacity: 0, blur: 8 }, { delay: AT.kicker }),
+        enter: settle({ on: "load", delay: 0 }),
       },
       title: {
-        enter: load({ opacity: 0, blur: 12 }, { delay: AT.title }),
+        enter: riseLines({ on: "load", delay: STAGGER * 2 }),
       },
       logo: {
-        enter: load({ opacity: 0, blur: 12 }, { delay: AT.title }),
+        enter: riseLines({ on: "load", delay: STAGGER * 2 }),
       },
       meta: {
-        enter: load({ opacity: 0, blur: 8 }, { delay: AT.rule }),
+        enter: settle({ on: "load", delay: STAGGER * 4 }),
       },
       score: {
-        enter: load(
-          { opacity: 0, blur: 8 },
-          { delay: AT.along, stagger: STAGGER.item, duration: beat(-2) },
-        ),
+        enter: settle({ on: "load", delay: STAGGER * 5, stagger: STAGGER }),
       },
       poster: {
-        enter: load({ opacity: 0, blur: 12 }, { delay: AT.poster }),
+        enter: land({ on: "load", delay: STAGGER * 3 }),
       },
       rule: {
-        enter: load({ opacity: 0, blur: 6 }, { delay: AT.rule }),
+        enter: draw(),
       },
       role: {
-        enter: load({ opacity: 0, blur: 8 }, { delay: AT.along }),
+        enter: settle({ on: "load", delay: STAGGER * 5 }),
       },
       link: {
-        enter: load({ opacity: 0, blur: 8 }, { delay: AT.along }),
-        hover: { y: -3, duration: beat(-3), ease: TOUCH },
-        rest: { duration: beat(-2), ease: SETTLE },
+        enter: settle({ on: "load", delay: STAGGER * 5 }),
+        hover: { y: -3, ...spring("touch") },
+        rest: { ...spring("touch") },
         press,
       },
       stat: {
-        enter: load(
-          { opacity: 0, blur: 8 },
-          { delay: AT.along, stagger: STAGGER.item, duration: beat(-2) },
-        ),
+        enter: settle({ on: "load", delay: STAGGER * 5, stagger: STAGGER }),
       },
       tagline: {
-        enter: load({ opacity: 0, blur: 10 }, { delay: AT.tagline }),
+        enter: settle({ on: "load", delay: STAGGER * 4 }),
       },
       overview: {
-        enter: load({ opacity: 0, blur: 10 }, { delay: AT.overview }),
+        enter: settle({ on: "load", delay: STAGGER * 5 }),
       },
       more: {
-        enter: load({ opacity: 0, blur: 8 }, { delay: AT.tags }),
+        enter: settle({ on: "load", delay: STAGGER * 5 }),
       },
       action: {
-        enter: fade(2),
+        enter: settle(),
       },
       resume: {
-        enter: fade(2),
+        enter: settle(),
         slots: {
           rule: {
-            enter: fade(3),
+            enter: draw(),
           },
         },
       },
       proof: {
-        enter: fade(2),
+        enter: settle(),
       },
       row: {
-        enter: fade(2),
+        enter: settle(),
       },
       label: {
-        enter: fade(3),
+        enter: settle(),
       },
       value: {
-        enter: fade(2),
+        enter: settle(),
       },
       line: {
-        enter: fade(3),
+        enter: settle(),
       },
       header: {
-        enter: fade(2),
+        enter: settle(),
         slots: {
           rule: {
-            enter: fade(3, { delay: HEADING.rule.at }),
+            enter: draw(),
           },
           actions: {
-            enter: fade(2, { delay: HEADING.actions.at }),
+            enter: settle(),
           },
         },
       },
       control: {
-        enter: fade(2),
+        enter: settle(),
       },
       person: {
-        enter: fade(1),
-        follow: { of: ["flex-grow"], duration: beat(-1), ease: SETTLE },
+        enter: deal(),
+        follow: { of: ["flex-grow"], ...spring("smooth") },
         slots: {
           picture: {
-            follow: { of: ["scale"], duration: beat(0), ease: SETTLE },
+            follow: { of: ["scale"], ...spring("smooth") },
           },
           shade: {
-            follow: { of: ["opacity"], duration: beat(-1), ease: SETTLE },
+            follow: { of: ["opacity"], ...spring("smooth") },
           },
           caption: {
-            follow: { of: ["translate"], duration: beat(-2), ease: SETTLE },
+            follow: { of: ["translate"], ...spring("touch") },
             hover: {
               y: 0,
-              duration: beat(-1),
-              ease: SETTLE,
-              delay: beat(-3),
+              ...spring("smooth"),
+              delay: STAGGER * 3,
             },
           },
           spine: {
             follow: {
               of: ["translate"],
-              duration: beat(-1),
-              ease: SETTLE,
-              delay: beat(-3),
+              ...spring("smooth"),
+              delay: STAGGER * 3,
             },
-            hover: { y: "-100%", duration: beat(-2), ease: SETTLE },
+            hover: { y: "-100%", ...spring("touch") },
           },
           folder: {
             follow: {
               of: ["width", "height", "translate", "visibility"],
-              duration: beat(-1),
-              ease: SETTLE,
+              ...spring("smooth"),
             },
           },
           leaf: {
@@ -209,92 +162,88 @@ const DETAIL = defineStage({
               opacity: 1,
               y: 0,
               scale: 1,
-              duration: beat(-1),
-              ease: SPRING,
-              delay: beat(-4),
-              stagger: STAGGER.word,
+              ...spring("smooth"),
+              delay: STAGGER * 3,
+              stagger: STAGGER,
             },
-            rest: { duration: beat(-3), ease: LEAVE },
+            rest: { ...exit("snappy") },
           },
         },
       },
       cameo: {
-        enter: fade(2),
-        hover: { y: -2, duration: beat(-3), ease: TOUCH },
-        rest: { duration: beat(-2), ease: SETTLE },
+        enter: deal(),
+        hover: { y: -2, ...spring("touch") },
+        rest: { ...spring("touch") },
       },
       credit: {
-        enter: fade(2),
+        enter: settle(),
       },
       slide: {
-        enter: fade(1),
+        enter: deal(),
       },
       review: {
-        enter: fade(1),
+        enter: deal(),
       },
       star: {
-        enter: fade(3),
+        enter: draw(),
       },
       list: {
-        rest: { duration: beat(-1), ease: SETTLE },
+        rest: { ...spring("smooth") },
         press,
-        enter: fade(1),
+        enter: deal(),
       },
       awards: {
-        enter: fade(1),
+        enter: deal(),
       },
       meter: {
-        enter: fade(3),
+        enter: draw(),
       },
       laurel: {
-        enter: fade(2),
+        enter: settle(),
       },
       fold: {
         follow: {
           of: ["grid-template-rows", "opacity"],
-          duration: beat(-2),
-          ease: SETTLE,
+          ...spring("touch"),
         },
       },
       turn: {
-        follow: { of: ["transform"], duration: beat(-2), ease: SETTLE },
+        follow: { of: ["transform"], ...spring("touch") },
       },
       tile: {
-        enter: fade(1),
+        enter: deal(),
       },
       readout: {
-        enter: fade(2),
+        enter: settle(),
       },
       tick: {
-        enter: fade(3),
+        enter: settle(),
       },
       bar: {
-        enter: fade(3),
+        enter: draw(),
       },
       spine: {
-        enter: fade(3),
+        enter: settle(),
       },
       trace: {
         follow: {
           of: ["translate", "width", "height", "opacity"],
-          duration: beat(-2),
-          ease: SETTLE,
+          ...spring("touch"),
         },
       },
       stamp: {
-        enter: fade(2),
+        enter: settle(),
       },
       entry: {
-        enter: fade(2),
+        enter: settle(),
       },
     },
     sections: {
       view: {
-        enter: fade(1),
+        enter: settle(),
         leave: {
           to: { opacity: 0 },
-          duration: beat(-2),
-          ease: SETTLE,
+          ...exit("snappy"),
         },
       },
       shelf: soft,
@@ -311,31 +260,31 @@ const DETAIL = defineStage({
     kinds: {
       media: {
         press,
-        rest: { duration: beat(-2), ease: SETTLE },
+        rest: { ...spring("touch") },
         slots: {
           image: {
-            hover: { scale: 1.055, duration: beat(-1), ease: SETTLE },
-            rest: { duration: beat(-1), ease: SETTLE },
+            hover: { scale: 1.055, ...spring("smooth") },
+            rest: { ...spring("smooth") },
           },
         },
       },
       button: {
-        hover: { y: -2, duration: beat(-3), ease: SPRING },
-        rest: { duration: beat(-2), ease: SETTLE },
+        hover: { y: -2, ...spring("touch") },
+        rest: { ...spring("touch") },
         press,
       },
       segmented: {
         slots: {
           tab: {
-            follow: { of: ["color"], duration: beat(-2), ease: SWEEP },
+            follow: { of: ["color"], ...spring("touch") },
             press,
           },
         },
       },
       arrow: {
-        enter: fade(3, { along: "section", delay: beat(-3) }),
-        hover: { opacity: 1, duration: beat(-3), ease: TOUCH },
-        rest: { duration: beat(-2), ease: SETTLE },
+        enter: settle({ along: "section" }),
+        hover: { opacity: 1, ...spring("touch") },
+        rest: { ...spring("touch") },
         press,
       },
     },

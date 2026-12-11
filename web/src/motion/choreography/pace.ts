@@ -1,98 +1,139 @@
-import { fib, fixed, PHI } from "@/design/tokens/harmony";
+import { fixed, PHI } from "@/design/tokens/harmony";
 import { oscillate } from "../core/math";
-import type { Bezier, Enter, Look } from "./choreo";
+import type { Bezier, Enter, Look, TextMoves } from "./choreo";
 
-export const TEMPO = 1.5;
-export const HERO = 0.618;
-export const OPENING = HERO + 0.236;
-
-export const beat = (n: number) => Math.round(PHI ** n * 1000) / 1000;
-
-export const STAGGER = {
-  char: fib(8) / 1000,
-  word: fib(9) / 1000,
-  item: fib(10) / 1000,
-  row: fib(11) / 1000,
+/*
+ * The motion vocabulary: four springs, two curves, one stagger, and one
+ * entrance per material. A spring is the pair SwiftUI uses, so a value can be
+ * carried to the iOS app.
+ */
+export const SPRINGS = {
+  touch: { duration: 0.25, bounce: 0 },
+  snappy: { duration: 0.35, bounce: 0.15 },
+  smooth: { duration: 0.55, bounce: 0 },
+  heavy: { duration: 0.9, bounce: 0.1 },
 } as const;
 
-export const CRITICAL = Infinity;
+export type SpringName = keyof typeof SPRINGS;
 
-export const period = (q: number) => PHI ** (-q / 4);
+/** Light and colour coming up on a picture. */
+export const EASE_LIGHT: Bezier = [0.382, 0, 0.146, 1];
+/** Anything leaving. */
+export const EASE_EXIT: Bezier = [0.618, 0, 0.854, 0.382];
+export const LINEAR: Bezier = [0, 0, 1, 1];
 
-export function ratioFor(n: number) {
-  if (n === CRITICAL) return 1;
-  const decay = n * Math.log(PHI);
-  return decay / Math.sqrt(Math.PI ** 2 + decay ** 2);
-}
-
-export interface Tone {
-  stiffness: number;
-  damping: number;
-}
-
-export function tone(q: number, n = CRITICAL): Tone {
-  const omega = (2 * Math.PI) / period(q);
-  return { stiffness: omega ** 2, damping: 2 * ratioFor(n) * omega };
-}
-
-export const bounce = (n = CRITICAL) => 1 - ratioFor(n);
-
+export const STAGGER = 0.04;
+export const STAGGER_CAP = 8;
+export const EXIT = 0.6;
 export const GLIDE = 0.32;
+/** How long a page's own opening plays before the first row below it. */
+export const OPENING = 0.35;
 
-export const SETTLE: Bezier = [0.236, 0.382, 0.146, 1];
-export const DEVELOP: Bezier = [0.382, 0, 0.146, 1];
-export const SWEEP: Bezier = [0.618, 0, 0.382, 1];
-export const LEAVE: Bezier = [0.618, 0, 0.854, 0.382];
-export const TOUCH: Bezier = [0.382, 0.236, 0.146, 1];
-export const PRESS: Bezier = [0.382, 0, 0.236, 1];
-export const FOCUS: Bezier = [0.236, 0, 0.146, 1];
-export function springEase(
-  n: number,
-  peak: number,
-  samples = 32,
-): `linear(${string})` {
-  const zeta = ratioFor(n);
-  const wd = Math.PI / peak;
-  const omega = wd / Math.sqrt(1 - zeta ** 2);
-  const feel = { stiffness: omega ** 2, damping: 2 * zeta * omega };
-  const points = [0];
-  for (let i = 1; i < samples; i++)
-    points.push(fixed(oscillate(0, 0, 1, feel, i / samples)[0], 3));
-  return `linear(${[...points, 1].join(", ")})`;
+const STILL = 0.001;
+const SAMPLES = 32;
+
+const milli = (value: number) => Math.round(value * 1000) / 1000;
+
+export function physics(name: SpringName) {
+  const { duration, bounce } = SPRINGS[name];
+  const omega = (2 * Math.PI) / duration;
+  return { stiffness: omega ** 2, damping: 2 * (1 - bounce) * omega };
 }
 
-export const SPRING = springEase(8, 1 - PHI ** -4);
-export const DOLLY: Bezier = [0.146, 0.618, 0.146, 1];
+/** The spring as CSS reads it: how long until it rests, and its shape. */
+function sample(name: SpringName) {
+  const feel = physics(name);
+  const at = (t: number) => oscillate(0, 0, 1, feel, t)[0];
+  const step = SPRINGS[name].duration / 100;
+  let rest = 0;
+  for (let t = step; t <= SPRINGS[name].duration * 4; t += step)
+    if (Math.abs(1 - at(t)) > STILL) rest = t + step;
+  const points = Array.from({ length: SAMPLES }, (_, index) =>
+    fixed(at((rest * index) / SAMPLES), 3),
+  );
+  const ease = `linear(${[...points, 1].join(", ")})` as const;
+  return { duration: milli(rest), ease };
+}
 
-export const load = (from: Look, more: Partial<Enter> = {}): Enter => ({
-  on: "load",
+const SAMPLED = {
+  touch: sample("touch"),
+  snappy: sample("snappy"),
+  smooth: sample("smooth"),
+  heavy: sample("heavy"),
+};
+
+/** A move on a named spring: spread it into a hover, press, rest or follow. */
+export const spring = (name: SpringName) => ({ ...SAMPLED[name] });
+
+/** Leaving takes about 60% of the arrival and never bounces. */
+export const exit = (name: SpringName) => ({
+  duration: milli(SPRINGS[name].duration * EXIT),
+  ease: EASE_EXIT,
+});
+
+/** A spring for code that moves something itself, such as a scroll. */
+export function pan(name: SpringName) {
+  const feel = physics(name);
+  const { duration } = SAMPLED[name];
+  return {
+    duration,
+    ease: (t: number) =>
+      t >= 1 ? 1 : oscillate(0, 0, 1, feel, t * duration)[0],
+  };
+}
+
+type More = Partial<Enter>;
+
+const enter = (name: SpringName, from: Look, more: More): Enter => ({
+  on: "view",
   from,
-  duration: beat(-1),
-  ease: SETTLE,
+  ...spring(name),
   ...more,
 });
 
-type Weight = 1 | 2 | 3;
-const FOCUS_PX: Record<Weight, number> = { 1: fib(7), 2: fib(6), 3: fib(5) };
+/** A card is dealt: it has weight and comes from the side its row scrolls from. */
+export const deal = (more: More = {}): Enter =>
+  enter("heavy", { opacity: 0, x: 28, rotate: 2 }, more);
 
-export const rise = (
-  weight: Weight,
-  more: Omit<Partial<Enter>, "duration" | "from"> = {},
-): Enter =>
-  reveal(
-    { opacity: 0, blur: FOCUS_PX[weight] },
-    { duration: beat(-weight), ...more },
-  );
+/** A poster, portrait or mark lands first. */
+export const land = (more: More = {}): Enter =>
+  enter("heavy", { opacity: 0, y: 28, scale: 0.92 }, more);
 
-export const fade = (
-  weight: Weight,
-  more: Omit<Partial<Enter>, "duration" | "from"> = {},
-): Enter => reveal({ opacity: 0 }, { duration: beat(-weight), ...more });
+/** A headline rises from behind its own baseline. */
+export const riseLines = (more: More = {}): Enter =>
+  enter("smooth", { y: "100%", clip: "inset(0 0 100% 0)" }, more);
 
-export const reveal = (from: Look, more: Partial<Enter> = {}): Enter => ({
-  on: "view",
-  from,
-  duration: beat(-1),
-  ease: SETTLE,
-  ...more,
+/** The same, line by line, for a headline split into words. */
+export const lines = (more: More = {}): TextMoves => ({
+  by: "word",
+  mask: true,
+  stagger: 0,
+  line: STAGGER * 2,
+  enter: enter("smooth", { y: "110%" }, more),
+});
+
+/** Text moves as one block and has no motion of its own: reading starts at once. */
+export const settle = (more: More = {}): Enter =>
+  enter("smooth", { opacity: 0, y: 12 }, more);
+
+/** A rule, a chart or a rating is drawn from its origin. */
+export const draw = (more: More = {}): Enter =>
+  enter("smooth", { clip: "inset(0 100% 0 0)" }, more);
+
+/** A picture exposes: dark and slightly close, then the light comes up. */
+export const expose = (more: More = {}): { screen: Enter; picture: Enter } => ({
+  screen: {
+    on: "ready",
+    from: { opacity: 0, scale: 1.12 },
+    duration: PHI,
+    ease: EASE_LIGHT,
+    ...more,
+  },
+  picture: {
+    on: "ready",
+    from: { bright: 0.236, saturate: 0 },
+    duration: PHI,
+    ease: EASE_LIGHT,
+    ...more,
+  },
 });

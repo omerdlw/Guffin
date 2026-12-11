@@ -1,8 +1,8 @@
 @layer base {
   :root {
-    --soft-ease: var(--curve-touch);
-    --soft-in: var(--beat--2);
-    --soft-out: var(--beat--1);
+    --soft-ease: var(--spring-touch);
+    --soft-in: var(--spring-touch-time);
+    --soft-out: var(--spring-touch-time);
     --soft-props:
       color, background-color, border-color, text-decoration-color, fill,
       stroke, box-shadow;

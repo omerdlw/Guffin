@@ -51,7 +51,7 @@ html:not([data-keyboard]) .otp-box:focus-visible {
   }
   :focus-visible,
   html[data-keyboard] .liquid-field:has(:focus-visible) {
-    animation: focus-in var(--beat--3) var(--curve-settle);
+    animation: focus-in var(--spring-touch-time) var(--spring-touch);
   }
 }
 

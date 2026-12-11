@@ -1,4 +1,4 @@
-import type { Tone } from "../choreography/pace";
+import type { Tone } from "./lattice";
 import type { Curve } from "./engine";
 
 export const clamp = (value: number, min: number, max: number) =>

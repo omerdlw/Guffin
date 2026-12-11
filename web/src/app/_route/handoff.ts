@@ -1,9 +1,8 @@
 import { Z_INDEX } from "@/design/tokens";
-import { beat } from "@/motion/choreography/pace";
 import { REDUCED_MOTION_QUERY } from "@/motion/core/engine";
 
 const LAYER = Z_INDEX.UI_ELEMENT;
-const LIFETIME_MS = beat(0) * 1000;
+const LIFETIME_MS = 1000;
 
 export function ghost(
   element: Element,

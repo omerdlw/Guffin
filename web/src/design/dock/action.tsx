@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { Icon, type IconProps } from "@/design/primitives/icon";
 import { cn } from "@/design/tokens/recipe";
-import { LEAVE, SETTLE } from "@/motion/choreography/pace";
+import { leave, spring } from "@/design/tokens/motion";
 import { AnimatePresence, motion, useReducedMotion } from "@/motion";
 
 interface Piece {
@@ -35,8 +35,8 @@ function pieces(text: string): Piece[] {
   return list;
 }
 
-const IN = { duration: 0.382, ease: SETTLE };
-const OUT = { duration: 0.236, ease: LEAVE };
+const IN = spring("snappy");
+const OUT = leave("touch");
 const LINE = "100%";
 
 const roll = {

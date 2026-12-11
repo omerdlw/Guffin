@@ -1,16 +1,15 @@
 import { defineMotion, gpuTransform } from "@omerdlw/base-framework/utils";
 import type { Bezier } from "@/motion/choreography/choreo";
-import { bounce, STAGGER as PAGE } from "@/motion/choreography/pace";
-
-export {
-  beat,
-  CRITICAL,
-  DEVELOP,
-  LEAVE,
-  SETTLE,
-  TOUCH,
-  tone,
+import {
+  EASE_EXIT,
+  EASE_LIGHT,
+  exit,
+  LINEAR,
+  type SpringName,
+  SPRINGS,
 } from "@/motion/choreography/pace";
+
+export { SPRINGS, STAGGER } from "@/motion/choreography/pace";
 
 export const INSTANT = { type: "tween", duration: 0 } as const;
 
@@ -19,11 +18,6 @@ export const moduleMotion = defineMotion({
   still: INSTANT,
 });
 
-export const STAGGER = {
-  item: PAGE.word,
-  line: PAGE.item,
-  step: PAGE.row,
-} as const;
 export const TRAVEL = {
   hair: 3,
   nudge: 5,
@@ -33,20 +27,31 @@ export const TRAVEL = {
   stride: 34,
 } as const;
 
-type Ease = Bezier;
-
-export const tween = (duration: number, ease: Ease, delay = 0) => ({
+export const tween = (duration: number, ease: Bezier, delay = 0) => ({
   type: "tween" as const,
   duration,
   ease,
   delay,
 });
 
-export const spring = (visualDuration: number, overshoot?: number) => ({
+/** A module's move on a named spring. */
+export const spring = (name: SpringName, delay = 0) => ({
   type: "spring" as const,
-  visualDuration,
-  bounce: bounce(overshoot),
+  visualDuration: SPRINGS[name].duration as number,
+  bounce: SPRINGS[name].bounce as number,
+  delay,
 });
+
+export const leave = (name: SpringName) =>
+  tween(exit(name).duration, EASE_EXIT);
+
+/** Opacity beside a move: it only covers the first 120ms. */
+export const cover = (delay = 0) => tween(0.12, LINEAR, delay);
+
+/** Light coming up: a backdrop, never a thing that moves. */
+export const light = () => tween(SPRINGS.smooth.duration, EASE_LIGHT);
+
+export { EASE_EXIT };
 
 export const at = (y = 0, scale = 1, x = 0) => gpuTransform(y, scale, x);
 

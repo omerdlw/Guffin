@@ -16,7 +16,7 @@ the rules are enforced.
 | `z-50`, `z-[999]`                                                       | `Z_INDEX` (`styles.zIndex` in a module theme)                                               |
 | `cn` from the framework or `clsx` alone                                 | `cn` from `@/design`                                                                        |
 | A `transition-*` / `duration-*` class on a component                    | A role in the page's `theme.tsx`                                                            |
-| An animated `blur` outside `rise`, or on glass                          | `rise(weight)` for entrances; opacity, translate, scale elsewhere                           |
+| An animated `blur` in an entrance, hover or scroll drift                | A material (`settle`, `deal`, `draw`); opacity, translate, scale                            |
 | `focus-visible:*`, `group-focus-visible:*`, `:focus-visible` in CSS     | Nothing: Guffin has no keyboard focus state; `hover:` alone                                 |
 | `hover:underline`                                                       | `underline decoration-transparent hover:decoration-current`                                 |
 | A link that dims to `content-secondary` on hover                        | Rest at `content` or `content-secondary`, rise to `content`                                 |
@@ -86,7 +86,7 @@ A test also holds the stylesheets to a budget of custom properties (196 now,
 lower in later phases): a new property has to replace one or be used twice.
 
 `docs/design/manifest.json` is the design system as data (tokens, theme
-variables, radii, z-indexes, the motion vocabulary, every stage's tempo, parts
+variables, radii, z-indexes, the motion vocabulary, every stage's parts
 and sections, components, surfaces, animation loops), generated from the code by
 `npm run manifest`. When a change moves any of it, run that and commit the new
 manifest with the change.
