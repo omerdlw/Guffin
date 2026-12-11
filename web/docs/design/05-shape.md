@@ -74,10 +74,9 @@ A square control is `size-control-*` (`<Button icon>` adds it and drops the
 padding). Fields (`Input`) take `sm md lg`, selects `sm md`. A height off the ladder (`h-7`, `h-9`, `h-11`) on a control is a bug;
 on an avatar, a picture or a mark it is not a control and is free.
 
-Fields step off the type column: `Input` is sm `type-meta` 12px in, md
-`type-body` 16px in, lg `type-body` 20px in; a select's trigger sm `type-meta`
-12px in, md `type-body` 14px in. Typed text reads at body size, a label at
-control size. The segmented control has one size: `h-control-sm`, a pill,
+Fields step off the type column: `Input` is sm `text-footnote` 12px in, md
+`text-body` 16px in, lg `text-body` 20px in; a select's trigger sm `text-footnote`
+12px in, md `text-body` 14px in. Typed text and a label read at body size. The segmented control has one size: `h-control-sm`, a pill,
 `width` `fit` or `fill`.
 
 Glyphs: 16px in a control (`glyph16`), 20px by default (`Icon`), 18px on

@@ -10,7 +10,7 @@
     "{\"variant\":\"inline\"}": "cursor-pointer outline-none underline decoration-content-quaternary underline-offset-2 hover:text-content hover:decoration-content-tertiary",
     "{\"variant\":\"reveal\"}": "cursor-pointer outline-none underline decoration-transparent underline-offset-2 hover:text-content hover:decoration-current",
     "{\"variant\":\"hairline\"}": "cursor-pointer outline-none border-b border-content-quaternary hover:border-content-tertiary",
-    "{\"variant\":\"label\"}": "cursor-pointer outline-none type-label font-semibold tracking-label uppercase text-content-tertiary hover:text-content",
+    "{\"variant\":\"label\"}": "cursor-pointer outline-none text-caption font-semibold tracking-label uppercase text-content-tertiary hover:text-content",
     "{\"variant\":\"quiet\"}": "cursor-pointer outline-none text-content-secondary hover:text-content",
     "placed": "cursor-pointer outline-none underline decoration-content-quaternary underline-offset-2 hover:text-content hover:decoration-content-tertiary m-2 w-auto rounded-full p-0 text-content"
   },

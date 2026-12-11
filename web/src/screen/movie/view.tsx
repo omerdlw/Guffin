@@ -703,13 +703,13 @@ async function MovieCollection({
             <span className={`${TONE.label} text-content-secondary`}>
               {at === -1 ? "The series" : "This film is"}
             </span>
-            <span className="font-zuume type-display-sm leading-none font-bold text-content uppercase">
+            <span className="font-zuume text-figure text-content uppercase">
               {at === -1
                 ? `${parts.length} films`
                 : `Part ${at + 1} of ${parts.length}`}
             </span>
             {span ? (
-              <span className="type-meta text-content-tertiary tabular-nums">
+              <span className="text-footnote text-content-tertiary tabular-nums">
                 {span}
               </span>
             ) : null}
@@ -730,7 +730,7 @@ async function MovieCollection({
                     caption={
                       <span
                         className={cn(
-                          "type-meta tabular-nums",
+                          "text-footnote tabular-nums",
                           current
                             ? "font-medium text-content"
                             : "text-content-tertiary",

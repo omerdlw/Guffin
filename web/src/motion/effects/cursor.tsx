@@ -1032,12 +1032,12 @@ function Reticle() {
           <i className="absolute right-0 bottom-0 size-3.5 rounded-br-mark border-r-[1.5px] border-b-[1.5px] border-content" />
         </span>
         <span
-          className="relative tabular-nums type-micro leading-none font-bold tracking-label whitespace-nowrap text-content uppercase"
+          className="relative tabular-nums text-caption leading-none font-bold tracking-label whitespace-nowrap text-content uppercase"
           ref={words}
           style={{ opacity: 0 }}
         />
         <span
-          className="absolute bottom-full left-0 mb-2.5 flex w-max max-w-[calc(100vw-2rem)] items-center gap-2 tabular-nums type-micro leading-none font-bold tracking-label whitespace-nowrap text-content uppercase"
+          className="absolute bottom-full left-0 mb-2.5 flex w-max max-w-[calc(100vw-2rem)] items-center gap-2 tabular-nums text-caption leading-none font-bold tracking-label whitespace-nowrap text-content uppercase"
           ref={slate}
           style={{ opacity: 0 }}
         >

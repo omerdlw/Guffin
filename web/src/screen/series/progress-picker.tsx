@@ -76,11 +76,11 @@ function Tile({
               )}
             />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 bg-linear-to-t from-surface/85 to-transparent p-2 pt-6 text-left">
-              <span className="truncate type-meta font-semibold text-content">
+              <span className="truncate text-footnote font-semibold text-content tabular-nums">
                 {label}
               </span>
               {sub ? (
-                <span className="truncate type-micro text-content/80 tabular-nums">
+                <span className="truncate text-caption text-content/80 tabular-nums">
                   {sub}
                 </span>
               ) : null}
@@ -151,7 +151,7 @@ export function ProgressPicker({
               <Icon icon="solar:alt-arrow-left-linear" size={16} />
             </Button>
           ) : null}
-          <span className="min-w-0 flex-1 truncate type-body font-semibold text-content">
+          <span className="min-w-0 flex-1 truncate text-body font-semibold text-content">
             {current.name}
           </span>
           {watchedHere ? (
@@ -222,7 +222,7 @@ export function ProgressPicker({
   return (
     <div className="flex w-full flex-col gap-3 p-3">
       <div className="flex items-center gap-2">
-        <span className="min-w-0 flex-1 truncate type-body font-semibold text-content">
+        <span className="min-w-0 flex-1 truncate text-body font-semibold text-content">
           Watched through
         </span>
         <Button

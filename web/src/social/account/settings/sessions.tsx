@@ -140,7 +140,7 @@ function SessionRow({
         </span>
       </span>
       {session.is_current ? (
-        <span className="flex shrink-0 items-center gap-2 px-3 type-meta font-medium text-content-tertiary group-hover:text-content-secondary">
+        <span className="flex shrink-0 items-center gap-2 px-3 text-footnote font-medium text-content-tertiary group-hover:text-content-secondary">
           <span
             aria-hidden="true"
             className="size-1.5 rounded-full bg-content-secondary"

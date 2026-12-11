@@ -33,7 +33,7 @@ import {
 import { ShowMore } from "@/social/pagination";
 
 const CHIP =
-  "liquid-touch center h-control-sm rounded-full px-fib-3 type-control font-medium whitespace-nowrap";
+  "liquid-touch center h-control-sm rounded-full px-fib-3 text-body font-medium whitespace-nowrap";
 
 const SORT_OPTIONS = (Object.keys(REVIEW_SORTS) as ReviewSort[]).map(
   (value) => ({ label: REVIEW_SORTS[value], value }),
@@ -55,7 +55,7 @@ export function ReviewsSummary({
       className="flex flex-wrap items-end justify-between gap-fib-4"
       data-part="header"
     >
-      <p className="flex flex-wrap items-center gap-x-fib-2 type-meta text-content-tertiary tabular-nums">
+      <p className="flex flex-wrap items-center gap-x-fib-2 text-footnote text-content-tertiary tabular-nums">
         {parts.map((part, index) => (
           <span key={part}>
             {index > 0 ? (
@@ -210,7 +210,7 @@ function RatingTile({
               } as CSSProperties
             }
           >
-            <span className="w-full truncate type-body leading-tight font-semibold text-content">
+            <span className="w-full truncate text-body leading-tight font-semibold text-content">
               {label}
             </span>
             {isRated(review.rating) ? (

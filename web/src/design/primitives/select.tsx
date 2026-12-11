@@ -47,8 +47,8 @@ export const SELECT = {
     ],
     variants: {
       size: {
-        sm: "h-control-sm px-3 type-meta",
-        md: "h-control-md px-3.5 type-body",
+        sm: "h-control-sm px-3 text-footnote",
+        md: "h-control-md px-3.5 text-body",
       },
       shape: { card: "rounded-card", pill: "rounded-full" },
     },
@@ -91,8 +91,8 @@ export const SELECT = {
     ],
     variants: {
       size: {
-        sm: "py-1.5 pr-2.5 pl-7.5 type-meta",
-        md: "py-2 pr-3 pl-fib-5 type-body",
+        sm: "py-1.5 pr-2.5 pl-7.5 text-footnote",
+        md: "py-2 pr-3 pl-fib-5 text-body",
       },
       shape: { card: "", pill: "" },
     },
@@ -112,7 +112,7 @@ export const SELECT = {
   }),
   text: recipe({ base: "flex min-w-0 flex-col" }),
   description: recipe({
-    base: "truncate type-meta text-content-tertiary",
+    base: "truncate text-footnote text-content-tertiary",
   }),
   icon: recipe({
     base: ["ui-glyph shrink-0 text-content-secondary", glyph16],
@@ -124,7 +124,7 @@ export const SELECT = {
     ],
   }),
   empty: recipe({
-    base: "px-3 py-2 text-center type-meta text-content-tertiary",
+    base: "px-3 py-2 text-center text-footnote text-content-tertiary",
   }),
 } as const;
 

@@ -70,7 +70,7 @@ export async function SeriesLibraryView({
         segment={segment}
       />
       {rows.length === 0 ? (
-        <p className="py-fib-6 text-center type-body text-content-tertiary">
+        <p className="py-fib-6 text-center text-body text-content-tertiary">
           {empty}
         </p>
       ) : segment === "watching" ? (

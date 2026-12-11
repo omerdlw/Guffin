@@ -28,7 +28,7 @@ import { STAR_GAP } from "@/social/reviews/model";
 import { LIBRARY_PAGE_SIZE } from "./model";
 import { REVIEWS_PAGE_SIZE } from "@/social/reviews/model";
 
-const HEADING = "type-label tracking-label uppercase";
+const HEADING = "text-caption tracking-label uppercase";
 
 const TABS = [
   "Overview",
@@ -78,7 +78,7 @@ function TabsSkeleton(): JSX.Element {
         <div className="flex flex-wrap items-center justify-center">
           {TABS.map((label) => (
             <span
-              className="center h-control-md rounded-full px-4 type-control font-medium whitespace-nowrap text-transparent select-none"
+              className="center h-control-md rounded-full px-4 text-body font-medium whitespace-nowrap text-transparent select-none"
               key={label}
             >
               {label}
@@ -125,7 +125,7 @@ function CalendarSkeleton({ heading }: { heading?: ReactNode }): JSX.Element {
     <section className="flex flex-col gap-fib-4">
       {heading}
       <div className="grid grid-cols-[auto_repeat(26,minmax(0,1fr))] gap-hair sm:grid-cols-[auto_repeat(53,minmax(0,1fr))]">
-        <div className="flex flex-col gap-hair pr-fib-1 type-micro">
+        <div className="flex flex-col gap-hair pr-fib-1 text-caption">
           <span className="h-3" />
           {WEEKDAYS.map((label, index) => (
             <span className="flex flex-1 items-center" key={index}>
@@ -144,7 +144,7 @@ function CalendarSkeleton({ heading }: { heading?: ReactNode }): JSX.Element {
             <span className="relative h-3">
               {week % 9 === 2 ? (
                 <SkeletonText
-                  className="absolute top-0 left-0 type-micro whitespace-nowrap"
+                  className="absolute top-0 left-0 text-caption whitespace-nowrap"
                   text="Jan"
                 />
               ) : null}
@@ -161,7 +161,7 @@ function CalendarSkeleton({ heading }: { heading?: ReactNode }): JSX.Element {
           </div>
         ))}
       </div>
-      <footer className="flex items-center justify-between gap-fib-3 type-label">
+      <footer className="flex items-center justify-between gap-fib-3 text-caption">
         <span className="flex gap-fib-4 tabular-nums">
           <SkeletonText text="Longest streak 10 days" />
           <SkeletonText text="Current 1 day" />
@@ -215,16 +215,16 @@ function AccountReviewSkeleton({
           <StarsSkeleton size={14} />
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-fib-2">
             <SkeletonText
-              className="type-base font-semibold"
+              className="text-callout font-semibold"
               text="A film of some length"
             />
-            <SkeletonText className="type-meta tabular-nums" text="2000" />
+            <SkeletonText className="text-footnote tabular-nums" text="2000" />
           </div>
-          <SkeletonText className="type-meta tabular-nums" text="Jan 1" />
+          <SkeletonText className="text-footnote tabular-nums" text="Jan 1" />
         </div>
         <div className="flex max-w-prose flex-col gap-fib-3">
           <SkeletonLines
-            className="type-body leading-6"
+            className="text-body leading-6"
             phone={phoneLines(lines, stretch)}
             widths={lines}
           />
@@ -252,13 +252,13 @@ function RatingsSkeleton(): JSX.Element {
       <div className="flex flex-col gap-fib-4">
         <div className="flex items-end justify-between gap-fib-3">
           <SkeletonText
-            className="font-zuume type-display-sm leading-none font-bold tabular-nums"
+            className="font-zuume text-figure tabular-nums"
             text="3.5"
           />
           <span className="flex flex-col items-end gap-fib-1 pb-1">
             <StarsSkeleton size={12} />
             <SkeletonText
-              className="type-meta tabular-nums"
+              className="text-footnote tabular-nums"
               text="100 ratings"
             />
           </span>
@@ -290,12 +290,12 @@ function ListCardSkeleton(): JSX.Element {
       <div className="flex min-w-0 flex-col gap-fib-1">
         <SkeletonText
           as="h3"
-          className="truncate type-base font-semibold"
+          className="truncate text-callout font-semibold"
           text="A list of films"
         />
         <SkeletonText
           as="p"
-          className="type-meta tabular-nums"
+          className="text-footnote tabular-nums"
           text="10 films · Jan 1"
         />
       </div>
@@ -365,7 +365,7 @@ function ChipsSkeleton({ labels }: { labels: readonly string[] }): JSX.Element {
       {labels.map((label, index) => (
         <span
           className={cn(
-            "center h-control-sm rounded-full px-fib-3 type-control font-medium whitespace-nowrap text-transparent select-none",
+            "center h-control-sm rounded-full px-fib-3 text-body font-medium whitespace-nowrap text-transparent select-none",
             index === 0 && SKELETON.block,
           )}
           key={label}
@@ -391,11 +391,11 @@ function EventSkeleton({ index }: { index: number }): JSX.Element {
       />
       <div className="flex min-w-0 flex-1 flex-col gap-fib-1">
         <SkeletonLines
-          className="type-body"
+          className="text-body"
           phone={["100%", EVENT_WIDTHS[index % EVENT_WIDTHS.length]!]}
           widths={[EVENT_WIDTHS[index % EVENT_WIDTHS.length]!]}
         />
-        <SkeletonText className="type-meta" text="Watched · 2h ago" />
+        <SkeletonText className="text-footnote" text="Watched · 2h ago" />
       </div>
       <div className="w-fib-5 shrink-0">
         <PosterTileSkeleton radius={RADIUS.mark} />
@@ -438,7 +438,7 @@ function ShowMoreSkeleton(): JSX.Element {
     <span
       className={cn(
         SKELETON.block,
-        "center h-control-sm self-center rounded-full px-fib-4 type-control font-medium text-transparent select-none",
+        "center h-control-sm self-center rounded-full px-fib-4 text-body font-medium text-transparent select-none",
       )}
     >
       Show more
@@ -469,11 +469,11 @@ function DiaryEntrySkeleton({
       {first ? (
         <span className="flex flex-col items-center">
           <SkeletonText
-            className="font-zuume type-heading leading-none font-bold tabular-nums"
+            className="font-zuume text-heading leading-none font-bold tabular-nums"
             text="12"
           />
           <SkeletonText
-            className="type-micro tracking-label uppercase"
+            className="text-caption tracking-label uppercase"
             text="Sat"
           />
         </span>
@@ -485,10 +485,13 @@ function DiaryEntrySkeleton({
       </div>
       <div className="flex min-w-0 items-baseline gap-fib-2">
         <SkeletonLines
-          className="min-w-0 flex-1 type-body"
+          className="min-w-0 flex-1 text-body"
           widths={[EVENT_WIDTHS[index % EVENT_WIDTHS.length]!]}
         />
-        <SkeletonText className="shrink-0 type-meta tabular-nums" text="2000" />
+        <SkeletonText
+          className="shrink-0 text-footnote tabular-nums"
+          text="2000"
+        />
       </div>
       <div className="flex items-center gap-fib-1">
         <StarsSkeleton size={11} />
@@ -511,7 +514,7 @@ export function DiarySkeleton(): JSX.Element {
         <div className="flex items-center justify-between gap-fib-3">
           <SkeletonText
             as="h2"
-            className="flex items-baseline gap-fib-2 font-zuume type-display-xs leading-none font-bold uppercase sm:type-display-sm"
+            className="flex items-baseline gap-fib-2 font-zuume text-figure uppercase"
             text="November 2026"
           />
           <div className="flex gap-fib-1">
@@ -525,13 +528,13 @@ export function DiarySkeleton(): JSX.Element {
         </div>
         <SkeletonText
           as="p"
-          className="type-meta tabular-nums"
+          className="text-footnote tabular-nums"
           text="15 films · 9 days · ★ 3.5 average"
         />
       </header>
       <div className="grid items-start gap-fib-5 sm:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-fib-6">
         <div className="flex flex-col gap-fib-2">
-          <div className="grid grid-cols-7 gap-1 type-micro">
+          <div className="grid grid-cols-7 gap-1 text-caption">
             {DIARY_WEEKDAYS.map((weekday, at) => (
               <span className="text-center" key={at}>
                 <SkeletonText text={weekday} />
@@ -632,7 +635,7 @@ export function AccountReviewsSkeleton(): JSX.Element {
       <header className="flex flex-wrap items-end justify-between gap-fib-4">
         <SkeletonText
           as="p"
-          className="type-meta tabular-nums"
+          className="text-footnote tabular-nums"
           text="10 reviews · 100 ratings · ★ 3.5 average"
         />
         <div className="flex items-end gap-fib-2">
@@ -685,14 +688,14 @@ export function ListDetailSkeleton(): JSX.Element {
   return (
     <section aria-hidden="true" className="flex flex-col gap-fib-6">
       <header className="flex flex-col gap-fib-4">
-        <span className="inline-flex w-fit items-center gap-fib-1 type-meta font-medium">
+        <span className="inline-flex w-fit items-center gap-fib-1 text-footnote font-medium">
           <SkeletonBlock className={`${BACK_ICON_GHOST} rounded-full`} />
           <SkeletonText text="All lists" />
         </span>
         <div className="flex min-w-0 flex-col gap-fib-3">
           <SkeletonText
             as="h2"
-            className="type-heading font-semibold"
+            className="text-heading"
             text="A list of films"
           />
         </div>
@@ -712,12 +715,12 @@ export function ListDetailSkeleton(): JSX.Element {
       <section className="flex flex-col gap-fib-4">
         <SkeletonText
           as="h3"
-          className="type-base font-semibold"
+          className="text-callout font-semibold"
           text="Comments 0"
         />
         <SkeletonText
           as="p"
-          className="py-fib-5 text-center type-body"
+          className="py-fib-5 text-center text-body"
           text="No comments yet"
         />
       </section>

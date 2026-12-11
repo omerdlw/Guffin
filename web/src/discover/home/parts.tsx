@@ -73,7 +73,7 @@ export function TitleName({
         {title.title}
       </DockLink>
       {title.year ? (
-        <span className="shrink-0 text-content-tertiary tabular-nums">
+        <span className="shrink-0 font-normal text-content-tertiary tabular-nums">
           {title.year}
         </span>
       ) : null}
@@ -83,7 +83,7 @@ export function TitleName({
 
 function SeriesChip(): JSX.Element {
   return (
-    <span className="absolute top-2 left-2 z-10 rounded-full in-data-[mode=series]:hidden bg-surface/70 px-2 py-0.5 type-micro font-semibold tracking-label text-content-tertiary uppercase backdrop-blur-sm">
+    <span className="absolute top-2 left-2 z-10 rounded-full in-data-[mode=series]:hidden bg-surface/70 px-2 py-0.5 text-caption font-semibold tracking-label text-content-tertiary uppercase backdrop-blur-sm">
       Series
     </span>
   );
@@ -167,7 +167,7 @@ export function ChapterHead({
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <HomeText
           as="h2"
-          className={`${HEADLINE_BOX} min-w-0 font-zuume type-display-sm leading-none font-bold text-balance text-content uppercase sm:type-display-md`}
+          className={`${HEADLINE_BOX} min-w-0 font-zuume text-display-sm text-balance text-content uppercase`}
           part="title"
           text={title}
         />
@@ -181,7 +181,7 @@ export function ChapterHead({
         <GuestOnly>
           <HomeText
             as="p"
-            className="max-w-copy type-copy text-pretty text-content-tertiary"
+            className="max-w-copy text-callout text-pretty text-content-tertiary"
             part="blurb"
             text={text}
           />

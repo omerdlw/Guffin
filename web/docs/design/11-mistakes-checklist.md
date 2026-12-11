@@ -7,8 +7,8 @@ the rules are enforced.
 
 | Don't                                                                   | Do                                                                                          |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `bg-white/[0.07]`, `text-[13px]`, `rounded-[14px]`                      | `bg-fill-hover`, `type-control`, `rounded-card`                                             |
-| `text-sm`, `text-gray-400`                                              | `type-body`, `text-content-tertiary`                                                        |
+| `bg-white/[0.07]`, `text-[13px]`, `rounded-[14px]`                      | `bg-fill-hover`, `text-body`, `rounded-card`                                                |
+| `text-sm`, `text-gray-400`                                              | `text-body`, `text-content-tertiary`                                                        |
 | `shadow-lg`, `drop-shadow-*`                                            | Nothing: separate with glass, ring and frost                                                |
 | `bg-surface-overlay backdrop-blur-*` on floating chrome                 | `SHELL` / `FLOAT` / `TIP` (liquid glass)                                                    |
 | A glass control inside the dock                                         | `WELL` + `WELL_HOVER`: never glass on glass                                                 |

@@ -38,7 +38,7 @@ import { loadActivityPage } from "@/social/account/actions";
 import { ShowMore } from "@/social/pagination";
 
 const CHIP =
-  "liquid-touch center h-control-sm rounded-full px-fib-3 type-control font-medium whitespace-nowrap";
+  "liquid-touch center h-control-sm rounded-full px-fib-3 text-body font-medium whitespace-nowrap";
 
 export function ActivityFilters({
   base,
@@ -212,7 +212,7 @@ export function ActivityCalendar({
         <div className="grid grid-cols-[auto_repeat(26,minmax(0,1fr))] gap-hair sm:grid-cols-[auto_repeat(53,minmax(0,1fr))]">
           <div
             aria-hidden="true"
-            className="flex flex-col gap-hair pr-fib-1 type-micro text-content-tertiary"
+            className="flex flex-col gap-hair pr-fib-1 text-caption text-content-tertiary"
           >
             <span className="h-3" />
             {WEEKDAYS.map((label, index) => (
@@ -232,7 +232,7 @@ export function ActivityCalendar({
             >
               <span className="relative h-3">
                 {week.month ? (
-                  <span className="absolute top-0 left-0 type-micro whitespace-nowrap text-content-tertiary">
+                  <span className="absolute top-0 left-0 text-caption whitespace-nowrap text-content-tertiary">
                     {week.month}
                   </span>
                 ) : null}
@@ -258,7 +258,7 @@ export function ActivityCalendar({
         </div>
       </div>
 
-      <footer className="flex items-center justify-between gap-fib-3 type-label text-content-tertiary">
+      <footer className="flex items-center justify-between gap-fib-3 text-caption text-content-tertiary tabular-nums">
         <span className="flex gap-fib-4 tabular-nums">
           <span>
             Longest streak{" "}
@@ -534,11 +534,11 @@ function Row({
       </span>
 
       <div className="flex min-w-0 flex-1 flex-col gap-fib-1">
-        <p className="type-body text-content-secondary">
+        <p className="text-body text-content-secondary">
           <span className="font-medium text-content">{actor.displayName}</span>{" "}
           {describe(item, actor.username)}
         </p>
-        <p className="type-meta text-content-tertiary">
+        <p className="text-footnote text-content-tertiary tabular-nums">
           {kind.label}
           <span aria-hidden="true" className="mx-fib-1">
             ·
@@ -595,7 +595,7 @@ export function ActivityTimeline({
     <div className="flex flex-col gap-fib-5">
       {byDay(items).map((day) => (
         <section className="flex flex-col gap-fib-2" key={day.key}>
-          <h3 className="type-label tracking-label text-content-tertiary uppercase">
+          <h3 className="text-caption tracking-label text-content-tertiary uppercase">
             <DayLabel day={day.key} />
           </h3>
           <ul className="relative before:absolute before:inset-y-fib-3 before:left-[calc(var(--spacing-fib-5)/2)] before:w-px before:bg-border-strong">

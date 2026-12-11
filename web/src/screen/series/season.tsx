@@ -49,13 +49,13 @@ const EPISODE_ROW =
   "flex w-full flex-col items-center gap-fib-5 text-center not-first:border-t not-first:border-border not-first:pt-fib-7";
 
 const EPISODE_TITLE =
-  "font-zuume type-display-sm leading-none font-bold text-balance wrap-anywhere text-content uppercase";
+  "font-zuume text-figure text-balance wrap-anywhere text-content uppercase";
 
 const EPISODE_LINE =
-  "font-sans type-label font-medium tracking-label text-content-tertiary uppercase tabular-nums";
+  "font-sans text-caption tracking-label text-content-tertiary uppercase tabular-nums";
 
 const EPISODE_BODY =
-  "w-full font-sans type-base text-justify text-pretty hyphens-auto text-content-secondary [text-align-last:center] sm:type-prose";
+  "w-full font-sans text-callout text-justify text-pretty hyphens-auto text-content-secondary [text-align-last:center] sm:text-reading";
 
 const today = () => new Date().toISOString().slice(0, 10);
 

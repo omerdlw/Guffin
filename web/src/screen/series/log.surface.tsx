@@ -67,7 +67,7 @@ export interface SeriesLogData {
 
 const SURFACE_WIDTH = 560;
 const STACK = "flex w-full flex-col gap-4";
-const CAPTION = "type-label font-medium text-content-tertiary";
+const CAPTION = "text-caption text-content-tertiary tabular-nums";
 
 interface Draft {
   chosen: string;
@@ -322,7 +322,7 @@ function SeriesLogSurface({ data }: { data: SeriesLogData }): JSX.Element {
               name="item"
             >
               <ProgressRing value={summary.ring} />
-              <span className="type-body font-medium">
+              <span className="text-body font-medium tabular-nums">
                 {summary.title}
                 {summary.detail ? ` · ${summary.detail}` : ""}
               </span>
@@ -336,7 +336,7 @@ function SeriesLogSurface({ data }: { data: SeriesLogData }): JSX.Element {
               <ProgressRing
                 value={Math.floor((watchedHere / here.episodes.length) * 100)}
               />
-              <span className="type-body font-medium">
+              <span className="text-body font-medium tabular-nums">
                 {watchedHere} of {here.episodes.length} watched
               </span>
             </SurfacePart>
@@ -434,7 +434,7 @@ function SeriesLogSurface({ data }: { data: SeriesLogData }): JSX.Element {
                   <Input
                     appearance="bare"
                     aria-label="Day watched"
-                    className="h-control-sm w-auto pr-2 text-right type-body text-content tabular-nums"
+                    className="h-control-sm w-auto pr-2 text-right text-body text-content tabular-nums"
                     disabled={disabled}
                     max={today}
                     onChange={(event) => update({ chosen: event.target.value })}
@@ -491,7 +491,7 @@ function SeriesLogSurface({ data }: { data: SeriesLogData }): JSX.Element {
                   value={content}
                 />
                 {problem || text ? (
-                  <span className="flex h-7 items-center justify-end px-4 pb-2 type-micro font-medium text-content-tertiary tabular-nums select-none">
+                  <span className="flex h-7 items-center justify-end px-4 pb-2 text-caption text-content-tertiary tabular-nums select-none">
                     {problem ? (
                       <span className="font-semibold text-danger">
                         {problem}

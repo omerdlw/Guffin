@@ -117,7 +117,7 @@
   }
   [data-part="tip"] [data-slot="name"] {
     color: var(--color-content);
-    font-size: var(--type-copy);
+    font-size: var(--text-callout);
     font-weight: 600;
     margin: 0.625rem 0.875rem 0;
     overflow: hidden;

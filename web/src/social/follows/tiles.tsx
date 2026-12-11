@@ -77,8 +77,8 @@ export function StatusTile({
         <Icon icon={icon} size={22} />
       </div>
       <div className="flex flex-col gap-0.5">
-        <p className="type-body font-semibold text-content">{title}</p>
-        <p className="type-meta text-content-tertiary text-balance">
+        <p className="text-body font-semibold text-content">{title}</p>
+        <p className="text-footnote text-content-tertiary text-balance">
           {description}
         </p>
       </div>

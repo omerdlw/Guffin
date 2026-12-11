@@ -10,7 +10,7 @@ export const AVATAR = {
   }),
   image: recipe({ base: "h-full w-full object-cover" }),
   initials: recipe({
-    base: "flex h-full w-full items-center justify-center type-meta font-medium uppercase",
+    base: "flex h-full w-full items-center justify-center text-footnote font-medium uppercase",
   }),
 } as const;
 

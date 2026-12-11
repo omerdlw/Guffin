@@ -22,7 +22,7 @@ const reviewLink = (review: HomeReview) =>
 
 function Byline({ review }: { review: HomeReview }): JSX.Element {
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 type-control">
+    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-body">
       <MemberLink member={review.author} />
       {review.rating ? (
         <span className="flex shrink-0">
@@ -30,7 +30,7 @@ function Byline({ review }: { review: HomeReview }): JSX.Element {
         </span>
       ) : null}
       <time
-        className="shrink-0 type-meta text-content-tertiary"
+        className="shrink-0 text-footnote text-content-tertiary"
         dateTime={review.createdAt}
       >
         {formatRelativeTime(review.createdAt)}
@@ -42,7 +42,7 @@ function Byline({ review }: { review: HomeReview }): JSX.Element {
 function Likes({ count }: { count: number }): JSX.Element | null {
   if (count <= 0) return null;
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 type-meta text-content-tertiary tabular-nums">
+    <span className="inline-flex shrink-0 items-center gap-1.5 text-footnote text-content-tertiary tabular-nums">
       <Icon className="text-liked" icon="solar:heart-bold" size={13} />
       {formatCompact(count)}
     </span>
@@ -79,12 +79,12 @@ function Lead({ review }: { review: HomeReview }): JSX.Element {
                 <span className={`${TONE.label} text-content-tertiary`}>
                   Review of
                 </span>
-                <span className="truncate font-zuume type-display-xs leading-none font-bold text-content uppercase sm:type-display-sm">
+                <span className="truncate font-zuume text-figure text-content uppercase">
                   {subject.title}
                 </span>
               </span>
               {subject.year ? (
-                <span className="shrink-0 type-body text-content-tertiary tabular-nums">
+                <span className="shrink-0 text-body text-content-tertiary tabular-nums">
                   {subject.year}
                 </span>
               ) : null}
@@ -95,14 +95,14 @@ function Lead({ review }: { review: HomeReview }): JSX.Element {
             <div className="w-24 shrink-0">
               <TitlePoster radius={RADIUS.card} sizes="96px" title={subject} />
             </div>
-            <TitleName className="type-title" title={subject} />
+            <TitleName className="text-title" title={subject} />
           </div>
         )}
       </HomePart>
       <blockquote className="flex flex-col gap-6">
         <HomeText
           as="p"
-          className="line-clamp-8 max-w-quote font-serif type-heading text-pretty text-content sm:line-clamp-6"
+          className="line-clamp-8 max-w-quote font-serif text-heading font-normal text-pretty text-content sm:line-clamp-6"
           part="lead"
           text={`“${review.content}”`}
         />
@@ -113,7 +113,7 @@ function Lead({ review }: { review: HomeReview }): JSX.Element {
           <Byline review={review} />
           <Likes count={review.likes} />
           <DockLink
-            className={`type-meta font-medium text-content-secondary hover:text-content ${TEXT_LINK_CLASS}`}
+            className={`text-footnote font-medium text-content-secondary hover:text-content ${TEXT_LINK_CLASS}`}
             href={reviewLink(review)}
           >
             Read review
@@ -140,7 +140,7 @@ function Brief({
           <span className="flex items-center gap-5">
             <Likes count={review.likes} />
             <DockLink
-              className={`type-meta font-medium text-content-tertiary hover:text-content ${TEXT_LINK_CLASS}`}
+              className={`text-footnote font-medium text-content-tertiary hover:text-content ${TEXT_LINK_CLASS}`}
               href={href}
             >
               Read
@@ -156,7 +156,7 @@ function Brief({
         lead={<TitlePoster radius={RADIUS.tile} sizes="72px" title={subject} />}
         byline={
           <MemberLink
-            className="min-w-0 type-meta font-medium"
+            className="min-w-0 text-footnote font-medium"
             member={author}
             size={16}
           />

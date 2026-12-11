@@ -198,7 +198,7 @@ function OtpBoxes({
                       ease: [0.236, 0.382, 0.146, 1],
                     }}
                     className={cn(
-                      "select-none font-semibold type-title tabular-nums",
+                      "select-none text-title tabular-nums",
                       invalid ? "text-danger" : "text-content",
                     )}
                   >

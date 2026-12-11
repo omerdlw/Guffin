@@ -24,7 +24,7 @@ const CONTROL_BUTTON = `liquid-touch ui-iris center relative size-control-chrome
 const MEDIA_ICON_BUTTON = `liquid-touch ui-iris center relative size-control-sm cursor-pointer rounded-full text-content-secondary hover:text-content ${WELL}`;
 
 const TONE_MUTED = `text-content-secondary hover:text-content ${WELL}`;
-const TIP_SHAPE = "rounded-full px-3 py-1.5 type-meta font-medium";
+const TIP_SHAPE = "rounded-full px-3 py-1.5 text-footnote font-medium";
 
 export const DOCK_TOOLTIP = `${TOOLTIP.dock} ${TIP_SHAPE} ${TIP}`;
 
@@ -63,10 +63,10 @@ export const dockThemeConfig = defineTheme(dockTheme, {
     headerText:
       "flex h-full min-w-0 flex-1 flex-col justify-center -space-y-0.5",
     headerTitleRow: "flex items-center gap-1.5",
-    headerTitle: "type-copy",
+    headerTitle: "text-callout",
     title: "truncate font-semibold",
     titleWrap: "relative overflow-hidden",
-    description: "relative min-h-5 w-full overflow-hidden type-body",
+    description: "relative min-h-5 w-full overflow-hidden text-body",
     descriptionText:
       "text-content-secondary data-[multiline=false]:truncate data-[multiline=true]:wrap-break-word data-[multiline=true]:whitespace-normal",
 
@@ -77,7 +77,7 @@ export const dockThemeConfig = defineTheme(dockTheme, {
     iconGlyphInner: "center shrink-0",
     iconButton: "size-full cursor-pointer p-0 focus:outline-none select-none",
     iconBadge:
-      "center absolute -inset-e-1 -bottom-1 size-6 overflow-hidden rounded-full bg-surface type-label leading-none font-bold tabular-nums text-content",
+      "center absolute -inset-e-1 -bottom-1 size-6 overflow-hidden rounded-full bg-surface text-caption leading-none font-bold tabular-nums text-content",
     iconOverlay:
       "center absolute -inset-e-1.5 -bottom-1.5 size-6 overflow-hidden rounded-full data-[interactive=false]:cursor-default data-[interactive=true]:cursor-pointer",
     iconOverlayImage:
@@ -89,7 +89,7 @@ export const dockThemeConfig = defineTheme(dockTheme, {
     command:
       "dock-command liquid-touch ui-iris center relative size-control-chrome cursor-pointer rounded-full bg-transparent text-content-secondary hover:text-content select-none data-[banner=true]:[--iris:var(--color-fill-hover)]",
     commandBadge:
-      "center bg-accent absolute -right-0.5 -top-0.5 h-4 min-w-4 px-1 rounded-full type-micro leading-none font-semibold tabular-nums text-content-inverse",
+      "center bg-accent absolute -right-0.5 -top-0.5 h-4 min-w-4 px-1 rounded-full text-caption leading-none font-semibold tabular-nums text-content-inverse",
 
     statusCard: FLOAT,
     statusIcon: "bg-fill text-content",
@@ -108,7 +108,7 @@ export const dockThemeConfig = defineTheme(dockTheme, {
     controlClose: "pointer-events-auto shrink-0",
     controlButton: CONTROL_BUTTON,
     controlBackIcon: "rtl:rotate-180",
-    controlHeaderButton: `pointer-events-auto ${CONTROL_BUTTON} disabled:opacity-50 disabled:pointer-events-none data-[text=true]:h-control-chrome data-[text=true]:w-auto data-[text=true]:px-4 data-[text=true]:type-control data-[text=true]:font-medium data-[text=true]:whitespace-nowrap`,
+    controlHeaderButton: `pointer-events-auto ${CONTROL_BUTTON} disabled:opacity-50 disabled:pointer-events-none data-[text=true]:h-control-chrome data-[text=true]:w-auto data-[text=true]:px-4 data-[text=true]:text-body data-[text=true]:font-medium data-[text=true]:whitespace-nowrap`,
     controlRadiusSingle: "rounded-full",
     controlRadiusFirst: "rounded-full",
     controlRadiusLast: "rounded-full",
@@ -142,7 +142,7 @@ export const dockThemeConfig = defineTheme(dockTheme, {
 
     media: "flex w-full items-center justify-between gap-2 select-none",
     mediaGroup: "flex items-center gap-1.5",
-    mediaSpeed: `liquid-touch center h-control-sm cursor-pointer rounded-full px-3.5 type-meta font-medium tabular-nums text-content-secondary select-none hover:text-content data-[active=true]:bg-accent/15 data-[active=true]:text-accent data-[active=true]:ring-accent/25 data-[active=true]:hover:bg-accent/20 data-[active=true]:hover:text-accent data-[active=true]:hover:ring-accent/30 ${WELL}`,
+    mediaSpeed: `liquid-touch center h-control-sm cursor-pointer rounded-full px-3.5 text-footnote font-medium tabular-nums text-content-secondary select-none hover:text-content data-[active=true]:bg-accent/15 data-[active=true]:text-accent data-[active=true]:ring-accent/25 data-[active=true]:hover:bg-accent/20 data-[active=true]:hover:text-accent data-[active=true]:hover:ring-accent/30 ${WELL}`,
     mediaSkip: MEDIA_ICON_BUTTON,
     mediaToggle: `liquid-touch flex size-control-sm cursor-pointer items-center justify-center rounded-full text-content-secondary select-none hover:text-content data-[active=true]:bg-accent/15 data-[active=true]:text-accent data-[active=true]:ring-accent/25 data-[active=true]:hover:bg-accent/20 data-[active=true]:hover:text-accent data-[active=true]:hover:ring-accent/30 ${WELL}`,
     mediaMute:
@@ -156,7 +156,7 @@ export const dockThemeConfig = defineTheme(dockTheme, {
     mediaVolumeThumb:
       "ui-fade pointer-events-none absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-action opacity-0 group-hover/track:opacity-100 data-[active=true]:opacity-100",
 
-    breadcrumbs: `absolute inset-x-0 top-[calc(100%+6px)] flex h-control-md w-full items-center justify-center rounded-full px-5 type-meta select-none ${FLOAT}`,
+    breadcrumbs: `absolute inset-x-0 top-[calc(100%+6px)] flex h-control-md w-full items-center justify-center rounded-full px-5 text-footnote select-none ${FLOAT}`,
     breadcrumbsNav: "flex scrollbar-none items-center gap-1.5 overflow-x-auto",
     breadcrumbsEllipsis: "px-0.5 text-content-tertiary select-none",
     breadcrumbsItem: "flex items-center gap-1.5",
@@ -173,7 +173,7 @@ export const dockThemeConfig = defineTheme(dockTheme, {
     loadingDescription: `${SKELETON.block} h-3 w-56 max-w-[85%] rounded-full`,
     loadingAction: `${SKELETON.block} h-control-md w-full ${INNER}`,
 
-    action: `dock-action liquid-touch ui-sheen center h-control-md w-full ${INNER} gap-2 px-4 type-control font-medium cursor-pointer select-none`,
+    action: `dock-action liquid-touch ui-sheen center h-control-md w-full ${INNER} gap-2 px-4 text-body font-medium cursor-pointer select-none`,
     actionActive: PRIMARY,
     actionFill: "min-w-0 flex-1 justify-center whitespace-nowrap",
     actionLabel: "truncate",

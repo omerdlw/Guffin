@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { cn, DockLink } from "@/design";
 import { TONE, TONES } from "@/design/tokens";
 
-const SHAPE = "rounded-full px-fib-4 h-control-sm type-control font-medium";
+const SHAPE = "rounded-full px-fib-4 h-control-sm text-body font-medium";
 
 export function ShowMore({
   className = SHAPE,
@@ -54,7 +54,7 @@ export function PageNav({
             <DockLink
               aria-current={item.current ? "page" : undefined}
               className={cn(
-                "center h-control-md rounded-full px-4 type-control font-medium whitespace-nowrap",
+                "center h-control-md rounded-full px-4 text-body font-medium whitespace-nowrap tabular-nums",
                 item.current
                   ? "text-content"
                   : "text-content-tertiary hover:text-content-secondary",

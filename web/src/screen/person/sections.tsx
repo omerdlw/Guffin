@@ -146,7 +146,7 @@ export function PersonBiography({
         {shown.length > 0 ? (
           <PersonPart
             as="p"
-            className="type-body text-pretty text-content-tertiary"
+            className="text-body text-pretty text-content-tertiary"
             name="alias"
           >
             <span className={cn(TONE.label, "mr-3 text-content-tertiary")}>

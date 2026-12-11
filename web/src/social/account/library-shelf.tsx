@@ -253,7 +253,7 @@ export function LibraryShelf({
 
   if (items.length === 0) {
     return (
-      <p className="py-fib-6 text-center type-body text-content-tertiary">
+      <p className="py-fib-6 text-center text-body text-content-tertiary">
         {empty}
       </p>
     );

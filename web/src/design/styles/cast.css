@@ -51,8 +51,8 @@
     align-items: baseline;
     column-gap: 0.625rem;
     padding-top: 1rem;
-    font-size: var(--type-meta);
-    line-height: var(--type-meta--line-height);
+    font-size: var(--text-footnote);
+    line-height: var(--text-footnote--line-height);
     font-weight: var(--font-weight-medium);
     letter-spacing: var(--tracking-tagline);
   }

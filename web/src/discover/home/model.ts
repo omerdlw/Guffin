@@ -290,7 +290,7 @@ export const TEXT_LINK_CLASS =
   "underline underline-offset-2 decoration-transparent hover:decoration-current";
 
 export const CAPTION_CLASS =
-  "flex min-h-5 min-w-0 items-center gap-1.5 type-meta font-medium text-content-tertiary tabular-nums";
+  "flex min-h-5 min-w-0 items-center gap-1.5 text-footnote font-medium text-content-tertiary tabular-nums";
 
 export const ambientImage = (backdropPath: string | null) =>
   tmdbImageUrl("backdrop", backdropPath, "w300");

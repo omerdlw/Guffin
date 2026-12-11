@@ -26,7 +26,7 @@ const LEGAL_LINKS = [
 ] as const;
 
 const LEGAL_PILL_BASE_CLASS =
-  "inline-flex h-control-md items-center rounded-full px-4 type-control font-medium outline-none";
+  "inline-flex h-control-md items-center rounded-full px-4 text-body font-medium outline-none";
 
 const LEGAL_PILL_IDLE_CLASS = TONES.neutral;
 
@@ -174,7 +174,7 @@ function LegalIndex({ document }: { document: LegalDocument }): JSX.Element {
       <p className={`${TONE.label} text-content-tertiary`}>On this page</p>
       <ol className="flex flex-col gap-2.5">
         {document.sections.map((section, index) => (
-          <li className="flex gap-3 type-body" key={section.title}>
+          <li className="flex gap-3 text-body" key={section.title}>
             <span className="w-5 shrink-0 text-content-tertiary tabular-nums">
               {String(index + 1).padStart(2, "0")}
             </span>
@@ -223,7 +223,7 @@ export function LegalPage({
                 part="title"
                 text={document.title}
                 as="h1"
-                className={`${HEADLINE_BOX} font-zuume type-display-lg leading-none font-bold text-balance text-content uppercase sm:type-display-xl lg:type-display-2xl`}
+                className={`${HEADLINE_BOX} font-zuume text-display-xl text-balance text-content uppercase`}
               />
             </div>
             <div className="mt-8 grid grid-cols-1 gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
@@ -272,7 +272,7 @@ export function LegalPage({
                     <LegalPart
                       name="heading"
                       as="h2"
-                      className="flex items-baseline gap-4 type-heading font-semibold text-content"
+                      className="flex items-baseline gap-4 text-heading text-content"
                     >
                       <span
                         className={`${TONE.label} text-content-tertiary tabular-nums`}

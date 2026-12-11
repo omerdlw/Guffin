@@ -75,7 +75,7 @@ function FactNames({
           triggerClassName="inline-block cursor-help"
         >
           <DetailExpose
-            className="type-meta font-bold text-content-secondary"
+            className="text-footnote font-bold text-content-secondary"
             index={index}
             part="value"
             text={`+${hidden.length}`}

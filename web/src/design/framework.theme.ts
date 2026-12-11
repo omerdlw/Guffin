@@ -84,15 +84,15 @@ const contextMenuThemeConfig = defineTheme(contextMenuTheme, {
       "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-card ring-1 ring-inset ring-border bg-fill bg-cover bg-center bg-no-repeat text-content-secondary",
     headerText: "h-full w-full min-w-0 space-y-0.5",
     headerEyebrow: `${TONE.label} text-content-tertiary`,
-    headerTitle: "truncate type-body font-semibold text-content",
-    headerDescription: "type-meta text-content-secondary",
+    headerTitle: "truncate text-body font-semibold text-content",
+    headerDescription: "text-footnote text-content-secondary",
     separator: "mx-3 my-1.5 h-px bg-border",
-    item: "group flex h-control-md w-full items-center gap-2.5 rounded-card px-3 text-left type-body font-medium text-content-secondary hover:bg-fill-hover hover:text-content data-[active=true]:bg-fill-hover data-[active=true]:text-content disabled:pointer-events-none disabled:opacity-50",
+    item: "group flex h-control-md w-full items-center gap-2.5 rounded-card px-3 text-left text-body font-medium text-content-secondary hover:bg-fill-hover hover:text-content data-[active=true]:bg-fill-hover data-[active=true]:text-content disabled:pointer-events-none disabled:opacity-50",
     itemIcon:
       "ui-glyph shrink-0 text-content-tertiary group-hover:text-content-secondary",
     itemLabel: "grow truncate",
     itemShortcut:
-      "ml-2 shrink-0 rounded-full bg-fill px-2 py-0.5 type-label text-content-tertiary uppercase ring-1 ring-border ring-inset",
+      "ml-2 shrink-0 rounded-full bg-fill px-2 py-0.5 text-caption text-content-tertiary uppercase ring-1 ring-border ring-inset",
   },
   styles: {
     backdrop: { zIndex: Z_INDEX.CONTEXT_MENU_BACKDROP },
@@ -191,14 +191,14 @@ const modalThemeConfig = defineTheme(modalTheme, {
     rowCenter: "flex items-center justify-center",
     rowEnd: "flex min-w-0 items-center justify-end gap-2.5",
     rowStart: "min-w-0",
-    title: "truncate type-copy font-semibold text-content",
+    title: "truncate text-callout font-semibold text-content",
     closeButton: `liquid-touch ui-iris center relative inline-flex size-control-sm cursor-pointer rounded-full text-content-secondary hover:text-content ${FILL}`,
 
     switcher: "center shrink-0 gap-2 border-t border-border bg-fill p-3",
-    switcherButton: `liquid-touch flex h-control-sm cursor-pointer items-center gap-1.5 rounded-full px-3.5 type-meta font-medium text-content-secondary *:shrink-0 hover:text-content ${FILL}`,
+    switcherButton: `liquid-touch flex h-control-sm cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-footnote font-medium text-content-secondary *:shrink-0 hover:text-content ${FILL}`,
     switcherCurrent:
-      "flex h-control-sm items-center rounded-full bg-fill-pressed px-3.5 type-meta font-medium ring-1 ring-border-strong ring-inset",
-    switcherDivider: "type-meta text-content-quaternary",
+      "flex h-control-sm items-center rounded-full bg-fill-pressed px-3.5 text-footnote font-medium ring-1 ring-border-strong ring-inset",
+    switcherDivider: "text-footnote text-content-quaternary",
   },
   styles: {
     backdrop: { zIndex: Z_INDEX.MODAL_BACKDROP },
@@ -228,9 +228,9 @@ const notificationThemeConfig = defineTheme(notificationTheme, {
   slots: {
     layer:
       "ui-motion pointer-events-none fixed inset-x-0 bottom-2 mx-auto flex w-full max-w-95 flex-col items-center justify-center px-4",
-    toast: `pointer-events-auto flex h-control-md w-full cursor-pointer items-center justify-center rounded-full px-5 type-meta font-medium text-content select-none ${SHELL}`,
+    toast: `pointer-events-auto flex h-control-md w-full cursor-pointer items-center justify-center rounded-full px-5 text-footnote font-medium text-content select-none ${SHELL}`,
     toastDocked: "absolute inset-x-0 top-[calc(100%+6px)] z-20",
-    toastMessage: "truncate text-center type-meta font-medium text-content",
+    toastMessage: "truncate text-center text-footnote font-medium text-content",
   },
   styles: {
     layer: { zIndex: Z_INDEX.NOTIFICATION },
@@ -279,8 +279,8 @@ const errorThemeConfig = defineTheme(errorTheme, {
   slots: {
     screen:
       "ui-motion w-screen h-screen flex flex-col gap-2.5 center bg-danger/10",
-    icon: "bg-fill text-content flex size-12 items-center justify-center rounded-full ring-1 ring-inset ring-border-strong type-heading font-bold",
-    title: "type-title font-semibold",
+    icon: "bg-fill text-content flex size-12 items-center justify-center rounded-full ring-1 ring-inset ring-border-strong text-heading font-bold",
+    title: "text-title",
     retryButton: BUTTON.root({
       className: "px-5",
       intent: "primary",

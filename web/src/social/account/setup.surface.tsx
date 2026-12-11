@@ -24,7 +24,7 @@ const SETUP_SURFACE_WIDTH = 400;
 const SETUP_STACK = "flex w-full flex-col gap-4";
 
 const SETUP_FIELD =
-  "h-control-sm flex-1 bg-transparent pr-2 text-right type-body text-content";
+  "h-control-sm flex-1 bg-transparent pr-2 text-right text-body text-content";
 
 function AccountSetupSurface({
   close,
@@ -76,7 +76,7 @@ function AccountSetupSurface({
             name="item"
           >
             <Icon className="text-content" size={48} svg={LOGO} />
-            <span className="type-title font-semibold text-content">
+            <span className="text-title text-content">
               {`Welcome to ${SITE.name}`}
             </span>
           </SurfacePart>

@@ -24,7 +24,7 @@ const STRONG =
   "underline decoration-transparent underline-offset-2 hover:decoration-current";
 
 const PILL =
-  "center h-control-sm gap-fib-2 rounded-full px-fib-4 type-control font-medium";
+  "center h-control-sm gap-fib-2 rounded-full px-fib-4 text-body font-medium";
 
 function NewListCard({
   kind,
@@ -55,8 +55,10 @@ function NewListCard({
         </span>
       </button>
       <div className="flex min-w-0 flex-col gap-fib-1">
-        <span className="type-base font-semibold text-content">New list</span>
-        <span className="type-meta text-content-tertiary">
+        <span className="text-callout font-semibold text-content">
+          New list
+        </span>
+        <span className="text-footnote text-content-tertiary">
           {LIST_KINDS[kind].tagline}
         </span>
       </div>
@@ -96,7 +98,7 @@ function ListCard({
           <ListPreviewTrigger
             className={cn(
               STRONG,
-              "cursor-pointer truncate text-left type-base font-semibold text-content",
+              "cursor-pointer truncate text-left text-callout font-semibold text-content",
             )}
             data={preview}
           >
@@ -111,7 +113,7 @@ function ListCard({
             />
           ) : null}
         </h3>
-        <p className="flex flex-wrap items-center gap-x-fib-3 gap-y-1 type-meta text-content-tertiary tabular-nums">
+        <p className="flex flex-wrap items-center gap-x-fib-3 gap-y-1 text-footnote text-content-tertiary tabular-nums">
           <span>
             {countTitles(list.itemsCount, list.kind)}
             {list.isRanked ? " · Ranked" : ""}
@@ -133,7 +135,7 @@ function ListCard({
           </time>
         </p>
         {list.description ? (
-          <p className="mt-fib-1 line-clamp-2 type-body text-pretty text-content-secondary">
+          <p className="mt-fib-1 line-clamp-2 text-body text-pretty text-content-secondary">
             {list.description}
           </p>
         ) : null}
@@ -184,7 +186,7 @@ export function ListsShelf({
         ))}
       </ul>
       {empty && items.length === 0 ? (
-        <p className="py-fib-5 text-center type-body text-content-tertiary">
+        <p className="py-fib-5 text-center text-body text-content-tertiary">
           {empty}
         </p>
       ) : null}

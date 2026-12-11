@@ -258,12 +258,12 @@ function Ratings({
       <AccountHeading href={href} more="All" title="Ratings" />
       <div className="flex flex-col gap-fib-4">
         <div className="flex items-end justify-between gap-fib-3">
-          <span className="font-zuume type-display-sm leading-none font-bold text-content tabular-nums">
+          <span className="font-zuume text-figure text-content tabular-nums">
             {average.toFixed(1)}
           </span>
           <span className="flex flex-col items-end gap-fib-1 pb-1">
             <RatingStars rating={Math.round(average * 2) / 2} size={12} />
-            <span className="type-meta text-content-tertiary tabular-nums">
+            <span className="text-footnote text-content-tertiary tabular-nums">
               {pluralize(summary.rated, "rating")}
             </span>
           </span>

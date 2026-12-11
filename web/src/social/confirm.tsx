@@ -49,14 +49,14 @@ function ConfirmHud({
       </span>
       <span className="flex min-w-0 flex-1 flex-col text-left">
         <span
-          className="truncate type-body font-semibold text-content"
+          className="truncate text-body font-semibold text-content"
           id="confirm-hud-title"
         >
           {title}
         </span>
         {description ? (
           <span
-            className="truncate type-meta text-content-tertiary"
+            className="truncate text-footnote text-content-tertiary"
             id="confirm-hud-description"
           >
             {description}

@@ -135,7 +135,7 @@ function Option({
       </span>
       <span className="flex min-w-0 flex-col px-0.5">
         <span className={SURFACE_TITLE}>{label}</span>
-        <span className="type-meta text-content-tertiary group-hover:text-content-secondary">
+        <span className="text-footnote text-content-tertiary group-hover:text-content-secondary">
           {description}
         </span>
       </span>
@@ -270,7 +270,7 @@ function ListFormSurface({ data }: { data: ListFormData }): JSX.Element {
               <Input
                 aria-label="List name"
                 appearance="bare"
-                className="h-13 bg-transparent px-4 type-title font-semibold text-content placeholder:font-medium placeholder:text-content-tertiary hover:placeholder:text-content-secondary focus:placeholder:text-content-secondary"
+                className="h-13 bg-transparent px-4 text-title text-content placeholder:font-medium placeholder:text-content-tertiary hover:placeholder:text-content-secondary focus:placeholder:text-content-secondary"
                 disabled={disabled}
                 maxLength={LIST_TITLE_MAX}
                 onChange={(event) => updateDraft({ title: event.target.value })}
@@ -282,7 +282,7 @@ function ListFormSurface({ data }: { data: ListFormData }): JSX.Element {
               <Textarea
                 aria-label="Description"
                 appearance="bare"
-                className="w-full resize-none bg-transparent px-4 py-3 type-body leading-6 text-content-secondary placeholder:text-content-tertiary"
+                className="w-full resize-none bg-transparent px-4 py-3 text-body leading-6 text-content-secondary placeholder:text-content-tertiary"
                 disabled={disabled}
                 maxHeight={180}
                 maxLength={LIST_DESCRIPTION_MAX}

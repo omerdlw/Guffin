@@ -51,12 +51,12 @@ export const MAIN_COLUMN_CLASS = `${STACK_CLASS} min-w-0`;
 export const VIEW_CLASS = STACK_CLASS;
 
 const HEADLINE_SIZES = [
-  "type-display-lg sm:type-display-xl lg:type-display-2xl",
-  "type-display-md sm:type-display-lg lg:type-display-xl",
-  "type-display-sm sm:type-display-md lg:type-display-lg",
-  "type-display-xs sm:type-display-sm lg:type-display-md",
+  "text-display-xl",
+  "text-display-lg",
+  "text-display-md",
+  "text-display-sm",
 ] as const;
-const HEADLINE_FACE = "font-zuume leading-none font-bold uppercase";
+const HEADLINE_FACE = "font-zuume uppercase";
 
 export const HEADLINE_BOX =
   "relative top-[calc(-0.14em-round(-0.14em,1px))] mt-[round(-0.14em,1px)] mb-[round(-0.16em,1px)] max-w-full";
@@ -73,7 +73,7 @@ export function headlineClass(
 }
 
 export const MARQUEE_SIZE =
-  "text-[clamp(96px,calc((100vw-2rem)/4.236),192px)] leading-none sm:text-[clamp(96px,calc((100vw-3rem)/4.236),192px)] lg:text-[192px]";
+  "text-[clamp(96px,calc((100vw-2rem)/4.236),192px)] leading-none font-bold sm:text-[clamp(96px,calc((100vw-3rem)/4.236),192px)] lg:text-[192px]";
 
 export function marqueeClass(
   text: string,
@@ -95,5 +95,5 @@ export function personNameClass(name: string): string {
   return `${HEADLINE_BOX} ${HEADLINE_FACE} ${size} text-balance wrap-anywhere`;
 }
 const PROSE_BOX = "max-w-article";
-const PROSE_TYPE = "text-left font-serif type-prose";
+const PROSE_TYPE = "text-left font-serif text-reading";
 export const PROSE_CLASS = `${PROSE_BOX} ${PROSE_TYPE} text-pretty`;

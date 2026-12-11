@@ -80,7 +80,7 @@ export function PersonStrip({ films }: { films: readonly PersonFilm[] }) {
             <span className="text-watched"> · Seen</span>
           ) : null}
         </span>
-        <span className="max-w-full truncate type-copy font-medium text-content tabular-nums">
+        <span className="max-w-full truncate text-callout font-medium text-content tabular-nums">
           {film.title}
           <span className="text-content-tertiary">
             {[film.year, film.detail]

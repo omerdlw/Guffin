@@ -102,7 +102,7 @@ function CommentEditorSurface({
                 placeholder={`Share your thoughts on ${data.title}`}
                 value={content}
               />
-              <span className="flex h-9 items-center justify-end px-4 type-meta font-medium text-content-tertiary tabular-nums select-none">
+              <span className="flex h-9 items-center justify-end px-4 text-footnote font-medium text-content-tertiary tabular-nums select-none">
                 {problem && text ? (
                   <span className="font-semibold text-danger">{problem}</span>
                 ) : text ? (

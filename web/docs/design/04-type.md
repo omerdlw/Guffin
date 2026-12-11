@@ -1,10 +1,11 @@
 # 4. Type
 
-Three faces, one computed scale. Text is sized only through `type-*` utilities;
-each step carries its own line height and tracking.
+Three faces, twelve steps. Text is sized only through `text-*` steps; each step
+carries its own size, line height, tracking and weight, so one class sets all
+four. Sizes are in rem, so the browser's text size setting works.
 
-**Source of truth:** `src/design/tokens/type.ts` (the scale, from the seeds
-in `harmony.ts`), `src/design/styles/tokens/` (the written result),
+**Source of truth:** `src/design/tokens/type.ts` (the steps),
+`src/design/styles/tokens/type.css` (the written result),
 `src/design/tokens/layout.ts` (headlines and prose).
 
 ## 4.1 Faces
@@ -17,86 +18,68 @@ in `harmony.ts`), `src/design/styles/tokens/` (the written result),
 | Ultra      | `--font-rating` → `font-rating`    | `next/font/google` in `src/app/layout.tsx`  | The film's certificate only (R, PG-13), as the rating mark prints it; not preloaded                         |
 
 `--font-*` is reset in the system tokens; only these four exist. The serif is
-never set below `type-copy`, and never on a control, label or figure:
+never set below `text-callout`, and never on a control, label or figure:
 `PROSE_TYPE` carries it for long-form reading.
 
 ## 4.2 Scale
 
-Sizes are `type-*` utilities (`styles/type.css`). Tailwind's sizes
-(`text-sm` …) and arbitrary ones (`text-[13px]`) are off.
+The steps are Tailwind's own `text-*` theme keys. Tailwind's sizes (`text-sm` …)
+are off, and so are arbitrary ones (`text-[13px]`) except the marquee. A step
+beside a colour (`text-body text-content`) is two different things; `cn` knows
+the twelve steps, so a later step replaces an earlier one. `npm test`
+(`tests/design.test.ts`) holds `styles/tokens/` and this table to `type.ts`.
 
-A step is a **pitch**: the 16px root moved n semitones in equal temperament,
-`16 · 2^(n/12)`, rounded to the pixel. Twelve semitones are an octave, so
-`type-display-2xl` (+36) is three octaves over the root. Its **line height** is
-the size times a just interval, snapped to the grid, and its **tracking** lies
-on one optical curve (section 4.4). `npm test` (`tests/design.test.ts`)
-holds `styles/tokens/` and this table to the function.
+| Utility           | Size / line                 | Tracking | Weight | For                                       |
+| ----------------- | --------------------------- | -------: | -----: | ----------------------------------------- |
+| `text-caption`    | 11 / 16                     | +0.013em |    500 | Labels, badges, calendar digits           |
+| `text-footnote`   | 12 / 16                     | +0.008em |    400 | Dates, counts, small controls, tooltips   |
+| `text-body`       | 14 / 20                     |        0 |    400 | The default interface text and controls   |
+| `text-callout`    | 16 / 24                     | −0.005em |    400 | Card titles, large controls, the synopsis |
+| `text-reading`    | 16 / 26, 17 / 28 from 40rem | −0.003em |    400 | Newsreader prose (`PROSE_CLASS`)          |
+| `text-title`      | 18 / 24                     | −0.009em |    600 | Section, list and dialog titles           |
+| `text-heading`    | 24 / 30                     | −0.014em |    600 | Page headings and figures inside a layer  |
+| `text-figure`     | 40 / 1                      |        — |    700 | Zuume numerals and titles inside a card   |
+| `text-display-sm` | 36 to 60 / 1                |        — |    700 | The Zuume headlines, longest titles       |
+| `text-display-md` | 48 to 72 / 1                |        — |    700 |                                           |
+| `text-display-lg` | 60 to 96 / 1                |        — |    700 |                                           |
+| `text-display-xl` | 72 to 128 / 1               |        — |    700 | The shortest titles                       |
 
-| Utility            | Pitch            | px / line                   | Interval            | Tracking          | Figures | For                                          |
-| ------------------ | ---------------- | --------------------------- | ------------------- | ----------------- | ------- | -------------------------------------------- |
-| `type-micro`       | −8               | 10 / 12                     | minor third 6:5, up | +0.02em           | tabular | Calendar digits, badges, captions under 11   |
-| `type-label`       | −7               | 11 / 16                     | minor third 6:5, up | +0.013em          | tabular | Small caps labels (`TONE.label`), fine print |
-| `type-meta`        | −5               | 12 / 16                     | minor third 6:5, up | +0.008em          | tabular | Dates, counts, descriptions, tooltips        |
-| `type-control`     | −4               | 13 / 16                     | minor third 6:5, up | +0.004em          | tabular | Buttons, chips, compact rows                 |
-| `type-body`        | −2               | 14 / 20                     | fifth 3:2           | 0                 |         | The default UI text                          |
-| `type-copy`        | −1               | 15 / 24                     | fifth 3:2           | −0.003em          |         | Card titles and excerpts; dock titles        |
-| `type-base`        | 0                | 16 / 24                     | fifth 3:2           | −0.005em          |         | Larger titles                                |
-| `type-prose`       | 0, +1 from 40rem | 16 / 26, 17 / 28 from 40rem | golden φ            | −0.003 / −0.004em |         | Long-form reading (`PROSE_TYPE`)             |
-| `type-title`       | +2               | 18 / 28                     | fifth 3:2           | −0.009em          |         | Section, list and dialog titles              |
-| `type-heading`     | +7               | 24 / 32                     | fourth 4:3          | −0.014em          |         | Page headings and figures inside a layer     |
-| `type-display-xs`  | +14              | 36 / 1                      | unison              | —                 |         | The Zuume ladder, big figures                |
-| `type-display-sm`  | +19              | 48 / 1                      | unison              | —                 |         |                                              |
-| `type-display-md`  | +23              | 60 / 1                      | unison              | —                 |         |                                              |
-| `type-display-lg`  | +26              | 72 / 1                      | unison              | —                 |         |                                              |
-| `type-display-xl`  | +31              | 96 / 1                      | unison              | —                 |         |                                              |
-| `type-display-2xl` | +36              | 128 / 1                     | unison              | —                 |         |                                              |
-
-**Intervals.** A measure names how a step's lines are spaced:
-
-| Measure   | Interval        | Grid            | Steps                                       |
-| --------- | --------------- | --------------- | ------------------------------------------- |
-| `compact` | minor third 6:5 | 4px, rounded up | Single-line UI: micro, label, meta, control |
-| `text`    | fifth 3:2       | 4px, nearest    | Interface text: body, copy, base, title     |
-| `heading` | fourth 4:3      | 4px, nearest    | `type-heading`                              |
-| `reading` | golden φ        | 1px             | `type-prose`: long-form reading             |
-| `display` | unison 1:1      | —               | The Zuume ladder, set on its caps           |
-
-The display ladder climbs in consonances too: +14 → +19 is a fourth, +19 → +23 a
-major third, +23 → +26 a minor third, then two fourths.
-
-A `leading-*` or `tracking-*` class beside a `type-*` wins over the step's own
-(the utilities read `--tw-leading` / `--tw-tracking` first). `cn` knows the
-`type-*` family, so a later step replaces an earlier one.
+The display steps are fluid: each runs from its smaller size at 640px to its
+larger at 1024px (`clamp()` on the viewport width) and holds outside that.
+`text-figure` is fixed, so a numeral in a card does not grow on a wide screen.
+`text-reading` takes its larger size by overriding its variables on `:root` from
+40rem. Nothing is set under 11px.
 
 ## 4.3 Line height
 
-Use the step's own. Beyond it: `leading-none` for a single line set tight,
-`leading-3` to `leading-9` (the 4px grid) for a paragraph, and `leading-crop`
-(0.8) to set a Zuume figure on its caps. `tight`, `snug`, `relaxed` and
-arbitrary line heights are off.
+Use the step's own. Beyond it: `leading-none` only to override a smaller step
+(a badge), `leading-3` to `leading-9` (the 4px grid) for a paragraph, and
+`leading-crop` (0.8) to set a Zuume figure on its caps. The display and figure
+steps already have a line height of 1. `tight`, `snug`, `relaxed` and arbitrary
+line heights are off.
 
 ## 4.4 Tracking
 
-Tracking is optical and lives in the step. The steps (Inter's and Newsreader's) lie on one exponential,
-0 at the body size and open to +0.02em at the micro size:
-`tracking(s) = K · (e^(−(s − 14) / 5) − 1)`, with K set by that opening. Small
-text opens, large text closes in toward −K, and prose sits halfway back toward
-zero (reading wants air, not grip). Zuume sets its own spacing, so the display
-ladder has none.
-
-Never add tracking by hand, except through these three roles:
+Tracking lives in the step: small text opens, large text closes in a little, and
+Zuume sets its own spacing, so the figure and display steps have none. A
+`tracking-*` class beside a step wins over the step's own. Never add tracking by
+hand, except through these three roles:
 
 | Token              | Value  | For                                            |
 | ------------------ | ------ | ---------------------------------------------- |
-| `tracking-label`   | 0.14em | Small caps labels                              |
+| `tracking-label`   | 0.08em | Small caps labels                              |
 | `tracking-tagline` | 0.12em | A spaced caps line set larger (the cast stage) |
 | `tracking-slate`   | 0.32em | The intermission card                          |
 
 ## 4.5 Weight
 
-Use `font-medium`, `font-semibold` and `font-bold`; `font-normal` only to return
-to the body weight inside a heavier line (a year after a title). Each weight has
-one value in `styles/themes/`: light ink on the dark page reads at its nominal
+A step carries its weight, so a title needs no `font-semibold` and a display
+line no `font-bold`. Add a weight class only to differ from the step:
+`font-medium` on a body-size control, `font-semibold` on a caption label,
+`font-normal` to return to regular beside a heavier line (a year after a title).
+The step's weight reaches every element that sets the step, so text that should
+stay regular under a title-sized parent says `font-normal`. Each weight has one
+value in `styles/themes/`: light ink on the dark page reads at its nominal
 weight.
 
 | Weight            | `styles/themes/` |
@@ -117,10 +100,10 @@ a long title steps down instead of wrapping into a wall
 
 ```ts
 headlineClass(title, TITLE_LIMITS); // movie: TITLE_LIMITS = [26, 37, 49]
-// ≤ 26 chars: display-lg → sm:display-xl → lg:display-2xl
-// ≤ 37:       display-md → display-lg → display-xl
-// ≤ 49:       display-sm → display-md → display-lg
-// longer:     display-xs → display-sm → display-md
+// ≤ 26 chars: text-display-xl
+// ≤ 37:       text-display-lg
+// ≤ 49:       text-display-md
+// longer:     text-display-sm
 ```
 
 - `HEADLINE_BOX` pulls the caps onto the grid (Zuume's ascent sits high: a
@@ -128,7 +111,7 @@ headlineClass(title, TITLE_LIMITS); // movie: TITLE_LIMITS = [26, 37, 49]
 - `HEADLINE_TYPE` is the face and the largest step, for skeletons.
 - `marqueeClass(text, [short, …])` is the detail hero's marquee: a short name is
   set at `W / φ³`, the viewport less its gutters over φ³ (`(100vw − 2rem) / 4.236`,
-  `− 3rem` from sm), clamped between 96px (+31) and 192px (+43), and a flat 192px
+  `− 3rem` from sm), clamped between 96px and 192px, and a flat 192px
   from lg (`MARQUEE_SIZE`). Past `short` characters it
   falls back to `headlineClass`. It is the one place a size sits off the ladder
   (chapter 10).
@@ -138,10 +121,10 @@ headlineClass(title, TITLE_LIMITS); // movie: TITLE_LIMITS = [26, 37, 49]
 
 ## 4.7 Labels and small actions
 
-- **`TONE.label`** is `type-label font-semibold tracking-label uppercase`. Every
-  small caps label uses it. A label set at `type-micro` (a badge, the reticle)
+- **`TONE.label`** is `text-caption font-semibold tracking-label uppercase`. Every
+  small caps label uses it. A label set in a badge or the reticle
   adds `tracking-label` itself. A centred label pulls back its last letter's
   tracking with `-mr-(--tracking-label)`.
 - **`TONE.link`** is a label-sized action ("More", "Read more"): the label,
   `content-tertiary` rising to `content`.
-- **Prose** is `PROSE_CLASS`: `max-w-article text-left font-serif type-prose text-pretty`.
+- **Prose** is `PROSE_CLASS`: `max-w-article text-left font-serif text-reading text-pretty`.

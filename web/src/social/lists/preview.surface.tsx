@@ -80,14 +80,14 @@ function Posters({
   if (entries.status === "loading") return <SurfaceLoading />;
   if (entries.status === "error") {
     return (
-      <p className="py-6 text-center type-body text-content-tertiary">
+      <p className="py-6 text-center text-body text-content-tertiary">
         This list could not be loaded
       </p>
     );
   }
   if (entries.items.length === 0) {
     return (
-      <p className="py-6 text-center type-body text-content-tertiary">
+      <p className="py-6 text-center text-body text-content-tertiary">
         This list is empty
       </p>
     );
@@ -168,7 +168,7 @@ function ListPreviewSurface({
                 </span>
               </span>
             </span>
-            <span className="flex shrink-0 items-center gap-3 type-meta text-content-tertiary tabular-nums">
+            <span className="flex shrink-0 items-center gap-3 text-footnote text-content-tertiary tabular-nums">
               <span className="inline-flex items-center gap-1">
                 <Icon icon="solar:heart-bold" size={14} />
                 {formatCompact(data.likesCount)}
@@ -183,7 +183,7 @@ function ListPreviewSurface({
           </header>
 
           {data.description ? (
-            <p className="line-clamp-3 border-l-2 border-accent/40 pl-4 type-base text-pretty text-content">
+            <p className="line-clamp-3 border-l-2 border-accent/40 pl-4 text-callout text-pretty text-content">
               {data.description}
             </p>
           ) : null}

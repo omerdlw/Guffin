@@ -31,7 +31,7 @@ function PopularListItem({
         <PosterStack paths={list.previews} />
       </ListPreviewTrigger>
       <div className="flex min-w-0 flex-col gap-1.5">
-        <h3 className="min-w-0 truncate type-title font-semibold text-content">
+        <h3 className="min-w-0 truncate text-title text-content">
           <ListPreviewTrigger
             className="max-w-full cursor-pointer truncate text-left underline decoration-transparent underline-offset-2 hover:decoration-current"
             data={preview}
@@ -39,7 +39,7 @@ function PopularListItem({
             {list.title}
           </ListPreviewTrigger>
         </h3>
-        <div className="flex min-w-0 items-center gap-x-2 type-control text-content-tertiary tabular-nums">
+        <div className="flex min-w-0 items-center gap-x-2 text-body text-content-tertiary tabular-nums">
           <DockLink
             className="flex min-w-0 items-center gap-2 font-medium text-content-secondary hover:text-content"
             href={accountHref(list.owner.username)}
@@ -60,11 +60,11 @@ function PopularListItem({
         </div>
       </div>
       {list.description ? (
-        <p className="line-clamp-2 type-body text-pretty text-content-secondary">
+        <p className="line-clamp-2 text-body text-pretty text-content-secondary">
           {list.description}
         </p>
       ) : null}
-      <div className="flex items-center gap-x-4 type-meta text-content-tertiary tabular-nums">
+      <div className="flex items-center gap-x-4 text-footnote text-content-tertiary tabular-nums">
         <span className="inline-flex items-center gap-1">
           <Icon aria-label="Likes" icon="solar:heart-bold" size={12} />
           {formatCompact(list.likesCount)}

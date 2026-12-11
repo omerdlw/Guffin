@@ -125,7 +125,7 @@ function Eyebrow({ film }: { film: Feature }): JSX.Element {
         {film.trending ? `Trending · No. ${film.trending}` : "Members’ pick"}
       </span>
       {social && social.watchers > 0 ? (
-        <span className="inline-flex items-center gap-2 type-meta font-medium text-content-tertiary tabular-nums">
+        <span className="inline-flex items-center gap-2 text-footnote font-medium text-content-tertiary tabular-nums">
           {social.faces.length > 0 ? (
             <AvatarStack
               people={social.faces
@@ -294,10 +294,10 @@ function Picks({
                 />
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate type-control font-semibold text-content">
+                <span className="truncate text-body font-semibold text-content">
                   {film.title}
                 </span>
-                <span className="truncate type-meta text-content-tertiary tabular-nums">
+                <span className="truncate text-footnote text-content-tertiary tabular-nums">
                   {[film.year, film.genres[0]].filter(Boolean).join(" · ")}
                 </span>
               </span>

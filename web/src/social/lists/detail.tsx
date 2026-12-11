@@ -166,14 +166,14 @@ export function ListHeader({
   return (
     <header className="flex flex-col gap-fib-4" data-part="header">
       <DockLink
-        className="inline-flex w-fit items-center gap-fib-1 type-meta font-medium text-content-tertiary hover:text-content"
+        className="inline-flex w-fit items-center gap-fib-1 text-footnote font-medium text-content-tertiary hover:text-content"
         href={`${accountHref(username)}/lists${list.kind === "series" ? "?media=series" : ""}`}
       >
         <Icon icon="solar:alt-arrow-left-linear" size={13} />
         All lists
       </DockLink>
       <div className="flex min-w-0 flex-col gap-fib-3">
-        <h2 className="flex min-w-0 items-center gap-fib-2 type-heading font-semibold break-words text-content">
+        <h2 className="flex min-w-0 items-center gap-fib-2 text-heading break-words text-content">
           {list.title}
           {list.isPrivate ? (
             <Icon
@@ -185,7 +185,7 @@ export function ListHeader({
           ) : null}
         </h2>
         {list.description ? (
-          <p className="max-w-prose type-body leading-6 whitespace-pre-line text-pretty text-content-secondary">
+          <p className="max-w-prose text-body leading-6 whitespace-pre-line text-pretty text-content-secondary">
             {list.description}
           </p>
         ) : null}
@@ -220,7 +220,7 @@ function EntryTile({
         tooltip={label}
       />
       {list.isRanked ? (
-        <span className="text-center type-meta font-semibold text-content-tertiary tabular-nums">
+        <span className="text-center text-footnote font-semibold text-content-tertiary tabular-nums">
           {entry.place}
         </span>
       ) : null}
@@ -253,7 +253,7 @@ export function ListEntries({
 
   if (items.length === 0) {
     return (
-      <p className="py-fib-6 text-center type-body text-content-tertiary">
+      <p className="py-fib-6 text-center text-body text-content-tertiary">
         {empty}
       </p>
     );
@@ -289,16 +289,16 @@ export function ListComments({
   return (
     <section className="flex flex-col gap-fib-4" data-section="comments">
       <h3
-        className="flex items-baseline gap-fib-2 type-base font-semibold text-content"
+        className="flex items-baseline gap-fib-2 text-callout font-semibold text-content"
         data-part="heading"
       >
         Comments
-        <span className="type-meta font-normal text-content-tertiary tabular-nums">
+        <span className="text-footnote text-content-tertiary tabular-nums">
           {total}
         </span>
       </h3>
       {comments.length === 0 ? (
-        <p className="py-fib-5 text-center type-body text-content-tertiary">
+        <p className="py-fib-5 text-center text-body text-content-tertiary">
           No comments yet
         </p>
       ) : (
@@ -326,20 +326,20 @@ export function ListComments({
                 <article className="flex min-w-0 flex-1 flex-col gap-fib-2">
                   <header className="flex min-w-0 flex-wrap items-baseline gap-x-fib-2">
                     <DockLink
-                      className={cn(STRONG, "type-body")}
+                      className={cn(STRONG, "text-body")}
                       href={profile}
                       {...accountTip(comment.author.username)}
                     >
                       {comment.author.displayName}
                     </DockLink>
                     <time
-                      className="type-meta text-content-tertiary tabular-nums"
+                      className="text-footnote text-content-tertiary tabular-nums"
                       dateTime={comment.createdAt}
                     >
                       {formatShortDate(comment.createdAt)}
                     </time>
                   </header>
-                  <div className="max-w-prose [&_p]:type-body [&_p]:leading-6 [&_p]:text-content-secondary">
+                  <div className="max-w-prose [&_p]:text-body [&_p]:leading-6 [&_p]:text-content-secondary">
                     <ReviewBody content={comment.content} isSpoiler={false} />
                   </div>
                   <footer className="-mb-2 -ml-2">

@@ -150,7 +150,7 @@ function ReviewSheet({
             {review.author.displayName}
           </DockLink>
           <time
-            className="type-meta text-content-tertiary tabular-nums"
+            className="text-footnote text-content-tertiary tabular-nums"
             dateTime={review.updatedAt}
           >
             {formatShortDate(review.createdAt)}
@@ -179,7 +179,7 @@ function ReviewSheet({
             "mt-4 max-h-scroll-xs px-4 select-text [overflow-wrap:anywhere]",
           )}
         >
-          <div className="border-l-2 border-accent/40 pl-4 text-pretty [&_p]:type-base [&_p]:leading-7 [&_p]:text-content">
+          <div className="border-l-2 border-accent/40 pl-4 text-pretty [&_p]:text-callout [&_p]:leading-7 [&_p]:text-content">
             <ReviewBody
               content={review.content}
               isSpoiler={review.isSpoiler}
@@ -222,7 +222,7 @@ function ReviewSurface({ target }: { target: ReviewTarget }): JSX.Element {
       <SurfaceSwap className={SURFACE_STACK} cue="items" id={status} now>
         {source.status === "error" ? (
           <Note>
-            <p className="type-body text-content-secondary">{source.error}</p>
+            <p className="text-body text-content-secondary">{source.error}</p>
           </Note>
         ) : source.status === "loading" ? (
           <SurfaceLoading />
@@ -242,7 +242,7 @@ function ReviewSurface({ target }: { target: ReviewTarget }): JSX.Element {
               </SurfacePart>
             ) : (
               <Note>
-                <p className="type-body text-content-secondary">
+                <p className="text-body text-content-secondary">
                   This review isn&apos;t here anymore
                 </p>
               </Note>

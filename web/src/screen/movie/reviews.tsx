@@ -485,7 +485,7 @@ export function MovieReviews({
           ) : (
             <DetailPart
               as="li"
-              className="py-10 text-center type-body text-content-tertiary"
+              className="py-10 text-center text-body text-content-tertiary"
               name="review"
             >
               {emptyReviewsMessage(filter)}

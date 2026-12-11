@@ -292,7 +292,7 @@ const NotificationRow = memo(function NotificationRow({
       )}
 
       <div className="relative z-10 grid shrink-0 items-center justify-items-end *:col-start-1 *:row-start-1">
-        <span className="ui-fade flex items-center gap-2 pr-2 type-meta text-content-tertiary tabular-nums group-hover/user:opacity-0 pointer-coarse:hidden">
+        <span className="ui-fade flex items-center gap-2 pr-2 text-footnote text-content-tertiary tabular-nums group-hover/user:opacity-0 pointer-coarse:hidden">
           {age}
           {notification.read ? null : (
             <span

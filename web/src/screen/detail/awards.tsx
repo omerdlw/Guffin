@@ -247,7 +247,7 @@ function Tally({ nominations, wins }: { nominations: number; wins: number }) {
     );
   if (nominations > 0) parts.push(pluralize(nominations, "nomination"));
   return (
-    <span className="type-meta text-content-tertiary tabular-nums">
+    <span className="text-footnote text-content-tertiary tabular-nums">
       <Joined parts={parts} />
     </span>
   );
@@ -311,7 +311,7 @@ function PosterLink({
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <p className="flex flex-col items-end gap-1">
-      <span className="font-zuume type-display-xs leading-none font-bold text-content tabular-nums">
+      <span className="font-zuume text-figure text-content tabular-nums">
         {value}
       </span>
       <span className={cn(LABEL_CLASS, "text-content-tertiary")}>{label}</span>
@@ -330,7 +330,7 @@ function Summary({ awards }: { awards: Awards }) {
         <p className="flex items-end gap-3">
           <span
             className={cn(
-              "font-zuume type-display-sm leading-none font-bold tabular-nums sm:type-display-md",
+              "font-zuume text-display-sm tabular-nums",
               won ? "text-accent" : "text-content",
             )}
           >
@@ -387,7 +387,7 @@ function Status({ won }: { won: boolean }) {
 
 function Ledger({ cells }: { cells: BoardCell[] }) {
   return (
-    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 type-control">
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body">
       {cells.map((cell, index) => (
         <Fragment key={cell.key}>
           {index > 0 ? (
@@ -439,7 +439,7 @@ function BoardEntry({
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span
           className={cn(
-            "type-body font-medium text-pretty",
+            "text-body font-medium text-pretty",
             item.won ? "text-content" : "text-content-secondary",
           )}
         >
@@ -451,7 +451,7 @@ function BoardEntry({
             </span>
           ) : null}
         </span>
-        <span className="type-meta text-pretty text-content-tertiary">
+        <span className="text-footnote text-pretty text-content-tertiary tabular-nums">
           <Joined parts={parts} />
         </span>
       </span>
@@ -541,7 +541,7 @@ function BoardLine({
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span
                   className={cn(
-                    "line-clamp-2 type-body font-semibold text-pretty",
+                    "line-clamp-2 text-body font-semibold text-pretty",
                     row.wins > 0 ? "text-content" : "text-content-secondary",
                   )}
                 >
@@ -684,14 +684,14 @@ function AwardRow({
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span
           className={cn(
-            "type-body font-medium text-pretty",
+            "text-body font-medium text-pretty",
             item.won ? "text-content" : "text-content-secondary",
           )}
         >
           {item.category}
         </span>
         {parts.length > 0 ? (
-          <span className="type-meta text-pretty text-content-tertiary">
+          <span className="text-footnote text-pretty text-content-tertiary tabular-nums">
             <Joined parts={parts} />
           </span>
         ) : null}
@@ -724,8 +724,8 @@ function AwardGroupBlock({
         <h3
           className={
             grouping === "timeline"
-              ? "font-zuume type-display-sm leading-crop font-bold text-content uppercase tabular-nums"
-              : "type-title font-semibold text-balance text-content"
+              ? "font-zuume text-figure leading-crop text-content uppercase tabular-nums"
+              : "text-title text-balance text-content"
           }
         >
           {group.title}
@@ -750,7 +750,7 @@ function AwardGroupBlock({
 }
 
 function AwardsNotice({ children }: { children: string }) {
-  return <p className="py-6 type-body text-content-tertiary">{children}</p>;
+  return <p className="py-6 text-body text-content-tertiary">{children}</p>;
 }
 
 export function AwardsView({

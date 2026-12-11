@@ -117,7 +117,10 @@ function OverviewRow({
           {title}
         </span>
         <span
-          className={cn(SURFACE_META, "group-hover:text-content-secondary")}
+          className={cn(
+            SURFACE_META,
+            "font-medium group-hover:text-content-secondary",
+          )}
         >
           {description}
         </span>

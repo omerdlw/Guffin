@@ -132,13 +132,13 @@ export function HomeManifesto({
           <h2 className="text-balance text-content">
             <HomeText
               as="span"
-              className={`${HEADLINE_BOX} block font-zuume type-display-md leading-none font-bold uppercase sm:type-display-lg`}
+              className={`${HEADLINE_BOX} block font-zuume text-display-md uppercase`}
               part="finale"
               text="Everything you’ve watched."
             />
             <HomeText
               as="span"
-              className={`${HEADLINE_BOX} block font-zuume type-display-md leading-none font-bold text-content-tertiary uppercase sm:type-display-lg`}
+              className={`${HEADLINE_BOX} block font-zuume text-display-md text-content-tertiary uppercase`}
               index={1}
               part="finale"
               text="Everything you’ll watch next."
@@ -146,7 +146,7 @@ export function HomeManifesto({
           </h2>
           <HomeText
             as="p"
-            className="max-w-synopsis type-base text-pretty text-content-secondary sm:type-prose"
+            className="max-w-synopsis text-callout text-pretty text-content-secondary sm:text-reading"
             part="pitch"
             text="Keep the films and series you’ve seen, the ones you want to see and what you thought of them, all on one profile. See what your friends are watching and find your next favourite."
           />
@@ -228,13 +228,13 @@ export function HomeJoin({
           />
           <HomeText
             as="h2"
-            className={`${HEADLINE_BOX} font-zuume type-display-lg leading-none font-bold text-balance text-content uppercase sm:type-display-xl lg:type-display-2xl`}
+            className={`${HEADLINE_BOX} font-zuume text-display-xl text-balance text-content uppercase`}
             part="finale"
             text="Start your library tonight"
           />
           <HomeText
             as="p"
-            className="max-w-synopsis type-base text-pretty text-content-secondary sm:type-prose"
+            className="max-w-synopsis text-callout text-pretty text-content-secondary sm:text-reading"
             part="pitch"
             text={`${
               members > 0

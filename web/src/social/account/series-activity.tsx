@@ -17,7 +17,7 @@ export function readMedia(query: SearchParams): Media {
   return readParam(query, "media") === "series" ? "series" : "movies";
 }
 
-const EMPTY = "py-fib-6 text-center type-body text-content-tertiary";
+const EMPTY = "py-fib-6 text-center text-body text-content-tertiary";
 
 function Poster({
   id,
@@ -75,7 +75,7 @@ export async function SeriesReviewsList({
         <li className="flex gap-fib-4" key={row.tmdbId}>
           <Poster id={row.tmdbId} path={row.posterPath} title={row.title} />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="type-body font-semibold text-content">
+            <span className="text-body font-semibold text-content">
               {row.title}
             </span>
             {row.rating === null ? null : (
@@ -85,8 +85,8 @@ export async function SeriesReviewsList({
               <p
                 className={
                   row.isSpoiler
-                    ? "type-body text-content-tertiary italic"
-                    : "type-body text-content-secondary"
+                    ? "text-body text-content-tertiary italic"
+                    : "text-body text-content-secondary"
                 }
               >
                 {row.isSpoiler ? "Contains spoilers" : row.content}
@@ -132,10 +132,10 @@ export async function SeriesDiaryList({
         <li className="flex items-center gap-fib-4" key={row.id}>
           <Poster id={row.tmdbId} path={row.posterPath} title={row.title} />
           <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="type-body font-semibold text-content">
+            <span className="text-body font-semibold text-content">
               {row.title}
             </span>
-            <span className="type-label text-content-tertiary tabular-nums">
+            <span className="text-caption text-content-tertiary tabular-nums">
               {`S${row.seasonNumber}·E${row.episodeNumber}`} ·{" "}
               {formatDay(row.watchedOn) ?? row.watchedOn}
               {row.isRewatch ? " · Rewatch" : ""}

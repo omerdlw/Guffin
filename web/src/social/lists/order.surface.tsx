@@ -120,7 +120,7 @@ const OrderRow = memo(function OrderRow({
       {dragging ? null : highlight.node}
       <span
         className={cn(
-          "w-7 shrink-0 text-center type-meta font-medium text-content-tertiary tabular-nums group-hover:text-content-secondary",
+          "w-7 shrink-0 text-center text-footnote font-medium text-content-tertiary tabular-nums group-hover:text-content-secondary",
           dragging && "text-content-secondary",
         )}
       >
@@ -248,7 +248,7 @@ function ListOrderSurface({ data }: { data: ListOrderData }): JSX.Element {
   if (status !== "ready" || saved === null) {
     return status === "failed" ? (
       <div className={cn(SURFACE_PANEL, "center min-h-28 flex-col gap-2 p-4")}>
-        <p className="type-body text-content-secondary">
+        <p className="text-body text-content-secondary">
           This list could not be loaded
         </p>
       </div>

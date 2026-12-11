@@ -57,7 +57,7 @@ export default async function AccountReviewsPage({
     return (
       <section className="flex flex-col gap-fib-5" data-section="reviews">
         <MediaSegments base={base} media="movies" />
-        <p className="py-fib-6 text-center type-body text-content-tertiary">
+        <p className="py-fib-6 text-center text-body text-content-tertiary">
           {isOwner
             ? "Rate or review a title from its page and it shows up here"
             : "No reviews yet"}
@@ -81,7 +81,7 @@ export default async function AccountReviewsPage({
           username={account.username}
         />
       ) : (
-        <p className="py-fib-6 text-center type-body text-content-tertiary">
+        <p className="py-fib-6 text-center text-body text-content-tertiary">
           No {REVIEW_KINDS[kind].toLowerCase()} yet
         </p>
       )}

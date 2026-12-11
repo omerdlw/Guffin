@@ -38,7 +38,7 @@ export default async function AccountListsPage({
     return (
       <section className="flex flex-col gap-fib-5" data-section="lists">
         <MediaSegments base={root} media={media} />
-        <p className="py-fib-6 text-center type-body text-content-tertiary">
+        <p className="py-fib-6 text-center text-body text-content-tertiary">
           No {kind === "series" ? "series " : ""}lists yet
         </p>
       </section>

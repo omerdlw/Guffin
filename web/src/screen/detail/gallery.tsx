@@ -487,7 +487,7 @@ export function DetailVideos({
                     <Icon icon="solar:play-circle-bold" size={48} />
                   </div>
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-surface/80 to-transparent p-3 text-left">
-                    <h3 className="truncate type-body font-semibold text-content">
+                    <h3 className="truncate text-body font-semibold text-content">
                       {video.name}
                     </h3>
                   </div>

@@ -448,7 +448,7 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
               className="flex flex-col items-center gap-2.5"
               name="note"
             >
-              <p className="px-1 py-2 text-center type-body text-content-tertiary">
+              <p className="px-1 py-2 text-center text-body text-content-tertiary">
                 {failure.message}
               </p>
               {failure.code !== "invalid_query" ? (
@@ -501,7 +501,7 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
                     disabled={view.page === 0}
                     onClick={() => setPage(view.page - 1)}
                   />
-                  <span className="flex flex-col items-center type-meta text-content-tertiary tabular-nums">
+                  <span className="flex flex-col items-center text-footnote text-content-tertiary tabular-nums">
                     <span className="font-semibold text-content">{`${from}–${to}`}</span>
                     <span>of {view.total}</span>
                   </span>
@@ -522,10 +522,10 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
               className="flex flex-col items-center gap-1 px-1 py-3 text-center"
               name="note"
             >
-              <p className="type-body text-content-secondary">
+              <p className="text-body text-content-secondary">
                 No {SEARCH_NOUNS[scope]} for “{query}”
               </p>
-              <p className="type-meta text-content-tertiary">
+              <p className="text-footnote text-content-tertiary">
                 {SEARCH_EMPTY_HINTS[scope]}
               </p>
             </SearchPart>

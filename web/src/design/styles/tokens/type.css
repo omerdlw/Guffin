@@ -1,60 +1,58 @@
-@theme {
+@theme static {
   --font-*: initial;
   --font-zuume: var(--font-zuume);
   --font-rating: var(--font-rating);
 
   --text-*: initial;
-  --type-micro: 10px;
-  --type-micro--tracking: 0.02em;
-  --type-micro--line-height: 12px;
-  --type-label: 11px;
-  --type-label--tracking: 0.013em;
-  --type-label--line-height: 16px;
-  --type-meta: 12px;
-  --type-meta--tracking: 0.008em;
-  --type-meta--line-height: 16px;
-  --type-control: 13px;
-  --type-control--tracking: 0.004em;
-  --type-control--line-height: 16px;
-  --type-body: 14px;
-  --type-body--tracking: 0em;
-  --type-body--line-height: 20px;
-  --type-copy: 15px;
-  --type-copy--tracking: -0.003em;
-  --type-copy--line-height: 24px;
-  --type-base: 16px;
-  --type-base--tracking: -0.005em;
-  --type-base--line-height: 24px;
-  --type-prose: 16px;
-  --type-prose--tracking: -0.003em;
-  --type-prose--line-height: 26px;
-  --type-prose-wide: 17px;
-  --type-prose-wide--tracking: -0.004em;
-  --type-prose-wide--line-height: 28px;
-  --type-title: 18px;
-  --type-title--tracking: -0.009em;
-  --type-title--line-height: 28px;
-  --type-heading: 24px;
-  --type-heading--tracking: -0.014em;
-  --type-heading--line-height: 32px;
-  --type-display-xs: 36px;
-  --type-display-xs--line-height: 1;
-  --type-display-sm: 48px;
-  --type-display-sm--line-height: 1;
-  --type-display-md: 60px;
-  --type-display-md--line-height: 1;
-  --type-display-lg: 72px;
-  --type-display-lg--line-height: 1;
-  --type-display-xl: 96px;
-  --type-display-xl--line-height: 1;
-  --type-display-2xl: 128px;
-  --type-display-2xl--line-height: 1;
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--letter-spacing: 0.013em;
+  --text-caption--font-weight: 500;
+  --text-footnote: 0.75rem;
+  --text-footnote--line-height: 1rem;
+  --text-footnote--letter-spacing: 0.008em;
+  --text-footnote--font-weight: 400;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
+  --text-body--letter-spacing: 0em;
+  --text-body--font-weight: 400;
+  --text-callout: 1rem;
+  --text-callout--line-height: 1.5rem;
+  --text-callout--letter-spacing: -0.005em;
+  --text-callout--font-weight: 400;
+  --text-reading: 1rem;
+  --text-reading--line-height: 1.625rem;
+  --text-reading--letter-spacing: -0.003em;
+  --text-reading--font-weight: 400;
+  --text-title: 1.125rem;
+  --text-title--line-height: 1.5rem;
+  --text-title--letter-spacing: -0.009em;
+  --text-title--font-weight: 600;
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 1.875rem;
+  --text-heading--letter-spacing: -0.014em;
+  --text-heading--font-weight: 600;
+  --text-figure: 2.5rem;
+  --text-figure--line-height: 1;
+  --text-figure--font-weight: 700;
+  --text-display-sm: clamp(2.25rem, -0.25rem + 6.25vw, 3.75rem);
+  --text-display-sm--line-height: 1;
+  --text-display-sm--font-weight: 700;
+  --text-display-md: clamp(3rem, 0.5rem + 6.25vw, 4.5rem);
+  --text-display-md--line-height: 1;
+  --text-display-md--font-weight: 700;
+  --text-display-lg: clamp(3.75rem, 9.375vw, 6rem);
+  --text-display-lg--line-height: 1;
+  --text-display-lg--font-weight: 700;
+  --text-display-xl: clamp(4.5rem, -1.3333rem + 14.5833vw, 8rem);
+  --text-display-xl--line-height: 1;
+  --text-display-xl--font-weight: 700;
 
   --leading-*: initial;
   --leading-crop: 0.8;
 
   --tracking-*: initial;
-  --tracking-label: 0.14em;
+  --tracking-label: 0.08em;
   --tracking-tagline: 0.12em;
   --tracking-slate: 0.32em;
 }
@@ -62,4 +60,11 @@
 @theme inline {
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+}
+
+@media (width >= 40rem) {
+  :root {
+    --text-reading: 1.0625rem;
+    --text-reading--line-height: 1.75rem;
+  }
 }

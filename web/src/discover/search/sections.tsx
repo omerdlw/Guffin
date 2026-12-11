@@ -235,7 +235,7 @@ export const Section = memo(function Section({
         />
         <SearchPart
           as="span"
-          className="type-label font-semibold tabular-nums"
+          className="text-caption font-semibold tabular-nums"
           index={lead}
           name="count"
         >

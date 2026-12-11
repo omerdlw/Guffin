@@ -102,9 +102,8 @@ import {
 } from "@/design/tokens/deal";
 import * as tones from "@/design/tokens/tones";
 import {
-  tracking,
-  TYPE_STEPS,
-  typeMetrics,
+  READING_WIDE,
+  TYPE,
   type TypeStep,
   typeTokens,
 } from "@/design/tokens/type";
@@ -1094,57 +1093,122 @@ describe("the seeds", () => {
 });
 
 describe("type", () => {
+  const STEPS = Object.keys(TYPE) as TypeStep[];
+  // The base declarations: the 40rem override of `reading` is checked on its own.
+  const TYPE_CSS = read("src/design/styles/tokens/type.css");
+  const BASE_CSS = TYPE_CSS.replace(/@media[^{]*\{[\s\S]*?\}\s*\}/, "");
+  const baseDeclared = () =>
+    Object.fromEntries(
+      [...BASE_CSS.matchAll(/(--text-[\w-]*):\s*([^;]+);/g)]
+        .filter(([, , value]) => value.trim() !== "initial")
+        .map(([, name, value]) => [name, value.trim()]),
+    );
+
   test("styles/tokens declares exactly typeTokens()", () => {
-    expect(declared("--type-")).toEqual(typeTokens());
+    expect(baseDeclared()).toEqual(typeTokens());
   });
 
-  test("sizes rise with the pitch, and no two steps of one measure share a size", () => {
-    const steps = Object.keys(TYPE_STEPS) as TypeStep[];
-    const seen = new Set<string>();
-    for (const step of steps) {
-      const key = `${TYPE_STEPS[step].measure}:${typeMetrics(step).size}`;
-      expect(seen.has(key), step).toBe(false);
-      seen.add(key);
+  test("reading widens from 40rem on :root", () => {
+    const wide = /@media \(width >= 40rem\) \{\s*:root \{([^}]*)\}/.exec(
+      TYPE_CSS,
+    )?.[1];
+    expect(wide).toBeDefined();
+    expect(
+      Object.fromEntries(
+        [...wide!.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, n, v]) => [
+          n,
+          v.trim(),
+        ]),
+      ),
+    ).toEqual({
+      "--text-reading": READING_WIDE.size,
+      "--text-reading--line-height": READING_WIDE.line,
+    });
+  });
+
+  test("no text is set under 11px", () => {
+    for (const { size } of Object.values(TYPE))
+      expect(
+        parseFloat(size.replace("clamp(", "")) * 16,
+      ).toBeGreaterThanOrEqual(11);
+  });
+
+  test("every size scales with the reader's setting", () => {
+    for (const { size } of Object.values(TYPE)) expect(size).toMatch(/rem/);
+  });
+
+  test("a line holds its glyphs", () => {
+    for (const step of STEPS) {
+      const { size, line } = TYPE[step];
+      if (line === "1") expect(step).toMatch(/^(figure|display-)/);
+      else
+        expect(parseFloat(line), step).toBeGreaterThanOrEqual(
+          parseFloat(size.replace("clamp(", "")),
+        );
     }
-    const sizes = steps.map((step) => typeMetrics(step).size);
-    expect([...sizes].sort((a, b) => a - b)).toEqual(sizes);
   });
 
-  test("every step's leading holds its glyphs", () => {
-    for (const step of Object.keys(TYPE_STEPS) as TypeStep[]) {
-      const { size, line } = typeMetrics(step);
-      if (TYPE_STEPS[step].measure === "display") expect(line).toBe(1);
-      else expect(line, step).toBeGreaterThanOrEqual(size);
-    }
+  // Evaluates `clamp(min, a + b vw, max)` or a plain rem at a viewport width.
+  const fluid = (step: TypeStep, width: number) => {
+    const { size } = TYPE[step];
+    const rem = (n: number) => n * 16;
+    const clamp =
+      /^clamp\(([\d.]+)rem, (?:(-?[\d.]+)rem \+ )?([\d.]+)vw, ([\d.]+)rem\)$/.exec(
+        size,
+      );
+    if (!clamp) return rem(parseFloat(size));
+    const [, lo, base = "0", vw, hi] = clamp;
+    return Math.min(
+      Math.max(rem(Number(base)) + (Number(vw) / 100) * width, rem(Number(lo))),
+      rem(Number(hi)),
+    );
+  };
+
+  test.each([
+    ["display-sm", 36, 60],
+    ["display-md", 48, 72],
+    ["display-lg", 60, 96],
+    ["display-xl", 72, 128],
+  ] as const)("%s runs from %i at 640px to %i at 1024px", (step, low, high) => {
+    expect(fluid(step, 640)).toBeCloseTo(low, 0);
+    expect(fluid(step, 1024)).toBeCloseTo(high, 0);
   });
 
-  test("tracking falls with size: open below the body, closed above", () => {
-    expect(tracking(14)).toBe(0);
-    for (let px = 10; px < 40; px++)
-      expect(tracking(px + 1)).toBeLessThan(tracking(px));
+  test("cn keeps a size and a colour apart", () => {
+    expect(cn("text-body", "text-content")).toBe("text-body text-content");
+    expect(cn("text-body", "text-caption")).toBe("text-caption");
+  });
+
+  test("cn knows every step", () => {
+    for (const step of STEPS)
+      expect(cn("text-body", `text-${step}`), step).toBe(`text-${step}`);
+  });
+
+  test("no retired type name is left in src", () => {
+    expect(
+      spawnSync("node", ["scripts/rename-tokens.mjs", "type", "--check"])
+        .status,
+    ).toBe(0);
   });
 
   const sign = (n: number, unit = "") =>
-    n === 0 ? "0" : `${n > 0 ? "+" : "−"}${Math.abs(n)}${unit}`;
-  const INTERVALS = {
-    compact: "minor third 6:5, up",
-    text: "fifth 3:2",
-    heading: "fourth 4:3",
-    reading: "golden φ",
-    display: "unison",
-  } as const;
+    n === 0 ? "0" : `${n > 0 ? "+" : "\u2212"}${Math.abs(n)}${unit}`;
+  const px = (rem: string) => parseFloat(rem) * 16;
   const cells = (step: TypeStep) => {
-    const { size, line, tracking: em } = typeMetrics(step);
+    const { size, line, tracking, weight } = TYPE[step];
+    const fluidSize = size.startsWith("clamp");
     return {
-      pitch: sign(TYPE_STEPS[step].semitones),
-      measure: `${size} / ${line}`,
-      interval: INTERVALS[TYPE_STEPS[step].measure],
-      tracking: em === null ? "—" : sign(em, "em"),
+      measure: fluidSize
+        ? `${Math.round(fluid(step as TypeStep, 640))} to ${Math.round(fluid(step as TypeStep, 1024))} / ${line}`
+        : `${px(size)} / ${line === "1" ? 1 : px(line)}`,
+      tracking:
+        tracking === undefined ? "\u2014" : sign(parseFloat(tracking), "em"),
+      weight: String(weight),
     };
   };
 
   const table = TYPE_DOC.split("\n")
-    .filter((line) => line.startsWith("| `type-"))
+    .filter((line) => line.startsWith("| `text-"))
     .map((line) =>
       line
         .split("|")
@@ -1152,32 +1216,28 @@ describe("type", () => {
         .map((cell) => cell.trim()),
     );
 
-  test("the 04 scale table has a row per utility", () => {
-    const utilities = Object.keys(TYPE_STEPS).filter((s) => s !== "prose-wide");
-    expect(table.map(([name]) => name.slice("`type-".length, -1))).toEqual(
-      utilities,
+  test("the 04 scale table has a row per step", () => {
+    expect(table.map(([name]) => name.slice("`text-".length, -1))).toEqual(
+      STEPS,
     );
   });
 
   test.each(table.map((row) => [row[0], row] as const))(
-    "%s in the 04 table is the computed step",
-    (_, [name, pitch, measure, interval, em]) => {
-      const step = name.slice("`type-".length, -1) as TypeStep;
+    "%s in the 04 table is the step",
+    (_, [name, measure, em, weight]) => {
+      const step = name.slice("`text-".length, -1) as TypeStep;
       const want = cells(step);
-      if (step === "prose") {
-        const wide = cells("prose-wide");
-        expect([pitch, measure, interval, em]).toEqual([
-          `${want.pitch}, ${wide.pitch} from 40rem`,
-          `${want.measure}, ${wide.measure} from 40rem`,
-          want.interval,
-          `${want.tracking.replace("em", "")} / ${wide.tracking}`,
-        ]);
-      } else
-        expect([pitch, measure, interval, em]).toEqual([
-          want.pitch,
-          want.measure,
-          want.interval,
+      if (step === "reading")
+        expect([measure, em, weight]).toEqual([
+          `${px(TYPE.reading.size)} / ${px(TYPE.reading.line)}, ${px(READING_WIDE.size)} / ${px(READING_WIDE.line)} from 40rem`,
           want.tracking,
+          want.weight,
+        ]);
+      else
+        expect([measure, em, weight]).toEqual([
+          want.measure,
+          want.tracking,
+          want.weight,
         ]);
     },
   );
@@ -1913,13 +1973,13 @@ describe("design classes", () => {
   test("cn merges with Guffin's vocabulary", async () => {
     const cases = [
       ["rounded-card", "rounded-sheet"],
-      ["type-meta", "type-body"],
+      ["text-footnote", "text-body"],
       ["h-control-sm", "h-control-md"],
       ["gap-fib-2", "gap-fib-3"],
       ["max-w-prose", "max-w-article"],
       ["tracking-label", "tracking-slate"],
       ["aspect-poster", "aspect-banner"],
-      ["text-content", "type-meta"],
+      ["text-content", "text-footnote"],
     ];
     const out = Object.fromEntries(
       cases.map(([a, b]) => [`${a} + ${b}`, cn(a, b)]),

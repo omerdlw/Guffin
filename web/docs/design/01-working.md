@@ -49,7 +49,6 @@ src/design/
                            ranks), contexts.css (dock, reticle overrides)
     base.css               the page ground and light fall, outline: none on
                            every focus, no scrollbars
-    type.css               the type-* utilities
     utilities.css          center, lift, scrollbar-none, stars, ui-sheen
     deal.css               deal-*, generated from DEAL (dealCss())
     loading.css            ui-skeleton(-soft, -solid, -text), ui-dots/ui-dot, the
@@ -149,7 +148,7 @@ components to import.
    (`RADIUS`, `Z_INDEX`), the `recipe.ts` merge list for a new token family member,
    and a row in these docs. Never an arbitrary value.
 4. **Merge classes with `cn` from `@/design`.** It knows every custom family,
-   so a later `type-meta` replaces `type-body` and `rounded-full` replaces
+   so a later `text-footnote` replaces `text-body` and `rounded-full` replaces
    `rounded-card`. A `cn` that does not know them keeps both.
 5. **Put movement in the page's `theme.tsx`**, never in the component (chapter
    6).
@@ -164,7 +163,7 @@ components to import.
 
 1. **Colour comes from roles.** Tailwind's palette is off.
 2. **Opacity moves in 5% steps.** No `/[0.07]`.
-3. **Type is `type-*`.** `text-*` is colour only, never a size.
+3. **Type is a step.** `text-caption` … `text-display-xl` carry size, line, tracking and weight; no other `text-*` size.
 4. **Controls sit on the ladder:** xs 24, sm 32, chrome 36, md 40, lg 48.
 5. **Radius is a named token.** A frame nested in a frame uses `nested()`.
 6. **Stacking comes from `Z_INDEX`** (`src/design/tokens/shape.ts`).

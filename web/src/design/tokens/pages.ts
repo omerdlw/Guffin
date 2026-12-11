@@ -7,11 +7,11 @@ export const HOME = {
   reelLogo: "max-h-28 max-w-[min(100%,32rem)] sm:max-h-40 lg:max-h-44",
   reelLogoMono: "h-28 sm:h-40 lg:h-44",
   reelFacts:
-    "flex flex-wrap items-center gap-x-2.5 gap-y-1.5 type-body font-medium text-content-tertiary tabular-nums sm:type-copy",
+    "flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-body font-medium text-content-tertiary tabular-nums sm:text-callout",
   reelTitle:
-    "line-clamp-2 type-display-xs font-semibold text-balance wrap-anywhere text-content sm:type-display-sm lg:type-display-md",
+    "line-clamp-2 text-display-sm font-semibold text-balance wrap-anywhere text-content",
   reelLogline:
-    "mt-fib-4 line-clamp-3 min-h-[3lh] max-w-synopsis font-sans type-title text-pretty text-content-secondary sm:line-clamp-2 sm:min-h-[2lh]",
+    "mt-fib-4 line-clamp-3 min-h-[3lh] max-w-synopsis font-sans text-title font-normal text-pretty text-content-secondary sm:line-clamp-2 sm:min-h-[2lh]",
   reelPicks:
     "scrollbar-none -mx-4 flex gap-5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:flex-col lg:gap-3 lg:overflow-visible",
   reelPick:
@@ -86,21 +86,20 @@ export const MOVIE_HERO = {
   head: "flex min-h-[calc(100svh-10rem)] w-full flex-col items-center justify-end gap-fib-5 pt-24",
   marquee: "flex flex-col items-center gap-fib-5",
   kicker:
-    "type-label font-semibold tracking-label text-center text-content uppercase",
+    "text-caption font-semibold tracking-label text-center text-content uppercase",
   facts:
-    "flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 type-body font-medium text-content/80 tabular-nums sm:gap-x-2.5 sm:type-copy",
+    "flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-body font-medium text-content/80 tabular-nums sm:gap-x-2.5 sm:text-callout",
   fact: "flex items-center gap-2 before:size-hair before:rounded-full before:bg-content/35 first:before:hidden sm:gap-2.5",
   genres: "max-sm:basis-full max-sm:justify-center max-sm:before:hidden",
   plate:
-    "inline-flex h-6 min-w-6 items-center justify-center rounded-mark px-1.5 pt-px font-rating type-meta leading-none text-content/80 uppercase ring-1 ring-content/30 ring-inset",
+    "inline-flex h-6 min-w-6 items-center justify-center rounded-mark px-1.5 pt-px font-rating text-footnote leading-none text-content/80 uppercase ring-1 ring-content/30 ring-inset",
   scores:
     "my-fib-2 flex flex-wrap items-stretch justify-center gap-y-fib-4 empty:hidden lg:flex-nowrap",
   score:
     "relative flex min-w-20 basis-1/4 flex-col items-center gap-1 px-1 text-center lg:basis-auto lg:px-7 lg:before:absolute lg:before:inset-y-2 lg:before:left-0 lg:before:w-px lg:before:bg-border-strong lg:first:before:hidden",
   scoreValue:
-    "flex items-center gap-1 type-title font-medium text-content tabular-nums",
-  scoreLabel:
-    "type-micro font-medium tracking-label text-content-tertiary uppercase",
+    "flex items-center gap-1 text-title font-medium text-content tabular-nums",
+  scoreLabel: "text-caption tracking-label text-content-tertiary uppercase",
   scoreSource: "flex h-7 items-center text-content-quaternary",
   scoreMarkGuffin: "size-6 text-content",
   scoreMarkCertified: "h-7 w-auto",
@@ -113,24 +112,23 @@ export const MOVIE_HERO = {
   actionGroup: "flex items-center justify-center gap-3 max-sm:gap-2",
   proof: "flex w-full max-w-sm justify-center empty:hidden",
   proofLine:
-    "group relative flex h-control-sm max-w-full min-w-0 cursor-pointer items-center rounded-full pr-3 pl-1 type-meta font-medium text-content-tertiary hover:text-content",
+    "group relative flex h-control-sm max-w-full min-w-0 cursor-pointer items-center rounded-full pr-3 pl-1 text-footnote font-medium text-content-tertiary hover:text-content",
   proofGlass:
     "liquid liquid-clear liquid-flat pointer-events-none absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 [--liquid-tint:var(--liquid-tint-vivid)] [--rim-fill:var(--rim-chosen-fill)] [--rim-key:var(--rim-chosen-key)] [--rim-shade:var(--rim-chosen-shade)]",
   proofBody: "relative flex min-w-0 items-center gap-2",
   proofArrow: "shrink-0 text-content-tertiary group-hover:text-content",
   credits:
-    "mt-fib-6 mb-fib-4 grid w-full max-w-article grid-cols-2 gap-x-fib-5 gap-y-fib-5 border-y border-border py-fib-6 type-base sm:grid-cols-3 sm:type-prose",
+    "mt-fib-6 mb-fib-4 grid w-full max-w-article grid-cols-2 gap-x-fib-5 gap-y-fib-5 border-y border-border py-fib-6 text-callout sm:grid-cols-3 sm:text-reading",
   credit: "flex min-w-0 flex-col items-center gap-fib-2",
-  creditLabel:
-    "type-label font-medium tracking-label text-content-tertiary uppercase",
+  creditLabel: "text-caption tracking-label text-content-tertiary uppercase",
   creditValue:
-    "flex flex-col items-center gap-fib-1 type-copy font-medium text-balance text-content tabular-nums",
+    "flex flex-col items-center gap-fib-1 text-callout font-medium text-balance text-content tabular-nums",
   tagline:
-    "mt-fib-6 font-serif type-title text-balance text-content italic [text-box:trim-start_cap_alphabetic] sm:type-heading",
+    "mt-fib-6 font-serif text-title font-normal text-balance text-content italic [text-box:trim-start_cap_alphabetic] sm:text-heading",
   synopsisEnd: "[text-box:trim-end_cap_alphabetic]",
   story: "mt-fib-6 [text-box:trim-both_cap_alphabetic]",
   synopsis:
-    "mt-fib-3 max-w-article text-justify type-base text-pretty hyphens-auto text-content-secondary [text-align-last:center] sm:type-prose",
+    "mt-fib-3 max-w-article text-justify text-callout text-pretty hyphens-auto text-content-secondary [text-align-last:center] sm:text-reading",
 } as const;
 
 export const PERSON_HERO = {
@@ -146,7 +144,7 @@ export const PERSON_HERO = {
   statLabel: MOVIE_HERO.scoreLabel,
   links: "flex flex-wrap items-center justify-center gap-1",
   strip: "w-full border-t border-border pt-fib-6",
-  bio: "w-full font-sans type-base text-pretty text-content-secondary",
+  bio: "w-full font-sans text-callout text-pretty text-content-secondary",
   roles: "grid grid-cols-2 gap-x-fib-4 gap-y-fib-6 lg:grid-cols-4 lg:pb-fib-7",
   roleDrop: "mt-fib-7",
 } as const;
@@ -184,7 +182,7 @@ export const COMPANY_HERO = {
   head: MOVIE_HERO.head,
   logo: DETAIL.logo,
   logoBox: "justify-center",
-  name: "text-center type-title font-medium text-balance text-content",
+  name: "text-center text-title font-medium text-balance text-content",
   facts: MOVIE_HERO.facts,
   fact: MOVIE_HERO.fact,
   parent: "font-medium text-content-secondary",
@@ -193,7 +191,7 @@ export const COMPANY_HERO = {
   statValue: PERSON_HERO.statValue,
   statLabel: PERSON_HERO.statLabel,
   intro:
-    "mx-auto max-w-article text-center type-base text-pretty text-content-secondary sm:type-prose",
+    "mx-auto max-w-article text-center text-callout text-pretty text-content-secondary sm:text-reading",
   grid: `grid gap-fib-3 ${STUDIO.grid}`,
 } as const;
 

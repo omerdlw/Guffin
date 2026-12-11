@@ -47,7 +47,7 @@ them inline.
 
 ```
 1. Tokens             src/design/styles/tokens/
-                      @theme: type-*, radius-*, spacing-*, tracking-*;
+                      @theme: text-*, radius-*, spacing-*, tracking-*;
                       Tailwind's palette, sizes, radii, shadows and easings off
 2. Themes             src/design/styles/themes/
                       :root gives every variable its one value, derived from
@@ -84,7 +84,7 @@ their buttons, icons, spinners and tips with the components Guffin passes to
 | The one submit action | `<Button intent="primary">`                                             |
 | Floating chrome       | `SHELL` (layer), `FLOAT` (dock control), `TIP` (tooltip): liquid glass  |
 | A control in the dock | `WELL` + `WELL_HOVER`: a fill, never glass on glass                     |
-| Type                  | `type-micro` … `type-heading`, `type-display-*`, `headlineClass()`      |
+| Type                  | `text-caption` … `text-display-xl`, `headlineClass()`                   |
 | Radius                | `rounded-mark/thumb/inset/tile/card/panel/sheet/shell/full`             |
 | Control height        | `h-control-xs/sm/chrome/md/lg` (24/32/36/40/48)                         |
 | Stacking              | `Z_INDEX` from `@/design/tokens`                                        |

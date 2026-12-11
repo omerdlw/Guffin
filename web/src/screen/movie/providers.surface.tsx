@@ -108,8 +108,8 @@ function providerHref(
 const REGION_SELECT = {
   root: "w-auto shrink-0",
   trigger:
-    "h-control-sm w-auto gap-1.5 rounded-full px-3 type-meta font-medium text-content-secondary hover:text-content aria-expanded:text-content **:data-name:hidden",
-  chevron: "size-3 text-(length:--type-meta)",
+    "h-control-sm w-auto gap-1.5 rounded-full px-3 text-footnote font-medium text-content-secondary hover:text-content aria-expanded:text-content **:data-name:hidden",
+  chevron: "size-3 text-(length:--text-footnote)",
   content: "w-60 max-h-menu-tall **:data-code:hidden",
   option: "rounded-inset",
 };
@@ -212,7 +212,7 @@ function ProviderTile({
         </span>
       ) : (
         <span
-          className="line-clamp-2 w-full text-center type-meta font-medium text-balance"
+          className="line-clamp-2 w-full text-center text-footnote font-medium text-balance"
           data-slot="caption"
         >
           {provider.name}
@@ -334,16 +334,16 @@ function WatchProvidersSurface({
       <SurfaceSwap className={SURFACE_STACK} cue="items" id={status} now>
         {source.status === "error" ? (
           <WatchProvidersNote>
-            <p className="type-body text-content-secondary">{source.error}</p>
+            <p className="text-body text-content-secondary">{source.error}</p>
           </WatchProvidersNote>
         ) : source.status === "loading" ? (
           <SurfaceLoading />
         ) : !region || status === "empty" ? (
           <WatchProvidersNote className="min-h-40 flex-col gap-1.5 text-center">
-            <p className="type-body font-medium text-content-secondary">
+            <p className="text-body font-medium text-content-secondary">
               Not available
             </p>
-            <p className="type-body text-content-secondary">
+            <p className="text-body text-content-secondary">
               No service lists this {kind === "series" ? "series" : "movie"}{" "}
               right now
             </p>
@@ -387,7 +387,7 @@ function WatchProvidersSurface({
                     ))}
                   </SurfaceSwap>
                 ) : (
-                  <p className="py-6 text-center type-meta text-content-tertiary">
+                  <p className="py-6 text-center text-footnote text-content-tertiary">
                     No {activeCategory} options available in this region
                   </p>
                 )}

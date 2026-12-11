@@ -54,7 +54,7 @@ export function PanelNotice({ icon, text }: { icon: string; text: string }) {
       )}
     >
       <Icon className="text-content-tertiary" icon={icon} size={22} />
-      <span className="type-meta font-medium text-content-tertiary">
+      <span className="text-footnote font-medium text-content-tertiary">
         {text}
       </span>
     </div>

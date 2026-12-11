@@ -87,10 +87,10 @@ function ResultRow({
         {thumb}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate type-body font-semibold text-content">
+        <span className="truncate text-body font-semibold text-content">
           {title}
         </span>
-        <span className="flex min-w-0 items-center gap-1.5 type-meta text-content-tertiary group-hover:text-content-secondary in-data-active:text-content-secondary">
+        <span className="flex min-w-0 items-center gap-1.5 text-footnote text-content-tertiary group-hover:text-content-secondary in-data-active:text-content-secondary">
           {meta}
         </span>
       </span>

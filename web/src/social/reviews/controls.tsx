@@ -109,7 +109,7 @@ export function ReviewBody({
   }
 
   return (
-    <p className="type-body leading-6 whitespace-pre-line text-content-secondary">
+    <p className="text-body leading-6 whitespace-pre-line text-content-secondary">
       {content}
     </p>
   );

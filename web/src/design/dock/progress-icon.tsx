@@ -61,7 +61,7 @@ export function ProgressIcon({
           />
         </svg>
       )}
-      <span className="center absolute inset-0 type-label text-content tabular-nums">
+      <span className="center absolute inset-0 text-caption text-content tabular-nums">
         {done ? <Icon icon="solar:check-read-linear" size={16} /> : `${value}%`}
       </span>
     </div>

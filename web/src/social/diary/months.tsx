@@ -81,7 +81,7 @@ function Summary({
   ].filter(Boolean);
 
   return (
-    <p className="flex flex-wrap items-center gap-x-fib-2 type-meta text-content-tertiary tabular-nums">
+    <p className="flex flex-wrap items-center gap-x-fib-2 text-footnote text-content-tertiary tabular-nums">
       {parts.map((part, index) => (
         <span key={part}>
           {index > 0 ? (
@@ -161,7 +161,7 @@ function Header({
   return (
     <header className="flex flex-col gap-fib-2" data-part="header">
       <div className="flex items-center justify-between gap-fib-3">
-        <h2 className="flex items-baseline gap-fib-2 font-zuume type-display-xs leading-none font-bold uppercase sm:type-display-sm">
+        <h2 className="flex items-baseline gap-fib-2 font-zuume text-figure uppercase">
           <span className="text-content">
             {MONTH_NAME.format(new Date(`${month}-01T00:00:00Z`))}
           </span>
@@ -197,7 +197,7 @@ function PosterCalendar({
     <div className="flex flex-col gap-fib-2" data-part="calendar">
       <div
         aria-hidden="true"
-        className="grid grid-cols-7 gap-1 type-micro text-content-tertiary"
+        className="grid grid-cols-7 gap-1 text-caption text-content-tertiary"
       >
         {WEEKDAYS.map((weekday, at) => (
           <span className="text-center" key={at}>
@@ -219,7 +219,7 @@ function PosterCalendar({
             return (
               <li
                 className={cn(
-                  "center aspect-poster rounded-mark type-micro tabular-nums",
+                  "center aspect-poster rounded-mark text-caption tabular-nums",
                   date > today
                     ? "text-content-quaternary/50"
                     : "bg-fill text-content-tertiary",
@@ -245,7 +245,7 @@ function PosterCalendar({
                   entries.length > 1 ? (
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-0.5 bottom-0.5 rounded-full bg-surface/80 px-1 type-micro leading-none font-semibold text-content tabular-nums"
+                      className="pointer-events-none absolute right-0.5 bottom-0.5 rounded-full bg-surface/80 px-1 text-caption leading-none font-semibold text-content tabular-nums"
                     >
                       +{entries.length - 1}
                     </span>
@@ -353,10 +353,10 @@ function Entry({
     >
       {first ? (
         <time className="flex flex-col items-center" dateTime={entry.watchedOn}>
-          <span className="font-zuume type-heading leading-none font-bold text-content tabular-nums">
+          <span className="font-zuume text-heading leading-none font-bold text-content tabular-nums">
             {date.getUTCDate()}
           </span>
-          <span className="type-micro tracking-label text-content-tertiary uppercase">
+          <span className="text-caption tracking-label text-content-tertiary uppercase">
             {WEEKDAY.format(date)}
           </span>
         </time>
@@ -375,10 +375,10 @@ function Entry({
       />
 
       <div className="flex min-w-0 items-baseline gap-fib-2">
-        <DockLink className={cn(STRONG, "truncate type-body")} href={href}>
+        <DockLink className={cn(STRONG, "truncate text-body")} href={href}>
           {entry.title}
         </DockLink>
-        <span className="shrink-0 type-meta text-content-tertiary tabular-nums">
+        <span className="shrink-0 text-footnote text-content-tertiary tabular-nums">
           {entry.year}
         </span>
         <span className="flex shrink-0 items-center self-center">
@@ -448,7 +448,7 @@ export function DiaryMonthView({
         previous={previous}
       />
       {entries.length === 0 ? (
-        <p className="py-fib-6 text-center type-body text-content-tertiary">
+        <p className="py-fib-6 text-center text-body text-content-tertiary">
           {empty}
         </p>
       ) : (

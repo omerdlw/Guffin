@@ -21,9 +21,9 @@ export const INPUT = {
         bare: "w-full placeholder:text-content-tertiary disabled:opacity-50",
       },
       size: {
-        sm: "h-control-sm px-3 type-meta",
-        md: "h-control-md px-4 type-body",
-        lg: "h-control-lg px-5 type-body",
+        sm: "h-control-sm px-3 text-footnote",
+        md: "h-control-md px-4 text-body",
+        lg: "h-control-lg px-5 text-body",
       },
       shape: { card: "rounded-card", pill: "rounded-full" },
     },
@@ -46,7 +46,7 @@ export const INPUT = {
     base: "h-auto items-stretch px-0",
   }),
   areaControl: recipe({
-    base: "block w-full min-h-control-lg resize-none px-4 py-3 type-body leading-6",
+    base: "block w-full min-h-control-lg resize-none px-4 py-3 text-body leading-6",
   }),
 } as const;
 

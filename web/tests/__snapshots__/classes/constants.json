@@ -2,18 +2,18 @@
   "surface": {
     "GROUP_HIGHLIGHT": "rounded-tile",
     "SURFACE_GROUP": "flex w-full flex-col rounded-card p-1 bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow)",
-    "SURFACE_META": "truncate type-meta text-content-tertiary",
+    "SURFACE_META": "truncate text-footnote text-content-tertiary",
     "SURFACE_PANEL": "rounded-card bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow)",
     "SURFACE_POSTER": "h-15 w-10 shrink-0 overflow-hidden",
     "SURFACE_ROW": "flex h-control-lg w-full items-center gap-3 pr-2 pl-4 text-left",
     "SURFACE_ROWS": "flex w-full flex-col divide-y divide-border-strong rounded-card bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow)",
-    "SURFACE_ROW_LABEL": "flex min-w-0 flex-1 items-center gap-3 type-body font-medium text-content",
+    "SURFACE_ROW_LABEL": "flex min-w-0 flex-1 items-center gap-3 text-body font-medium text-content",
     "SURFACE_SCROLL": "overflow-y-auto overscroll-contain rounded-card [clip-path:inset(0_round_var(--radius-card))] scrollbar-none",
     "SURFACE_STACK": "flex w-full flex-col gap-2.5",
     "SURFACE_TEXT": "flex min-w-0 flex-1 flex-col justify-center text-left",
     "SURFACE_TILE_END": "pr-5",
     "SURFACE_TILE_INNER": "rounded-inset",
-    "SURFACE_TITLE": "truncate type-body font-semibold text-content"
+    "SURFACE_TITLE": "truncate text-body font-semibold text-content"
   },
   "tones": {
     "ACTION_TONE": "bg-action/10 text-action hover:bg-action hover:text-content-inverse",
@@ -36,8 +36,8 @@
       "chosen": "rim bg-accent-fill text-accent-content ring-1 ring-accent-border ring-inset hover:bg-accent-fill-hover [--rim-key:var(--rim-chosen-key)] [--rim-fill:var(--rim-chosen-fill)] [--rim-shade:var(--rim-chosen-shade)]",
       "glass": "liquid liquid-flat liquid-lens rounded-full text-content",
       "grade": "bg-accent/15 text-accent ring-1 ring-accent/25 ring-inset",
-      "label": "type-label font-semibold tracking-label uppercase",
-      "link": "type-label font-semibold tracking-label uppercase text-content-tertiary hover:text-content",
+      "label": "text-caption font-semibold tracking-label uppercase",
+      "link": "text-caption font-semibold tracking-label uppercase text-content-tertiary hover:text-content",
       "rule": "bg-border",
       "rules": "divide-border",
       "surface": "bg-fill text-content-secondary ring-1 ring-border ring-inset hover:bg-fill-hover hover:text-content hover:ring-border-strong"

@@ -241,13 +241,13 @@ function ProofPulse({ proof }: { proof: MovieSocialProof }): JSX.Element {
       name="item"
     >
       <span className="flex w-16 shrink-0 flex-col items-center gap-1">
-        <span className="type-heading font-semibold text-content tabular-nums">
+        <span className="text-heading text-content tabular-nums">
           {average !== null ? average.toFixed(1) : proof.friends.length}
         </span>
         {average !== null ? (
           <RatingStars rating={average} size={9} />
         ) : (
-          <span className="type-label text-content-tertiary">
+          <span className="text-caption text-content-tertiary">
             {proof.friends.length === 1 ? "friend" : "friends"}
           </span>
         )}
@@ -275,7 +275,7 @@ function ProofPulse({ proof }: { proof: MovieSocialProof }): JSX.Element {
         <span className="flex flex-wrap gap-x-3.5 gap-y-1">
           {slices.map((slice) => (
             <span
-              className="flex items-center gap-1.5 type-meta text-content-tertiary"
+              className="flex items-center gap-1.5 text-footnote text-content-tertiary tabular-nums"
               key={slice.key}
             >
               <span
@@ -452,7 +452,7 @@ function SocialProofSurface({
 
       {data.proof.total > friends.length ? (
         <SurfacePart name="note">
-          <p className="text-center type-meta text-content-tertiary">
+          <p className="text-center text-footnote text-content-tertiary">
             Showing the {friends.length} most recent of {data.proof.total}.
           </p>
         </SurfacePart>

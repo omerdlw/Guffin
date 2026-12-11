@@ -162,7 +162,7 @@ function CastCard({
             <span
               className={cn(
                 "cast-spine block h-full truncate [writing-mode:vertical-rl]",
-                "type-meta font-semibold tracking-tagline text-content uppercase",
+                "text-footnote font-semibold tracking-tagline text-content uppercase",
               )}
               data-slot="spine"
             >
@@ -183,7 +183,7 @@ function CastCard({
               <DetailExpose
                 as="span"
                 className={cn(
-                  "block max-w-full truncate type-copy font-semibold text-content",
+                  "block max-w-full truncate text-callout font-semibold text-content",
                 )}
                 index={index}
                 part="credit"
@@ -192,7 +192,7 @@ function CastCard({
               />
               <DetailExpose
                 as="span"
-                className="block max-w-full truncate type-micro font-medium tracking-tagline text-content-secondary uppercase"
+                className="block max-w-full truncate text-caption tracking-tagline text-content-secondary uppercase"
                 index={index}
                 part="credit"
                 text={person.subtitle}

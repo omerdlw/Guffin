@@ -1,73 +1,78 @@
-import { fixed, INTERVAL, semitone, snap } from "./harmony";
-
-type Measure = "compact" | "text" | "heading" | "reading" | "display";
-
-const LEADING = {
-  compact: { ratio: INTERVAL.minorThird, grid: 4, mode: "ceil" },
-  text: { ratio: INTERVAL.fifth, grid: 4, mode: "round" },
-  heading: { ratio: INTERVAL.fourth, grid: 4, mode: "round" },
-  reading: { ratio: INTERVAL.golden, grid: 1, mode: "round" },
-  display: { ratio: INTERVAL.unison, grid: 1, mode: "round" },
-} as const;
-
-export const TYPE_STEPS = {
-  micro: { semitones: -8, measure: "compact" },
-  label: { semitones: -7, measure: "compact" },
-  meta: { semitones: -5, measure: "compact" },
-  control: { semitones: -4, measure: "compact" },
-  body: { semitones: -2, measure: "text" },
-  copy: { semitones: -1, measure: "text" },
-  base: { semitones: 0, measure: "text" },
-  prose: { semitones: 0, measure: "reading" },
-  "prose-wide": { semitones: 1, measure: "reading" },
-  title: { semitones: 2, measure: "text" },
-  heading: { semitones: 7, measure: "heading" },
-  "display-xs": { semitones: 14, measure: "display" },
-  "display-sm": { semitones: 19, measure: "display" },
-  "display-md": { semitones: 23, measure: "display" },
-  "display-lg": { semitones: 26, measure: "display" },
-  "display-xl": { semitones: 31, measure: "display" },
-  "display-2xl": { semitones: 36, measure: "display" },
-} as const satisfies Record<string, { semitones: number; measure: Measure }>;
-
-export type TypeStep = keyof typeof TYPE_STEPS;
-
-const LAMBDA = 1 / 5;
-const OPEN = 0.02;
-const BODY = Math.round(semitone(TYPE_STEPS.body.semitones));
-const MICRO = Math.round(semitone(TYPE_STEPS.micro.semitones));
-const K = OPEN / (Math.exp(LAMBDA * (BODY - MICRO)) - 1);
-
-export const tracking = (px: number) =>
-  K * (Math.exp(-LAMBDA * (px - BODY)) - 1);
-
-interface TypeMetrics {
-  size: number;
-  line: number;
-  tracking: number | null;
+export interface TypeSpec {
+  size: string;
+  line: string;
+  tracking?: string;
+  weight: number;
 }
 
-export function typeMetrics(step: TypeStep): TypeMetrics {
-  const { semitones, measure } = TYPE_STEPS[step];
-  const size = Math.round(semitone(semitones));
-  if (measure === "display") return { size, line: 1, tracking: null };
-  const { ratio, grid, mode } = LEADING[measure];
-  const optical = tracking(size) * (measure === "reading" ? 1 / 2 : 1);
-  return {
-    size,
-    line: snap(size * ratio, grid, mode),
-    tracking: fixed(optical, 3),
-  };
-}
+const STEPS = {
+  caption: {
+    size: "0.6875rem",
+    line: "1rem",
+    tracking: "0.013em",
+    weight: 500,
+  },
+  footnote: { size: "0.75rem", line: "1rem", tracking: "0.008em", weight: 400 },
+  body: { size: "0.875rem", line: "1.25rem", tracking: "0em", weight: 400 },
+  callout: { size: "1rem", line: "1.5rem", tracking: "-0.005em", weight: 400 },
+  reading: {
+    size: "1rem",
+    line: "1.625rem",
+    tracking: "-0.003em",
+    weight: 400,
+  },
+  title: {
+    size: "1.125rem",
+    line: "1.5rem",
+    tracking: "-0.009em",
+    weight: 600,
+  },
+  heading: {
+    size: "1.5rem",
+    line: "1.875rem",
+    tracking: "-0.014em",
+    weight: 600,
+  },
+  figure: { size: "2.5rem", line: "1", weight: 700 },
+  "display-sm": {
+    size: "clamp(2.25rem, -0.25rem + 6.25vw, 3.75rem)",
+    line: "1",
+    weight: 700,
+  },
+  "display-md": {
+    size: "clamp(3rem, 0.5rem + 6.25vw, 4.5rem)",
+    line: "1",
+    weight: 700,
+  },
+  "display-lg": {
+    size: "clamp(3.75rem, 9.375vw, 6rem)",
+    line: "1",
+    weight: 700,
+  },
+  "display-xl": {
+    size: "clamp(4.5rem, -1.3333rem + 14.5833vw, 8rem)",
+    line: "1",
+    weight: 700,
+  },
+} as const satisfies Record<string, TypeSpec>;
+
+export type TypeStep = keyof typeof STEPS;
+
+export const TYPE: Record<TypeStep, TypeSpec> = STEPS;
+
+/** `reading` takes these sizes from `READING_WIDE_FROM` up. */
+export const READING_WIDE = { size: "1.0625rem", line: "1.75rem" } as const;
+export const READING_WIDE_FROM = "40rem";
 
 export function typeTokens(): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const step of Object.keys(TYPE_STEPS) as TypeStep[]) {
-    const { size, line, tracking } = typeMetrics(step);
-    out[`--type-${step}`] = `${size}px`;
-    if (tracking !== null) out[`--type-${step}--tracking`] = `${tracking}em`;
-    out[`--type-${step}--line-height`] =
-      TYPE_STEPS[step].measure === "display" ? `${line}` : `${line}px`;
+  for (const step of Object.keys(TYPE) as TypeStep[]) {
+    const { size, line, tracking, weight } = TYPE[step];
+    out[`--text-${step}`] = size;
+    out[`--text-${step}--line-height`] = line;
+    if (tracking !== undefined)
+      out[`--text-${step}--letter-spacing`] = tracking;
+    out[`--text-${step}--font-weight`] = `${weight}`;
   }
   return out;
 }

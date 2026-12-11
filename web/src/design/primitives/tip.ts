@@ -5,7 +5,7 @@ export const TOOLTIP_PARTS = {
   content: recipe({
     base: [
       // eslint-disable-next-line no-restricted-syntax -- Z_INDEX.TOOLTIP
-      "ui-tooltip relative z-200 max-w-[min(16rem,calc(100vw-1.5rem))] rounded-card px-3 pt-1.5 pb-1.75 type-meta font-medium text-balance select-none",
+      "ui-tooltip relative z-200 max-w-[min(16rem,calc(100vw-1.5rem))] rounded-card px-3 pt-1.5 pb-1.75 text-footnote font-medium text-balance select-none",
       TIP,
     ],
   }),

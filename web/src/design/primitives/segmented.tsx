@@ -347,7 +347,7 @@ export function Segmented<K extends string>({
             aria-selected={active}
             className={cn(
               width === "fill" && "flex-1",
-              "ui-fade relative inline-flex min-w-fit cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 type-meta font-medium whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50",
+              "ui-fade relative inline-flex min-w-fit cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-footnote font-medium whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50",
               index === shown
                 ? "font-semibold text-content"
                 : "text-content-secondary",
@@ -367,7 +367,7 @@ export function Segmented<K extends string>({
           >
             {item.icon ? (
               <Icon
-                className="center size-3 text-(length:--type-meta)"
+                className="center size-3 text-(length:--text-footnote)"
                 icon={item.icon}
                 size={12}
               />
@@ -459,7 +459,7 @@ export function SegmentedSkeleton({
         <span
           className={cn(
             "inline-flex min-w-fit items-center justify-center rounded-full font-semibold whitespace-nowrap text-transparent",
-            size === "sm" ? "px-3.5 type-meta" : "px-4 type-control",
+            size === "sm" ? "px-3.5 text-footnote" : "px-4 text-body",
             index === chosen && SKELETON.block,
           )}
           key={label}

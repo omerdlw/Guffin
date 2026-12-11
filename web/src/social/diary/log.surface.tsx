@@ -284,7 +284,7 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
                 <Input
                   appearance="bare"
                   aria-label="Day watched"
-                  className="h-control-sm w-auto pr-2 text-right type-body text-content tabular-nums"
+                  className="h-control-sm w-auto pr-2 text-right text-body text-content tabular-nums"
                   disabled={disabled}
                   max={today}
                   min={earliest}
@@ -334,7 +334,7 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
                 value={content}
               />
               {problem || text ? (
-                <span className="flex h-7 items-center justify-end px-4 pb-2 type-micro font-medium text-content-tertiary tabular-nums select-none">
+                <span className="flex h-7 items-center justify-end px-4 pb-2 text-caption text-content-tertiary tabular-nums select-none">
                   {problem ? (
                     <span className="font-semibold text-danger">{problem}</span>
                   ) : (

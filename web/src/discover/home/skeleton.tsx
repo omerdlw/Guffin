@@ -109,7 +109,7 @@ function Heading({
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <SkeletonText
           as="h2"
-          className={`${HEADLINE_BOX} min-w-0 font-zuume type-display-sm leading-none font-bold text-balance uppercase sm:type-display-md`}
+          className={`${HEADLINE_BOX} min-w-0 font-zuume text-display-sm text-balance uppercase`}
           text={title ?? entry.title}
         />
         {actions ? <div className="max-w-full min-w-0">{actions}</div> : null}
@@ -117,7 +117,7 @@ function Heading({
       {member ? null : (
         <SkeletonText
           as="p"
-          className="max-w-copy type-copy text-pretty"
+          className="max-w-copy text-callout text-pretty"
           text={entry.text}
         />
       )}
@@ -198,8 +198,8 @@ function Opening({ member }: { member: boolean }): JSX.Element {
               <span className="flex w-64 items-center gap-3 lg:w-full">
                 <SkeletonBlock className="aspect-video w-20 shrink-0 rounded-thumb" />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <Bar className="type-control" width="8rem" />
-                  <Bar className="type-meta" width="5rem" />
+                  <Bar className="text-body" width="8rem" />
+                  <Bar className="text-footnote" width="5rem" />
                 </span>
               </span>
               <SkeletonBlock className="mt-2 block h-0.5 rounded-full" />
@@ -248,8 +248,8 @@ function Library(): JSX.Element {
             className="flex min-w-0 flex-col gap-1.5 rounded-panel bg-fill p-5"
             key={index}
           >
-            <Bar className="font-zuume type-display-sm" width="3rem" />
-            <Bar className="type-meta" width="4rem" />
+            <Bar className="font-zuume text-figure" width="3rem" />
+            <Bar className="text-footnote" width="4rem" />
           </li>
         ))}
       </ul>
@@ -270,17 +270,17 @@ function Manifesto(): JSX.Element {
         />
         <h2 className="text-balance">
           <SkeletonText
-            className={`${HEADLINE_BOX} block font-zuume type-display-md leading-none font-bold uppercase sm:type-display-lg`}
+            className={`${HEADLINE_BOX} block font-zuume text-display-md uppercase`}
             text="Everything you’ve watched."
           />
           <SkeletonText
-            className={`${HEADLINE_BOX} block font-zuume type-display-md leading-none font-bold uppercase sm:type-display-lg`}
+            className={`${HEADLINE_BOX} block font-zuume text-display-md uppercase`}
             text="Everything you’ll watch next."
           />
         </h2>
         <SkeletonText
           as="p"
-          className="max-w-synopsis type-base text-pretty sm:type-prose"
+          className="max-w-synopsis text-callout text-pretty sm:text-reading"
           text="Keep the films and series you’ve seen, the ones you want to see and what you thought of them, all on one profile. See what your friends are watching and find your next favourite."
         />
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
@@ -357,13 +357,13 @@ function Watch({ member }: { member: boolean }): JSX.Element {
 
 function Byline(): JSX.Element {
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 type-control">
+    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-body">
       <span className="flex min-w-0 items-center gap-2">
         <Circle size={20} />
         <Bar width="6rem" />
       </span>
-      <Bar className="type-meta" width="4.5rem" />
-      <Bar className="type-meta" width="3.5rem" />
+      <Bar className="text-footnote" width="4.5rem" />
+      <Bar className="text-footnote" width="3.5rem" />
     </div>
   );
 }
@@ -377,15 +377,15 @@ function Reviews({ member }: { member: boolean }): JSX.Element {
           <SkeletonBlock className="aspect-video w-full rounded-panel" />
           <div className="flex flex-col gap-6">
             <Lines
-              className="max-w-quote type-heading font-medium"
+              className="max-w-quote text-heading font-medium"
               phone={["100%", "100%", "100%", "100%", "100%", "45%"]}
               widths={["100%", "100%", "100%", "62%"]}
             />
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <Byline />
-              <Bar className="type-meta" width="2.25rem" />
+              <Bar className="text-footnote" width="2.25rem" />
               <SkeletonText
-                className="type-meta font-medium"
+                className="text-footnote font-medium"
                 text="Read review"
               />
             </div>
@@ -400,21 +400,21 @@ function Reviews({ member }: { member: boolean }): JSX.Element {
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col gap-fib-3">
                   <div className="flex min-w-0 flex-col gap-1">
-                    <Bar className="type-base" width="10rem" />
+                    <Bar className="text-callout" width="10rem" />
                     <div className="flex min-w-0 items-center gap-x-fib-3">
-                      <Bar className="type-meta" width="4.5rem" />
-                      <Bar className="type-meta" width="6rem" />
-                      <Bar className="type-meta" width="4rem" />
+                      <Bar className="text-footnote" width="4.5rem" />
+                      <Bar className="text-footnote" width="6rem" />
+                      <Bar className="text-footnote" width="4rem" />
                     </div>
                   </div>
                   <Lines
-                    className="max-w-prose type-body leading-6"
+                    className="max-w-prose text-body leading-6"
                     widths={["100%", "100%", "100%", "48%"]}
                   />
                   <div className="flex items-center gap-5">
-                    <Bar className="type-meta" width="2.25rem" />
+                    <Bar className="text-footnote" width="2.25rem" />
                     <SkeletonText
-                      className="type-meta font-medium"
+                      className="text-footnote font-medium"
                       text="Read"
                     />
                   </div>
@@ -445,10 +445,10 @@ function Canon({ member }: { member: boolean }): JSX.Element {
           </div>
           <div className="flex min-w-0 flex-col items-start gap-fib-3">
             <SkeletonText className={TONE.label} text="No. 1 with members" />
-            <Bar className="type-display-sm sm:type-display-md" width="12rem" />
-            <Bar className="type-meta" width="7rem" />
+            <Bar className="text-display-sm" width="12rem" />
+            <Bar className="text-footnote" width="7rem" />
             <SkeletonText
-              className="mt-fib-3 font-zuume type-display-md leading-none font-bold tabular-nums sm:type-display-lg"
+              className="mt-fib-3 font-zuume text-display-md tabular-nums"
               text="4.50"
             />
           </div>
@@ -462,17 +462,17 @@ function Canon({ member }: { member: boolean }): JSX.Element {
               key={index}
             >
               <SkeletonText
-                className="text-right font-zuume type-display-xs leading-none font-bold tabular-nums"
+                className="text-right font-zuume text-figure tabular-nums"
                 text={String(index + 2)}
               />
               <Poster radius="rounded-thumb" />
               <div className="flex min-w-0 flex-col gap-1">
-                <Bar className="type-copy" width="9.5rem" />
-                <Bar className="type-meta" width="5rem" />
+                <Bar className="text-callout" width="9.5rem" />
+                <Bar className="text-footnote" width="5rem" />
               </div>
               <span className="flex items-center gap-1.5">
                 <SkeletonText
-                  className="font-zuume type-display-xs leading-none font-bold tabular-nums"
+                  className="font-zuume text-figure tabular-nums"
                   text="4.50"
                 />
                 <Circle size={14} />
@@ -510,10 +510,10 @@ function Lists({ member }: { member: boolean }): JSX.Element {
           <li className="flex min-w-0 flex-col gap-4" key={index}>
             <PosterStack />
             <div className="flex min-w-0 flex-col gap-1.5">
-              <Bar className="type-title font-semibold" width="70%" />
-              <Lines className="type-body" widths={["82%"]} />
+              <Bar className="text-title" width="70%" />
+              <Lines className="text-body" widths={["82%"]} />
             </div>
-            <div className="flex min-w-0 items-center gap-x-4 type-control">
+            <div className="flex min-w-0 items-center gap-x-4 text-body">
               <span className="flex min-w-0 items-center gap-2">
                 <Circle size={20} />
                 <Bar width="5.5rem" />
@@ -544,8 +544,8 @@ function Members({ member }: { member: boolean }): JSX.Element {
           >
             <Circle size={72} />
             <div className="flex w-full min-w-0 flex-col items-center gap-0.5">
-              <Bar className="type-copy font-semibold" width="6.5rem" />
-              <Bar className="type-meta" width="8rem" />
+              <Bar className="text-callout font-semibold" width="6.5rem" />
+              <Bar className="text-footnote" width="8rem" />
             </div>
             <div className="mt-auto">
               <SkeletonButton label="Follow" size="sm" />
@@ -573,12 +573,12 @@ function Join(): JSX.Element {
         <SkeletonText as="p" className={TONE.label} text="Roll credits" />
         <SkeletonText
           as="h2"
-          className={`${HEADLINE_BOX} font-zuume type-display-lg leading-none font-bold text-balance uppercase sm:type-display-xl lg:type-display-2xl`}
+          className={`${HEADLINE_BOX} font-zuume text-display-xl text-balance uppercase`}
           text="Start your library tonight"
         />
         <SkeletonText
           as="p"
-          className="max-w-synopsis type-base text-pretty sm:type-prose"
+          className="max-w-synopsis text-callout text-pretty sm:text-reading"
           text="Join 1,000 members who keep track of what they watch. It’s free, and your first title takes a minute to add."
         />
         <div className="mt-fib-2">

@@ -14,7 +14,7 @@ export const CLASS_ROLES = [
       /\b(text|bg|ring|border)-(gray|zinc|slate|neutral|stone|red|orange|amber|yellow|green|emerald|teal|sky|blue|indigo|violet|purple|pink|rose)-[0-9]/,
   },
   {
-    name: "a Tailwind or arbitrary type size (use type-*)",
+    name: "a Tailwind or arbitrary type size (use text-caption … text-display-xl)",
     stylesheets: true,
     pattern: /\btext-(xs|sm|lg|xl|[2-9]xl|\[[0-9])/,
     under: /^src\/(discover|screen|social|design|motion|app)\//,

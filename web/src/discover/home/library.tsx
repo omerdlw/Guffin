@@ -62,10 +62,10 @@ export function HomeLibrary({
               className="flex min-w-0 flex-col gap-1.5 rounded-panel bg-fill p-5 ui-fade hover:opacity-80"
               href={`${accountHref(username)}/${tile.path}`}
             >
-              <span className="font-zuume type-display-sm leading-none font-bold text-content tabular-nums">
+              <span className="font-zuume text-figure text-content tabular-nums">
                 {formatCompact(library[tile.key])}
               </span>
-              <span className="type-meta font-medium text-content-tertiary">
+              <span className="text-footnote font-medium text-content-tertiary">
                 {tile.label}
               </span>
             </DockLink>
@@ -99,11 +99,11 @@ function KeepCard({ show }: { show: SeriesProgress }): JSX.Element {
       overlay={
         <>
           <PosterScrim className="flex flex-col gap-3 p-4 pt-24">
-            <h3 className="truncate font-zuume type-display-xs leading-none font-bold text-(--scrim-ink) uppercase">
+            <h3 className="truncate font-zuume text-figure text-(--scrim-ink) uppercase">
               {show.title}
             </h3>
             <div className="flex flex-col gap-2">
-              <span className="flex min-w-0 items-center justify-between gap-3 type-meta font-medium text-(--scrim-soft) tabular-nums">
+              <span className="flex min-w-0 items-center justify-between gap-3 text-footnote font-medium text-(--scrim-soft) tabular-nums">
                 <span className="truncate">{place}</span>
                 {show.aired > 0 ? (
                   <span className="shrink-0">

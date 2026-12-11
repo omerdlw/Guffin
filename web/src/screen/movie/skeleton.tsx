@@ -155,15 +155,18 @@ function ReviewCardSkeleton({
       <div className="flex min-w-0 flex-col gap-fib-3">
         <div className="flex min-w-0 items-center gap-x-fib-3">
           <SkeletonCircle size={32} />
-          <SkeletonText className="type-base font-medium" text="Account name" />
+          <SkeletonText
+            className="text-callout font-medium"
+            text="Account name"
+          />
           <span className="ml-auto flex items-center gap-1">
             {range(5).map((index) => (
               <SkeletonCircle key={index} size={14} />
             ))}
           </span>
         </div>
-        <SkeletonLines className="max-w-prose type-copy" widths={lines} />
-        <div className="flex items-center gap-x-fib-2 type-meta">
+        <SkeletonLines className="max-w-prose text-callout" widths={lines} />
+        <div className="flex items-center gap-x-fib-2 text-footnote">
           <SkeletonText className="tabular-nums" text="Nov 16" />
           <SkeletonCircle size={14} />
         </div>
@@ -205,17 +208,14 @@ function PopularListsSkeleton(): JSX.Element {
           <li className="flex min-w-0 flex-col gap-fib-3" key={index}>
             <PosterStackSkeleton />
             <div className="flex min-w-0 flex-col gap-1.5">
-              <SkeletonLines
-                className="type-title font-semibold"
-                widths={["12rem"]}
-              />
-              <span className="flex min-w-0 items-center gap-2 type-control">
+              <SkeletonLines className="text-title" widths={["12rem"]} />
+              <span className="flex min-w-0 items-center gap-2 text-body">
                 <SkeletonCircle size={16} />
                 <SkeletonLines widths={["8rem"]} />
               </span>
             </div>
-            <SkeletonLines className="type-body" widths={["100%", "60%"]} />
-            <SkeletonLines className="type-meta" widths={["5rem"]} />
+            <SkeletonLines className="text-body" widths={["100%", "60%"]} />
+            <SkeletonLines className="text-footnote" widths={["5rem"]} />
           </li>
         ))}
       </ul>

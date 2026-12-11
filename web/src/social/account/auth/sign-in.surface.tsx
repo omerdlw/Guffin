@@ -202,7 +202,7 @@ function SignInSurface({ close, data = {} }: SignInSurfaceProps) {
       </SurfacePart>
       <SurfacePart
         as="p"
-        className="px-4 pt-0.5 text-center type-label text-balance text-content-tertiary"
+        className="px-4 pt-0.5 text-center text-caption text-balance text-content-tertiary"
         index={2}
         name="note"
       >

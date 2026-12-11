@@ -481,7 +481,7 @@ function CatalogueSection({
         {films.length > 0 ? (
           <FilmGrid films={films} />
         ) : (
-          <p className="py-fib-6 text-center type-body text-content-tertiary">
+          <p className="py-fib-6 text-center text-body text-content-tertiary">
             No {noun.many.toLowerCase()} from this{" "}
             {scope === "network" ? "network" : "company"} yet.
           </p>

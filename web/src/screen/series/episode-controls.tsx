@@ -57,7 +57,7 @@ export function EpisodeMark({
         aria-pressed={watched}
         className={cn(
           TONE.arrows,
-          "pointer-events-auto flex h-11 cursor-pointer items-center justify-center gap-2 px-5 type-control font-medium ui-fade disabled:cursor-default disabled:opacity-60",
+          "pointer-events-auto flex h-11 cursor-pointer items-center justify-center gap-2 px-5 text-body font-medium ui-fade disabled:cursor-default disabled:opacity-60",
           !watched && "text-content/80",
         )}
         disabled={!ready || !isLoaded || busy}

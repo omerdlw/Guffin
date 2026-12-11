@@ -44,7 +44,7 @@ export function SeriesProgressCard({
           role="img"
         >
           <ProgressRing size={18} value={percent} />
-          <span className="type-meta tabular-nums">{percent}%</span>
+          <span className="text-footnote tabular-nums">{percent}%</span>
         </span>
       }
       radius={RADIUS.card}

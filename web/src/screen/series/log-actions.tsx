@@ -123,7 +123,7 @@ export function SeriesLogActions({
             <span className="flex items-baseline gap-2">
               <ActionLabel>{label.title}</ActionLabel>
               {label.detail ? (
-                <span className="type-micro font-medium opacity-70 tabular-nums">
+                <span className="text-caption opacity-70 tabular-nums">
                   {label.detail}
                 </span>
               ) : null}

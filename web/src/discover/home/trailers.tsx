@@ -38,10 +38,10 @@ function TrailerCard({ trailer }: { trailer: Trailer }): JSX.Element {
             <Icon icon="solar:play-circle-bold" size={48} />
           </div>
           <PosterScrim className="flex min-w-0 flex-col gap-1 p-4 pt-20">
-            <h3 className="truncate type-body font-semibold text-(--scrim-ink)">
+            <h3 className="truncate text-body font-semibold text-(--scrim-ink)">
               {trailer.title}
             </h3>
-            <span className="flex min-h-5 min-w-0 items-center gap-1.5 type-meta font-medium text-(--scrim-soft) tabular-nums">
+            <span className="flex min-h-5 min-w-0 items-center gap-1.5 text-footnote font-medium text-(--scrim-soft) tabular-nums">
               <span className="truncate">{trailer.name}</span>
               {day ? <span className="ml-auto shrink-0">{day}</span> : null}
             </span>

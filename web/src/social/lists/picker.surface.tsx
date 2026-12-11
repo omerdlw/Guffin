@@ -166,7 +166,7 @@ const ListRow = memo(function ListRow({
         <span
           className={cn(
             SURFACE_META,
-            "flex items-center gap-1.5 group-hover:text-content-secondary",
+            "flex items-center gap-1.5 font-medium group-hover:text-content-secondary",
           )}
         >
           {list.isPrivate ? <Icon icon="solar:lock-bold" size={12} /> : null}
@@ -213,7 +213,7 @@ function ListShelf({
         <div className="center size-10 rounded-full bg-fill text-content-tertiary">
           <Icon icon="solar:danger-bold" size={20} />
         </div>
-        <p className="type-body text-content-secondary">
+        <p className="text-body text-content-secondary">
           Your lists could not be loaded
         </p>
       </PickerNote>
@@ -227,10 +227,10 @@ function ListShelf({
           <Icon icon="solar:folder-open-bold" size={22} />
         </div>
         <div className="flex flex-col gap-0.5">
-          <p className="type-body font-medium text-content-secondary">
+          <p className="text-body font-medium text-content-secondary">
             No lists yet
           </p>
-          <p className="type-meta text-content-tertiary">
+          <p className="text-footnote text-content-tertiary">
             Name one above to start it with this{" "}
             {kind === "series" ? "series" : "movie"}
           </p>

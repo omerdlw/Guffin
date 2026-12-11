@@ -147,7 +147,7 @@ export const listMarkVariants = recipe({
 export const LIST_PICKER = {
   fan: "relative grid h-14 w-18 shrink-0 place-items-center",
   leaf: "col-start-1 row-start-1 aspect-poster h-12 overflow-hidden rounded-thumb shadow-(--lift) ring-1 ring-border ring-inset rotate-[calc(var(--fan)*7deg)] [translate:calc(var(--fan)*42%)_0]",
-  summary: "px-1.5 pb-0.5 type-meta text-content-tertiary",
+  summary: "px-1.5 pb-0.5 text-footnote text-content-tertiary",
 } as const;
 
 export const LISTS_PAGE_SIZE = 24;

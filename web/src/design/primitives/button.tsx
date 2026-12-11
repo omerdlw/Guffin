@@ -21,11 +21,11 @@ const BUTTON_TONES = {
 } as const;
 
 const BUTTON_SIZES = {
-  xs: "h-control-xs gap-1 px-2.5 type-label",
-  sm: "h-control-sm gap-1.5 px-3.5 type-meta",
-  chrome: "h-control-chrome gap-2 px-4 type-control",
-  md: "h-control-md gap-2 px-4 type-control",
-  lg: "h-control-lg gap-2.5 px-5 type-body",
+  xs: "h-control-xs gap-1 px-2.5 text-caption",
+  sm: "h-control-sm gap-1.5 px-3.5 text-footnote",
+  chrome: "h-control-chrome gap-2 px-4 text-body",
+  md: "h-control-md gap-2 px-4 text-body",
+  lg: "h-control-lg gap-2.5 px-5 text-body",
 } as const;
 
 export const BUTTON = {

@@ -1,7 +1,7 @@
 {
   "content": {
-    "{}": "ui-tooltip relative z-200 max-w-[min(16rem,calc(100vw-1.5rem))] rounded-card px-3 pt-1.5 pb-1.75 type-meta font-medium text-balance select-none liquid liquid-lens liquid-tip text-content",
-    "placed": "ui-tooltip relative z-200 max-w-[min(16rem,calc(100vw-1.5rem))] type-meta font-medium text-balance select-none liquid liquid-lens liquid-tip m-2 w-auto rounded-full p-0 text-content"
+    "{}": "ui-tooltip relative z-200 max-w-[min(16rem,calc(100vw-1.5rem))] rounded-card px-3 pt-1.5 pb-1.75 text-footnote font-medium text-balance select-none liquid liquid-lens liquid-tip text-content",
+    "placed": "ui-tooltip relative z-200 max-w-[min(16rem,calc(100vw-1.5rem))] text-footnote font-medium text-balance select-none liquid liquid-lens liquid-tip m-2 w-auto rounded-full p-0 text-content"
   },
   "label": {
     "{}": "ui-tooltip-label block",
