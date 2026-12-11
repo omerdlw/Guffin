@@ -4,6 +4,8 @@ import { describe, expect, test } from "vitest";
 
 import { Field } from "@/design/primitives/field";
 import { Input } from "@/design/primitives/input";
+import { OtpField } from "@/design/primitives/otp-field";
+import { Rating } from "@/design/primitives/rating";
 import { Toggle } from "@/design/primitives/toggle";
 
 describe("toggle", () => {
@@ -42,5 +44,30 @@ describe("field", () => {
     expect(draw("Taken")).toContain("Taken");
     expect(draw("Taken")).not.toContain("3 to 30 letters");
     expect(draw("Taken")).toContain('aria-invalid="true"');
+  });
+});
+
+describe("rating", () => {
+  const html = renderToStaticMarkup(
+    h(Rating, { onChange: () => {}, value: 3.5 }),
+  );
+
+  test("is ten radios, half a star apart, one of them chosen", () => {
+    expect(html).toContain('role="radiogroup"');
+    expect(html.match(/role="radio"/g)).toHaveLength(10);
+    expect(html.match(/aria-checked="true"/g)).toHaveLength(1);
+    expect(html).toContain('aria-label="3.5 stars"');
+  });
+});
+
+describe("otp field", () => {
+  const html = renderToStaticMarkup(
+    h(OtpField, { label: "Verification code", length: 6, value: "12" }),
+  );
+
+  test("is one labelled group of six boxes", () => {
+    expect(html.match(/<input(?![^>]*aria-hidden)/g)).toHaveLength(6);
+    expect(html).toContain('aria-label="Verification code"');
+    expect(html).toContain('autoComplete="one-time-code"');
   });
 });

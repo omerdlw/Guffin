@@ -19,9 +19,9 @@ import {
   SurfaceStage,
   Switch,
   Textarea,
+  Rating,
 } from "@/design";
 import { useConfirm } from "@/social/confirm";
-import { RatingSelector } from "@/social/reviews/rating";
 import {
   getReviewValidationError,
   REVIEW_MAX_LENGTH,
@@ -360,7 +360,7 @@ function SeriesLogSurface({ data }: { data: SeriesLogData }): JSX.Element {
               name="item"
             >
               <span className={CAPTION}>Season rating</span>
-              <RatingSelector
+              <Rating
                 disabled={disabled}
                 onChange={(seasonRating) => update({ seasonRating })}
                 value={draft.seasonRating}
@@ -373,7 +373,7 @@ function SeriesLogSurface({ data }: { data: SeriesLogData }): JSX.Element {
               name="item"
             >
               <span className={CAPTION}>Episode {picked} rating</span>
-              <RatingSelector
+              <Rating
                 disabled={disabled}
                 onChange={(episodeRating) => update({ episodeRating })}
                 value={draft.episodeRating}
@@ -385,7 +385,7 @@ function SeriesLogSurface({ data }: { data: SeriesLogData }): JSX.Element {
               className="flex w-full justify-center py-2"
               name="item"
             >
-              <RatingSelector
+              <Rating
                 disabled={disabled}
                 onChange={(next) => updateReview({ rating: next })}
                 value={rating}

@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  type CSSProperties,
-  type RefObject,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   DockSurfaceAction,
   DockSurfaceHeaderButton,
@@ -15,15 +8,14 @@ import {
 import { globalEvents } from "@omerdlw/base-framework/events";
 import { useToast } from "@omerdlw/base-framework/notification";
 import {
-  cn,
   defineSurface,
-  Input,
+  OtpField,
   Loader,
   SurfacePart,
   SurfaceStage,
   useSurfacePart,
 } from "@/design";
-import { AnimatePresence, motion, useReducedMotion } from "@/motion";
+import { motion, useReducedMotion } from "@/motion";
 import {
   confirmEmailChange,
   hasAccountUsername,
@@ -42,18 +34,10 @@ interface VerificationData {
 
 interface OtpState {
   code: string;
-  focused: boolean;
   invalid: boolean;
 }
 
 type VerificationBusy = "resending" | "submitting" | null;
-
-interface OtpBoxesProps extends OtpState {
-  disabled?: boolean;
-  inputRef: RefObject<HTMLInputElement | null>;
-  onCodeChange: (value?: string) => void;
-  onFocusChange: (focused: boolean) => void;
-}
 
 interface VerificationSurfaceProps {
   close?: (result?: { success?: boolean }) => void;
@@ -65,11 +49,7 @@ const RESEND_COOLDOWN_SECONDS = 60;
 const ERROR_RESET_DELAY_MS = 700;
 const VERIFICATION_SURFACE_WIDTH = 400;
 
-const INITIAL_OTP_STATE: OtpState = {
-  code: "",
-  focused: false,
-  invalid: false,
-};
+const INITIAL_OTP_STATE: OtpState = { code: "", invalid: false };
 
 function normalizeOtpValue(value?: string): string {
   return (value ?? "").replace(/\D/g, "").slice(0, OTP_LENGTH);
@@ -104,123 +84,10 @@ function useResendCooldown(cooldownSeconds: number) {
   return { canResend: remainingSeconds === 0, remainingSeconds, restart };
 }
 
-function OtpBoxes({
-  code,
-  disabled,
-  focused,
-  inputRef,
-  invalid,
-  onCodeChange,
-  onFocusChange,
-}: OtpBoxesProps) {
-  const activeIndex = Math.min(code.length, OTP_LENGTH - 1);
-  const row = useSurfacePart("row");
-  const shouldReduceMotion = useReducedMotion();
-
-  return (
-    <div
-      className="group/otp relative w-full"
-      onClick={() => inputRef.current?.focus?.()}
-    >
-      <Input
-        ref={inputRef}
-        appearance="bare"
-        aria-label="Verification code"
-        autoComplete="one-time-code"
-        className="absolute inset-0 z-10 size-full cursor-text rounded-none bg-transparent px-0 py-0 text-transparent caret-transparent opacity-0 outline-none ring-0"
-        disabled={disabled}
-        inputMode="numeric"
-        maxLength={OTP_LENGTH}
-        onBlur={() => onFocusChange(false)}
-        onChange={(event) => onCodeChange(event.target.value)}
-        onFocus={() => onFocusChange(true)}
-        onPaste={(event) => {
-          event.preventDefault();
-          onCodeChange(event.clipboardData?.getData("text"));
-        }}
-        type="text"
-        value={code}
-      />
-      <motion.div
-        animate={
-          invalid && !shouldReduceMotion
-            ? {
-                x: [0, -8, 8, -5, 5, -2, 2, 0],
-                transition: { duration: 0.38, ease: "easeInOut" },
-              }
-            : { x: 0 }
-        }
-        className="grid grid-cols-6 gap-2 @[280px]:gap-2.5 overflow-visible"
-      >
-        {Array.from({ length: OTP_LENGTH }).map((_, index) => {
-          const digit = code[index] || "";
-          const isActive = focused && activeIndex === index && !digit;
-          const isFilled = Boolean(digit);
-
-          return (
-            <div
-              {...row}
-              key={`otp-box-${index}`}
-              style={{ "--i": index } as CSSProperties}
-              className={cn(
-                "relative center h-control-lg rounded-inset select-none isolate",
-                !isFilled &&
-                  !isActive &&
-                  !invalid &&
-                  "bg-fill text-content-secondary ring-1 ring-border ring-inset hover:bg-fill-hover hover:text-content hover:ring-border-strong",
-                isActive &&
-                  !invalid &&
-                  "bg-fill-hover text-content ring-1 ring-border-control ring-inset",
-                isFilled &&
-                  !invalid &&
-                  "bg-fill-pressed text-content ring-1 ring-border-control ring-inset",
-                invalid &&
-                  "bg-fill-hover text-danger ring-1 ring-danger/40 ring-inset",
-              )}
-            >
-              <AnimatePresence mode="popLayout" initial={false}>
-                {digit ? (
-                  <motion.span
-                    key={`digit-${digit}`}
-                    initial={
-                      shouldReduceMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, scale: 0.8 }
-                    }
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={
-                      shouldReduceMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, scale: 0.8 }
-                    }
-                    transition={{
-                      duration: 0.12,
-                      ease: [0.236, 0.382, 0.146, 1],
-                    }}
-                    className={cn(
-                      "select-none text-title tabular-nums",
-                      invalid ? "text-danger" : "text-content",
-                    )}
-                  >
-                    {digit}
-                  </motion.span>
-                ) : isActive ? (
-                  <span
-                    aria-hidden="true"
-                    className="h-4.5 w-0.5 rounded-full bg-content-secondary"
-                  />
-                ) : null}
-              </AnimatePresence>
-            </div>
-          );
-        })}
-      </motion.div>
-    </div>
-  );
-}
-
 function VerificationSurface({ close, data }: VerificationSurfaceProps) {
   const toast = useToast();
+  const row = useSurfacePart("row");
+  const shouldReduceMotion = useReducedMotion();
   const { next, onVerified, purpose = "sign-in" } = data;
   const email = data.email.trim();
   const postAuthRedirect = sanitizeNextPath(next, "/account");
@@ -328,7 +195,7 @@ function VerificationSurface({ close, data }: VerificationSurfaceProps) {
       resetErrorTimeout.current = null;
     }
     const code = normalizeOtpValue(value);
-    setOtp({ code, focused: true, invalid: false });
+    setOtp({ code, invalid: false });
     if (code.length === OTP_LENGTH) void completeVerification(code);
   };
 
@@ -357,15 +224,27 @@ function VerificationSurface({ close, data }: VerificationSurfaceProps) {
           }}
         >
           <SurfacePart name="item">
-            <OtpBoxes
-              {...otp}
-              disabled={Boolean(busy)}
-              inputRef={inputRef}
-              onCodeChange={changeCode}
-              onFocusChange={(focused) =>
-                setOtp((current) => ({ ...current, focused }))
+            <motion.div
+              animate={
+                otp.invalid && !shouldReduceMotion
+                  ? {
+                      x: [0, -8, 8, -5, 5, -2, 2, 0],
+                      transition: { duration: 0.38, ease: "easeInOut" },
+                    }
+                  : { x: 0 }
               }
-            />
+            >
+              <OtpField
+                boxProps={row}
+                disabled={Boolean(busy)}
+                firstRef={inputRef}
+                invalid={otp.invalid}
+                label="Verification code"
+                length={OTP_LENGTH}
+                onValueChange={changeCode}
+                value={otp.code}
+              />
+            </motion.div>
           </SurfacePart>
         </form>
       </SurfaceStage>

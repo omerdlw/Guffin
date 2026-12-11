@@ -9,6 +9,10 @@ import {
   useState,
 } from "react";
 import { Button } from "@/design/primitives/button";
+import { Field } from "@/design/primitives/field";
+import { OtpField } from "@/design/primitives/otp-field";
+import { Rating } from "@/design/primitives/rating";
+import { Toggle } from "@/design/primitives/toggle";
 import { Input, Textarea } from "@/design/primitives/input";
 import { Segmented } from "@/design/primitives/segmented";
 import { Select } from "@/design/primitives/select";
@@ -218,6 +222,9 @@ function Controls(): JSX.Element {
   const [sort, setSort] = useState<string>("newest");
   const [view, setView] = useState<(typeof VIEWS)[number]["key"]>("grid");
   const [on, setOn] = useState(true);
+  const [liked, setLiked] = useState(false);
+  const [score, setScore] = useState<number | null>(3.5);
+  const [code, setCode] = useState("12");
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
@@ -250,6 +257,28 @@ function Controls(): JSX.Element {
           value={view}
         />
         <Switch aria-label="Switch" checked={on} onCheckedChange={setOn} />
+        <Toggle
+          intent="neutral"
+          onPressedChange={setLiked}
+          pressed={liked}
+          shape="pill"
+          size="sm"
+        >
+          Toggle
+        </Toggle>
+        <Field hint="A hint under the control" label="Field">
+          <Input placeholder="Field" />
+        </Field>
+        <Field error="Something to fix" label="Field with an error">
+          <Input placeholder="Field" />
+        </Field>
+        <Rating onChange={setScore} value={score} />
+        <OtpField
+          label="One-time code"
+          length={6}
+          onValueChange={setCode}
+          value={code}
+        />
       </div>
     </div>
   );

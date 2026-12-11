@@ -34,6 +34,10 @@ html[data-keyboard] .liquid-field:has(:focus-visible) {
   outline-offset: 2px;
 }
 
+html:not([data-keyboard]) .otp-box:focus-visible {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @keyframes focus-in {
     from {

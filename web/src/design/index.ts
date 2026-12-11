@@ -36,6 +36,8 @@ export {
   ComboboxList,
 } from "@/design/primitives/combobox";
 export { Field } from "@/design/primitives/field";
+export { OtpField } from "@/design/primitives/otp-field";
+export { Rating, STAR_PATH } from "@/design/primitives/rating";
 export { Input, INPUT, Textarea } from "@/design/primitives/input";
 export { Toggle } from "@/design/primitives/toggle";
 export { Loader, Spinner } from "@/design/primitives/loader";

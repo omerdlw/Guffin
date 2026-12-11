@@ -19,9 +19,9 @@ import {
   SurfaceStage,
   Switch,
   Textarea,
+  Rating,
 } from "@/design";
 import { useConfirm } from "@/social/confirm";
-import { RatingSelector } from "@/social/reviews/rating";
 import {
   getReviewValidationError,
   REVIEW_EVENTS,
@@ -218,7 +218,7 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
       <form onSubmit={submit}>
         <div className={LOG_STACK}>
           <SurfacePart className="flex w-full justify-center py-2" name="item">
-            <RatingSelector
+            <Rating
               disabled={disabled}
               onChange={(next) => updateReview({ rating: next })}
               value={rating}
