@@ -9,6 +9,7 @@ import { TOP_100_HREF, titleHref } from "@/lib/site";
 import {
   CANON_LIMIT,
   CAPTION_CLASS,
+  EXTRA_MIN,
   type HomeTitle,
   type Member,
   POPULAR_LIMIT,
@@ -22,9 +23,6 @@ import { Arrow, Chapter, TitleName, TitlePoster, useSlideCue } from "./parts";
 
 type WatchShelf =
   "popular" | "rising" | "theatres" | "soon" | "trending" | "top";
-
-/** The two series-only shelves need enough titles to fill a grid. */
-const EXTRA_MIN = 4;
 
 const WATCH_GRID =
   "grid grid-cols-3 gap-x-3 gap-y-8 sm:grid-cols-4 sm:gap-x-4 lg:grid-cols-6";

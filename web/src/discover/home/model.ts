@@ -311,6 +311,8 @@ export type TvTab = "fresh" | "returning";
 export const FOR_YOU_MIN = 4;
 export const TV_MIN = 3;
 export const TRAILER_MIN = 2;
+/** The two series-only shelves of the watch chapter need this many titles. */
+export const EXTRA_MIN = 4;
 
 /** The sources that have enough titles to fill a row, in tab order. */
 export function forYouTabs(feed: HomeFeed): ForYouTab[] {
@@ -347,7 +349,10 @@ export function chapterOrder(feed: HomeFeed): ChapterId[] {
     feed.soon,
     feed.theatres,
   ];
-  if (feed.mode === "series") shelves.push(feed.trending, feed.top);
+  if (feed.mode === "series") {
+    if (feed.trending.length >= EXTRA_MIN) shelves.push(feed.trending);
+    if (feed.top.length >= EXTRA_MIN) shelves.push(feed.top);
+  }
   if (shelves.some((shelf) => shelf.length > 0)) order.push("watch");
   if (feed.rated.length > 0) order.push("canon");
   if (feed.reviews.length > 0) order.push("reviews");

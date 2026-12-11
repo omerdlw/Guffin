@@ -173,6 +173,11 @@ describe("chapterOrder", () => {
     );
   });
 
+  it("does not count a series shelf too thin to draw as the watch chapter", () => {
+    const f = feed({ mode: "series", trending: many(3, title) });
+    expect(chapterOrder(f)).not.toContain("watch");
+  });
+
   it("lists every chapter for a full member series feed", () => {
     const f = feed({
       circle: circle({ activity: many(4, entry) }),
