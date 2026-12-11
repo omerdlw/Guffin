@@ -28,6 +28,7 @@ import {
   SurfacePart,
   SurfaceStage,
   SurfaceSwap,
+  Toggle,
 } from "@/design";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { useTask } from "@/lib/hooks";
@@ -153,9 +154,9 @@ const ListRow = memo(function ListRow({
   pending: boolean;
 }): JSX.Element {
   return (
-    <Button
+    <Toggle
       aria-busy={pending || undefined}
-      aria-pressed={inList}
+      pressed={inList}
       className={listRowVariants({ chosen: inList })}
       disabled={pending}
       onClick={onToggle}
@@ -174,7 +175,7 @@ const ListRow = memo(function ListRow({
         </span>
       </span>
       <ListMark inList={inList} pending={pending} />
-    </Button>
+    </Toggle>
   );
 });
 
@@ -380,13 +381,13 @@ function ListPickerSurface({ data }: { data: ListPickerData }): JSX.Element {
               disabled={creating}
               end={
                 <>
-                  <Button
+                  <Toggle
                     aria-label={
                       draft.isPrivate ? "Private list" : "Public list"
                     }
-                    aria-pressed={draft.isPrivate}
+                    pressed={draft.isPrivate}
                     icon
-                    intent={draft.isPrivate ? "accent" : "ghost"}
+                    intent="ghost"
                     shape="pill"
                     size="sm"
                     title={draft.isPrivate ? "Private" : "Public"}
@@ -405,7 +406,7 @@ function ListPickerSurface({ data }: { data: ListPickerData }): JSX.Element {
                       }
                       size={16}
                     />
-                  </Button>
+                  </Toggle>
                   <Button
                     aria-label={`Create list and add this ${LIST_KINDS[kind].noun === "film" ? "movie" : "series"}`}
                     intent="primary"

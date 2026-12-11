@@ -2,7 +2,7 @@
 
 import { type CSSProperties, type JSX, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { cn, MediaCard, Select } from "@/design";
+import { cn, MediaCard, Select, Toggle } from "@/design";
 import {
   ACCOUNT_SHELF,
   POSTER_TINT,
@@ -139,8 +139,8 @@ export function ReviewsFilters({
     >
       <nav aria-label="Kinds of review" className="flex flex-wrap gap-1">
         {(Object.keys(REVIEW_KINDS) as ReviewKind[]).map((key) => (
-          <button
-            aria-pressed={key === chosen.kind}
+          <Toggle
+            pressed={key === chosen.kind}
             className={cn(
               CHIP,
               key === chosen.kind
@@ -149,10 +149,9 @@ export function ReviewsFilters({
             )}
             key={key}
             onClick={() => go({ ...chosen, kind: key })}
-            type="button"
           >
             {REVIEW_KINDS[key]}
-          </button>
+          </Toggle>
         ))}
       </nav>
       <Select

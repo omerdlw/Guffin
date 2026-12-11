@@ -15,6 +15,7 @@ import {
   SurfacePart,
   SurfaceStage,
   useSurfacePreload,
+  Field,
 } from "@/design";
 import {
   requestEmailCode,
@@ -266,17 +267,18 @@ function EmailSignInSurface({ data = {} }: SignInSurfaceProps) {
     <SurfaceStage>
       <form action={submit} className="flex flex-col gap-2.5">
         <SurfacePart name="item">
-          <Input
-            aria-label="Email"
-            autoComplete="email"
-            disabled={pending}
-            name="email"
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="Email"
-            required
-            type="email"
-            value={email}
-          />
+          <Field hideLabel label="Email">
+            <Input
+              autoComplete="email"
+              disabled={pending}
+              name="email"
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="Email"
+              required
+              type="email"
+              value={email}
+            />
+          </Field>
         </SurfacePart>
         <SurfacePart name="item">
           <Button

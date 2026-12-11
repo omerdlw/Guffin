@@ -4,6 +4,8 @@ import type {
   Ref,
   TextareaHTMLAttributes,
 } from "react";
+import { Field } from "@base-ui/react/field";
+import { Input as Control } from "@base-ui/react/input";
 import { splitVariants } from "@omerdlw/base-framework/recipes";
 import { cn, recipe, type RecipeProps } from "@/design/tokens/recipe";
 import { Icon } from "@/design/primitives/icon";
@@ -116,7 +118,12 @@ export function Input({
             size={CONTROL_BOX[size ?? "md"].icon}
           />
         ) : null)}
-      <input ref={ref} type={type} className={INPUT.control()} {...rest} />
+      <Control
+        ref={ref}
+        type={type}
+        className={INPUT.control()}
+        {...(rest as object)}
+      />
       {end ? <span className={INPUT.end({ size })}>{end}</span> : null}
     </label>
   );
@@ -162,11 +169,9 @@ export function Textarea({
       data-cursor="text"
       style={style}
     >
-      <textarea
-        ref={ref}
+      <Field.Control
         className={cn(INPUT.control(), INPUT.areaControl())}
-        style={sizing}
-        {...rest}
+        render={<textarea ref={ref} style={sizing} {...rest} />}
       />
     </label>
   );

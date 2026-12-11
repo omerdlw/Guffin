@@ -12,6 +12,7 @@ import {
   Icon,
   Image,
   Link,
+  Toggle,
 } from "@/design";
 import { SPOTLIGHT } from "@/design/tokens";
 import { tmdbImageUrl } from "@/lib/tmdb";
@@ -37,35 +38,33 @@ export function WallAction({
   return (
     <DockAction>
       <div className="flex w-full gap-2">
-        <Button
-          aria-pressed={seen}
+        <Toggle
+          pressed={seen}
           className={actionClass({
             className: "min-w-0 flex-1",
             isActive: seen,
           })}
           disabled={disabled}
           onClick={() => onToggle("watched")}
-          type="button"
         >
           <ActionIcon icon={seen ? "solar:check-bold" : "solar:eye-bold"} />
           <ActionLabel>{seen ? "Watched" : "Mark watched"}</ActionLabel>
-        </Button>
+        </Toggle>
         {seen ? null : (
-          <Button
-            aria-pressed={listed}
+          <Toggle
+            pressed={listed}
             className={actionClass({
               className: "min-w-0 flex-1",
               isActive: listed,
             })}
             disabled={disabled}
             onClick={() => onToggle("watchlist")}
-            type="button"
           >
             <ActionIcon
               icon={listed ? "solar:bookmark-bold" : "solar:bookmark-linear"}
             />
             <ActionLabel>{listed ? "Saved" : "Watchlist"}</ActionLabel>
-          </Button>
+          </Toggle>
         )}
         <Button
           aria-label={`Open ${title}`}

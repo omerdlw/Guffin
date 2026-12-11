@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
-import { Button, cn, Icon, MediaCard, Tooltip } from "@/design";
+import { Button, cn, Icon, MediaCard, Tooltip, Toggle } from "@/design";
 import { useConfirmedAction } from "@/social/confirm";
 import {
   nested,
@@ -66,12 +66,12 @@ function PinButton({
   const next = !item.pinned;
   return (
     <Tooltip text={item.pinned ? "Unpin favorite" : "Pin to favorites"}>
-      <Button
+      <Toggle
         aria-busy={busy || undefined}
         aria-label={
           item.pinned ? `Unpin ${item.title}` : `Pin ${item.title} to favorites`
         }
-        aria-pressed={item.pinned}
+        pressed={item.pinned}
         className={cn(item.pinned && "text-rated")}
         disabled={busy}
         intent="neutral"
@@ -90,7 +90,7 @@ function PinButton({
           icon={item.pinned ? "solar:star-bold" : "solar:star-linear"}
           size={15}
         />
-      </Button>
+      </Toggle>
     </Tooltip>
   );
 }

@@ -9,7 +9,7 @@ import {
   toUserMessage,
   UserError,
 } from "@omerdlw/base-framework/utils";
-import { Button, cn, Icon } from "@/design";
+import { Button, cn, Icon, Toggle } from "@/design";
 import { useConfirmedAction } from "@/social/confirm";
 import { useOpenSignIn } from "@/social/account/auth/provider";
 import { deleteReviewAction, setReviewLikeAction } from "./actions";
@@ -171,8 +171,8 @@ export function ReviewActions({
 
   return (
     <div className="flex items-center gap-1.5">
-      <Button
-        aria-pressed={liked}
+      <Toggle
+        pressed={liked}
         className={cn("px-2 font-semibold", liked ? "text-accent" : quiet)}
         intent="ghost"
         size="sm"
@@ -184,7 +184,7 @@ export function ReviewActions({
           size={14}
         />
         {quietZero && count === 0 ? null : count}
-      </Button>
+      </Toggle>
       {isOwner && onEdit ? (
         <Button
           aria-label="Edit this review"

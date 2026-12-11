@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
-import { cn, Icon } from "@/design";
+import { cn, Icon, Toggle } from "@/design";
 import { TONE } from "@/design/tokens";
 import { COLLECTION_ICONS } from "@/screen/movie/model";
 import { RatingStars } from "@/social/reviews/rating";
@@ -52,9 +52,9 @@ export function EpisodeMark({
 
   return (
     <span className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-      <button
+      <Toggle
         aria-label={label}
-        aria-pressed={watched}
+        pressed={watched}
         className={cn(
           TONE.arrows,
           "pointer-events-auto flex h-11 cursor-pointer items-center justify-center gap-2 px-5 text-body font-medium ui-fade disabled:cursor-default disabled:opacity-60",
@@ -68,7 +68,6 @@ export function EpisodeMark({
               : { episode, kind: "episode", season },
           )
         }
-        type="button"
       >
         <Icon
           icon={
@@ -77,7 +76,7 @@ export function EpisodeMark({
           size={20}
         />
         {watched ? "Watched" : "Mark as watched"}
-      </button>
+      </Toggle>
     </span>
   );
 }

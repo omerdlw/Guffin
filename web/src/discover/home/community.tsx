@@ -3,7 +3,7 @@
 import { type JSX, useState, useTransition } from "react";
 import { globalEvents } from "@omerdlw/base-framework/events";
 import { useToast } from "@omerdlw/base-framework/notification";
-import { accountTip, Avatar, Button, DockLink, Icon } from "@/design";
+import { accountTip, Avatar, DockLink, Icon, Toggle } from "@/design";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
 import { PosterStack } from "@/social/lists/popular";
 import { countTitles } from "@/social/lists/model";
@@ -133,16 +133,16 @@ function FollowButton({ member }: { member: HomeMember }): JSX.Element {
   };
 
   return (
-    <Button
-      aria-pressed={status !== null}
-      intent={status ? "accent" : "neutral"}
+    <Toggle
+      pressed={status !== null}
+      intent="neutral"
       shape="pill"
       size="sm"
       disabled={pending}
       onClick={toggle}
     >
       {status === "pending" ? "Requested" : status ? "Following" : "Follow"}
-    </Button>
+    </Toggle>
   );
 }
 

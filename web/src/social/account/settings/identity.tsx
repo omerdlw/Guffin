@@ -17,6 +17,7 @@ import {
   Switch,
   Textarea,
   tileVariants,
+  Field,
 } from "@/design";
 import { accountHref } from "@/lib/site";
 import { updateAccountAction } from "../actions";
@@ -77,37 +78,43 @@ export function AccountForm({ onSaved }: { onSaved: () => void }) {
   return (
     <form action={submit} className={SURFACE_STACK}>
       <div className="grid gap-2.5 sm:grid-cols-2">
-        <Input
-          disabled={pending}
-          maxLength={80}
-          name="displayName"
-          onChange={(event) => setField("displayName")(event.target.value)}
-          placeholder="Display Name"
-          required
-          value={displayName}
-        />
-        <Input
-          disabled={pending}
-          maxLength={30}
-          name="username"
-          onChange={(event) => setField("username")(event.target.value)}
-          pattern="[a-zA-Z0-9_\-]{3,30}"
-          placeholder="Username"
-          required
-          spellCheck={false}
-          value={username}
-        />
+        <Field label="Display name">
+          <Input
+            disabled={pending}
+            maxLength={80}
+            name="displayName"
+            onChange={(event) => setField("displayName")(event.target.value)}
+            placeholder="Display Name"
+            required
+            value={displayName}
+          />
+        </Field>
+        <Field hint="3 to 30 letters, numbers, _ or -" label="Username">
+          <Input
+            disabled={pending}
+            maxLength={30}
+            name="username"
+            onChange={(event) => setField("username")(event.target.value)}
+            pattern="[a-zA-Z0-9_\-]{3,30}"
+            placeholder="Username"
+            required
+            spellCheck={false}
+            value={username}
+          />
+        </Field>
       </div>
-      <Textarea
-        minHeight={144}
-        disabled={pending}
-        maxLength={500}
-        name="bio"
-        onChange={(event) => setField("bio")(event.target.value)}
-        placeholder="Bio"
-        rows={4}
-        value={bio}
-      />
+      <Field label="Bio">
+        <Textarea
+          minHeight={144}
+          disabled={pending}
+          maxLength={500}
+          name="bio"
+          onChange={(event) => setField("bio")(event.target.value)}
+          placeholder="Bio"
+          rows={4}
+          value={bio}
+        />
+      </Field>
       <label
         className={cn(
           tileVariants(),

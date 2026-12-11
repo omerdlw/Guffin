@@ -6,7 +6,13 @@ import {
   useDockActionClass,
   useDockActions,
 } from "@omerdlw/base-framework/dock";
-import { ActionIcon, ActionLabel, Button, useSurfacePreload } from "@/design";
+import {
+  ActionIcon,
+  ActionLabel,
+  Button,
+  useSurfacePreload,
+  Toggle,
+} from "@/design";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
 import { useLikeToggle } from "@/social/reviews/controls";
 import { reviewEditorSurface } from "@/social/surfaces";
@@ -81,22 +87,21 @@ export function ListLikeButton({
   });
 
   return (
-    <Button
+    <Toggle
       aria-label={liked ? "Unlike this list" : "Like this list"}
-      aria-pressed={liked}
+      pressed={liked}
       className={actionClass({
         className: "w-auto shrink-0 gap-1.5 px-3.5 disabled:cursor-wait",
         isActive: liked,
       })}
       disabled={busy}
       onClick={toggle}
-      type="button"
     >
       <ActionIcon
         className={liked ? "center text-liked" : "center"}
         icon={liked ? "solar:heart-bold" : "solar:heart-linear"}
       />
       <ActionLabel className="tabular-nums">{String(count)}</ActionLabel>
-    </Button>
+    </Toggle>
   );
 }

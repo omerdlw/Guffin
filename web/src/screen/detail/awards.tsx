@@ -17,7 +17,6 @@ import { pluralize } from "@/lib/format";
 import { movieHref, personHref } from "@/lib/site";
 import { CRAFT_ORDER, craftOf, prestigeOf, shortName } from "./awards-data";
 import {
-  Button,
   cn,
   DockLink,
   Icon,
@@ -25,6 +24,7 @@ import {
   Segmented,
   Select,
   tipProps,
+  Toggle,
 } from "@/design";
 
 export type AwardsGrouping = "board" | "organizations" | "timeline";
@@ -854,17 +854,16 @@ export function AwardsView({
             />
           ) : null}
           {awards.wins > 0 ? (
-            <Button
-              aria-pressed={winsOnly}
+            <Toggle
+              pressed={winsOnly}
               className={cn("px-3 font-semibold", look.button)}
-              intent={winsOnly ? "accent" : "neutral"}
+              intent="neutral"
               size="sm"
               onClick={() => updateFilters({ winsOnly: !winsOnly })}
-              type="button"
             >
               <Icon icon="solar:cup-bold" size={13} />
               Wins only
-            </Button>
+            </Toggle>
           ) : null}
         </div>
       </div>

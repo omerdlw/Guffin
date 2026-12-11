@@ -14,6 +14,7 @@ import {
   SURFACE_TITLE,
   tileVariants,
   useSurfacePreload,
+  Field,
 } from "@/design";
 import {
   requestEmailChange,
@@ -62,14 +63,15 @@ export function EmailForm() {
 
   return (
     <div className={SURFACE_STACK}>
-      <Input
-        aria-label="New email"
-        disabled={pending}
-        onChange={(event) => setEmail(event.target.value)}
-        placeholder="New email"
-        type="email"
-        value={email}
-      />
+      <Field hideLabel label="New email">
+        <Input
+          disabled={pending}
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="New email"
+          type="email"
+          value={email}
+        />
+      </Field>
       <Button
         intent="primary"
         width="full"
@@ -128,13 +130,14 @@ export function DeletePanel() {
           <span className={SURFACE_META}>Your account is removed for good</span>
         </span>
       </div>
-      <Input
-        aria-label='Type "DELETE" to confirm'
-        disabled={sending}
-        onChange={(event) => setConfirmation(event.target.value)}
-        placeholder='Type "DELETE" to confirm'
-        value={confirmation}
-      />
+      <Field hideLabel label='Type "DELETE" to confirm'>
+        <Input
+          disabled={sending}
+          onChange={(event) => setConfirmation(event.target.value)}
+          placeholder='Type "DELETE" to confirm'
+          value={confirmation}
+        />
+      </Field>
       <Button
         intent="danger"
         width="full"

@@ -8,7 +8,15 @@ import {
   useTransition,
 } from "react";
 import { useRouter } from "next/navigation";
-import { accountTip, cn, DockLink, Icon, MediaCard, tipProps } from "@/design";
+import {
+  accountTip,
+  cn,
+  DockLink,
+  Icon,
+  MediaCard,
+  tipProps,
+  Toggle,
+} from "@/design";
 import { RADIUS, TONES } from "@/design/tokens";
 import {
   ACTIVITY_GROUPS,
@@ -70,8 +78,8 @@ export function ActivityFilters({
       data-part="filters"
     >
       {(Object.keys(ACTIVITY_GROUPS) as ActivityGroup[]).map((key) => (
-        <button
-          aria-pressed={key === chosen}
+        <Toggle
+          pressed={key === chosen}
           className={cn(
             CHIP,
             key === chosen
@@ -80,10 +88,9 @@ export function ActivityFilters({
           )}
           key={key}
           onClick={() => choose(key)}
-          type="button"
         >
           {ACTIVITY_GROUPS[key].label}
-        </button>
+        </Toggle>
       ))}
     </nav>
   );
