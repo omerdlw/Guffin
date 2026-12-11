@@ -33,7 +33,7 @@ const BUTTON_SIZES = sizes((box) =>
 export const BUTTON = {
   root: recipe({
     base: [
-      "choreo-button liquid-touch center relative inline-flex cursor-pointer items-center justify-center font-medium select-none outline-none",
+      "hit choreo-button liquid-touch center relative inline-flex cursor-pointer items-center justify-center font-medium select-none outline-none",
       STATE.disabled,
       STATE.busy,
     ],
@@ -59,7 +59,7 @@ export const BUTTON = {
     },
   }),
   bare: recipe({
-    base: "disabled:cursor-not-allowed disabled:opacity-50 disabled:aria-busy:cursor-wait disabled:aria-busy:opacity-100",
+    base: "disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-wait disabled:aria-busy:opacity-100",
   }),
   busy: recipe({ base: "inline-grid place-items-center" }),
   busyLabel: STACKED.label,
@@ -140,9 +140,13 @@ export function Button({
   return (
     <button
       {...button}
+      // Busy is not disabled: the button keeps the focus it was pressed with
+      // and refuses a second press.
       aria-busy={loading ? true : undefined}
+      aria-disabled={loading ? true : button["aria-disabled"]}
       className={classes}
-      disabled={disabled || loading}
+      disabled={loading ? false : disabled}
+      onClick={loading ? (event) => event.preventDefault() : button.onClick}
       ref={ref}
       type={type}
     >

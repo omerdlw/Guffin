@@ -2,6 +2,7 @@ import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 
+import { Button } from "@/design/primitives/button";
 import { firstInView, slideFor } from "@/design/primitives/carousel";
 import { Field } from "@/design/primitives/field";
 import { Input } from "@/design/primitives/input";
@@ -93,5 +94,27 @@ describe("carousel keys", () => {
     expect(firstInView([0, 100, 200, 300], 0)).toBe(0);
     expect(firstInView([0, 100, 200, 300], 150)).toBe(2);
     expect(firstInView([0, 100], 500)).toBe(1);
+  });
+});
+
+describe("button", () => {
+  const draw = (props: object) =>
+    renderToStaticMarkup(
+      h(Button, { intent: "primary", children: "Save", ...props }),
+    );
+
+  test("a loading button keeps focus and says it is busy", () => {
+    const html = draw({ disabled: true, loading: true });
+    expect(html).toContain('aria-busy="true"');
+    expect(html).toContain('aria-disabled="true"');
+    expect(html).not.toContain('disabled=""');
+  });
+
+  test("a disabled one leaves the Tab order", () => {
+    expect(draw({ disabled: true })).toContain('disabled=""');
+  });
+
+  test("a finger gets 44px on a smaller button", () => {
+    expect(draw({ size: "sm" })).toMatch(/class="[^"]*\bhit\b/);
   });
 });

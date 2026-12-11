@@ -93,6 +93,18 @@ html:not([data-keyboard]) .otp-box:focus-visible {
   * {
     outline: 0 solid transparent;
   }
+
+  /* A finger gets 44px even where the control is drawn smaller. */
+  @media (pointer: coarse) {
+    :where(.hit) {
+      position: relative;
+    }
+    .hit:not(.ui-iris)::before {
+      content: "";
+      inset: min(0px, calc((100% - 44px) / 2));
+      position: absolute;
+    }
+  }
 }
 
 * {

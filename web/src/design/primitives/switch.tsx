@@ -127,7 +127,7 @@ export function Switch({
       {...pointer}
       checked={checked}
       className={cn(
-        "group relative inline-flex h-7 w-16 shrink-0 cursor-pointer touch-pan-y rounded-full select-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "hit group relative inline-flex h-7 w-16 shrink-0 cursor-pointer touch-pan-y rounded-full select-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className,
       )}
       data-cursor="point"
