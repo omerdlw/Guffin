@@ -6,6 +6,6 @@
   "icon styled": "<iconify-icon height=\"12\" icon=\"x:y\" style=\"color:red;height:12px;width:12px;opacity:0.5\" width=\"12\"></iconify-icon>",
   "spinner": "<span aria-label=\"Loading\" class=\"inline-flex items-center justify-center align-middle leading-none\" role=\"status\"><iconify-icon class=\"center size-3.75 text-[15px]\" icon=\"svg-spinners:90-ring-with-bg\" class=\"center size-3.75 text-[15px]\"></iconify-icon></span>",
   "spinner sized": "<span aria-label=\"Loading\" class=\"inline-flex items-center justify-center align-middle leading-none text-content\" role=\"status\"><iconify-icon class=\"center size-3.75 text-[15px]\" height=\"30\" icon=\"svg-spinners:90-ring-with-bg\" style=\"height:30px;width:30px\" width=\"30\" class=\"center size-3.75 text-[15px]\"></iconify-icon></span>",
-  "command tip": "<button aria-label=\"Search\" type=\"button\" data-state=\"closed\">s</button>",
-  "tip empty": "<button type=\"button\" data-state=\"closed\">s</button>"
+  "command tip": "<button aria-label=\"Search\" type=\"button\" id=\"base-ui-_R_f_\" data-base-ui-tooltip-trigger=\"\">s</button>",
+  "tip empty": "<button type=\"button\" id=\"base-ui-_R_f_\" data-base-ui-tooltip-trigger=\"\">s</button>"
 }

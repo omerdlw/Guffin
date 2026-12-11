@@ -183,13 +183,13 @@
       --tip-x: -3px;
       --tip-y: 0px;
     }
-    .ui-tooltip[data-state="delayed-open"] {
+    .ui-tooltip[data-open] {
       animation: tip-in var(--beat--3) var(--curve-settle) both;
     }
-    .ui-tooltip[data-state="instant-open"] {
+    .ui-tooltip[data-open][data-instant] {
       animation: tip-fade var(--beat--4) var(--curve-settle) both;
     }
-    .ui-tooltip[data-state="closed"] {
+    .ui-tooltip[data-closed] {
       animation: tip-out var(--beat--4) var(--curve-leave) forwards;
     }
   }

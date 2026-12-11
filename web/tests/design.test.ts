@@ -1,4 +1,3 @@
-import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import {
@@ -28,7 +27,7 @@ import {
   mediaFrameVariants,
 } from "@/design/primitives/media-card";
 import { SELECT } from "@/design/primitives/select";
-import { FloatTipProvider, placeTooltip } from "@/design/primitives/tooltip";
+import { FloatTipProvider } from "@/design/primitives/tooltip";
 import { TOOLTIP_PARTS } from "@/design/primitives/tip";
 import {
   CONTENT as CONTENT_TONES,
@@ -859,98 +858,6 @@ describe("motion tokens", () => {
   test("--stagger-item and --glide", () => {
     expect(seconds(token(TOKENS, "--stagger-item"))).toBe(pace.STAGGER.item);
     expect(seconds(token(TOKENS, "--glide"))).toBe(pace.GLIDE);
-  });
-});
-
-const VIEWPORT = { height: 600, width: 800 };
-const CONTENT = { height: 20, width: 100 };
-
-const place = (overrides: Partial<Parameters<typeof placeTooltip>[0]> = {}) =>
-  placeTooltip({
-    align: "center",
-    collisionPadding: 0,
-    content: CONTENT,
-    side: "top",
-    sideOffset: 0,
-    trigger: { height: 40, left: 350, top: 300, width: 100 },
-    viewport: VIEWPORT,
-    ...overrides,
-  });
-
-describe("tooltip placement", () => {
-  test("centres the content on the preferred side, offset from the trigger", () => {
-    const placement = place({ sideOffset: 6 });
-    assert.equal(placement.side, "top");
-    assert.equal(placement.x, 350);
-    assert.equal(placement.y, 300 - 6 - 20);
-    assert.deepEqual([placement.originX, placement.originY], [50, 20]);
-  });
-
-  test("flips to the opposite side when the preferred one has no room", () => {
-    const placement = place({
-      collisionPadding: 8,
-      trigger: { height: 40, left: 350, top: 10, width: 100 },
-    });
-    assert.equal(placement.side, "bottom");
-    assert.equal(placement.y, 50);
-    assert.equal(placement.originY, 0);
-  });
-
-  test("stays on the preferred side when the opposite has even less room", () => {
-    const placement = place({
-      content: { height: 400, width: 100 },
-      trigger: { height: 40, left: 350, top: 320, width: 100 },
-    });
-    assert.equal(placement.side, "top");
-  });
-
-  test("shifts along the cross axis to respect the collision padding", () => {
-    const placement = place({
-      collisionPadding: 8,
-      content: { height: 20, width: 200 },
-      trigger: { height: 40, left: 0, top: 300, width: 40 },
-    });
-    assert.equal(placement.x, 8);
-    assert.equal(placement.originX, 12);
-  });
-
-  test("never detaches from the trigger while shifting", () => {
-    const placement = place({
-      content: { height: 20, width: 100 },
-      trigger: { height: 40, left: -300, top: 300, width: 40 },
-    });
-    assert.equal(placement.x, -260);
-  });
-
-  test("aligns to the start or end of the trigger", () => {
-    assert.equal(place({ align: "start" }).x, 350);
-    assert.equal(
-      place({ align: "end", content: { height: 20, width: 60 } }).x,
-      390,
-    );
-  });
-
-  test("places horizontally on the left and right sides", () => {
-    const left = place({ side: "left", sideOffset: 4 });
-    assert.deepEqual([left.side, left.x, left.y], ["left", 246, 310]);
-    assert.deepEqual([left.originX, left.originY], [100, 10]);
-    const right = place({ side: "right" });
-    assert.deepEqual([right.x, right.originX], [450, 0]);
-  });
-
-  test("snaps coordinates to device pixels", () => {
-    const placement = place({
-      pixelRatio: 2,
-      trigger: { height: 40, left: 350.3, top: 300.3, width: 100 },
-    });
-    assert.equal(placement.x, 350.5);
-    assert.equal(placement.y, 280.5);
-  });
-
-  test("reports the room left in the viewport", () => {
-    const placement = place({ collisionPadding: 10 });
-    assert.equal(placement.availableHeight, 290);
-    assert.equal(placement.availableWidth, 780);
   });
 });
 

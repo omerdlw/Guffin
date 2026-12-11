@@ -1,27 +1,15 @@
 "use client";
 
-import { clamp } from "@/motion/core/math";
 import {
   cloneElement,
-  createContext,
-  type FocusEvent,
   type HTMLAttributes,
   isValidElement,
-  type MouseEvent,
-  type PointerEvent,
   type ReactElement,
   type ReactNode,
   type Ref,
-  type RefObject,
-  use,
   useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
 } from "react";
-import { createPortal } from "react-dom";
+import { Tooltip as Base } from "@base-ui/react/tooltip";
 import {
   tipProps,
   type TipSide as Side,
@@ -32,272 +20,24 @@ import { extractPaletteFromImage } from "@omerdlw/base-framework/ambient";
 import { DOCK_TOOLTIP } from "@/design/dock/theme";
 import { withTimeout } from "@/lib/http";
 
-type TooltipSide = "top" | "right" | "bottom" | "left";
-type TooltipAlign = "start" | "center" | "end";
-
-interface PlacementBox {
-  height: number;
-  left: number;
-  top: number;
-  width: number;
-}
-
-interface PlacementInput {
-  align: TooltipAlign;
-  collisionPadding: number;
-  content: { height: number; width: number };
-  pixelRatio?: number;
-  side: TooltipSide;
-  sideOffset: number;
-  trigger: PlacementBox;
-  viewport: { height: number; width: number };
-}
-
-interface Placement {
-  availableHeight: number;
-  availableWidth: number;
-  originX: number;
-  originY: number;
-  side: TooltipSide;
-  x: number;
-  y: number;
-}
-
-const OPPOSITE: Readonly<Record<TooltipSide, TooltipSide>> = {
-  bottom: "top",
-  left: "right",
-  right: "left",
-  top: "bottom",
-};
-
-const isVertical = (side: TooltipSide) => side === "top" || side === "bottom";
-
-function roomOn(
-  side: TooltipSide,
-  { trigger, viewport, sideOffset, collisionPadding }: PlacementInput,
-): number {
-  const gap = sideOffset + collisionPadding;
-  switch (side) {
-    case "top":
-      return trigger.top - gap;
-    case "bottom":
-      return viewport.height - (trigger.top + trigger.height) - gap;
-    case "left":
-      return trigger.left - gap;
-    case "right":
-      return viewport.width - (trigger.left + trigger.width) - gap;
-  }
-}
-
-const snap = (value: number, ratio: number) =>
-  Math.round(value * ratio) / ratio;
-
-function resolveSide(input: PlacementInput): TooltipSide {
-  const preferred = input.side;
-  const needed = isVertical(preferred)
-    ? input.content.height
-    : input.content.width;
-  const room = roomOn(preferred, input);
-  if (room >= needed) return preferred;
-  const opposite = OPPOSITE[preferred];
-  return roomOn(opposite, input) > room ? opposite : preferred;
-}
-
-export function placeTooltip(input: PlacementInput): Placement {
-  const { align, collisionPadding, content, sideOffset, trigger, viewport } =
-    input;
-  const side = resolveSide(input);
-  const vertical = isVertical(side);
-
-  const crossStart = vertical ? trigger.left : trigger.top;
-  const crossSize = vertical ? trigger.width : trigger.height;
-  const ownSize = vertical ? content.width : content.height;
-  const viewSize = vertical ? viewport.width : viewport.height;
-
-  let cross =
-    align === "start"
-      ? crossStart
-      : align === "end"
-        ? crossStart + crossSize - ownSize
-        : crossStart + (crossSize - ownSize) / 2;
-  const min = collisionPadding;
-  const max = viewSize - collisionPadding - ownSize;
-  cross = max < min ? min : clamp(cross, min, max);
-  cross = clamp(cross, crossStart - ownSize, crossStart + crossSize);
-
-  let main: number;
-  if (side === "top") main = trigger.top - sideOffset - content.height;
-  else if (side === "bottom") main = trigger.top + trigger.height + sideOffset;
-  else if (side === "left") main = trigger.left - sideOffset - content.width;
-  else main = trigger.left + trigger.width + sideOffset;
-
-  const ratio = input.pixelRatio && input.pixelRatio > 0 ? input.pixelRatio : 1;
-  const x = snap(vertical ? cross : main, ratio);
-  const y = snap(vertical ? main : cross, ratio);
-
-  const anchor = clamp(crossStart + crossSize / 2 - cross, 0, ownSize);
-  const facing =
-    side === "top" ? content.height : side === "left" ? content.width : 0;
-
-  const room = Math.max(0, roomOn(side, input));
-  const across = Math.max(0, viewSize - collisionPadding * 2);
-
-  return {
-    availableHeight: vertical ? room : across,
-    availableWidth: vertical ? across : room,
-    originX: vertical ? anchor : facing,
-    originY: vertical ? facing : anchor,
-    side,
-    x,
-    y,
-  };
-}
-
-interface TriggerProps {
-  "aria-describedby"?: string;
-  "data-state"?: string;
-  onBlur?: (event: FocusEvent<HTMLElement>) => void;
-  onClick?: (event: MouseEvent<HTMLElement>) => void;
-  onFocus?: (event: FocusEvent<HTMLElement>) => void;
-  onPointerDown?: (event: PointerEvent<HTMLElement>) => void;
-  onPointerLeave?: (event: PointerEvent<HTMLElement>) => void;
-  onPointerMove?: (event: PointerEvent<HTMLElement>) => void;
-  ref?: Ref<HTMLElement>;
-}
-
-type TriggerHandler = Exclude<
-  keyof TriggerProps,
-  "aria-describedby" | "data-state" | "ref"
->;
-
-const TRIGGER_HANDLERS: readonly TriggerHandler[] = [
-  "onBlur",
-  "onClick",
-  "onFocus",
-  "onPointerDown",
-  "onPointerLeave",
-  "onPointerMove",
-];
-
-function assignRef<T>(ref: Ref<T> | undefined, value: T | null): void {
-  if (typeof ref === "function") ref(value);
-  else if (ref) ref.current = value;
-}
-
-type EventHandler = (event: { defaultPrevented: boolean }) => void;
-
-interface SlotProps extends TriggerProps {
-  children: ReactElement<TriggerProps>;
-  forwardRef?: Ref<HTMLElement>;
-}
-
-export function Slot({ children, forwardRef, ref, ...ours }: SlotProps) {
-  const theirs = children.props;
-  const merged: TriggerProps = {
-    "aria-describedby": ours["aria-describedby"] ?? theirs["aria-describedby"],
-    "data-state": ours["data-state"],
-    ref: (node: HTMLElement | null) => {
-      assignRef(ref, node);
-      assignRef(theirs.ref, node);
-      assignRef(forwardRef, node);
-    },
-  };
-  for (const name of TRIGGER_HANDLERS) {
-    const own = theirs[name] as EventHandler | undefined;
-    const added = ours[name] as EventHandler | undefined;
-    if (!added) continue;
-    (merged as Record<string, EventHandler>)[name] = (event) => {
-      own?.(event);
-      if (!event.defaultPrevented) added(event);
-    };
-  }
-  return cloneElement(children, merged);
-}
-
-interface FloatTipProviderProps {
+export function FloatTipProvider({
+  children,
+  delayDuration = 700,
+  skipDelayDuration = 300,
+}: {
   children?: ReactNode;
   delayDuration?: number;
   skipDelayDuration?: number;
-}
-
-const DEFAULT_DELAY_MS = 700;
-const DEFAULT_SKIP_DELAY_MS = 300;
-
-type OpenKind = "delayed-open" | "instant-open";
-
-interface LiveHandlers {
-  close: () => void;
-  open: (kind: OpenKind) => void;
-}
-
-interface TooltipGroup {
-  active: RefObject<LiveHandlers> | null;
-  instant: boolean;
-  skipTimer: ReturnType<typeof setTimeout> | null;
-}
-
-interface TooltipGroupValue {
-  delayDuration: number;
-  group: TooltipGroup;
-  skipDelayDuration: number;
-}
-
-const createGroup = (): TooltipGroup => ({
-  active: null,
-  instant: false,
-  skipTimer: null,
-});
-
-const TooltipGroupContext = createContext<TooltipGroupValue>({
-  delayDuration: DEFAULT_DELAY_MS,
-  group: createGroup(),
-  skipDelayDuration: DEFAULT_SKIP_DELAY_MS,
-});
-
-function clearSkipTimer(group: TooltipGroup): void {
-  if (group.skipTimer === null) return;
-  clearTimeout(group.skipTimer);
-  group.skipTimer = null;
-}
-
-function groupOpened(group: TooltipGroup, live: RefObject<LiveHandlers>) {
-  const previous = group.active;
-  group.active = live;
-  if (previous && previous !== live) previous.current.close();
-  clearSkipTimer(group);
-  group.instant = true;
-}
-
-function groupClosed(
-  group: TooltipGroup,
-  live: RefObject<LiveHandlers>,
-  skipDelayMs: number,
-) {
-  if (group.active !== live) return;
-  group.active = null;
-  clearSkipTimer(group);
-  group.skipTimer = setTimeout(
-    () => {
-      group.skipTimer = null;
-      group.instant = false;
-    },
-    Math.max(0, skipDelayMs),
+}) {
+  return (
+    <Base.Provider delay={delayDuration} timeout={skipDelayDuration}>
+      {children}
+    </Base.Provider>
   );
 }
 
-export function FloatTipProvider({
-  children,
-  delayDuration = DEFAULT_DELAY_MS,
-  skipDelayDuration = DEFAULT_SKIP_DELAY_MS,
-}: FloatTipProviderProps) {
-  const [group] = useState(createGroup);
-  useEffect(() => () => clearSkipTimer(group), [group]);
-  const value = { delayDuration, group, skipDelayDuration };
-  return <TooltipGroupContext value={value}>{children}</TooltipGroupContext>;
-}
-
 interface FloatTipProps {
-  align?: TooltipAlign;
+  align?: "start" | "center" | "end";
   children: ReactNode;
   className?: string;
   classNames?: { content?: string; label?: string };
@@ -311,50 +51,13 @@ interface FloatTipProps {
   delayMs?: number;
   onOpenChange?: (open: boolean) => void;
   open?: boolean;
-  position?: TooltipSide;
+  position?: Side;
   sideOffset?: number;
   text?: ReactNode;
   triggerRef?: Ref<HTMLButtonElement>;
 }
 
-const subscribeNothing = () => () => {};
-const onClient = () => true;
-const onServer = () => false;
-const useIsClient = () =>
-  useSyncExternalStore(subscribeNothing, onClient, onServer);
-
-const EXIT_FALLBACK_SLACK_MS = 50;
-
-const noop = () => {};
-
-const WRAPPER_STYLE = {
-  left: 0,
-  minWidth: "max-content",
-  position: "fixed",
-  top: 0,
-  transform: "translate3d(0, -200%, 0)",
-  willChange: "transform",
-} as const;
-
-function hasContent(text: ReactNode): boolean {
-  return text !== undefined && text !== null && text !== false && text !== "";
-}
-
-function animationSpanMs(style: CSSStyleDeclaration): number {
-  const toMs = (value: string) => {
-    const amount = parseFloat(value);
-    if (!Number.isFinite(amount)) return 0;
-    return value.trim().endsWith("ms") ? amount : amount * 1000;
-  };
-  const durations = style.animationDuration.split(",").map(toMs);
-  const delays = style.animationDelay.split(",").map(toMs);
-  return durations.reduce(
-    (longest, duration, index) =>
-      Math.max(longest, duration + (delays[index] ?? delays[0] ?? 0)),
-    0,
-  );
-}
-
+/** The framework's tooltip, drawn on Base UI. */
 export function FloatTip({
   align = "center",
   children,
@@ -371,280 +74,48 @@ export function FloatTip({
   text,
   triggerRef,
 }: FloatTipProps) {
-  const { delayDuration, group, skipDelayDuration } = use(TooltipGroupContext);
-  const contentId = useId();
-  const isClient = useIsClient();
-
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(
-    defaultOpen ?? false,
-  );
-  const [openKind, setOpenKind] = useState<OpenKind>("delayed-open");
-  const isControlled = open !== undefined;
-  const requestedOpen = isControlled ? open : uncontrolledOpen;
-  const isOpen = requestedOpen && hasContent(text);
-
-  const [wasOpen, setWasOpen] = useState(isOpen);
-  const [exiting, setExiting] = useState(false);
-  if (wasOpen !== isOpen) {
-    setWasOpen(isOpen);
-    setExiting(!isOpen);
-  }
-  const present = isOpen || exiting;
-
-  const triggerNodeRef = useRef<HTMLElement | null>(null);
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pointerOpenedRef = useRef(false);
-  const pointerDownRef = useRef(false);
-  const openAnimationRef = useRef("none");
-  const liveRef = useRef<LiveHandlers>({ close: noop, open: noop });
-
-  const clearOpenTimer = () => {
-    if (openTimerRef.current === null) return;
-    clearTimeout(openTimerRef.current);
-    openTimerRef.current = null;
-  };
-
-  const change = (next: boolean, kind?: OpenKind) => {
-    if (kind) setOpenKind(kind);
-    if (next === requestedOpen) return;
-    if (!isControlled) setUncontrolledOpen(next);
-    onOpenChange?.(next);
-  };
-
-  const close = () => {
-    clearOpenTimer();
-    change(false);
-  };
-
-  useLayoutEffect(() => {
-    liveRef.current = {
-      close,
-      open: (kind) => {
-        clearOpenTimer();
-        change(true, kind);
-      },
-    };
-  });
-
-  const openNow = () => {
-    clearOpenTimer();
-    change(true, "instant-open");
-  };
-
-  const openAfterDelay = () => {
-    if (group.instant) {
-      openNow();
-      return;
-    }
-    clearOpenTimer();
-    openTimerRef.current = setTimeout(() => {
-      openTimerRef.current = null;
-      liveRef.current.open("delayed-open");
-    }, delayMs ?? delayDuration);
-  };
-
-  useEffect(() => {
-    const timer = openTimerRef;
-    return () => {
-      if (timer.current !== null) clearTimeout(timer.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const live = liveRef;
-    groupOpened(group, live);
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") live.current.close();
-    };
-    const onScroll = (event: Event) => {
-      const target = event.target;
-      const trigger = triggerNodeRef.current;
-      if (target instanceof Node && trigger && target.contains(trigger)) {
-        live.current.close();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    window.addEventListener("scroll", onScroll, {
-      capture: true,
-      passive: true,
-    });
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("scroll", onScroll, { capture: true });
-      groupClosed(group, live, skipDelayDuration);
-    };
-  }, [group, isOpen, skipDelayDuration]);
-
-  useLayoutEffect(() => {
-    if (!present) return;
-    const wrapper = wrapperRef.current;
-    const content = contentRef.current;
-    const trigger = triggerNodeRef.current;
-    if (!wrapper || !content || !trigger) return;
-
-    const computed = getComputedStyle(content);
-    if (computed.zIndex && computed.zIndex !== "auto") {
-      wrapper.style.zIndex = computed.zIndex;
-    }
-    openAnimationRef.current = computed.animationName || "none";
-
-    let frame = 0;
-    const place = () => {
-      frame = 0;
-      const box = trigger.getBoundingClientRect();
-      const root = document.documentElement;
-      const placement = placeTooltip({
-        align,
-        collisionPadding,
-        content: { height: content.offsetHeight, width: content.offsetWidth },
-        pixelRatio: window.devicePixelRatio,
-        side: position,
-        sideOffset,
-        trigger: box,
-        viewport: { height: root.clientHeight, width: root.clientWidth },
-      });
-      wrapper.style.transform = `translate3d(${placement.x}px, ${placement.y}px, 0)`;
-      content.dataset.side = placement.side;
-      const vars = {
-        "--tooltip-available-height": `${placement.availableHeight}px`,
-        "--tooltip-available-width": `${placement.availableWidth}px`,
-        "--tooltip-transform-origin": `${placement.originX}px ${placement.originY}px`,
-        "--tooltip-trigger-height": `${box.height}px`,
-        "--tooltip-trigger-width": `${box.width}px`,
-      };
-      for (const [name, value] of Object.entries(vars)) {
-        content.style.setProperty(name, value);
-      }
-    };
-    place();
-
-    const schedule = () => {
-      if (frame === 0) frame = requestAnimationFrame(place);
-    };
-    window.addEventListener("resize", schedule, { passive: true });
-    const observer =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(schedule);
-    observer?.observe(trigger);
-    observer?.observe(content);
-    return () => {
-      if (frame !== 0) cancelAnimationFrame(frame);
-      window.removeEventListener("resize", schedule);
-      observer?.disconnect();
-    };
-  }, [align, collisionPadding, position, present, sideOffset]);
-
-  useLayoutEffect(() => {
-    if (!exiting) return;
-    const content = contentRef.current;
-    const finish = () => setExiting(false);
-    const computed = content ? getComputedStyle(content) : null;
-    const animation = computed?.animationName || "none";
-    if (
-      !content ||
-      !computed ||
-      computed.display === "none" ||
-      animation === "none" ||
-      animation === openAnimationRef.current
-    ) {
-      finish();
-      return;
-    }
-    const onEnd = (event: AnimationEvent) => {
-      if (event.target === content) finish();
-    };
-    content.addEventListener("animationend", onEnd);
-    content.addEventListener("animationcancel", onEnd);
-    const fallback = setTimeout(
-      finish,
-      animationSpanMs(computed) + EXIT_FALLBACK_SLACK_MS,
-    );
-    return () => {
-      content.removeEventListener("animationend", onEnd);
-      content.removeEventListener("animationcancel", onEnd);
-      clearTimeout(fallback);
-    };
-  }, [exiting]);
-
-  const child: ReactElement<TriggerProps> = isValidElement<TriggerProps>(
-    children,
-  ) ? (
-    children
+  const empty =
+    text === undefined || text === null || text === false || text === "";
+  const child = isValidElement(children) ? (
+    (children as ReactElement<Record<string, unknown>>)
   ) : (
     <span>{children}</span>
   );
-  const state = isOpen ? openKind : "closed";
-
-  const trigger = (
-    <Slot
-      aria-describedby={isOpen ? contentId : undefined}
-      data-state={state}
-      forwardRef={triggerRef}
-      onBlur={close}
-      onClick={close}
-      onFocus={() => {
-        if (!pointerDownRef.current) openNow();
-      }}
-      onPointerDown={() => {
-        pointerDownRef.current = true;
-        document.addEventListener(
-          "pointerup",
-          () => {
-            pointerDownRef.current = false;
-          },
-          { once: true },
-        );
-      }}
-      onPointerLeave={() => {
-        pointerOpenedRef.current = false;
-        close();
-      }}
-      onPointerMove={(event) => {
-        if (event.pointerType === "touch" || pointerOpenedRef.current) return;
-        pointerOpenedRef.current = true;
-        openAfterDelay();
-      }}
-      ref={triggerNodeRef}
-    >
-      {child}
-    </Slot>
-  );
 
   return (
-    <>
-      {trigger}
-      {present && isClient
-        ? createPortal(
-            <div data-tooltip-wrapper="" ref={wrapperRef} style={WRAPPER_STYLE}>
-              <div
-                data-align={align}
-                {...contentProps}
-                className={TOOLTIP_PARTS.content({
-                  className: [classNames?.content, className],
-                })}
-                data-state={state}
-                id={contentId}
-                ref={contentRef}
-                role="tooltip"
-                style={{ pointerEvents: "none", ...contentProps?.style }}
-              >
-                <span
-                  className={TOOLTIP_PARTS.label({
-                    className: classNames?.label,
-                  })}
-                >
-                  {text}
-                </span>
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
-    </>
+    <Base.Root
+      defaultOpen={defaultOpen}
+      disabled={empty}
+      onOpenChange={(next) => onOpenChange?.(next)}
+      open={empty ? false : open}
+    >
+      <Base.Trigger delay={delayMs} ref={triggerRef} render={child} />
+      <Base.Portal>
+        <Base.Positioner
+          align={align}
+          collisionPadding={collisionPadding}
+          data-tooltip-wrapper=""
+          side={position}
+          sideOffset={sideOffset}
+          className={TOOLTIP.layer}
+        >
+          <Base.Popup
+            {...contentProps}
+            className={TOOLTIP_PARTS.content({
+              className: [classNames?.content, className],
+            })}
+            role="tooltip"
+            style={{ pointerEvents: "none", ...contentProps?.style }}
+          >
+            <span
+              className={TOOLTIP_PARTS.label({ className: classNames?.label })}
+            >
+              {text}
+            </span>
+          </Base.Popup>
+        </Base.Positioner>
+      </Base.Portal>
+    </Base.Root>
   );
 }
 
@@ -1051,6 +522,26 @@ export function TipHost(): null {
       hide();
     };
 
+    // The keyboard asks for a tip the way a hovering pointer does.
+    const onFocus = (event: globalThis.FocusEvent) => {
+      const target = event.target as Element | null;
+      const control = target?.closest<HTMLElement>(TRIGGER);
+      if (!control || !target?.matches(":focus-visible")) return;
+      const found = specOf(control);
+      if (!found || control.matches(OFF) || hidden(control)) return;
+      clearTimeout(timer);
+      current = control;
+      void Promise.resolve(found).then((spec) => {
+        if (spec && current === control) show(control, spec);
+      });
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") hide();
+    };
+
+    document.addEventListener("focusin", onFocus);
+    document.addEventListener("focusout", hide);
+    document.addEventListener("keydown", onKey);
     document.addEventListener("pointerover", onOver, true);
     document.addEventListener("pointerout", onOut, true);
     document.addEventListener("pointerdown", hide, true);
@@ -1059,6 +550,9 @@ export function TipHost(): null {
       clearTimeout(timer);
       clearTimeout(morphTimer);
       tip?.remove();
+      document.removeEventListener("focusin", onFocus);
+      document.removeEventListener("focusout", hide);
+      document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerover", onOver, true);
       document.removeEventListener("pointerout", onOut, true);
       document.removeEventListener("pointerdown", hide, true);

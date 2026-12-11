@@ -18,6 +18,9 @@ export const TOOLTIP = {
     // eslint-disable-next-line no-restricted-syntax -- Z_INDEX.TOOLTIP
     "z-200",
   ink: TOOLTIP_PARTS.label(),
+  layer:
+    // eslint-disable-next-line no-restricted-syntax -- Z_INDEX.TOOLTIP
+    "z-200",
   meta: "ml-1.5 text-nowrap text-content-tertiary tabular-nums",
 } as const;
 
