@@ -286,6 +286,7 @@ const HOME = defineStage({
     "logo",
     "meta",
     "picks",
+    "greet",
     "pick",
     "stripLine",
     "cutLogo",
@@ -339,6 +340,7 @@ const HomeStageRoot = HOME.StageRoot;
 export const HomePart = HOME.Part;
 export const HomeSection = HOME.Section;
 export const HomeText = HOME.Text;
+export const HomeCount = HOME.Count;
 export const HomeSwap = HOME.Swap;
 
 interface Lighting {

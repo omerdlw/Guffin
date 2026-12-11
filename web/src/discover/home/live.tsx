@@ -4,15 +4,9 @@ import type { JSX } from "react";
 import { Avatar } from "@/design";
 import { RatingStars } from "@/social/reviews/rating";
 import { formatRelativeTime } from "@/lib/format";
-import {
-  type Action,
-  type ActivityEntry,
-  CAPTION_CLASS,
-  CHAPTERS,
-} from "./model";
-import { Shelf, TitlePoster } from "./parts";
+import { type Action, type ActivityEntry, CAPTION_CLASS } from "./model";
 
-const VERB: Record<Action, string> = {
+export const VERB: Record<Action, string> = {
   finished: "finished",
   liked: "liked",
   rated: "rated",
@@ -25,7 +19,11 @@ const VERB: Record<Action, string> = {
 const firstName = (entry: ActivityEntry) =>
   entry.author.displayName.split(/\s+/)[0] ?? entry.author.username;
 
-function ActivityCaption({ entry }: { entry: ActivityEntry }): JSX.Element {
+export function ActivityCaption({
+  entry,
+}: {
+  entry: ActivityEntry;
+}): JSX.Element {
   return (
     <span className="flex min-w-0 flex-col gap-0.5">
       <span className={CAPTION_CLASS}>
@@ -51,31 +49,5 @@ function ActivityCaption({ entry }: { entry: ActivityEntry }): JSX.Element {
         </time>
       </span>
     </span>
-  );
-}
-
-/** What members just did with a film or a series, newest first. */
-export function HomeLive({
-  entries,
-  following,
-}: {
-  entries: ActivityEntry[];
-  following: boolean;
-}): JSX.Element | null {
-  if (entries.length === 0) return null;
-  return (
-    <Shelf
-      text={following ? undefined : CHAPTERS.live.text}
-      title={following ? "From people you follow" : CHAPTERS.live.title}
-    >
-      {entries.map((entry) => (
-        <TitlePoster
-          caption={<ActivityCaption entry={entry} />}
-          detail={`${entry.author.displayName} ${VERB[entry.action]}`}
-          key={entry.id}
-          title={entry.subject}
-        />
-      ))}
-    </Shelf>
   );
 }

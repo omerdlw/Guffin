@@ -9,15 +9,14 @@ import {
   type HomeFeed,
 } from "./model";
 import { HomeStage } from "./theme";
-import { HomeCircle } from "./circle";
 import { HomeLists, HomeMembers } from "./community";
 import { HomeCanon, HomeWatch } from "./films";
 import { HomeJoin, HomeManifesto } from "./guest";
-import { HomeContinue, HomeLibrary } from "./library";
-import { HomeLive } from "./live";
+import { HomeForYou, HomeTv } from "./for-you";
+import { HomeContinue, HomeGreeting } from "./library";
 import { HomeReel } from "./reel";
 import { HomeReviews } from "./reviews";
-import { HomeFresh, HomeReturning, HomeSeriesShelf } from "./series";
+import { HomeSeriesShelf } from "./series";
 import { HomeTrailers } from "./trailers";
 
 export function HomeView({
@@ -29,7 +28,6 @@ export function HomeView({
 }): JSX.Element {
   const { circle, mode } = feed;
   const series = mode === "series";
-  const friends = circle !== null && circle.activity.length >= 4;
   const order = chapterOrder(feed);
   const numberOf = (id: ChapterId) => order.indexOf(id) + 1 || undefined;
 
@@ -60,8 +58,9 @@ export function HomeView({
             {circle ? (
               <>
                 {circle.library && circle.username ? (
-                  <HomeLibrary
+                  <HomeGreeting
                     library={circle.library}
+                    name={circle.name}
                     username={circle.username}
                   />
                 ) : null}
@@ -79,26 +78,12 @@ export function HomeView({
                 pulse={feed.pulse}
               />
             )}
-            {series ? (
-              <>
-                <HomeFresh episodes={feed.fresh} />
-                <HomeReturning shows={feed.returning} />
-                <HomeTrailers
-                  number={numberOf("trailers")}
-                  trailers={feed.trailers}
-                />
-              </>
-            ) : (
-              <HomeTrailers
-                number={numberOf("trailers")}
-                trailers={feed.trailers}
-              />
-            )}
-            <HomeLive
-              entries={friends ? circle.activity : feed.live}
-              following={friends}
+            <HomeForYou feed={feed} number={numberOf("for-you")} />
+            {series ? <HomeTv feed={feed} number={numberOf("tv")} /> : null}
+            <HomeTrailers
+              number={numberOf("trailers")}
+              trailers={feed.trailers}
             />
-            {circle ? <HomeCircle circle={circle} /> : null}
             <HomeWatch
               number={numberOf("watch")}
               popular={feed.popular}

@@ -11,10 +11,14 @@ import {
 } from "./model";
 import { Shelf, TitlePoster } from "./parts";
 
-const NEW_CHIP =
+export const NEW_CHIP =
   "absolute top-2 right-2 z-10 rounded-full bg-content px-2 py-0.5 text-caption font-semibold tracking-label text-surface uppercase";
 
-function FreshCaption({ episode }: { episode: FreshEpisode }): JSX.Element {
+export function FreshCaption({
+  episode,
+}: {
+  episode: FreshEpisode;
+}): JSX.Element {
   return (
     <span className="flex min-w-0 flex-col gap-0.5">
       <span className={CAPTION_CLASS}>
@@ -34,41 +38,20 @@ function FreshCaption({ episode }: { episode: FreshEpisode }): JSX.Element {
   );
 }
 
-/** Episodes that aired this week, the ones you follow first. */
-export function HomeFresh({
-  episodes,
-}: {
-  episodes: FreshEpisode[];
-}): JSX.Element | null {
-  if (episodes.length < 3) return null;
-  return (
-    <Shelf
-      text="Episodes that aired in the last week. The shows you are watching come first."
-      title="Fresh episodes"
-    >
-      {episodes.map((episode) => (
-        <TitlePoster
-          caption={<FreshCaption episode={episode} />}
-          detail={`S${episode.season} E${episode.episode}`}
-          key={episode.id}
-          overlay={
-            episode.following ? <span className={NEW_CHIP}>New</span> : null
-          }
-          sizes={POSTER_SIZES}
-          title={episode}
-        />
-      ))}
-    </Shelf>
-  );
-}
-
-const WHAT: Record<ReturningShow["kind"], (show: ReturningShow) => string> = {
+export const WHAT: Record<
+  ReturningShow["kind"],
+  (show: ReturningShow) => string
+> = {
   premiere: () => "Series premiere",
   return: (show) => `Returns with E${show.episode}`,
   season: (show) => `Season ${show.season} premiere`,
 };
 
-function ReturningCaption({ show }: { show: ReturningShow }): JSX.Element {
+export function ReturningCaption({
+  show,
+}: {
+  show: ReturningShow;
+}): JSX.Element {
   return (
     <span className="flex min-w-0 flex-col gap-1">
       <time
@@ -81,31 +64,6 @@ function ReturningCaption({ show }: { show: ReturningShow }): JSX.Element {
         {WHAT[show.kind](show)}
       </span>
     </span>
-  );
-}
-
-/** New seasons, premieres and returns that have a date on the calendar. */
-export function HomeReturning({
-  shows,
-}: {
-  shows: ReturningShow[];
-}): JSX.Element | null {
-  if (shows.length < 3) return null;
-  return (
-    <Shelf
-      text="Shows with a new season or a premiere on the calendar, soonest first."
-      title="Coming back"
-    >
-      {shows.map((show) => (
-        <TitlePoster
-          caption={<ReturningCaption show={show} />}
-          detail={WHAT[show.kind](show)}
-          key={show.id}
-          sizes={POSTER_SIZES}
-          title={show}
-        />
-      ))}
-    </Shelf>
   );
 }
 

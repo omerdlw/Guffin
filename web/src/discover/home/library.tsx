@@ -1,6 +1,6 @@
 "use client";
 
-import type { JSX } from "react";
+import { type JSX, useSyncExternalStore } from "react";
 import { Button, DockLink, Icon, MediaCard } from "@/design";
 import { RADIUS } from "@/design/tokens";
 import { tmdbImageUrl } from "@/lib/tmdb";
@@ -13,66 +13,107 @@ import {
   WIDE_ITEM_CLASS,
   WIDE_SIZES,
 } from "./model";
-import { HomePart, HomeSection } from "./theme";
-import { ChapterHead, Shelf } from "./parts";
+import { HomeCount, HomeSection, HomeText } from "./theme";
+import { Shelf } from "./parts";
 import { PosterScrim } from "./scrim";
 
-const TILES = [
-  { key: "films", label: "Films", path: "movies" },
-  { key: "series", label: "Series", path: "series" },
-  { key: "watchlist", label: "Watchlist", path: "watchlist" },
-  { key: "reviews", label: "Reviews", path: "reviews" },
+const FIGURES = [
+  { key: "films", one: "film", many: "films", path: "movies" },
+  { key: "series", one: "series", many: "series", path: "series" },
+  { key: "watchlist", one: "to watch", many: "to watch", path: "watchlist" },
+  { key: "reviews", one: "review", many: "reviews", path: "reviews" },
 ] as const;
 
-/** The viewer's own shelves, one tap away, or a nudge to start one. */
-export function HomeLibrary({
+const dayPart = (hour: number) =>
+  hour < 5
+    ? "Good evening"
+    : hour < 12
+      ? "Good morning"
+      : hour < 18
+        ? "Good afternoon"
+        : "Good evening";
+
+/** The part of day comes from the client's clock, so it waits for mount. */
+const noop = () => () => {};
+
+function useGreeting(): string | null {
+  return useSyncExternalStore(
+    noop,
+    () => dayPart(new Date().getHours()),
+    () => null,
+  );
+}
+
+/** One line: who you are, and the four shelves of your library. */
+export function HomeGreeting({
   library,
+  name,
   username,
 }: {
   library: Library;
+  name: string;
   username: string;
 }): JSX.Element {
-  const empty = TILES.every((tile) => library[tile.key] === 0);
+  const greeting = useGreeting();
+  const first = name.trim().split(/\s+/)[0] ?? name;
+  const empty = FIGURES.every((figure) => library[figure.key] === 0);
+  const line = `${greeting ?? "Welcome back"}, ${first}`;
 
   return (
-    <HomeSection className="flex w-full flex-col" cue="library">
-      <ChapterHead
-        actions={
-          empty ? (
-            <Button href={TOP_100_HREF} intent="primary" shape="pill" size="sm">
-              Find something to watch
-            </Button>
-          ) : (
+    <HomeSection
+      className="flex w-full flex-wrap items-baseline gap-x-8 gap-y-3"
+      cue="library"
+    >
+      {greeting ? (
+        <HomeText
+          as="h2"
+          className="text-heading font-semibold text-content"
+          part="greet"
+          text={line}
+        />
+      ) : (
+        <h2 className="text-heading font-semibold text-content opacity-0">
+          {line}
+        </h2>
+      )}
+      {empty ? (
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-2 text-callout text-content-tertiary">
+          Your library is empty
+          <Button href={TOP_100_HREF} intent="primary" shape="pill" size="sm">
+            Find something to watch
+          </Button>
+        </span>
+      ) : (
+        <ul className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-callout text-content-tertiary">
+          {FIGURES.map((figure, index) => (
+            <li className="flex items-center gap-2" key={figure.key}>
+              {index > 0 ? <span aria-hidden="true">·</span> : null}
+              <DockLink
+                className="inline-flex min-h-11 items-baseline gap-1.5 leading-[2.75rem] hover:text-content"
+                href={`${accountHref(username)}/${figure.path}`}
+              >
+                <HomeCount
+                  className="font-semibold text-content tabular-nums"
+                  format={formatCompact}
+                  index={index}
+                  part="figure"
+                  value={library[figure.key]}
+                />
+                {library[figure.key] === 1 ? figure.one : figure.many}
+              </DockLink>
+            </li>
+          ))}
+          <li className="ml-2">
             <DockLink
-              className="inline-flex items-center gap-1.5"
+              aria-label="Open your profile"
+              className="inline-flex size-11 items-center justify-center text-content-tertiary hover:text-content"
               href={accountHref(username)}
-              variant="label"
             >
-              Open your profile
-              <Icon icon="solar:alt-arrow-right-linear" size={14} />
+              <Icon icon="solar:arrow-right-linear" size={16} />
             </DockLink>
-          )
-        }
-        label="Library"
-        title="Your library"
-      />
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {TILES.map((tile, index) => (
-          <HomePart as="li" index={index} key={tile.key} name="card">
-            <DockLink
-              className="flex min-w-0 flex-col gap-1.5 rounded-panel bg-fill p-5 ui-fade hover:opacity-80"
-              href={`${accountHref(username)}/${tile.path}`}
-            >
-              <span className="font-zuume text-figure text-content tabular-nums">
-                {formatCompact(library[tile.key])}
-              </span>
-              <span className="text-footnote font-medium text-content-tertiary">
-                {tile.label}
-              </span>
-            </DockLink>
-          </HomePart>
-        ))}
-      </ul>
+          </li>
+        </ul>
+      )}
     </HomeSection>
   );
 }
@@ -140,7 +181,11 @@ export function HomeContinue({
 }): JSX.Element | null {
   if (shows.length === 0) return null;
   return (
-    <Shelf itemClassName={WIDE_ITEM_CLASS} title="Keep watching">
+    <Shelf
+      itemClassName={WIDE_ITEM_CLASS}
+      label="Continue"
+      title="Keep watching"
+    >
       {shows.map((show) => (
         <KeepCard key={show.id} show={show} />
       ))}
