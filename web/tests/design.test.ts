@@ -119,7 +119,7 @@ import {
   pressScale,
   tintFor,
 } from "@/design/liquid-glass.theme";
-import { DesignProvider } from "@/design/provider";
+import { DesignProvider, keyboardAfter } from "@/design/provider";
 import { Specimen } from "@/design/specimen";
 import { cn } from "@/design/tokens/recipe";
 import * as surface from "@/design/dock/surface";
@@ -2109,4 +2109,35 @@ test.each([
   );
   expect(buttons.length).toBeGreaterThan(0);
   expect(bare).toEqual([]);
+});
+
+describe("keyboard and focus", () => {
+  const css = read("src/design/styles/base.css").replace(/\s+/g, " ");
+
+  test("nothing blocks Tab or switches the outline off", () => {
+    expect(read("src/app/providers.tsx")).not.toContain("NoTab");
+    expect(css).not.toContain(":where(:focus, :focus-visible)");
+  });
+
+  test("focus is a 2px outline 2px outside, from the keyboard only", () => {
+    expect(css).toContain(
+      ":focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px;",
+    );
+  });
+
+  test("a field draws it on its shell, and only under the keyboard", () => {
+    expect(css).toContain(
+      "html[data-keyboard] .liquid-field:has(:focus-visible)",
+    );
+    expect(css).toContain(".liquid-field :focus-visible { outline: none;");
+  });
+
+  test.each([
+    [{ type: "keydown", key: "Tab" }, true],
+    [{ type: "keydown", key: "ArrowDown" }, true],
+    [{ type: "keydown", key: "a" }, null],
+    [{ type: "pointerdown" }, false],
+  ])("%o puts the keyboard %s", (event, expected) => {
+    expect(keyboardAfter(event)).toBe(expected);
+  });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect } from "react";
+import { type MouseEvent, type ReactNode, useEffect } from "react";
 import {
   type ThemeComponents,
   ThemeProvider,
@@ -45,18 +45,52 @@ export function DesignProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function NoTab(): null {
+const KEYS = new Set([
+  "Tab",
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+]);
+
+// true: the keyboard is in use; false: a pointer is; null: no change.
+export function keyboardAfter(event: {
+  key?: string;
+  type: string;
+}): boolean | null {
+  if (event.type === "pointerdown") return false;
+  return event.key && KEYS.has(event.key) ? true : null;
+}
+
+const toMain = (event: MouseEvent) => {
+  const main = document.querySelector("main");
+  if (!main) return;
+  event.preventDefault();
+  main.tabIndex = -1;
+  main.focus();
+};
+
+// The first Tab stop, and the flag fields read before they show focus.
+export function Keyboard() {
   useEffect(() => {
-    const block = (event: KeyboardEvent) => {
-      if (event.key !== "Tab") return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
+    const note = (event: Event) => {
+      const on = keyboardAfter(event as KeyboardEvent);
+      if (on !== null) {
+        document.documentElement.toggleAttribute("data-keyboard", on);
+      }
     };
-    window.addEventListener("keydown", block, { capture: true });
-    return () =>
-      window.removeEventListener("keydown", block, { capture: true });
+    window.addEventListener("keydown", note, true);
+    window.addEventListener("pointerdown", note, true);
+    return () => {
+      window.removeEventListener("keydown", note, true);
+      window.removeEventListener("pointerdown", note, true);
+    };
   }, []);
-  return null;
+  return (
+    <a className="skip-link" href="#main" onClick={toMain}>
+      Skip to content
+    </a>
+  );
 }
 
 export const GlassEngine = () => <Engine options={GLASS} />;

@@ -583,8 +583,9 @@
     "@/design/provider": [
       "DesignProvider",
       "GlassEngine",
+      "Keyboard",
       "LiquidTouch",
-      "NoTab"
+      "keyboardAfter"
     ],
     "@/design/specimen": [
       "Specimen"

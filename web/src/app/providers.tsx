@@ -35,7 +35,7 @@ import {
   Icon,
   LiquidTouch,
   LOGO,
-  NoTab,
+  Keyboard,
   SurfaceStyle,
   TipHost,
 } from "@/design";
@@ -116,6 +116,7 @@ export function Providers({ children }: { children: ReactNode }): JSX.Element {
         ],
       ]}
     >
+      <Keyboard />
       <AuthListener />
       <AccountGuard />
       <SearchDockCommand />
@@ -129,7 +130,6 @@ export function Providers({ children }: { children: ReactNode }): JSX.Element {
       <Cursor />
       <GlassEngine />
       <LiquidTouch />
-      <NoTab />
       <TipHost />
       <CardTilt />
       <ReviewLinks />

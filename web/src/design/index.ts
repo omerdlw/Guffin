@@ -39,7 +39,7 @@ export {
   MoviePosterLink,
   MoviePosterPlaceholder,
 } from "@/design/primitives/media-card";
-export { NoTab } from "@/design/provider";
+export { Keyboard } from "@/design/provider";
 export {
   Segmented,
   SegmentedSkeleton,

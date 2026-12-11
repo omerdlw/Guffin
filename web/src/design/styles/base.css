@@ -1,5 +1,54 @@
-:where(:focus, :focus-visible) {
+/*
+ * The focus look (spec, section 7). Unlayered, so no utility can switch it off:
+ * a 2px outline outside the control, and the control's rim lit in full.
+ */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.glass-control:focus-visible,
+.rim:focus-visible {
+  --glass-rim: 4.236;
+}
+
+/* A text field matches :focus-visible under a mouse too, so its shell asks
+   the keyboard first. */
+.liquid-field :focus-visible {
   outline: none;
+}
+
+html[data-keyboard] .liquid-field:has(:focus-visible) {
+  --glass-rim: 4.236;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes focus-in {
+    from {
+      outline-offset: 8px;
+    }
+  }
+  :focus-visible,
+  html[data-keyboard] .liquid-field:has(:focus-visible) {
+    animation: focus-in var(--beat--3) var(--curve-settle);
+  }
+}
+
+.skip-link {
+  background: var(--color-surface-overlay);
+  border-radius: 9999px;
+  color: var(--color-content);
+  left: 1rem;
+  padding: 0.5rem 1rem;
+  position: fixed;
+  top: 1rem;
+  translate: 0 -200%;
+  z-index: 300;
+}
+.skip-link:focus-visible {
+  translate: none;
 }
 
 @layer base {
