@@ -1,7 +1,14 @@
 "use client";
 
 import { memo, type ReactNode } from "react";
-import { Button, cn, Icon, SKELETON, SkeletonBlock } from "@/design";
+import {
+  Button,
+  cn,
+  ComboboxItem,
+  Icon,
+  SKELETON,
+  SkeletonBlock,
+} from "@/design";
 import { RADIUS, TONE, WELL } from "@/design/tokens";
 import { MoviePosterLink, MoviePosterPlaceholder } from "@/design";
 import { SeriesPosterLink } from "@/screen/series/poster";
@@ -39,35 +46,44 @@ function Option({
   active,
   children,
   halo = false,
-  id,
   index,
-  onPointerEnter,
+  onTake,
+  value,
 }: {
   active: boolean;
   children: ReactNode;
   halo?: boolean;
-  id: string;
   index: number;
-  onPointerEnter: () => void;
+  onTake: () => void;
+  value: string;
 }) {
   return (
-    <li
+    <ComboboxItem
       aria-selected={active}
       className="relative isolate min-w-0"
       data-active={active ? "" : undefined}
       data-kind={halo ? "tile" : "row"}
-      id={id}
-      onPointerEnter={onPointerEnter}
-      role="option"
+      onClick={(event) => {
+        // A pointer lands on the link inside; Enter clicks the row itself.
+        if (!(event.target as Element).closest("a")) onTake();
+      }}
+      value={value}
     >
-      <SearchPart
-        className="relative z-10 block min-w-0"
-        index={index}
-        name={halo ? "tile" : "row"}
+      {/* The row's own id is Base UI's; the sheet finds it by this one. */}
+      <div
+        className="relative z-10 min-w-0"
+        data-kind={halo ? "tile" : "row"}
+        id={value}
       >
-        {children}
-      </SearchPart>
-    </li>
+        <SearchPart
+          className="block min-w-0"
+          index={index}
+          name={halo ? "tile" : "row"}
+        >
+          {children}
+        </SearchPart>
+      </div>
+    </ComboboxItem>
   );
 }
 
@@ -134,7 +150,7 @@ export const Section = memo(function Section({
   lead,
   onMore,
   onNavigated,
-  onOptionPointerEnter,
+  onTake,
   optionId,
   query,
   section,
@@ -147,7 +163,7 @@ export const Section = memo(function Section({
   lead: number;
   onMore?: () => void;
   onNavigated: () => void;
-  onOptionPointerEnter: (index: number) => void;
+  onTake: (index: number) => void;
   optionId: (index: number) => string;
   query: string;
   section: SearchSection;
@@ -166,10 +182,10 @@ export const Section = memo(function Section({
     <Option
       active={offset === active}
       halo={halo}
-      id={optionId(start + offset)}
       index={lead + 1 + offset}
       key={key}
-      onPointerEnter={() => onOptionPointerEnter(start + offset)}
+      onTake={() => onTake(start + offset)}
+      value={optionId(start + offset)}
     >
       {children}
     </Option>

@@ -1,5 +1,6 @@
 "use client";
 
+import type { BaseUIEvent } from "@base-ui/react/types";
 import {
   type FormEvent,
   type KeyboardEvent,
@@ -21,6 +22,9 @@ import {
   Input,
   Segmented,
   SURFACE_SCROLL,
+  Combobox,
+  ComboboxInput,
+  ComboboxList,
 } from "@/design";
 import { ACTION_TONE } from "@/design/tokens";
 import {
@@ -208,7 +212,6 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
   const [cursor, setCursor] = useState<{
     key: string;
     index: number;
-    source: "keyboard" | "pointer";
   } | null>(null);
   const {
     answered,
@@ -227,7 +230,6 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
   const hitCount = hrefs.length;
   const viewKey = `${scope}:${answered}:${view.page}`;
   const active = cursor?.key === viewKey ? cursor.index : -1;
-  const keyboardActive = cursor?.source === "keyboard" ? active : -1;
 
   useEffect(() => {
     const opener = document.activeElement;
@@ -237,19 +239,12 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
     inputRef.current?.focus({ preventScroll: true });
   }, []);
 
-  useEffect(() => {
-    if (keyboardActive < 0) return;
-    document
-      .getElementById(`${listId}-option-${keyboardActive}`)
-      ?.scrollIntoView({ block: "nearest" });
-  }, [keyboardActive, listId]);
   const optionId = useCallback(
-    (index: number) => `${listId}-option-${index}`,
-    [listId],
+    (index: number) => `${listId}-${viewKey}-${index}`,
+    [listId, viewKey],
   );
-  const pointTo = useCallback(
-    (index: number) => setCursor({ index, key: viewKey, source: "pointer" }),
-    [viewKey],
+  const options = Array.from({ length: hitCount }, (_, index) =>
+    optionId(index),
   );
 
   const showSkeleton = isLoading && hitCount === 0;
@@ -270,34 +265,28 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
     setPage(0);
   }, [clear]);
 
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    const href = hrefs[Math.max(active, 0)];
-    if (!href || (isLoading && active < 0)) return;
+  const open = (index: number) => {
+    const href = hrefs[Math.max(index, 0)];
+    if (!href || (isLoading && index < 0)) return;
     void navigate(href).then((committed) => {
       if (committed) handleClear();
     });
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    open(active);
+  };
+
+  const handleKeyDown = (
+    event: BaseUIEvent<KeyboardEvent<HTMLInputElement>>,
+  ) => {
     if (event.nativeEvent.isComposing) return;
 
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      if (hitCount === 0) return;
-      event.preventDefault();
-      const next =
-        event.key === "ArrowDown"
-          ? Math.min(active + 1, hitCount - 1)
-          : Math.max(active - 1, -1);
-      setCursor({ index: next, key: viewKey, source: "keyboard" });
-      return;
-    }
-
     if (event.key !== "Escape") return;
-    if (active >= 0) {
-      event.stopPropagation();
-      setCursor(null);
-    } else if (input) {
+    // Clearing the text, then closing, is ours.
+    event.preventBaseUIHandler();
+    if (input) {
       event.stopPropagation();
       handleClear();
     } else if (onClose) {
@@ -328,7 +317,7 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
       lead={starts[index] + index}
       onMore={titled ? () => handleScope(section.kind) : undefined}
       onNavigated={handleClear}
-      onOptionPointerEnter={pointTo}
+      onTake={open}
       optionId={optionId}
       query={answered}
       section={section}
@@ -359,179 +348,178 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
       onSubmit={handleSubmit}
       role="search"
     >
-      <Input
-        aria-activedescendant={active >= 0 ? optionId(active) : undefined}
-        aria-autocomplete="list"
-        aria-controls={listId}
-        aria-expanded={hitCount > 0}
-        aria-label="Search movies, series, people, users, lists and reviews"
-        autoCapitalize="off"
-        autoComplete="off"
-        autoCorrect="off"
-        className="[&_input]:placeholder:text-content-secondary"
-        end={
-          input ? (
-            <Button
-              aria-label="Clear search"
-              icon
-              intent="ghost"
-              onClick={handleClear}
-              shape="pill"
-              size="sm"
-            >
-              <Icon icon="solar:close-bold" size={16} />
-            </Button>
-          ) : null
-        }
-        enterKeyHint="search"
-        maxLength={SEARCH_MAX_QUERY_LENGTH}
-        name="search"
-        onChange={(event) => handleInput(event.target.value)}
-        onKeyDown={handleKeyDown}
-        placeholder="Search movies, series, people, users, lists…"
-        ref={inputRef}
-        role="combobox"
-        start={
-          <Icon
-            className={cn(
-              INPUT.glyph(),
-              input ? "text-accent" : "text-content-secondary",
-            )}
-            icon="solar:magnifer-linear"
-            size={16}
+      <ComboboxInput
+        render={
+          <Input
+            aria-label="Search movies, series, people, users, lists and reviews"
+            autoCapitalize="off"
+            autoComplete="off"
+            autoCorrect="off"
+            className="[&_input]:placeholder:text-content-secondary"
+            end={
+              input ? (
+                <Button
+                  aria-label="Clear search"
+                  icon
+                  intent="ghost"
+                  onClick={handleClear}
+                  shape="pill"
+                  size="sm"
+                >
+                  <Icon icon="solar:close-bold" size={16} />
+                </Button>
+              ) : null
+            }
+            enterKeyHint="search"
+            maxLength={SEARCH_MAX_QUERY_LENGTH}
+            name="search"
+            onKeyDown={handleKeyDown}
+            placeholder="Search movies, series, people, users, lists…"
+            ref={inputRef}
+            start={
+              <Icon
+                className={cn(
+                  INPUT.glyph(),
+                  input ? "text-accent" : "text-content-secondary",
+                )}
+                icon="solar:magnifer-linear"
+                size={16}
+              />
+            }
+            spellCheck={false}
+            type="text"
           />
         }
-        spellCheck={false}
-        type="text"
-        value={input}
       />
     </form>
   );
 
   return (
-    <SearchStage className="flex flex-col">
-      {field}
+    <Combobox
+      items={options}
+      onHighlight={(index) =>
+        setCursor(index < 0 ? null : { index, key: viewKey })
+      }
+      onValueChange={handleInput}
+      value={input}
+    >
+      <SearchStage className="flex flex-col">
+        {field}
 
-      <div
-        {...drawerPart}
-        className={cn(
-          "grid",
-          query ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
-        )}
-        inert={!query}
-      >
-        <div className="-mx-4 -mt-2 -mb-6 min-h-0 overflow-hidden px-4 pt-2 pb-6">
-          <SearchPart
-            className={cn("pt-2.5", !query && "-translate-y-3 scale-95")}
-            name="scopes"
-          >
-            <Segmented
-              ariaLabel="Search for"
-              width="fill"
-              items={SEARCH_SCOPE_ITEMS}
-              onChange={handleScope}
-              value={scope}
-            />
-          </SearchPart>
-        </div>
-      </div>
-
-      <div aria-live="polite">
-        <SearchSwap
-          className="flex flex-col gap-2.5 pt-2.5 empty:hidden"
-          cue="rows"
-          id={swapId}
-          now
+        <div
+          {...drawerPart}
+          className={cn(
+            "grid",
+            query ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+          )}
+          inert={!query}
         >
-          {failure ? (
+          <div className="-mx-4 -mt-2 -mb-6 min-h-0 overflow-hidden px-4 pt-2 pb-6">
             <SearchPart
-              className="flex flex-col items-center gap-2.5"
-              name="note"
+              className={cn("pt-2.5", !query && "-translate-y-3 scale-95")}
+              name="scopes"
             >
-              <p className="px-1 py-2 text-center text-body text-content-tertiary">
-                {failure.message}
-              </p>
-              {failure.code !== "invalid_query" ? (
-                <Button
-                  className={actionClass({
-                    className: "h-control-md",
-                    variant: ACTION_TONE,
-                  })}
-                  onClick={retry}
-                >
-                  Try again
-                </Button>
-              ) : null}
+              <Segmented
+                ariaLabel="Search for"
+                width="fill"
+                items={SEARCH_SCOPE_ITEMS}
+                onChange={handleScope}
+                value={scope}
+              />
             </SearchPart>
-          ) : hitCount > 0 ? (
-            <>
-              <div
-                key={viewKey}
-                {...resultsPart}
-                aria-busy={isLoading || undefined}
-                aria-label="Search results"
-                className={cn(
-                  SURFACE_SCROLL,
-                  "relative isolate -mx-1 flex max-h-scroll-lg scroll-p-1 flex-col gap-4 p-1 aria-busy:opacity-60",
-                )}
-                id={listId}
-                onPointerLeave={() => {
-                  setCursor((current) =>
-                    current?.source === "pointer" ? null : current,
-                  );
-                }}
-                ref={listRef}
-                role="listbox"
-              >
-                <ResultSheet
-                  activeId={active >= 0 ? optionId(active) : null}
-                  listRef={listRef}
-                />
-                {sections}
-              </div>
+          </div>
+        </div>
 
-              {hasPager ? (
-                <SearchPart
-                  className="flex items-center justify-between"
-                  index={hitCount + view.sections.length + 1}
-                  name="footer"
+        <div aria-live="polite">
+          <SearchSwap
+            className="flex flex-col gap-2.5 pt-2.5 empty:hidden"
+            cue="rows"
+            id={swapId}
+            now
+          >
+            {failure ? (
+              <SearchPart
+                className="flex flex-col items-center gap-2.5"
+                name="note"
+              >
+                <p className="px-1 py-2 text-center text-body text-content-tertiary">
+                  {failure.message}
+                </p>
+                {failure.code !== "invalid_query" ? (
+                  <Button
+                    className={actionClass({
+                      className: "h-control-md",
+                      variant: ACTION_TONE,
+                    })}
+                    onClick={retry}
+                  >
+                    Try again
+                  </Button>
+                ) : null}
+              </SearchPart>
+            ) : hitCount > 0 ? (
+              <>
+                <ComboboxList
+                  key={viewKey}
+                  {...resultsPart}
+                  aria-busy={isLoading || undefined}
+                  aria-label="Search results"
+                  className={cn(
+                    SURFACE_SCROLL,
+                    "relative isolate -mx-1 flex max-h-scroll-lg scroll-p-1 flex-col gap-4 p-1 aria-busy:opacity-60",
+                  )}
+                  ref={listRef}
                 >
-                  <PagerButton
-                    direction="previous"
-                    disabled={view.page === 0}
-                    onClick={() => setPage(view.page - 1)}
+                  <ResultSheet
+                    activeId={active >= 0 ? optionId(active) : null}
+                    listRef={listRef}
                   />
-                  <span className="flex flex-col items-center text-footnote text-content-tertiary tabular-nums">
-                    <span className="font-semibold text-content">{`${from}–${to}`}</span>
-                    <span>of {view.total}</span>
-                  </span>
-                  <PagerButton
-                    direction="next"
-                    disabled={view.page >= view.pages - 1}
-                    onClick={() => setPage(view.page + 1)}
-                  />
-                </SearchPart>
-              ) : null}
-            </>
-          ) : showSkeleton ? (
-            <SearchPart name="note">
-              <ResultsSkeleton scope={scope} />
-            </SearchPart>
-          ) : showEmpty ? (
-            <SearchPart
-              className="flex flex-col items-center gap-1 px-1 py-3 text-center"
-              name="note"
-            >
-              <p className="text-body text-content-secondary">
-                No {SEARCH_NOUNS[scope]} for “{query}”
-              </p>
-              <p className="text-footnote text-content-tertiary">
-                {SEARCH_EMPTY_HINTS[scope]}
-              </p>
-            </SearchPart>
-          ) : null}
-        </SearchSwap>
-      </div>
-    </SearchStage>
+                  {sections}
+                </ComboboxList>
+
+                {hasPager ? (
+                  <SearchPart
+                    className="flex items-center justify-between"
+                    index={hitCount + view.sections.length + 1}
+                    name="footer"
+                  >
+                    <PagerButton
+                      direction="previous"
+                      disabled={view.page === 0}
+                      onClick={() => setPage(view.page - 1)}
+                    />
+                    <span className="flex flex-col items-center text-footnote text-content-tertiary tabular-nums">
+                      <span className="font-semibold text-content">{`${from}–${to}`}</span>
+                      <span>of {view.total}</span>
+                    </span>
+                    <PagerButton
+                      direction="next"
+                      disabled={view.page >= view.pages - 1}
+                      onClick={() => setPage(view.page + 1)}
+                    />
+                  </SearchPart>
+                ) : null}
+              </>
+            ) : showSkeleton ? (
+              <SearchPart name="note">
+                <ResultsSkeleton scope={scope} />
+              </SearchPart>
+            ) : showEmpty ? (
+              <SearchPart
+                className="flex flex-col items-center gap-1 px-1 py-3 text-center"
+                name="note"
+              >
+                <p className="text-body text-content-secondary">
+                  No {SEARCH_NOUNS[scope]} for “{query}”
+                </p>
+                <p className="text-footnote text-content-tertiary">
+                  {SEARCH_EMPTY_HINTS[scope]}
+                </p>
+              </SearchPart>
+            ) : null}
+          </SearchSwap>
+        </div>
+      </SearchStage>
+    </Combobox>
   );
 }

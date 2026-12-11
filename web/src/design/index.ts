@@ -29,6 +29,12 @@ export {
 } from "@/design/primitives/highlight";
 export { Icon, LOGO, type SvgIcon } from "@/design/primitives/icon";
 export { Image } from "@/design/primitives/image";
+export {
+  Combobox,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/design/primitives/combobox";
 export { Field } from "@/design/primitives/field";
 export { Input, INPUT, Textarea } from "@/design/primitives/input";
 export { Toggle } from "@/design/primitives/toggle";
