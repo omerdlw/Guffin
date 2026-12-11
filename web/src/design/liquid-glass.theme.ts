@@ -124,7 +124,7 @@ export function motionTint(speed: number, reference: number) {
 export function tintFor(amount: number) {
   if (amount < 0.005) return "";
   const percent = Math.round(amount * 100);
-  return `color-mix(in oklab, var(--liquid-tint), var(--color-surface-raised) ${percent}%)`;
+  return `color-mix(in oklab, var(--glass-tint), var(--color-surface-raised) ${percent}%)`;
 }
 
 export {
@@ -180,7 +180,7 @@ export function swellBox(
 export function showGlass(glass: HTMLElement, g: number) {
   glass.style.visibility = g > 0.004 ? "visible" : "hidden";
   glass.style.opacity = clamp(g * 1.6, 0, 1).toFixed(3);
-  glass.style.setProperty("--liquid-drop", glassDepth(g));
+  glass.style.setProperty("--glass-shadow", glassDepth(g));
 }
 
 export const GLASS: GlassOptions = {
@@ -193,23 +193,20 @@ export const GLASS: GlassOptions = {
   wake: "[data-glass-wake]",
   active: "data-active",
   live: "data-glass-live",
-  attributes: ["class", "data-glass", "data-glint", "data-placement"],
+  attributes: ["class", "data-glass", "data-placement"],
   store: "guffin:glass-maps",
   vars: {
-    lens: "--liquid-lens",
-    tone: "--liquid-lens-tone",
-    bend: "--liquid-bend",
-    bezel: "--liquid-bezel",
-    bezelShare: "--liquid-bezel-share",
-    stain: "--liquid-stain",
+    lens: "--_glass-lens",
+    tone: "--glass-tone",
+    bend: "--glass-bend",
+    bezel: "--glass-bezel",
+    bezelShare: "--_glass-bezel-share",
+    stain: "--_glass-stain",
     paper: "--color-surface",
-    lightTurn: "--liquid-light-turn",
-    lightX: "--liquid-light-x",
-    lightY: "--liquid-light-y",
-    glint: (name) =>
-      name && /^[a-z]+$/.test(name)
-        ? `--liquid-glint-${name}`
-        : "--liquid-glint",
+    lightTurn: "--_glass-light-turn",
+    lightX: "--_glass-light-x",
+    lightY: "--_glass-light-y",
+    glint: () => "--_glass-glint",
   },
 };
 
@@ -222,10 +219,10 @@ export const TOUCH: TouchOptions = {
   grow: { hover: HOVER_GROW_PX, press: PRESS_GROW_PX },
   glow: {
     flag: "data-touch-glow",
-    x: "--touch-glow-x",
-    y: "--touch-glow-y",
-    r: "--touch-glow-r",
-    a: "--touch-glow-a",
-    wash: "--touch-wash-a",
+    x: "--_glass-touch-x",
+    y: "--_glass-touch-y",
+    r: "--_glass-touch-r",
+    a: "--_glass-touch-a",
+    wash: "--_glass-wash-a",
   },
 };

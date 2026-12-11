@@ -157,45 +157,19 @@
       "--color-accent-border": "color-mix( in oklab, oklch(from var(--_light-glow) l c h / 0.22) var(--_light-share), rgb(255 255 255 / 0.1) )",
       "--color-accent-content": "color-mix( in oklab, var(--color-accent) 35%, var(--color-content) )",
       "--color-focus": "color-mix(in oklab, var(--color-accent) 35%, white)",
-      "--lit": "color-mix( in oklab, var(--_light-glow) calc(var(--_light-presence) * 30%), white )",
-      "--liquid-stain": "0",
-      "--liquid-tint": "color-mix( in oklab, oklch(from var(--color-surface) calc(l - 0.03) c h) 60%, transparent )",
-      "--liquid-tint-vivid": "color-mix( in oklab, oklch(from var(--_light-vivid) 0.42 c h / 0.85) var(--_light-share), var(--liquid-tint) )",
-      "--liquid-tint-dock": "oklch(from var(--color-surface) l c h / 0.6)",
-      "--liquid-tint-deep": "oklch(from var(--color-surface) l c h / 0.8)",
-      "--liquid-tint-card": "oklch( from var(--color-surface) 0.22 calc(min(c * 2.618, 0.08)) h / 0.6 )",
-      "--rim-grade-key": "color-mix( in oklab, oklch(from var(--_light-glow) l c h / 0.3) var(--_light-share), rgb(255 255 255 / 0.146) )",
-      "--rim-grade-fill": "color-mix( in oklab, oklch(from var(--_light-glow) l c h / 0.18) var(--_light-share), rgb(255 255 255 / 0.09) )",
-      "--rim-grade-shade": "color-mix( in oklab, oklch(from var(--_light-glow) l c h / 0.07) var(--_light-share), rgb(255 255 255 / 0.034) )",
-      "--liquid-tint-chosen": "color-mix( in oklab, oklch(from var(--_light-glow) l c h / 0.2) var(--_light-share), rgb(255 255 255 / 0.03) )",
-      "--liquid-glint-chosen": "color-mix( in oklab, oklch(from var(--_light-glow) l c h / 0.26) var(--_light-share), rgb(255 255 255 / 0.12) )",
-      "--rim-chosen-key": "color-mix( in oklab, oklch(from var(--_light-glow) l c h / 0.32) var(--_light-share), rgb(255 255 255 / 0.146) )",
-      "--rim-chosen-fill": "color-mix( in oklab, oklch(from var(--_light-glow) l c h / 0.2) var(--_light-share), rgb(255 255 255 / 0.09) )",
-      "--rim-chosen-shade": "color-mix( in oklab, oklch(from var(--_light-glow) l c h / 0.07) var(--_light-share), rgb(255 255 255 / 0.034) )",
-      "--liquid-tint-hover": "color-mix( in oklab, var(--color-surface) 52%, oklch(from var(--_light-white) l c h / 0.08) )",
-      "--well-lit": "color-mix( in oklab, var(--_light-glow) calc(var(--_light-presence) * 38.2%), white )",
-      "--liquid-well-shadow": "inset 0 1px 0 rgb(255 255 255 / 0.05)",
-      "--liquid-frost": "blur(18px) saturate(1.9) brightness(0.5)",
-      "--liquid-lens-tone": "saturate(1.6) contrast(1.02) brightness(0.5)",
-      "--liquid-lens-tone-bar": "saturate(1.9) contrast(0.95) brightness(0.82)",
-      "--liquid-tint-bar": "color-mix( in oklab, var(--color-surface) 22%, transparent )",
-      "--liquid-tint-pure": "transparent",
-      "--liquid-poster-l": "0.34",
-      "--liquid-poster-c": "0.11",
-      "--liquid-poster-alpha": "0.62",
-      "--liquid-poster-star-l": "0.86",
-      "--liquid-poster-star-c": "0.17",
-      "--liquid-glint": "color-mix(in oklab, var(--lit) 20%, transparent)",
-      "--liquid-touch-glow": "color-mix(in oklab, var(--lit) 16%, transparent)",
-      "--liquid-touch-wash": "color-mix(in oklab, var(--lit) 5%, transparent)",
-      "--liquid-sheen": "none",
+      "--glass-light": "color-mix( in oklab, var(--_light-glow) calc(var(--_light-presence) * 30%), white )",
+      "--glass-tint": "color-mix( in oklab, oklch(from var(--color-surface) calc(l - 0.03) c h) 60%, transparent )",
+      "--glass-tint-hover": "color-mix( in oklab, var(--color-surface) 52%, oklch(from var(--_light-white) l c h / 0.08) )",
+      "--glass-frost": "blur(18px) saturate(1.9) brightness(0.5)",
+      "--glass-tone": "saturate(1.6) contrast(1.02) brightness(0.5)",
+      "--glass-rim": "1",
+      "--glass-rim-width": "1px",
+      "--glass-glow": "color-mix(in oklab, var(--glass-light) 16%, transparent)",
+      "--glass-glow-wash": "color-mix(in oklab, var(--glass-light) 5%, transparent)",
+      "--_glass-glint": "color-mix(in oklab, var(--glass-light) 20%, transparent)",
       "--glass-control": "oklch(from var(--_light-white) l c h / 0.06)",
       "--glass-control-hover": "oklch(from var(--_light-white) l c h / 0.1)",
       "--glass-control-active": "oklch(from var(--_light-white) l c h / 0.14)",
-      "--rim-width": "1px",
-      "--rim-key": "rgb(255 255 255 / 0.146)",
-      "--rim-fill": "rgb(255 255 255 / 0.09)",
-      "--rim-shade": "rgb(255 255 255 / 0.034)",
       "--glass-control-bevel": "inset 0 1px 0 rgb(255 255 255 / 0.05)",
       "--glass-control-lift": "0 1px 2px rgb(0 0 0 / 0.2)",
       "--glass-control-focus": "inset 0 0 0 1px var(--color-border-control)",
@@ -218,21 +192,14 @@
       "--color-content-inverse": "var(--color-surface)"
     },
     "[data-page-scope], .glass, .glass-sheer, .glass-lens": {
-      "--liquid-shadow": "calc((var(--liquid-light-x, 0.71) - 0.71) * 1px) 1px 2px rgb(0 0 0 / 0.3), calc((var(--liquid-light-x, 0.71) - 0.71) * 6px) 6px 16px -6px rgb(0 0 0 / 0.5), calc((var(--liquid-light-x, 0.71) - 0.71) * 16px) 24px 56px -20px rgb(0 0 0 / 0.7)"
+      "--glass-shadow": "calc((var(--_glass-light-x, 0.71) - 0.71) * 1px) 1px 2px rgb(0 0 0 / 0.3), calc((var(--_glass-light-x, 0.71) - 0.71) * 6px) 6px 16px -6px rgb(0 0 0 / 0.5), calc((var(--_glass-light-x, 0.71) - 0.71) * 16px) 24px 56px -20px rgb(0 0 0 / 0.7)"
     },
     "[data-reticle]": {
-      "--rim-width": "1.5px",
-      "--rim-key": "color-mix( in oklab, oklch(from var(--_light-glow) l c h / 0.618) var(--_light-share), rgb(255 255 255 / 0.618) )",
-      "--rim-fill": "color-mix( in oklab, oklch(from var(--_light-glow) l c h / 0.382) var(--_light-share), rgb(255 255 255 / 0.382) )",
-      "--rim-shade": "color-mix( in oklab, oklch(from var(--_light-glow) l c h / 0.236) var(--_light-share), rgb(255 255 255 / 0.236) )",
-      "--reticle-pane": "rgb(255 255 255 / 0.056)",
-      "--reticle-pane-edge": "0 0 0 0.5px rgb(0 0 0 / 0.3)"
+      "--glass-rim": "4.236",
+      "--glass-rim-width": "1.5px"
     },
     ".dock-card": {
-      "--liquid-bend": "1.25",
-      "--rim-key": "var(--rim-grade-key)",
-      "--rim-fill": "var(--rim-grade-fill)",
-      "--rim-shade": "var(--rim-grade-shade)"
+      "--glass-bend": "1.25"
     },
     ":is(.dock-root, .glass, .glass-sheer, .glass-lens), :where(.dock-root, .glass, .glass-sheer, .glass-lens) [data-page-scope]": {
       "--_content-ground": "oklch(from var(--_light-ground) l calc(c * 0.382) h)",
@@ -240,9 +207,9 @@
       "--color-content-secondary": "oklch( from var(--_content-ground) 0.88 calc(min(c * 2, 0.055)) h )",
       "--color-content-tertiary": "oklch( from var(--_content-ground) 0.8 calc(min(c * 2.618, 0.07)) h )",
       "--color-content-quaternary": "oklch( from var(--_content-ground) 0.68 calc(min(c * 2.618, 0.07)) h )",
-      "--color-fill": "color-mix(in oklab, var(--well-lit) 6%, transparent)",
-      "--color-fill-hover": "color-mix(in oklab, var(--well-lit) 10%, transparent)",
-      "--color-fill-pressed": "color-mix(in oklab, var(--well-lit) 14%, transparent)",
+      "--color-fill": "color-mix(in oklab, var(--glass-light) 6%, transparent)",
+      "--color-fill-hover": "color-mix( in oklab, var(--glass-light) 10%, transparent )",
+      "--color-fill-pressed": "color-mix( in oklab, var(--glass-light) 14%, transparent )",
       "--color-border": "oklch(from var(--_light-white) l c h / 0.08)",
       "--color-border-strong": "oklch(from var(--_light-white) l c h / 0.12)",
       "--color-border-control": "oklch(from var(--_light-white) l c h / 0.35)"
@@ -274,15 +241,12 @@
       "--color-border-control": "oklch(from var(--_light-white) l c h / 0.5)"
     },
     "@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) { :root, [data-page-scope] }": {
-      "--liquid-tint": "var(--color-surface-overlay)",
-      "--liquid-tint-hover": "var(--color-surface-overlay)",
-      "--liquid-tint-dock": "var(--color-surface-overlay)",
-      "--liquid-tint-deep": "var(--color-surface-overlay)",
-      "--liquid-tint-card": "var(--color-surface-overlay)",
-      "--liquid-tint-bar": "var(--color-surface-overlay)",
-      "--liquid-tint-vivid": "var(--color-surface-overlay)",
-      "--liquid-tint-pure": "var(--color-surface-overlay)",
-      "--liquid-poster-alpha": "1"
+      "--glass-tint": "var(--color-surface-overlay)",
+      "--glass-tint-hover": "var(--color-surface-overlay)"
+    },
+    "@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) { [data-glass-text], [data-part=\"tip\"]:has(> [data-layout=\"account\"]) }": {
+      "--glass-tint": "var(--color-surface-overlay) !important",
+      "--glass-tint-hover": "var(--color-surface-overlay) !important"
     }
   },
   "radius": {

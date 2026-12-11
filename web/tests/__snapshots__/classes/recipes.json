@@ -21,10 +21,10 @@
     "placed": "center size-7 shrink-0 ring-1 ring-border-strong ring-inset group-hover:text-content m-2 w-auto rounded-full p-0 text-content"
   },
   "listRow": {
-    "{}": "liquid-touch group relative isolate flex h-auto w-full cursor-pointer items-center gap-3 rounded-card p-2 pr-3 text-left select-none outline-none disabled:cursor-wait bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow) hover:bg-fill-hover active:bg-fill-pressed text-content-secondary hover:text-content",
-    "{\"chosen\":false}": "liquid-touch group relative isolate flex h-auto w-full cursor-pointer items-center gap-3 rounded-card p-2 pr-3 text-left select-none outline-none disabled:cursor-wait bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow) hover:bg-fill-hover active:bg-fill-pressed text-content-secondary hover:text-content",
+    "{}": "liquid-touch group relative isolate flex h-auto w-full cursor-pointer items-center gap-3 rounded-card p-2 pr-3 text-left select-none outline-none disabled:cursor-wait bg-fill ring-1 ring-border ring-inset hover:bg-fill-hover active:bg-fill-pressed text-content-secondary hover:text-content",
+    "{\"chosen\":false}": "liquid-touch group relative isolate flex h-auto w-full cursor-pointer items-center gap-3 rounded-card p-2 pr-3 text-left select-none outline-none disabled:cursor-wait bg-fill ring-1 ring-border ring-inset hover:bg-fill-hover active:bg-fill-pressed text-content-secondary hover:text-content",
     "{\"chosen\":true}": "liquid-touch group relative isolate flex h-auto w-full cursor-pointer items-center gap-3 rounded-card p-2 pr-3 text-left select-none outline-none disabled:cursor-wait bg-accent-fill text-content ring-1 ring-accent-border ring-inset hover:bg-accent-fill-hover",
-    "placed": "liquid-touch group relative isolate flex h-auto cursor-pointer items-center gap-3 text-left select-none outline-none disabled:cursor-wait bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow) hover:bg-fill-hover active:bg-fill-pressed hover:text-content m-2 w-auto rounded-full p-0 text-content"
+    "placed": "liquid-touch group relative isolate flex h-auto cursor-pointer items-center gap-3 text-left select-none outline-none disabled:cursor-wait bg-fill ring-1 ring-border ring-inset hover:bg-fill-hover active:bg-fill-pressed hover:text-content m-2 w-auto rounded-full p-0 text-content"
   },
   "mediaCard": {
     "{}": "cine-card group/media flex min-w-0 flex-col gap-1.5 outline-none w-full",
@@ -53,15 +53,15 @@
     "placed": "relative isolate overflow-hidden cut-whole aspect-poster bg-fill m-2 w-auto rounded-full p-0 text-content"
   },
   "row": {
-    "{}": "liquid-touch group relative isolate w-full cursor-pointer select-none outline-none disabled:cursor-wait flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow) text-content-secondary hover:text-content",
-    "{\"intent\":\"neutral\"}": "liquid-touch group relative isolate w-full cursor-pointer select-none outline-none disabled:cursor-wait flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow) text-content-secondary hover:text-content",
+    "{}": "liquid-touch group relative isolate w-full cursor-pointer select-none outline-none disabled:cursor-wait flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-fill ring-1 ring-border ring-inset text-content-secondary hover:text-content",
+    "{\"intent\":\"neutral\"}": "liquid-touch group relative isolate w-full cursor-pointer select-none outline-none disabled:cursor-wait flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-fill ring-1 ring-border ring-inset text-content-secondary hover:text-content",
     "{\"intent\":\"chosen\"}": "liquid-touch group relative isolate w-full cursor-pointer select-none outline-none disabled:cursor-wait flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-accent/15 text-accent ring-1 ring-accent/25 ring-inset hover:ring-accent/30",
-    "placed": "liquid-touch group relative isolate cursor-pointer select-none outline-none disabled:cursor-wait flex min-w-0 items-center gap-3 bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow) hover:text-content m-2 w-auto rounded-full p-0 text-content"
+    "placed": "liquid-touch group relative isolate cursor-pointer select-none outline-none disabled:cursor-wait flex min-w-0 items-center gap-3 bg-fill ring-1 ring-border ring-inset hover:text-content m-2 w-auto rounded-full p-0 text-content"
   },
   "tile": {
-    "{}": "flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow)",
-    "{\"interactive\":false}": "flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow)",
-    "{\"interactive\":true}": "flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow) hover:bg-fill-hover active:bg-fill-pressed",
-    "placed": "flex min-w-0 items-center gap-3 bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow) m-2 w-auto rounded-full p-0 text-content"
+    "{}": "flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-fill ring-1 ring-border ring-inset",
+    "{\"interactive\":false}": "flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-fill ring-1 ring-border ring-inset",
+    "{\"interactive\":true}": "flex min-w-0 items-center gap-3 rounded-card p-1.5 bg-fill ring-1 ring-border ring-inset hover:bg-fill-hover active:bg-fill-pressed",
+    "placed": "flex min-w-0 items-center gap-3 bg-fill ring-1 ring-border ring-inset m-2 w-auto rounded-full p-0 text-content"
   }
 }

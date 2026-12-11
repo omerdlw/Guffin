@@ -114,7 +114,7 @@ export const MOVIE_HERO = {
   proofLine:
     "group relative flex h-control-sm max-w-full min-w-0 cursor-pointer items-center rounded-full pr-3 pl-1 text-footnote font-medium text-content-tertiary hover:text-content",
   proofGlass:
-    "glass-lens [--liquid-drop:0_0_transparent] pointer-events-none absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 [--liquid-tint:var(--liquid-tint-vivid)] [--rim-fill:var(--rim-chosen-fill)] [--rim-key:var(--rim-chosen-key)] [--rim-shade:var(--rim-chosen-shade)]",
+    "glass-lens [--glass-shadow:0_0_transparent] pointer-events-none absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 [--glass-tint:color-mix(in_oklab,var(--color-accent)_calc(var(--ambient-presence,0)*55%),color-mix(in_srgb,var(--color-surface)_60%,transparent))] [--glass-rim:2.2]",
   proofBody: "relative flex min-w-0 items-center gap-2",
   proofArrow: "shrink-0 text-content-tertiary group-hover:text-content",
   credits:
@@ -153,7 +153,7 @@ export const ACCOUNT_HERO = {
   head: "flex w-full flex-col items-center gap-5",
   bare: "pt-22",
   avatar: "@container w-24 lg:w-36",
-  avatarFrame: `${PERSON_HERO.portraitFrame} rim relative overflow-hidden bg-fill shadow-(--liquid-shadow)`,
+  avatarFrame: `${PERSON_HERO.portraitFrame} rim relative overflow-hidden bg-fill shadow-(--glass-shadow)`,
   name: PERSON_HERO.name,
   stats:
     "flex flex-wrap items-stretch justify-center gap-y-5 sm:flex-nowrap sm:divide-x sm:divide-border-strong",

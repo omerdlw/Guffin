@@ -1,40 +1,40 @@
-@property --liquid-bezel {
+@property --glass-bezel {
   syntax: "<number>";
   inherits: false;
   initial-value: 0;
 }
-@property --liquid-bezel-share {
+@property --_glass-bezel-share {
   syntax: "<number>";
   inherits: false;
   initial-value: 0;
 }
-@property --liquid-bend {
+@property --glass-bend {
   syntax: "<number>";
   inherits: false;
   initial-value: 0;
 }
 
-@property --touch-glow-x {
+@property --_glass-touch-x {
   syntax: "<length>";
   inherits: false;
   initial-value: 0px;
 }
-@property --touch-glow-y {
+@property --_glass-touch-y {
   syntax: "<length>";
   inherits: false;
   initial-value: 0px;
 }
-@property --touch-glow-r {
+@property --_glass-touch-r {
   syntax: "<length>";
   inherits: false;
   initial-value: 0px;
 }
-@property --touch-glow-a {
+@property --_glass-touch-a {
   syntax: "<number>";
   inherits: false;
   initial-value: 0;
 }
-@property --touch-wash-a {
+@property --_glass-wash-a {
   syntax: "<number>";
   inherits: false;
   initial-value: 0;
@@ -44,17 +44,15 @@
   [data-touch-glow][data-touch-glow] {
     background-image:
       radial-gradient(
-        circle var(--touch-glow-r) at var(--touch-glow-x) var(--touch-glow-y),
-        rgb(
-          from var(--liquid-touch-glow) r g b /
-            calc(alpha * var(--touch-glow-a))
-        ),
+        circle var(--_glass-touch-r) at var(--_glass-touch-x)
+          var(--_glass-touch-y),
+        rgb(from var(--glass-glow) r g b / calc(alpha * var(--_glass-touch-a))),
         transparent
       ),
       linear-gradient(
         rgb(
-            from var(--liquid-touch-wash) r g b /
-              calc(alpha * var(--touch-wash-a))
+            from var(--glass-glow-wash) r g b /
+              calc(alpha * var(--_glass-wash-a))
           )
           0 0
       );
@@ -64,25 +62,24 @@
   .glass-sheer,
   .glass-lens {
     position: relative;
-    background-color: var(--liquid-tint);
-    background-image: var(--liquid-sheen);
-    box-shadow: var(--liquid-drop, var(--liquid-shadow));
+    background-color: var(--glass-tint);
+    box-shadow: var(--glass-shadow);
   }
 
   @media (hover: hover) {
     :is(a, button):is(.glass, .glass-sheer, .glass-lens):hover {
-      background-color: var(--liquid-tint-hover);
+      background-color: var(--glass-tint-hover);
     }
   }
 
   .glass,
   .glass-sheer {
-    -webkit-backdrop-filter: var(--liquid-frost);
-    backdrop-filter: var(--liquid-lens, var(--liquid-frost));
+    -webkit-backdrop-filter: var(--glass-frost);
+    backdrop-filter: var(--_glass-lens, var(--glass-frost));
   }
 
   .glass-lens {
-    backdrop-filter: var(--liquid-lens, none);
+    backdrop-filter: var(--_glass-lens, none);
   }
 
   :is(.glass, .glass-sheer, .glass-lens, .rim)::after,
@@ -90,12 +87,14 @@
       :where(.dock-root, .glass, .glass-sheer, .glass-lens, [role="dialog"]) *
     )::after {
     background: conic-gradient(
-      from var(--liquid-light-turn, 0deg),
-      var(--rim-key) 0deg,
-      var(--rim-shade) 75deg 105deg,
-      var(--rim-fill) 180deg,
-      var(--rim-shade) 255deg 285deg,
-      var(--rim-key) 360deg
+      from var(--_glass-light-turn, 0deg),
+      rgb(from var(--glass-light) r g b / calc(0.146 * var(--glass-rim))) 0deg,
+      rgb(from var(--glass-light) r g b / calc(0.034 * var(--glass-rim))) 75deg
+        105deg,
+      rgb(from var(--glass-light) r g b / calc(0.09 * var(--glass-rim))) 180deg,
+      rgb(from var(--glass-light) r g b / calc(0.034 * var(--glass-rim))) 255deg
+        285deg,
+      rgb(from var(--glass-light) r g b / calc(0.146 * var(--glass-rim))) 360deg
     );
     border-radius: inherit;
     content: "";
@@ -107,32 +106,13 @@
     mask:
       linear-gradient(#000 0 0) content-box exclude,
       linear-gradient(#000 0 0);
-    padding: var(--rim-width);
+    padding: var(--glass-rim-width);
     pointer-events: none;
     position: absolute;
   }
   .rim {
     position: relative;
   }
-
-  .liquid-control:not(
-    :where(.dock-root, .glass, .glass-sheer, .glass-lens, [role="dialog"]) *
-  ) {
-    --rim-key: var(--rim-grade-key);
-    --rim-fill: var(--rim-grade-fill);
-    --rim-shade: var(--rim-grade-shade);
-  }
-}
-
-@utility liquid-poster {
-  --liquid-tint: oklch(
-    from var(--poster) clamp(0.2, l, var(--liquid-poster-l))
-      min(c, var(--liquid-poster-c)) h / var(--liquid-poster-alpha)
-  );
-  --color-rated: oklch(
-    from var(--poster) var(--liquid-poster-star-l)
-      min(calc(c* 1.6), var(--liquid-poster-star-c)) h
-  );
 }
 
 .liquid-control:not(

@@ -1,6 +1,12 @@
 import type { CSSProperties, JSX, ReactNode } from "react";
 import { Carousel, cn, DockLink, Icon, MediaCard } from "@/design";
-import { DEAL_ITEM, ACCOUNT_HERO, RADIUS, TONE } from "@/design/tokens";
+import {
+  DEAL_ITEM,
+  ACCOUNT_HERO,
+  POSTER_TINT,
+  RADIUS,
+  TONE,
+} from "@/design/tokens";
 import { FAVORITES_MAX, type PublicAccount } from "@/social/account/model";
 import { MoviePosterLink } from "@/design";
 import { RatingStars, Star } from "@/social/reviews/rating";
@@ -139,11 +145,10 @@ function RecentTile({
           marks ? (
             <span
               className={cn(
-                "glass-lens [--liquid-drop:0_0_transparent] pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center px-3 py-3",
-                item.tint
-                  ? "liquid-poster"
-                  : "[--liquid-tint:var(--liquid-tint-pure)]",
+                "glass-lens [--glass-shadow:0_0_transparent] pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center px-3 py-3",
+                item.tint ? POSTER_TINT : "[--glass-tint:transparent]",
               )}
+              data-glass-text=""
               style={
                 {
                   "--poster": item.tint ?? undefined,

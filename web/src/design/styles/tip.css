@@ -65,10 +65,9 @@
     width: 100%;
   }
   [data-part="tip"]:has(> [data-layout="account"]) {
-    --rim-key: var(--rim-grade-key);
-    --rim-fill: var(--rim-grade-fill);
-    --rim-shade: var(--rim-grade-shade);
-    background-color: var(--liquid-tint-card);
+    --glass-tint: oklch(
+      from var(--color-surface) 0.22 calc(min(c * 2.618, 0.08)) h / 0.6
+    );
     color: var(--color-content);
   }
   [data-part="tip"] [data-layout="account"] {
@@ -98,8 +97,8 @@
     align-items: center;
     background: linear-gradient(
       160deg,
-      var(--rim-grade-key),
-      var(--rim-grade-shade)
+      var(--color-fill-pressed),
+      var(--color-fill)
     );
     border-radius: 9999px;
     color: var(--color-content);

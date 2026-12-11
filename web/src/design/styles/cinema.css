@@ -35,11 +35,10 @@
       opacity var(--beat--2) var(--curve-settle),
       visibility 0s var(--beat--2);
     visibility: hidden;
-    --liquid-bend: 0.5;
-    --liquid-bezel: 26;
-    --liquid-bezel-share: 0.12;
-    --liquid-sheen: none;
-    --liquid-tint: transparent;
+    --glass-bend: 0.5;
+    --glass-bezel: 26;
+    --_glass-bezel-share: 0.12;
+    --glass-tint: transparent;
     border-radius: inherit;
     inset: 0;
     pointer-events: none;

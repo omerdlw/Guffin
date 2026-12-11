@@ -336,7 +336,7 @@ export function Segmented<K extends string>({
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-full bg-accent-fill shadow-(--liquid-well-shadow)"
+        className="pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-full bg-accent-fill"
         ref={pill}
         style={{ visibility: "hidden" }}
       />
@@ -351,9 +351,7 @@ export function Segmented<K extends string>({
               index === shown
                 ? "font-semibold text-content"
                 : "text-content-secondary",
-              active &&
-                !ready &&
-                "bg-accent-fill shadow-(--liquid-well-shadow)",
+              active && !ready && "bg-accent-fill",
             )}
             data-cursor="point"
             disabled={item.disabled}
@@ -398,8 +396,7 @@ export function Segmented<K extends string>({
       })}
       <span
         aria-hidden="true"
-        className="glass-lens pointer-events-none absolute top-0.5 left-0 z-10 rounded-full [--liquid-tint:var(--liquid-tint-chosen)] [--rim-key:var(--rim-chosen-key)] [--rim-fill:var(--rim-chosen-fill)] [--rim-shade:var(--rim-chosen-shade)]"
-        data-glint="chosen"
+        className="glass-lens pointer-events-none absolute top-0.5 left-0 z-10 rounded-full [--glass-tint:color-mix(in_oklab,var(--color-accent)_calc(var(--ambient-presence,0)*17%+3%),transparent)] [--glass-rim:2.2]"
         ref={lens}
         style={{ opacity: 0, visibility: "hidden" }}
       />

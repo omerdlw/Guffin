@@ -1,6 +1,6 @@
 export { nested, RADIUS, SWELL_CLIP } from "@/design/tokens/shape";
 
-export { CHOSEN, FLOAT, SHELL } from "@/design/tokens/tones";
+export { CHOSEN, FLOAT, POSTER_TINT, SHELL } from "@/design/tokens/tones";
 export {
   COLUMNS_CLASS,
   CONTAINER_CLASS,

@@ -1,30 +1,11 @@
 @layer base {
   [data-reticle] {
-    --rim-width: 1.5px;
-    --rim-key: color-mix(
-      in oklab,
-      oklch(from var(--_light-glow) l c h / 0.618) var(--_light-share),
-      rgb(255 255 255 / 0.618)
-    );
-    --rim-fill: color-mix(
-      in oklab,
-      oklch(from var(--_light-glow) l c h / 0.382) var(--_light-share),
-      rgb(255 255 255 / 0.382)
-    );
-    --rim-shade: color-mix(
-      in oklab,
-      oklch(from var(--_light-glow) l c h / 0.236) var(--_light-share),
-      rgb(255 255 255 / 0.236)
-    );
-    --reticle-pane: rgb(255 255 255 / 0.056);
-    --reticle-pane-edge: 0 0 0 0.5px rgb(0 0 0 / 0.3);
+    --glass-rim: 4.236;
+    --glass-rim-width: 1.5px;
   }
 
   .dock-card {
-    --liquid-bend: 1.25;
-    --rim-key: var(--rim-grade-key);
-    --rim-fill: var(--rim-grade-fill);
-    --rim-shade: var(--rim-grade-shade);
+    --glass-bend: 1.25;
   }
 }
 
@@ -51,9 +32,17 @@
     --color-content-quaternary: oklch(
       from var(--_content-ground) 0.68 calc(min(c * 2.618, 0.07)) h
     );
-    --color-fill: color-mix(in oklab, var(--well-lit) 6%, transparent);
-    --color-fill-hover: color-mix(in oklab, var(--well-lit) 10%, transparent);
-    --color-fill-pressed: color-mix(in oklab, var(--well-lit) 14%, transparent);
+    --color-fill: color-mix(in oklab, var(--glass-light) 6%, transparent);
+    --color-fill-hover: color-mix(
+      in oklab,
+      var(--glass-light) 10%,
+      transparent
+    );
+    --color-fill-pressed: color-mix(
+      in oklab,
+      var(--glass-light) 14%,
+      transparent
+    );
     --color-border: oklch(from var(--_light-white) l c h / 0.08);
     --color-border-strong: oklch(from var(--_light-white) l c h / 0.12);
     --color-border-control: oklch(from var(--_light-white) l c h / 0.35);
@@ -111,23 +100,22 @@
     }
   }
   /*
-   * Solid glass is solid tints, not painted elements: a tint is re-valued
-   * where it is declared, so glass that sets its own clear or chosen tint
-   * (a lens, a thumb, the cursor) keeps it and stays clear over what it
-   * covers. Frost and lens stay; a solid tint hides them.
+   * Solid glass is solid tints, not painted elements. The page's tint is
+   * re-valued where it is declared, so glass that sets its own (a thumb, the
+   * cursor) keeps it and stays clear over what it covers. A surface that sets
+   * its own tint under text asks to be solid with data-glass-text.
    */
   @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
     :root,
     [data-page-scope] {
-      --liquid-tint: var(--color-surface-overlay);
-      --liquid-tint-hover: var(--color-surface-overlay);
-      --liquid-tint-dock: var(--color-surface-overlay);
-      --liquid-tint-deep: var(--color-surface-overlay);
-      --liquid-tint-card: var(--color-surface-overlay);
-      --liquid-tint-bar: var(--color-surface-overlay);
-      --liquid-tint-vivid: var(--color-surface-overlay);
-      --liquid-tint-pure: var(--color-surface-overlay);
-      --liquid-poster-alpha: 1;
+      --glass-tint: var(--color-surface-overlay);
+      --glass-tint-hover: var(--color-surface-overlay);
+    }
+
+    [data-glass-text],
+    [data-part="tip"]:has(> [data-layout="account"]) {
+      --glass-tint: var(--color-surface-overlay) !important;
+      --glass-tint-hover: var(--color-surface-overlay) !important;
     }
   }
 }

@@ -28,16 +28,16 @@
     "placed": "truncate m-2 w-auto rounded-full p-0 text-content"
   },
   "menu": {
-    "{}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16] glass rounded-card",
-    "{\"size\":\"sm\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16] glass rounded-card",
-    "{\"size\":\"md\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16] glass rounded-card",
-    "{\"shape\":\"card\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16] glass rounded-card",
-    "{\"shape\":\"pill\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16] glass rounded-panel",
-    "{\"size\":\"sm\",\"shape\":\"card\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16] glass rounded-card",
-    "{\"size\":\"sm\",\"shape\":\"pill\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16] glass rounded-card",
-    "{\"size\":\"md\",\"shape\":\"card\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16] glass rounded-card",
-    "{\"size\":\"md\",\"shape\":\"pill\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16] glass rounded-panel",
-    "placed": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16] glass m-2 w-auto rounded-full p-0 text-content"
+    "{}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"size\":\"sm\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"size\":\"md\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"shape\":\"card\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"shape\":\"pill\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-panel",
+    "{\"size\":\"sm\",\"shape\":\"card\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"size\":\"sm\",\"shape\":\"pill\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"size\":\"md\",\"shape\":\"card\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"size\":\"md\",\"shape\":\"pill\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-panel",
+    "placed": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass m-2 w-auto rounded-full p-0 text-content"
   },
   "option": {
     "{}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content aria-selected:text-content aria-disabled:cursor-not-allowed aria-disabled:opacity-50 py-2 pr-3 pl-8 text-body rounded-inset",

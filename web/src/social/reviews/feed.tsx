@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { cn, MediaCard, Select } from "@/design";
 import {
   ACCOUNT_SHELF,
+  POSTER_TINT,
   ACCOUNT_SHELF_SIZES,
   RADIUS,
   TONES,
@@ -193,11 +194,10 @@ function RatingTile({
         overlay={
           <span
             className={cn(
-              "glass-lens [--liquid-drop:0_0_transparent] pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 px-3 py-3 text-center",
-              review.tint
-                ? "liquid-poster"
-                : "[--liquid-tint:var(--liquid-tint-pure)]",
+              "glass-lens [--glass-shadow:0_0_transparent] pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 px-3 py-3 text-center",
+              review.tint ? POSTER_TINT : "[--glass-tint:transparent]",
             )}
+            data-glass-text=""
             style={
               {
                 "--poster": review.tint ?? undefined,

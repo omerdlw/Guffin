@@ -293,20 +293,17 @@ describe("page and content", () => {
   test("the glass in CSS is the glass the contrast was solved on", () => {
     expect(FLAT_THEMES).toMatch(
       new RegExp(
-        `--liquid-tint: color-mix\\(in oklab, oklch\\(from var\\(--color-surface\\) calc\\(l - 0\\.03\\) c h\\) ${GLASS_TINT * 100}%, transparent\\)`,
+        `--glass-tint: color-mix\\(in oklab, oklch\\(from var\\(--color-surface\\) calc\\(l - 0\\.03\\) c h\\) ${GLASS_TINT * 100}%, transparent\\)`,
       ),
     );
     expect(FLAT_THEMES).toContain(
-      `--liquid-frost: blur(18px) saturate(1.9) brightness(${GLASS_TONE});`,
+      `--glass-frost: blur(18px) saturate(1.9) brightness(${GLASS_TONE});`,
     );
     expect(FLAT_THEMES).toMatch(
-      new RegExp(`--liquid-lens-tone: [^;]*brightness\\(${GLASS_TONE}\\)`),
+      new RegExp(`--glass-tone: [^;]*brightness\\(${GLASS_TONE}\\)`),
     );
     expect(FLAT_THEMES).toContain(
-      "--liquid-tint-hover: color-mix(in oklab, var(--color-surface) 52%, oklch(from var(--_light-white) l c h / 0.08));",
-    );
-    expect(FLAT_THEMES).toContain(
-      `--liquid-tint-dock: oklch(from var(--color-surface) l c h / ${GLASS_TINT});`,
+      "--glass-tint-hover: color-mix(in oklab, var(--color-surface) 52%, oklch(from var(--_light-white) l c h / 0.08));",
     );
   });
 
@@ -367,9 +364,9 @@ describe("page and content", () => {
       }
     });
 
-    test("glass fills are GLASS_FILL of --well-lit, 6 / 10 / 14%", () => {
+    test("glass fills are GLASS_FILL of --glass-light, 6 / 10 / 14%", () => {
       const share = (n: number) =>
-        `color-mix(in oklab, var(--well-lit) ${Math.round(n * 100)}%, transparent)`;
+        `color-mix(in oklab, var(--glass-light) ${Math.round(n * 100)}%, transparent)`;
       expect(flat(glass()["--color-fill"])).toBe(share(GLASS_FILL));
       expect(flat(glass()["--color-fill-hover"])).toBe(share(0.1));
       expect(flat(glass()["--color-fill-pressed"])).toBe(share(0.14));
@@ -439,63 +436,54 @@ describe("page and content", () => {
       );
     });
 
-    test("the six well colours are gone, the well's shadow stays", () => {
-      expect(THEMES).not.toMatch(
-        /--liquid-well(-hover|-active|-edge|-edge-hover|-edge-focus)?:/,
-      );
-      expect(THEMES).toContain("--liquid-well-shadow:");
+    test("the well colours are gone", () => {
+      expect(THEMES).not.toMatch(/--(liquid-well|well-lit)/);
     });
 
     describe.each([
       ["prefers-contrast: more"],
       ["prefers-reduced-transparency: reduce"],
     ])("under %s", (query) => {
-      const solid = () => {
-        const media = THEMES.match(
-          /@media ([^{]*) \{\s*:root,\s*\[data-page-scope\] \{([^}]*--liquid-tint:[^}]*)\}/,
-        );
-        return { comma: media?.[1] ?? "", body: media?.[2] ?? "" };
-      };
+      const SOLID = "var(--color-surface-overlay)";
+      const media = () =>
+        rulesOf(THEMES).filter((rule) => rule.media.includes(`(${query})`));
 
-      test.each([
-        "--liquid-tint",
-        "--liquid-tint-hover",
-        "--liquid-tint-dock",
-        "--liquid-tint-deep",
-        "--liquid-tint-card",
-        "--liquid-tint-bar",
-        "--liquid-tint-vivid",
-        "--liquid-tint-pure",
-      ])("%s is solid surface-overlay where it is declared", (name) => {
-        expect(solid().comma).toContain(`(${query})`);
-        expect(flat(solid().body)).toContain(
-          `${name}: var(--color-surface-overlay);`,
-        );
-      });
+      test.each(["--glass-tint", "--glass-tint-hover"])(
+        "%s is solid surface-overlay on every page scope",
+        (name) => {
+          const base = media().find(
+            (rule) => rule.selector === ":root, [data-page-scope]",
+          );
+          expect(flat(base!.body)).toContain(`${name}: ${SOLID};`);
+        },
+      );
 
-      test("a poster's tint turns opaque", () => {
-        expect(flat(solid().body)).toContain("--liquid-poster-alpha: 1;");
+      test("a surface that writes its own tint under text turns solid too", () => {
+        const own = media().find((rule) =>
+          rule.selector.startsWith("[data-glass-text]"),
+        );
+        expect(flat(own!.body)).toContain(`--glass-tint: ${SOLID} !important;`);
+        expect(own!.selector).toContain('[data-layout="account"]');
+        expect(own!.selector).not.toContain(".glass-lens");
       });
     });
 
-    test("the base scope keeps the 60% tint and the poster's alpha", () => {
+    test("the base scope keeps the 60% tint", () => {
       const base = valuesIn(":root, [data-page-scope]");
-      expect(flat(base["--liquid-tint"])).toBe(
+      expect(flat(base["--glass-tint"])).toBe(
         `color-mix(in oklab, oklch(from var(--color-surface) calc(l - 0.03) c h) ${GLASS_TINT * 100}%, transparent)`,
       );
-      expect(base["--liquid-poster-alpha"]).toBe("0.62");
-      expect(base["--liquid-tint-pure"]).toBe("transparent");
     });
 
     test("the manifest keeps a visitor's setting apart from the theme", () => {
       const manifest = JSON.parse(read("docs/design/manifest.json")).theme;
-      expect(manifest[":root, [data-page-scope]"]["--liquid-tint-pure"]).toBe(
-        "transparent",
+      expect(manifest[":root, [data-page-scope]"]["--glass-tint"]).not.toBe(
+        "var(--color-surface-overlay)",
       );
       expect(
         manifest[
           "@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) { :root, [data-page-scope] }"
-        ]["--liquid-tint-pure"],
+        ]["--glass-tint"],
       ).toBe("var(--color-surface-overlay)");
     });
 
@@ -607,24 +595,18 @@ describe("surfaces", () => {
 });
 
 describe("rims", () => {
+  const css = read("src/design/styles/liquid.css").replace(/\s+/g, " ");
+
   test("the rim ladder is φ^−4, φ^−5, φ^−7", () => {
     expect(RIM).toEqual({ key: 0.146, fill: 0.09, shade: 0.034 });
   });
 
   test.each(Object.keys(RIM) as (keyof typeof RIM)[])(
-    "every --rim-*-%s is RIM's step",
+    "the %s stop is RIM's step in --glass-light times --glass-rim",
     (step) => {
-      const glass = THEMES.split("[data-reticle]")[0];
-      const found = [
-        ...glass.matchAll(
-          new RegExp(
-            `--rim-(?:grade-|chosen-)?${step}:[^;]*?rgb\\(255 255 255 / ([\\d.]+)\\)`,
-            "g",
-          ),
-        ),
-      ].map((m) => Number(m[1]));
-      expect(found.length).toBe(3);
-      for (const alpha of found) expect(alpha).toBe(RIM[step]);
+      expect(css).toContain(
+        `rgb(from var(--glass-light) r g b / calc(${RIM[step]} * var(--glass-rim)))`,
+      );
     },
   );
 
@@ -2048,9 +2030,48 @@ describe("three materials, three classes", () => {
   test("without a lens, glass and sheer frost and a lens has no backdrop", () => {
     const css = read("src/design/styles/liquid.css").replace(/\s+/g, " ");
     expect(css).toContain(
-      "backdrop-filter: var(--liquid-lens, var(--liquid-frost))",
+      "backdrop-filter: var(--_glass-lens, var(--glass-frost))",
     );
-    expect(css).toContain("backdrop-filter: var(--liquid-lens, none)");
+    expect(css).toContain("backdrop-filter: var(--_glass-lens, none)");
     expect(css).not.toContain("@utility liquid-frost");
+  });
+});
+
+describe("twelve glass variables", () => {
+  const PUBLIC = [
+    "tint",
+    "tint-hover",
+    "light",
+    "rim",
+    "rim-width",
+    "shadow",
+    "frost",
+    "tone",
+    "bend",
+    "bezel",
+    "glow",
+    "glow-wash",
+  ].map((name) => `--glass-${name}`);
+
+  test("the public names are these and no others", () => {
+    const found = [...customProperties("src")].filter(
+      (name) =>
+        name.startsWith("--glass-") && !name.startsWith("--glass-control"),
+    );
+    expect(found.sort()).toEqual([...PUBLIC].sort());
+  });
+
+  test("no old glass variable is left", () => {
+    const old = [...customProperties("src")].filter((name) =>
+      /^--(liquid|rim|reticle|well|touch)-|^--lit$/.test(name),
+    );
+    expect(old).toEqual([]);
+  });
+
+  test("the engine writes private names", () => {
+    const { lens, lightTurn, lightX, lightY, stain, bezelShare } = GLASS.vars;
+    for (const name of [lens, lightTurn, lightX, lightY, stain, bezelShare])
+      expect(name).toMatch(/^--_glass-/);
+    expect(GLASS.vars.glint("chosen")).toBe("--_glass-glint");
   });
 });

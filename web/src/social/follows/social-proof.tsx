@@ -500,7 +500,11 @@ export function MovieSocialProof({
         title={summary.details || undefined}
         type="button"
       >
-        <span aria-hidden="true" className={MOVIE_HERO.proofGlass} />
+        <span
+          aria-hidden="true"
+          className={MOVIE_HERO.proofGlass}
+          data-glass-text=""
+        />
         <span className={MOVIE_HERO.proofBody}>
           <AvatarStack people={proof.friends} round size={24} />
           <span className="truncate">{summary.headline}</span>

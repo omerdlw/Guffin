@@ -1,12 +1,12 @@
 {
   "surface": {
     "GROUP_HIGHLIGHT": "rounded-tile",
-    "SURFACE_GROUP": "flex w-full flex-col rounded-card p-1 bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow)",
+    "SURFACE_GROUP": "flex w-full flex-col rounded-card p-1 bg-fill ring-1 ring-border ring-inset",
     "SURFACE_META": "truncate text-footnote text-content-tertiary",
-    "SURFACE_PANEL": "rounded-card bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow)",
+    "SURFACE_PANEL": "rounded-card bg-fill ring-1 ring-border ring-inset",
     "SURFACE_POSTER": "h-15 w-10 shrink-0 overflow-hidden",
     "SURFACE_ROW": "flex h-control-lg w-full items-center gap-3 pr-2 pl-4 text-left",
-    "SURFACE_ROWS": "flex w-full flex-col divide-y divide-border-strong rounded-card bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow)",
+    "SURFACE_ROWS": "flex w-full flex-col divide-y divide-border-strong rounded-card bg-fill ring-1 ring-border ring-inset",
     "SURFACE_ROW_LABEL": "flex min-w-0 flex-1 items-center gap-3 text-body font-medium text-content",
     "SURFACE_SCROLL": "overflow-y-auto overscroll-contain rounded-card [clip-path:inset(0_round_var(--radius-card))] scrollbar-none",
     "SURFACE_STACK": "flex w-full flex-col gap-2.5",
@@ -18,11 +18,12 @@
   "tones": {
     "ACTION_TONE": "bg-action/10 text-action hover:bg-action hover:text-content-inverse",
     "BACKDROP": "bg-scrim",
-    "CHOSEN": "[--liquid-tint:var(--liquid-tint-chosen)] [--rim-key:var(--rim-chosen-key)] [--rim-fill:var(--rim-chosen-fill)] [--rim-shade:var(--rim-chosen-shade)]",
+    "CHOSEN": "[--glass-tint:color-mix(in_oklab,var(--color-accent)_calc(var(--ambient-presence,0)*17%+3%),transparent)] [--glass-rim:2.2]",
     "DIM": "bg-scrim",
     "FILL": "bg-fill ring-1 ring-border ring-inset hover:bg-fill-hover hover:ring-border-strong",
-    "FLOAT": "glass [--liquid-drop:0_0_transparent]",
+    "FLOAT": "glass [--glass-shadow:0_0_transparent]",
     "INLINE_LINK": "underline decoration-content-quaternary underline-offset-2 hover:text-content hover:decoration-content-tertiary",
+    "POSTER_TINT": "[--glass-tint:oklch(from_var(--poster)_clamp(0.2,l,0.34)_min(c,0.11)_h/0.62)] [--color-rated:oklch(from_var(--poster)_0.86_min(calc(c*1.6),0.17)_h)]",
     "PRIMARY": "ui-sheen bg-action text-content-inverse ring-1 ring-action ring-inset [--sheen-ink:0_0_0] [--sheen:0.1] hover:bg-action-hover disabled:not-aria-busy:bg-fill-hover disabled:not-aria-busy:text-content disabled:not-aria-busy:ring-border aria-disabled:not-aria-busy:bg-fill-hover aria-disabled:not-aria-busy:text-content aria-disabled:not-aria-busy:ring-border",
     "SHELL": "glass",
     "STATE": {
@@ -31,10 +32,10 @@
     },
     "TIP": "glass-sheer text-content",
     "TONE": {
-      "arrows": "glass-lens [--liquid-drop:0_0_transparent] rounded-full text-content",
-      "bar": "glass [--liquid-drop:0_0_transparent] rounded-full text-content [--liquid-lens-tone:var(--liquid-lens-tone-bar)] [--liquid-tint:var(--liquid-tint-bar)]",
-      "chosen": "rim bg-accent-fill text-accent-content ring-1 ring-accent-border ring-inset hover:bg-accent-fill-hover [--rim-key:var(--rim-chosen-key)] [--rim-fill:var(--rim-chosen-fill)] [--rim-shade:var(--rim-chosen-shade)]",
-      "glass": "glass [--liquid-drop:0_0_transparent] rounded-full text-content",
+      "arrows": "glass-lens [--glass-shadow:0_0_transparent] rounded-full text-content",
+      "bar": "glass [--glass-shadow:0_0_transparent] rounded-full text-content",
+      "chosen": "rim bg-accent-fill text-accent-content ring-1 ring-accent-border ring-inset hover:bg-accent-fill-hover [--glass-rim:2.2]",
+      "glass": "glass [--glass-shadow:0_0_transparent] rounded-full text-content",
       "grade": "bg-accent/15 text-accent ring-1 ring-accent/25 ring-inset",
       "label": "text-caption font-semibold tracking-label uppercase",
       "link": "text-caption font-semibold tracking-label uppercase text-content-tertiary hover:text-content",
@@ -45,14 +46,14 @@
     "TONES": {
       "neutral": "bg-fill text-content-secondary ring-1 ring-border ring-inset hover:bg-fill-hover hover:text-content hover:ring-border-strong",
       "outline": "ui-iris bg-transparent text-content-secondary ring-1 ring-border-strong ring-inset hover:text-content",
-      "chosen": "rim bg-accent-fill text-accent-content ring-1 ring-accent-border ring-inset hover:bg-accent-fill-hover [--rim-key:var(--rim-chosen-key)] [--rim-fill:var(--rim-chosen-fill)] [--rim-shade:var(--rim-chosen-shade)]",
+      "chosen": "rim bg-accent-fill text-accent-content ring-1 ring-accent-border ring-inset hover:bg-accent-fill-hover [--glass-rim:2.2]",
       "primary": "ui-sheen bg-action text-content-inverse ring-1 ring-action ring-inset [--sheen-ink:0_0_0] [--sheen:0.1] hover:bg-action-hover disabled:not-aria-busy:bg-fill-hover disabled:not-aria-busy:text-content disabled:not-aria-busy:ring-border aria-disabled:not-aria-busy:bg-fill-hover aria-disabled:not-aria-busy:text-content aria-disabled:not-aria-busy:ring-border",
       "danger": "bg-danger/15 text-danger ring-1 ring-danger/25 ring-inset hover:bg-danger/20 hover:ring-danger/30",
       "armed": "bg-danger text-content-inverse ring-1 ring-danger ring-inset",
-      "glass": "glass [--liquid-drop:0_0_transparent] text-content",
+      "glass": "glass [--glass-shadow:0_0_transparent] text-content",
       "ghost": "ui-iris bg-transparent text-content-secondary ring-1 ring-transparent ring-inset hover:text-content"
     },
-    "WELL": "bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow)",
+    "WELL": "bg-fill ring-1 ring-border ring-inset",
     "WELL_HOVER": "hover:bg-fill-hover active:bg-fill-pressed"
   }
 }

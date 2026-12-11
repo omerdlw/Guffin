@@ -1,10 +1,13 @@
 export const SHELL = "glass";
-export const FLOAT = "glass [--liquid-drop:0_0_transparent]";
+export const FLOAT = "glass [--glass-shadow:0_0_transparent]";
 export const TIP = "glass-sheer text-content";
 export const BACKDROP = "bg-scrim";
 export const DIM = "bg-scrim";
 export const CHOSEN =
-  "[--liquid-tint:var(--liquid-tint-chosen)] [--rim-key:var(--rim-chosen-key)] [--rim-fill:var(--rim-chosen-fill)] [--rim-shade:var(--rim-chosen-shade)]";
+  "[--glass-tint:color-mix(in_oklab,var(--color-accent)_calc(var(--ambient-presence,0)*17%+3%),transparent)] [--glass-rim:2.2]";
+
+export const POSTER_TINT =
+  "[--glass-tint:oklch(from_var(--poster)_clamp(0.2,l,0.34)_min(c,0.11)_h/0.62)] [--color-rated:oklch(from_var(--poster)_0.86_min(calc(c*1.6),0.17)_h)]";
 
 export const TONES = {
   neutral:
@@ -12,7 +15,7 @@ export const TONES = {
   outline:
     "ui-iris bg-transparent text-content-secondary ring-1 ring-border-strong ring-inset hover:text-content",
   chosen:
-    "rim bg-accent-fill text-accent-content ring-1 ring-accent-border ring-inset hover:bg-accent-fill-hover [--rim-key:var(--rim-chosen-key)] [--rim-fill:var(--rim-chosen-fill)] [--rim-shade:var(--rim-chosen-shade)]",
+    "rim bg-accent-fill text-accent-content ring-1 ring-accent-border ring-inset hover:bg-accent-fill-hover [--glass-rim:2.2]",
   primary:
     "ui-sheen bg-action text-content-inverse ring-1 ring-action ring-inset [--sheen-ink:0_0_0] [--sheen:0.1] hover:bg-action-hover disabled:not-aria-busy:bg-fill-hover disabled:not-aria-busy:text-content disabled:not-aria-busy:ring-border aria-disabled:not-aria-busy:bg-fill-hover aria-disabled:not-aria-busy:text-content aria-disabled:not-aria-busy:ring-border",
   danger:
@@ -32,8 +35,7 @@ export const STATE = {
 export const FILL =
   "bg-fill ring-1 ring-border ring-inset hover:bg-fill-hover hover:ring-border-strong";
 
-export const WELL =
-  "bg-fill ring-1 ring-border ring-inset shadow-(--liquid-well-shadow)";
+export const WELL = "bg-fill ring-1 ring-border ring-inset";
 export const WELL_HOVER = "hover:bg-fill-hover active:bg-fill-pressed";
 
 export const PRIMARY = TONES.primary;
@@ -41,13 +43,11 @@ export const PRIMARY = TONES.primary;
 const PAGE_GLASS = `${FLOAT} rounded-full text-content`;
 
 const CLEAR_GLASS =
-  "glass-lens [--liquid-drop:0_0_transparent] rounded-full text-content";
-
-const PAGE_BAR = `${PAGE_GLASS} [--liquid-lens-tone:var(--liquid-lens-tone-bar)] [--liquid-tint:var(--liquid-tint-bar)]`;
+  "glass-lens [--glass-shadow:0_0_transparent] rounded-full text-content";
 
 export const TONE = {
   arrows: CLEAR_GLASS,
-  bar: PAGE_BAR,
+  bar: PAGE_GLASS,
   chosen: TONES.chosen,
   glass: PAGE_GLASS,
   grade: "bg-accent/15 text-accent ring-1 ring-accent/25 ring-inset",

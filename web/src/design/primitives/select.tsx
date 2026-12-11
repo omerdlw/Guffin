@@ -71,7 +71,7 @@ export const SELECT = {
   menu: recipe({
     base: [
       // eslint-disable-next-line no-restricted-syntax -- Z_INDEX.SELECT
-      "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--liquid-bezel:16]",
+      "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16]",
       SHELL,
     ],
     variants: {
@@ -893,8 +893,7 @@ export function Select<T extends string = string>({
             })}
             <span
               aria-hidden="true"
-              className="glass-lens pointer-events-none absolute top-0 left-0 z-10 [--liquid-bezel:8] [--liquid-tint:var(--liquid-tint-chosen)] [--rim-fill:var(--rim-chosen-fill)] [--rim-key:var(--rim-chosen-key)] [--rim-shade:var(--rim-chosen-shade)]"
-              data-glint="chosen"
+              className="glass-lens pointer-events-none absolute top-0 left-0 z-10 [--glass-bezel:8] [--glass-tint:color-mix(in_oklab,var(--color-accent)_calc(var(--ambient-presence,0)*17%+3%),transparent)] [--glass-rim:2.2]"
               ref={lens}
               style={{ opacity: 0, visibility: "hidden" }}
             />

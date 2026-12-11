@@ -993,7 +993,7 @@ function Reticle() {
     <div
       aria-hidden="true"
       data-reticle=""
-      className="pointer-events-none fixed inset-0 [--liquid-drop:0_0_transparent] [--liquid-lens-tone:saturate(1)] [--liquid-tint:transparent] overflow-hidden opacity-0 [@media(hover:none),(pointer:coarse)]:hidden"
+      className="pointer-events-none fixed inset-0 [--glass-tone:saturate(1)] [--glass-tint:transparent] overflow-hidden opacity-0 [@media(hover:none),(pointer:coarse)]:hidden"
       ref={root}
       style={{ zIndex: Z_INDEX.TOOLTIP + 20 }}
     >
@@ -1002,18 +1002,18 @@ function Reticle() {
         ref={body}
       >
         <span
-          className="glass-lens absolute top-1/2 left-1/2 size-8 rounded-full"
+          className="glass-lens [--glass-shadow:0_0_transparent] absolute top-1/2 left-1/2 size-8 rounded-full"
           ref={bead}
           style={{ transform: "translate(-50%, -50%)" }}
         />
         <span
           data-glass-skip=""
-          className="glass-lens absolute inset-0 rounded-[inherit] [--liquid-drop:var(--reticle-pane-edge)] [--liquid-tint:var(--reticle-pane)]"
+          className="glass-lens absolute inset-0 rounded-[inherit] [--glass-shadow:0_0_0_0.5px_color-mix(in_srgb,black_30%,transparent)] [--glass-tint:color-mix(in_srgb,white_5.6%,transparent)]"
           ref={sheet}
           style={{ opacity: 0 }}
         />
         <span
-          className="glass-lens [--liquid-drop:0_0_transparent] absolute inset-0 [--liquid-bend:0.32] [--liquid-bezel:10]"
+          className="glass-lens [--glass-shadow:0_0_transparent] absolute inset-0 [--glass-bend:0.32] [--glass-bezel:10]"
           ref={lensSheet}
           style={{ opacity: 0 }}
         />

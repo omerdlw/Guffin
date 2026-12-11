@@ -105,10 +105,10 @@ export function Switch({
       const g = clamp(amount.x, 0, 1);
       const sx = 1 + SWELL * g + stretch.x;
       const sy = 1 + SWELL * g - stretch.x * 0.5;
-      const moving = tintFor(motionTint(x.v, STRIDE)) || "var(--liquid-tint)";
+      const moving = tintFor(motionTint(x.v, STRIDE)) || "var(--glass-tint)";
       swellBox(glass, x.x, KNOB_W, KNOB_H, sx, sy);
       glass.style.backgroundColor = `color-mix(in oklab, var(--knob) ${((1 - g) * 100).toFixed(1)}%, ${moving})`;
-      glass.style.setProperty("--liquid-drop", glassDepth(g));
+      glass.style.setProperty("--glass-shadow", glassDepth(g));
       paint.style.opacity = clamp(tint.x, 0, 1).toFixed(3);
     };
 
@@ -208,7 +208,7 @@ export function Switch({
       <span
         aria-hidden="true"
         className={cn(
-          "glass-lens pointer-events-none absolute top-0.5 left-0.5 h-6 w-9.5 rounded-full [--liquid-bend:0.18] [--liquid-drop:0_1px_3px_rgb(0_0_0/0.2)] [--liquid-tint:rgb(255_255_255/0.04)]",
+          "glass-lens pointer-events-none absolute top-0.5 left-0.5 h-6 w-9.5 rounded-full [--glass-bend:0.18] [--glass-shadow:0_1px_3px_rgb(0_0_0/0.2)] [--glass-tint:rgb(255_255_255/0.04)]",
           checked
             ? "[--knob:var(--color-content-inverse)]"
             : "[--knob:var(--color-content)]",
