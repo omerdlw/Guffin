@@ -2,7 +2,6 @@ export const POSTER_FRAME = "h-[round(150cqw,1px)]";
 
 export const HOME = {
   reel: "min-h-svh pb-28 sm:pb-32",
-  reelGrid: "lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)]",
   reelCopy: "max-w-xl",
   reelLogo: "max-h-28 max-w-[min(100%,32rem)] sm:max-h-40 lg:max-h-44",
   reelLogoMono: "h-28 sm:h-40 lg:h-44",
@@ -12,8 +11,6 @@ export const HOME = {
     "line-clamp-2 text-display-sm font-semibold text-balance wrap-anywhere text-content",
   reelLogline:
     "mt-5 line-clamp-3 min-h-[3lh] max-w-measure-narrow font-sans text-title font-normal text-pretty text-content-secondary sm:line-clamp-2 sm:min-h-[2lh]",
-  reelPicks:
-    "scrollbar-none -mx-4 flex gap-5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:flex-col lg:gap-3 lg:overflow-visible",
   reelStrip:
     "scrollbar-none -mx-4 flex snap-x gap-6 overflow-x-auto px-4 sm:mx-0 sm:gap-8 sm:px-0",
   reelStripItem:
