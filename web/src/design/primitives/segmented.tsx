@@ -398,7 +398,7 @@ export function Segmented<K extends string>({
       })}
       <span
         aria-hidden="true"
-        className="liquid liquid-clear pointer-events-none absolute top-0.5 left-0 z-10 rounded-full [--liquid-tint:var(--liquid-tint-chosen)] [--rim-key:var(--rim-chosen-key)] [--rim-fill:var(--rim-chosen-fill)] [--rim-shade:var(--rim-chosen-shade)]"
+        className="glass-lens pointer-events-none absolute top-0.5 left-0 z-10 rounded-full [--liquid-tint:var(--liquid-tint-chosen)] [--rim-key:var(--rim-chosen-key)] [--rim-fill:var(--rim-chosen-fill)] [--rim-shade:var(--rim-chosen-shade)]"
         data-glint="chosen"
         ref={lens}
         style={{ opacity: 0, visibility: "hidden" }}

@@ -208,7 +208,7 @@ export function Switch({
       <span
         aria-hidden="true"
         className={cn(
-          "liquid liquid-clear pointer-events-none absolute top-0.5 left-0.5 h-6 w-9.5 rounded-full [--liquid-bend:0.18] [--liquid-drop:0_1px_3px_rgb(0_0_0/0.2)] [--liquid-tint:rgb(255_255_255/0.04)]",
+          "glass-lens pointer-events-none absolute top-0.5 left-0.5 h-6 w-9.5 rounded-full [--liquid-bend:0.18] [--liquid-drop:0_1px_3px_rgb(0_0_0/0.2)] [--liquid-tint:rgb(255_255_255/0.04)]",
           checked
             ? "[--knob:var(--color-content-inverse)]"
             : "[--knob:var(--color-content)]",

@@ -36,7 +36,7 @@ export const dockThemeConfig = defineTheme(dockTheme, {
     backdrop: `fixed inset-0 cursor-pointer ${BACKDROP}`,
 
     card: [
-      `dock-card group @container absolute h-auto w-full overflow-hidden rounded-shell p-3 cursor-pointer ${FLOAT} [--liquid-tint:var(--liquid-tint-dock)] data-[placement=top]:[--liquid-drop:var(--liquid-shadow)]`,
+      `dock-card group @container absolute h-auto w-full overflow-hidden rounded-shell p-3 cursor-pointer glass-sheer [--liquid-drop:0_0_#0000] [--liquid-tint:var(--liquid-tint-dock)] data-[placement=top]:[--liquid-drop:var(--liquid-shadow)]`,
       "data-[anchored=true]:cursor-default",
       "data-[placement=top]:inset-0 data-[placement=top]:h-full data-[placement=bottom]:bottom-0 data-[placement=float]:top-0 data-[placement=float]:[#dock-card-stack[data-controls-hidden=false]_&]:h-full",
     ].join(" "),

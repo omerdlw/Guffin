@@ -107,6 +107,9 @@ import {
 } from "@/design/tokens/type";
 import {
   FEEL,
+  GLASS,
+  MATERIALS,
+  materialOf,
   handoffIn,
   handoffOut,
   handoffRow,
@@ -281,7 +284,7 @@ describe("page and content", () => {
   test.each(Object.entries(CONTENT_ON_GLASS))(
     "glass raises --color-%s",
     (rank, { lightness }) => {
-      expect(valuesIn(":is(.dock-root, .liquid)")[`--color-${rank}`]).toContain(
+      expect(valuesIn(":is(.dock-root, .glass, .glass-sheer, .glass-lens)")[`--color-${rank}`]).toContain(
         `var(--_content-ground) ${lightness} `,
       );
     },
@@ -312,7 +315,7 @@ describe("page and content", () => {
   });
 
   describe("contexts", () => {
-    const glass = () => valuesIn(":is(.dock-root, .liquid)");
+    const glass = () => valuesIn(":is(.dock-root, .glass, .glass-sheer, .glass-lens)");
     const media = () => {
       const block =
         THEMES.split("@media (prefers-contrast: more)")[0].match(
@@ -380,7 +383,7 @@ describe("page and content", () => {
 
     test("glass reaches a page scope inside it", () => {
       expect(FLAT_THEMES).toContain(
-        ":is(.dock-root, .liquid), :where(.dock-root, .liquid) [data-page-scope] {",
+        ":is(.dock-root, .glass, .glass-sheer, .glass-lens), :where(.dock-root, .glass, .glass-sheer, .glass-lens) [data-page-scope] {",
       );
     });
 
@@ -427,10 +430,10 @@ describe("page and content", () => {
 
     test("contexts come last, in the order glass, media, more contrast", () => {
       const at = (needle: string) => THEMES.indexOf(needle);
-      expect(at(":is(.dock-root, .liquid)")).toBeGreaterThan(
+      expect(at(":is(.dock-root, .glass, .glass-sheer, .glass-lens)")).toBeGreaterThan(
         at("--color-content-quaternary:"),
       );
-      expect(at(".on-media {")).toBeGreaterThan(at(":is(.dock-root, .liquid)"));
+      expect(at(".on-media {")).toBeGreaterThan(at(":is(.dock-root, .glass, .glass-sheer, .glass-lens)"));
       expect(at("@media (prefers-contrast: more)")).toBeGreaterThan(
         at(".on-media {"),
       );
@@ -2012,4 +2015,42 @@ function customProperties(dir: string): Set<string> {
 test("the design system stays small", () => {
   // Phase 2 takes this to 170, phase 4 to 150 (spec, section 4).
   expect(customProperties("src").size).toBeLessThanOrEqual(196);
+});
+
+describe("three materials, three classes", () => {
+  const surface = (classes: string, glass?: string) => {
+    const list = classes.split(" ");
+    return {
+      dataset: { glass },
+      classList: { contains: (name: string) => list.includes(name) },
+    } as unknown as Element;
+  };
+
+  test("the engine is handed three materials", () => {
+    expect(Object.keys(MATERIALS)).toEqual(["regular", "sheer", "lens"]);
+  });
+
+  test.each([
+    ["glass", undefined, "regular"],
+    ["glass-sheer", undefined, "sheer"],
+    ["glass-lens", undefined, "lens"],
+    ["glass-sheer", "regular", "regular"],
+    ["glass-control", undefined, null],
+  ])("%s with data-glass=%s is %s", (classes, glass, expected) => {
+    expect(materialOf(surface(classes, glass))).toBe(expected);
+  });
+
+  test("the engine fits the three classes and skips what asks it to", () => {
+    expect(GLASS.selector).toBe(".glass, .glass-sheer, .glass-lens");
+    expect(GLASS.skip).toBe("[data-glass-skip]");
+  });
+
+  test("without a lens, glass and sheer frost and a lens has no backdrop", () => {
+    const css = read("src/design/styles/liquid.css").replace(/\s+/g, " ");
+    expect(css).toContain(
+      "backdrop-filter: var(--liquid-lens, var(--liquid-frost))",
+    );
+    expect(css).toContain("backdrop-filter: var(--liquid-lens, none)");
+    expect(css).not.toContain("@utility liquid-frost");
+  });
 });

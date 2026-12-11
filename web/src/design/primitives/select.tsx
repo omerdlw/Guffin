@@ -893,7 +893,7 @@ export function Select<T extends string = string>({
             })}
             <span
               aria-hidden="true"
-              className="liquid liquid-clear pointer-events-none absolute top-0 left-0 z-10 [--liquid-bezel:8] [--liquid-tint:var(--liquid-tint-chosen)] [--rim-fill:var(--rim-chosen-fill)] [--rim-key:var(--rim-chosen-key)] [--rim-shade:var(--rim-chosen-shade)]"
+              className="glass-lens pointer-events-none absolute top-0 left-0 z-10 [--liquid-bezel:8] [--liquid-tint:var(--liquid-tint-chosen)] [--rim-fill:var(--rim-chosen-fill)] [--rim-key:var(--rim-chosen-key)] [--rim-shade:var(--rim-chosen-shade)]"
               data-glint="chosen"
               ref={lens}
               style={{ opacity: 0, visibility: "hidden" }}

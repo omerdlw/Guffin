@@ -4,7 +4,6 @@ import { type CSSProperties, type JSX, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { cn, MediaCard, Select } from "@/design";
 import {
-  FLOAT,
   ACCOUNT_SHELF,
   ACCOUNT_SHELF_SIZES,
   RADIUS,
@@ -194,8 +193,7 @@ function RatingTile({
         overlay={
           <span
             className={cn(
-              FLOAT,
-              "liquid-clear pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 px-3 py-3 text-center",
+              "glass-lens [--liquid-drop:0_0_#0000] pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 px-3 py-3 text-center",
               review.tint
                 ? "liquid-poster"
                 : "[--liquid-tint:var(--liquid-tint-pure)]",

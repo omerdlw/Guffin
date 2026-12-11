@@ -114,7 +114,9 @@
 
 @layer base {
   [data-page-scope],
-  .liquid {
+  .glass,
+  .glass-sheer,
+  .glass-lens {
     --liquid-shadow:
       calc((var(--liquid-light-x, 0.71) - 0.71) * 1px) 1px 2px rgb(0 0 0 / 0.3),
       calc((var(--liquid-light-x, 0.71) - 0.71) * 6px) 6px 16px -6px

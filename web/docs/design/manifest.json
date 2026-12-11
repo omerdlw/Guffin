@@ -217,7 +217,7 @@
       "--color-content-quaternary": "oklch( from var(--_content-ground) 0.58 calc(min(c * 2.618, 0.07)) h )",
       "--color-content-inverse": "var(--color-surface)"
     },
-    "[data-page-scope], .liquid": {
+    "[data-page-scope], .glass, .glass-sheer, .glass-lens": {
       "--liquid-shadow": "calc((var(--liquid-light-x, 0.71) - 0.71) * 1px) 1px 2px rgb(0 0 0 / 0.3), calc((var(--liquid-light-x, 0.71) - 0.71) * 6px) 6px 16px -6px rgb(0 0 0 / 0.5), calc((var(--liquid-light-x, 0.71) - 0.71) * 16px) 24px 56px -20px rgb(0 0 0 / 0.7)"
     },
     "[data-reticle]": {
@@ -229,11 +229,12 @@
       "--reticle-pane-edge": "0 0 0 0.5px rgb(0 0 0 / 0.3)"
     },
     ".dock-card": {
+      "--liquid-bend": "1.25",
       "--rim-key": "var(--rim-grade-key)",
       "--rim-fill": "var(--rim-grade-fill)",
       "--rim-shade": "var(--rim-grade-shade)"
     },
-    ":is(.dock-root, .liquid), :where(.dock-root, .liquid) [data-page-scope]": {
+    ":is(.dock-root, .glass, .glass-sheer, .glass-lens), :where(.dock-root, .glass, .glass-sheer, .glass-lens) [data-page-scope]": {
       "--_content-ground": "oklch(from var(--_light-ground) l calc(c * 0.382) h)",
       "--color-content": "oklch( from var(--_content-ground) 1 calc(min(c * 0.382, 0.015)) h )",
       "--color-content-secondary": "oklch( from var(--_content-ground) 0.88 calc(min(c * 2, 0.055)) h )",
@@ -259,7 +260,7 @@
       "--color-border-strong": "oklch(from var(--_light-white) l c h / 0.11)",
       "--color-border-control": "oklch(from var(--_light-white) l c h / 0.35)"
     },
-    "@media (prefers-contrast: more) { :root, [data-page-scope], .dock-root, .liquid, .on-media }": {
+    "@media (prefers-contrast: more) { :root, [data-page-scope], .dock-root, .glass, .glass-sheer, .glass-lens, .on-media }": {
       "--_content-ground": "var(--_light-ground)",
       "--color-content": "oklch( from var(--_content-ground) 1 calc(min(c * 0.382, 0.015)) h )",
       "--color-content-secondary": "oklch( from var(--_content-ground) 0.842 calc(min(c * 2, 0.055)) h )",

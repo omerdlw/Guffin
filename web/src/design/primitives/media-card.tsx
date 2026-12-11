@@ -133,7 +133,7 @@ export function MediaCard({
           <>
             <span
               aria-hidden="true"
-              className="liquid liquid-clear liquid-flat cine-lens"
+              className="glass-lens cine-lens [--liquid-drop:0_0_#0000]"
               data-glass-lazy=""
             />
             <span

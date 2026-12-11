@@ -26,25 +26,10 @@ const LENS = {
   edge: { gain: 1.35, blur: 0 },
 };
 
-const MATERIALS = defineMaterials({
-  shell: BASE,
-  float: {
-    ...BASE,
-    bezel: { ...BASE.bezel, grow: { from: 80, share: 0.22, max: 44 } },
-    frost: { small: 2, large: 5 },
-    edge: { gain: 1.65, blur: 1.25 },
-  },
-  dock: {
-    ...BASE,
-    bezel: { share: 0.3, min: 14, max: 28 },
-    bend: 1.25,
-    frost: { small: 0, large: 0 },
-    edge: { gain: 1.65, blur: 1.25 },
-  },
-  tip: { ...BASE, frost: { small: 0, large: 0 } },
-  card: { ...BASE, frost: { small: 6, large: 12 } },
-  unfrosted: { ...BASE, frost: { small: 0, large: 0 } },
-  clear: { ...BASE, ...LENS, abbe: 0, absorb: 0, toned: false },
+export const MATERIALS = defineMaterials({
+  regular: BASE,
+  sheer: { ...BASE, frost: { small: 0, large: 0 } },
+  lens: { ...BASE, ...LENS, abbe: 0, absorb: 0, toned: false },
 });
 
 type MaterialName = keyof typeof MATERIALS;
@@ -52,15 +37,13 @@ type MaterialName = keyof typeof MATERIALS;
 const isMaterial = (name: string | undefined): name is MaterialName =>
   Boolean(name && Object.hasOwn(MATERIALS, name));
 
-function materialOf(element: Element): MaterialName | null {
+export function materialOf(element: Element): MaterialName | null {
   const named = (element as HTMLElement).dataset?.glass;
   if (isMaterial(named)) return named;
   const list = element.classList;
-  if (list.contains("liquid-clear")) return "clear";
-  if (!list.contains("liquid-lens")) return null;
-  if (list.contains("liquid-tip")) return "tip";
-  if (list.contains("dock-card")) return "dock";
-  return list.contains("liquid-flat") ? "float" : "shell";
+  if (list.contains("glass-lens")) return "lens";
+  if (list.contains("glass-sheer")) return "sheer";
+  return list.contains("glass") ? "regular" : null;
 }
 
 export const FEEL = {
@@ -201,10 +184,10 @@ export function showGlass(glass: HTMLElement, g: number) {
 }
 
 export const GLASS: GlassOptions = {
-  selector: ".liquid",
+  selector: ".glass, .glass-sheer, .glass-lens",
   materials: MATERIALS,
   material: materialOf,
-  skip: ".liquid-fluid",
+  skip: "[data-glass-skip]",
   light: { source: { x: 0.1, y: -0.3 }, range: [-60, -30], step: 15 },
   lazy: "[data-glass-lazy]",
   wake: "[data-glass-wake]",

@@ -1002,17 +1002,18 @@ function Reticle() {
         ref={body}
       >
         <span
-          className="liquid liquid-clear absolute top-1/2 left-1/2 size-8 rounded-full"
+          className="glass-lens absolute top-1/2 left-1/2 size-8 rounded-full"
           ref={bead}
           style={{ transform: "translate(-50%, -50%)" }}
         />
         <span
-          className="liquid liquid-fluid absolute inset-0 rounded-[inherit] [--liquid-drop:var(--reticle-pane-edge)] [--liquid-tint:var(--reticle-pane)]"
+          data-glass-skip=""
+          className="glass-lens absolute inset-0 rounded-[inherit] [--liquid-drop:var(--reticle-pane-edge)] [--liquid-tint:var(--reticle-pane)]"
           ref={sheet}
           style={{ opacity: 0 }}
         />
         <span
-          className="liquid liquid-clear liquid-flat absolute inset-0 [--liquid-bend:0.32] [--liquid-bezel:10]"
+          className="glass-lens [--liquid-drop:0_0_#0000] absolute inset-0 [--liquid-bend:0.32] [--liquid-bezel:10]"
           ref={lensSheet}
           style={{ opacity: 0 }}
         />

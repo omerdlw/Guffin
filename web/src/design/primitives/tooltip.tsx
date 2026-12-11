@@ -260,10 +260,7 @@ function clearSkipTimer(group: TooltipGroup): void {
   group.skipTimer = null;
 }
 
-function groupOpened(
-  group: TooltipGroup,
-  live: RefObject<LiveHandlers>,
-) {
+function groupOpened(group: TooltipGroup, live: RefObject<LiveHandlers>) {
   const previous = group.active;
   group.active = live;
   if (previous && previous !== live) previous.current.close();
@@ -856,7 +853,7 @@ export function TipHost(): null {
       node.style.padding =
         layout === "portrait" || layout === "account" ? "6px" : "";
       node.replaceChildren(next);
-      if (layout === "account") node.dataset.glass = "card";
+      if (layout === "account") node.dataset.glass = "regular";
       else delete node.dataset.glass;
       if (layout === "account") node.dataset.pageScope = "";
       else delete node.dataset.pageScope;

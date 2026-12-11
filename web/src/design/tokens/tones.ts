@@ -1,6 +1,6 @@
-export const SHELL = "liquid liquid-lens";
-export const FLOAT = "liquid liquid-flat liquid-lens";
-export const TIP = "liquid liquid-lens liquid-tip text-content";
+export const SHELL = "glass";
+export const FLOAT = "glass [--liquid-drop:0_0_#0000]";
+export const TIP = "glass-sheer text-content";
 export const BACKDROP = "bg-scrim";
 export const DIM = "bg-scrim";
 export const CHOSEN =
@@ -40,7 +40,8 @@ export const PRIMARY = TONES.primary;
 
 const PAGE_GLASS = `${FLOAT} rounded-full text-content`;
 
-const CLEAR_GLASS = "liquid liquid-clear liquid-flat rounded-full text-content";
+const CLEAR_GLASS =
+  "glass-lens [--liquid-drop:0_0_#0000] rounded-full text-content";
 
 const PAGE_BAR = `${PAGE_GLASS} [--liquid-lens-tone:var(--liquid-lens-tone-bar)] [--liquid-tint:var(--liquid-tint-bar)]`;
 
