@@ -15,13 +15,20 @@ import {
   expose,
   land,
   pan,
+  aperture,
   emerge,
+  fan,
   focus,
+  gather,
   letters,
+  lines,
   rack,
+  recede,
   settle,
   spring,
+  tally,
   unveil,
+  words,
 } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 import { ambientImage } from "./model";
@@ -113,6 +120,9 @@ const HOME = defineStage({
       cutRack: {
         enter: rack({ delay: 0 }),
       },
+      greet: {
+        text: words(),
+      },
       pick: {
         enter: focus({ on: "load", delay: TITLES.friends, stagger: BEAT }),
       },
@@ -130,7 +140,7 @@ const HOME = defineStage({
         },
       },
       mark: {
-        enter: settle(),
+        enter: focus(),
       },
       slice: {
         enter: deal(),
@@ -142,12 +152,7 @@ const HOME = defineStage({
         },
       },
       header: {
-        enter: settle(),
-        slots: {
-          rule: {
-            enter: draw(),
-          },
-        },
+        enter: settle({ delay: BEAT * 4 }),
       },
       live: {
         enter: settle(),
@@ -164,49 +169,66 @@ const HOME = defineStage({
       },
       rank: {
         ...nudge,
-        enter: settle(),
+        enter: settle({ stagger: STAGGER }),
       },
       cover: {
-        enter: deal(),
+        enter: aperture(),
         slots: {
           image: {
+            enter: recede(),
             hover: { scale: 1.055, ...spring("smooth") },
             rest: { ...spring("smooth") },
           },
         },
       },
       lead: {
-        enter: settle(),
+        enter: unveil({ delay: BEAT * 2 }),
       },
       byline: {
         enter: settle(),
       },
       review: {
         ...lift,
-        enter: deal(),
+        enter: settle({ stagger: STAGGER }),
       },
       list: {
         hover: { opacity: 0.8, ...spring("touch") },
         rest: { ...spring("smooth") },
         press,
-        enter: deal(),
+        enter: settle({ stagger: STAGGER }),
+        slots: {
+          // a squared-up stack fans out, each poster by its own --i
+          poster: {
+            enter: fan(),
+          },
+        },
       },
       member: {
         ...lift,
-        enter: settle(),
+        enter: settle({ stagger: STAGGER }),
+        slots: {
+          avatar: {
+            enter: gather({ delay: STAGGER * 2 }),
+          },
+        },
       },
       title: {
-        enter: settle(),
+        text: lines(),
       },
       blurb: {
         enter: settle(),
       },
       figure: {
         enter: settle(),
+        slots: {
+          reel: {
+            enter: tally({ stagger: BEAT }),
+          },
+        },
       },
       entry: {
         ...nudge,
-        enter: settle(),
+        enter: settle({ stagger: STAGGER }),
       },
       crown: {
         enter: land(),
@@ -216,7 +238,8 @@ const HOME = defineStage({
         enter: deal(),
       },
       rule: {
-        enter: draw(),
+        origin: "left center",
+        enter: draw({ delay: BEAT * 2 }),
       },
       tag: {
         enter: settle(),
@@ -242,6 +265,15 @@ const HOME = defineStage({
       slides: {
         ...soft,
         enter: settle(),
+      },
+      // a tab change slides the new set in from the side the tab lies on
+      slidesNext: {
+        leave: { to: { opacity: 0, x: -20 }, ...exit("snappy") },
+        enter: settle({ from: { opacity: 0, x: 28 } }),
+      },
+      slidesBack: {
+        leave: { to: { opacity: 0, x: 20 }, ...exit("snappy") },
+        enter: settle({ from: { opacity: 0, x: -28 } }),
       },
     },
     kinds: {
@@ -328,6 +360,8 @@ const HOME = defineStage({
     "row",
     "watch",
     "slides",
+    "slidesNext",
+    "slidesBack",
     "reviews",
     "canon",
     "community",

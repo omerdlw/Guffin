@@ -2,7 +2,7 @@
 
 import { type JSX, useState } from "react";
 import { useModal } from "@omerdlw/base-framework/modal";
-import { Icon, Image, MediaCard } from "@/design";
+import { Button, Icon, Image, MediaCard } from "@/design";
 import { VideoModal } from "@/screen/detail/gallery";
 import { HOME, RADIUS } from "@/design/tokens";
 import { tmdbImageUrl } from "@/lib/tmdb";
@@ -70,11 +70,10 @@ function Entry({
 }): JSX.Element {
   const day = dayOf(trailer);
   return (
-    <button
+    <Button
       aria-label={`Feature the trailer for ${trailer.title}`}
       className={HOME.trailerEntry}
       onClick={onChoose}
-      type="button"
     >
       <span className="relative block aspect-video w-28 shrink-0 overflow-hidden rounded-thumb bg-surface-raised">
         <Image
@@ -98,7 +97,7 @@ function Entry({
           </span>
         ) : null}
       </span>
-    </button>
+    </Button>
   );
 }
 

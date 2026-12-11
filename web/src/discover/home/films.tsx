@@ -17,8 +17,8 @@ import {
   type RisingTitle,
   type ShowingFilm,
 } from "./model";
-import { HomePart, HomeSection, HomeSwap } from "./theme";
-import { Chapter, TitleName, TitlePoster } from "./parts";
+import { HomeCount, HomePart, HomeSection, HomeSwap } from "./theme";
+import { Chapter, TitleName, TitlePoster, useSlideCue } from "./parts";
 
 type WatchShelf =
   "popular" | "rising" | "theatres" | "soon" | "trending" | "top";
@@ -130,8 +130,9 @@ export function HomeWatch({
     { key: "top" as const, label: "Worth the binge" },
   ].filter((entry) => films[entry.key].length > 0);
   const [shelf, setShelf] = useState<WatchShelf>(shelves[0]?.key ?? "popular");
-  if (shelves.length === 0) return null;
-  const current = shelves.find((entry) => entry.key === shelf) ?? shelves[0]!;
+  const current = shelves.find((entry) => entry.key === shelf) ?? shelves[0];
+  const cue = useSlideCue(current ? shelves.indexOf(current) : 0);
+  if (!current) return null;
 
   return (
     <HomeSection className="flex w-full flex-col" cue="watch">
@@ -149,7 +150,7 @@ export function HomeWatch({
         chapter="watch"
         number={number}
       />
-      <HomeSwap cue="slides" id={current.key}>
+      <HomeSwap cue={cue} id={current.key}>
         <ul className={WATCH_GRID}>
           {current.key === "popular"
             ? popular.slice(0, POPULAR_LIMIT).map((film, index) => (
@@ -227,9 +228,12 @@ function Score({
 }): JSX.Element {
   return (
     <span className="flex shrink-0 items-center gap-1.5">
-      <span className={`font-zuume text-content tabular-nums ${className}`}>
-        {film.rating.toFixed(2)}
-      </span>
+      <HomeCount
+        className={`font-zuume text-content tabular-nums ${className}`}
+        format={(value) => value.toFixed(2)}
+        part="figure"
+        value={film.rating}
+      />
       <Icon className="text-rated" icon="solar:star-bold" size={14} />
     </span>
   );

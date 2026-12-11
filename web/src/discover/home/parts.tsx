@@ -1,6 +1,6 @@
 "use client";
 
-import type { JSX, ReactNode } from "react";
+import { type JSX, type ReactNode, useState } from "react";
 import {
   accountTip,
   Avatar,
@@ -151,6 +151,21 @@ export function FacesCaption({
       <span className="truncate">{label}</span>
     </span>
   );
+}
+
+/** Which way a tab change slides: toward the tab it moved to. */
+export function useSlideCue(index: number): "slidesBack" | "slidesNext" {
+  const [state, setState] = useState<{
+    cue: "slidesBack" | "slidesNext";
+    index: number;
+  }>({ cue: "slidesNext", index });
+  if (state.index !== index) {
+    setState({
+      cue: index > state.index ? "slidesNext" : "slidesBack",
+      index,
+    });
+  }
+  return state.cue;
 }
 
 const pad = (number: number) => String(number).padStart(2, "0");

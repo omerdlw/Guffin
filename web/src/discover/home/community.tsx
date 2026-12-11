@@ -148,12 +148,14 @@ function MemberCard({
         href={href}
         {...accountTip(member.username)}
       >
-        <Avatar
-          className="rounded-full"
-          name={member.displayName}
-          size={72}
-          src={member.avatarUrl ?? undefined}
-        />
+        <span className="flex" data-slot="avatar">
+          <Avatar
+            className="rounded-full"
+            name={member.displayName}
+            size={72}
+            src={member.avatarUrl ?? undefined}
+          />
+        </span>
       </DockLink>
       <div className="flex w-full min-w-0 flex-col gap-0.5">
         <DockLink

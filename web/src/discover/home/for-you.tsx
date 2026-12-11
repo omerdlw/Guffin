@@ -16,7 +16,7 @@ import {
 } from "./model";
 import { WaitingCaption } from "./circle";
 import { ActivityCaption, VERB } from "./live";
-import { ChapterHead, FacesCaption, TitlePoster } from "./parts";
+import { ChapterHead, FacesCaption, TitlePoster, useSlideCue } from "./parts";
 import { FreshCaption, NEW_CHIP, ReturningCaption, WHAT } from "./series";
 import { HomeSection, HomeSwap } from "./theme";
 
@@ -45,6 +45,7 @@ function TabbedRow<K extends string>({
 }): JSX.Element | null {
   const [chosen, setChosen] = useState<K | null>(null);
   const current = tabs.find((tab) => tab.key === chosen) ?? tabs[0];
+  const cue = useSlideCue(current ? tabs.indexOf(current) : 0);
   if (!current) return null;
 
   return (
@@ -65,7 +66,7 @@ function TabbedRow<K extends string>({
         text={text}
         title={title}
       />
-      <HomeSwap cue="slides" id={current.key}>
+      <HomeSwap cue={cue} id={current.key}>
         <Carousel
           arrowClassName={TONE.arrows}
           itemClassName={ROW_ITEM_CLASS}
