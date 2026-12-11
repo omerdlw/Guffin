@@ -465,6 +465,7 @@ function CatalogueSection({
             ) : null}
             <Segmented
               ariaLabel={`Order of ${noun.many.toLowerCase()}`}
+              kind="value"
               items={COMPANY_SORTS.map((option) => ({
                 disabled: loading,
                 key: option.key,

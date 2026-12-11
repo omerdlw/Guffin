@@ -155,6 +155,7 @@ function KindChoice({
   return (
     <SurfaceSegmented
       ariaLabel="What the list holds"
+      kind="value"
       items={[
         { key: "movie" as const, label: LIST_KINDS.movie.label },
         { key: "series" as const, label: LIST_KINDS.series.label },

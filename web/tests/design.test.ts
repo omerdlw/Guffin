@@ -2178,3 +2178,14 @@ describe("one control table", () => {
     );
   });
 });
+
+describe("segmented values", () => {
+  test.each([
+    ["src/social/lists/form.surface.tsx", "What the list holds"],
+    ["src/screen/company/view.tsx", "Order of "],
+  ])("%s sets a value with radios", (path, label) => {
+    const source = read(path);
+    const tag = source.slice(source.lastIndexOf("<", source.indexOf(label)));
+    expect(tag.slice(0, tag.indexOf("/>"))).toContain('kind="value"');
+  });
+});

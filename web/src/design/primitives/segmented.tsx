@@ -2,11 +2,15 @@
 
 import {
   type JSX,
+  type MouseEvent,
   type ReactNode,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
+import type { BaseUIEvent } from "@base-ui/react/types";
+import { Radio } from "@base-ui/react/radio";
+import { RadioGroup } from "@base-ui/react/radio-group";
 import { Tabs } from "@base-ui/react/tabs";
 import { Icon } from "@/design/primitives/icon";
 import {
@@ -40,6 +44,8 @@ interface SegmentedProps<K extends string> {
   ariaLabel?: string;
   className?: string;
   items: readonly SegmentedItem<K>[];
+  /** "view" switches what is shown (tabs); "value" sets a value (radios). */
+  kind?: "view" | "value";
   onChange: (key: K) => void;
   size?: ControlSize;
   value: K;
@@ -51,6 +57,7 @@ interface Box {
   width: number;
 }
 
+const ITEM = '[role="tab"], [role="radio"]';
 const STRIDE = 2600;
 const SWELL_X = 0.12;
 const SWELL_Y = 0.36;
@@ -72,6 +79,7 @@ export function Segmented<K extends string>({
   ariaLabel,
   className,
   items,
+  kind = "view",
   onChange,
   size = "sm",
   value,
@@ -101,8 +109,7 @@ export function Segmented<K extends string>({
       const glass = lens.current;
       if (!chosenFill || !glass) return null;
       const reduced = reducedMotion();
-      const tabs = () =>
-        Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]'));
+      const tabs = () => Array.from(list.querySelectorAll<HTMLElement>(ITEM));
 
       let boxes: Box[] = [];
       let measured = false;
@@ -214,7 +221,7 @@ export function Segmented<K extends string>({
           clientX - list.getBoundingClientRect().left + list.scrollLeft,
         press: (at, element) => {
           if (!boxes.length) return false;
-          const tab = element.closest<HTMLElement>('[role="tab"]');
+          const tab = element.closest<HTMLElement>(ITEM);
           tapped = tab ? tabs().indexOf(tab) : -1;
           held.pressed = at >= x.x && at <= x.x + w.x;
           grab = held.pressed ? at - x.x : w.x / 2;
@@ -251,101 +258,127 @@ export function Segmented<K extends string>({
   const shown = lit ?? chosenIndex;
   const box = CONTROL_BOX[size];
 
-  return (
-    <Tabs.Root
-      className="contents"
-      onValueChange={(next) => {
-        if (next !== value) onChange(next as K);
-      }}
-      value={items[chosenIndex]?.key}
-    >
-      <Tabs.List
-        {...pointer}
-        activateOnFocus
-        aria-label={ariaLabel}
-        className={cn(
-          "choreo-segmented glass-control liquid-touch relative max-w-full items-stretch gap-0.5 rounded-full bg-fill p-0.5 ring-1 ring-border ring-inset select-none",
-          box.height,
-          width === "fill" ? "flex w-full" : "inline-flex w-fit",
-          overflow
-            ? "touch-pan-x touch-pan-y overflow-x-auto scrollbar-none"
-            : "touch-pan-y",
-          className,
-        )}
-        ref={root}
-      >
+  const listProps = {
+    ...pointer,
+    "aria-label": ariaLabel,
+    className: cn(
+      "choreo-segmented glass-control liquid-touch relative max-w-full items-stretch gap-0.5 rounded-full bg-fill p-0.5 ring-1 ring-border ring-inset select-none",
+      box.height,
+      width === "fill" ? "flex w-full" : "inline-flex w-fit",
+      overflow
+        ? "touch-pan-x touch-pan-y overflow-x-auto scrollbar-none"
+        : "touch-pan-y",
+      className,
+    ),
+    ref: root,
+  };
+
+  const segment = (item: SegmentedItem<K>, index: number) => ({
+    className: cn(
+      width === "fill" && "flex-1",
+      "ui-fade relative inline-flex min-w-fit cursor-pointer items-center justify-center rounded-full font-medium whitespace-nowrap data-disabled:cursor-not-allowed data-disabled:opacity-50",
+      box.gap,
+      box.px,
+      box.text,
+      index === shown ? "font-semibold text-content" : "text-content-secondary",
+      index === chosenIndex && !ready && "bg-accent-fill",
+    ),
+    "data-cursor": "point",
+    disabled: item.disabled,
+    // A pointer's choice is made by the thumb on release.
+    onClick: (event: BaseUIEvent<MouseEvent>) => {
+      if (event.detail !== 0) event.preventBaseUIHandler();
+    },
+    // A press must not focus the segment: focus chooses, and the choice
+    // belongs to the release.
+    onMouseDown: (event: MouseEvent) => event.preventDefault(),
+    value: item.key,
+  });
+
+  const content = (item: SegmentedItem<K>, index: number) => (
+    <>
+      {item.icon ? (
+        <Icon
+          className="center size-3 text-(length:--text-footnote)"
+          icon={item.icon}
+          size={12}
+        />
+      ) : null}
+      <span className="grid">
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-full bg-accent-fill"
-          ref={pill}
-          style={{ visibility: "hidden" }}
-        />
-        {items.map((item, index) => {
-          const active = index === chosenIndex;
-          return (
-            <Tabs.Tab
-              className={cn(
-                width === "fill" && "flex-1",
-                "ui-fade relative inline-flex min-w-fit cursor-pointer items-center justify-center rounded-full font-medium whitespace-nowrap data-disabled:cursor-not-allowed data-disabled:opacity-50",
-                box.gap,
-                box.px,
-                box.text,
-                index === shown
-                  ? "font-semibold text-content"
-                  : "text-content-secondary",
-                active && !ready && "bg-accent-fill",
-              )}
-              data-cursor="point"
-              disabled={item.disabled}
-              key={item.key}
-              onClick={(event) => {
-                // A pointer's choice is made by the thumb on release.
-                if (event.detail !== 0) event.preventBaseUIHandler();
-              }}
-              // A press must not focus the tab: focus chooses, and the
-              // choice belongs to the release.
-              onMouseDown={(event) => event.preventDefault()}
-              value={item.key}
-            >
-              {item.icon ? (
-                <Icon
-                  className="center size-3 text-(length:--text-footnote)"
-                  icon={item.icon}
-                  size={12}
-                />
-              ) : null}
-              <span className="grid">
-                <span
-                  aria-hidden="true"
-                  className="invisible col-start-1 row-start-1 font-semibold"
-                >
-                  {item.label}
-                </span>
-                <span className="col-start-1 row-start-1">{item.label}</span>
-              </span>
-              {item.count !== undefined && item.count > 0 ? (
-                <span
-                  className={cn(
-                    "font-medium tabular-nums",
-                    index === shown
-                      ? "text-content-secondary"
-                      : "text-content-tertiary",
-                  )}
-                >
-                  {item.count}
-                </span>
-              ) : null}
-            </Tabs.Tab>
-          );
-        })}
+          className="invisible col-start-1 row-start-1 font-semibold"
+        >
+          {item.label}
+        </span>
+        <span className="col-start-1 row-start-1">{item.label}</span>
+      </span>
+      {item.count !== undefined && item.count > 0 ? (
         <span
-          aria-hidden="true"
-          className="glass-lens pointer-events-none absolute top-0.5 left-0 z-10 rounded-full [--glass-tint:color-mix(in_oklab,var(--color-accent)_calc(var(--ambient-presence,0)*17%+3%),transparent)] [--glass-rim:2.2]"
-          ref={lens}
-          style={{ opacity: 0, visibility: "hidden" }}
-        />
+          className={cn(
+            "font-medium tabular-nums",
+            index === shown
+              ? "text-content-secondary"
+              : "text-content-tertiary",
+          )}
+        >
+          {item.count}
+        </span>
+      ) : null}
+    </>
+  );
+
+  const track = (
+    <>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-full bg-accent-fill"
+        ref={pill}
+        style={{ visibility: "hidden" }}
+      />
+      {items.map((item, index) =>
+        kind === "view" ? (
+          <Tabs.Tab key={item.key} {...segment(item, index)}>
+            {content(item, index)}
+          </Tabs.Tab>
+        ) : (
+          <Radio.Root
+            key={item.key}
+            nativeButton
+            render={<button type="button" />}
+            // Base UI moves the tab stop on focus only; a choice made by
+            // the thumb has to move it too.
+            tabIndex={index === chosenIndex ? 0 : -1}
+            {...segment(item, index)}
+          >
+            {content(item, index)}
+          </Radio.Root>
+        ),
+      )}
+      <span
+        aria-hidden="true"
+        className="glass-lens pointer-events-none absolute top-0.5 left-0 z-10 rounded-full [--glass-tint:color-mix(in_oklab,var(--color-accent)_calc(var(--ambient-presence,0)*17%+3%),transparent)] [--glass-rim:2.2]"
+        ref={lens}
+        style={{ opacity: 0, visibility: "hidden" }}
+      />
+    </>
+  );
+
+  const choose = (next: unknown) => {
+    if (next !== value) onChange(next as K);
+  };
+  const current = items[chosenIndex]?.key;
+
+  return kind === "view" ? (
+    <Tabs.Root className="contents" onValueChange={choose} value={current}>
+      <Tabs.List activateOnFocus {...listProps}>
+        {track}
       </Tabs.List>
     </Tabs.Root>
+  ) : (
+    <RadioGroup onValueChange={choose} value={current} {...listProps}>
+      {track}
+    </RadioGroup>
   );
 }
 
