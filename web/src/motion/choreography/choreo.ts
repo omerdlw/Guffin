@@ -425,6 +425,12 @@ function stateRules(
       ...declare(moves.hover, reduced),
       ...timing(moves.hover, "in"),
     ])}}`;
+  /* What only a pointer could uncover would be an invisible focus stop. */
+  if (moves.hover?.opacity !== undefined)
+    css += rule(swap(":has(:focus-visible)"), [
+      ...declare(moves.hover, reduced),
+      ...timing(moves.hover, "in"),
+    ]);
   if (moves.press)
     css += rule(swap(":not(:disabled, [aria-disabled='true']):active"), [
       ...declare(moves.press, reduced),

@@ -141,6 +141,9 @@ move each item by its own variables.
 
 Touch states transition only `translate`, `scale`, `rotate`, `opacity` and
 `filter`, as individual properties, so an entrance and a hover never fight.
+A hover that uncovers something (it sets `opacity`) uncovers it for
+`:has(:focus-visible)` too, and focus reaching a role that has not been seen
+plays it.
 Cascade: rest < hover < press. There is no focus beat (section 7.2). Touching a
 role that is still entering finishes its entrance first, so the hover eases
 instead of snapping.

@@ -896,11 +896,23 @@ function useTouch(root: { current: HTMLElement | null }, on: boolean) {
         for (const [property] of held) target.style.removeProperty(property!);
       }
     };
+    /* Focus may scroll a role only to the very foot: it is seen all the same. */
+    const reach = (event: Event) => {
+      if (!(event.target instanceof Element)) return;
+      for (
+        let node = event.target.closest("[data-part], [data-section]");
+        node && element.contains(node);
+        node =
+          node.parentElement?.closest("[data-part], [data-section]") ?? null
+      )
+        node.setAttribute("data-seen", "");
+      touch(event);
+    };
     element.addEventListener("pointerover", touch);
-    element.addEventListener("focusin", touch);
+    element.addEventListener("focusin", reach);
     return () => {
       element.removeEventListener("pointerover", touch);
-      element.removeEventListener("focusin", touch);
+      element.removeEventListener("focusin", reach);
     };
   }, [root, on]);
 }

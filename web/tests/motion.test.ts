@@ -124,6 +124,17 @@ describe("compiled entrances", () => {
     }
   });
 
+  test("what a hover reveals, the keyboard reveals too", () => {
+    const css = compile("r", {
+      parts: {
+        title: { hover: { opacity: 1, ...pace.spring("touch") } },
+        list: { hover: { y: -2, ...pace.spring("touch") } },
+      },
+    } as unknown as Choreography<"title" | "list", never>);
+    expect(css).toContain('[data-part="title"]:has(:focus-visible){opacity: 1');
+    expect(css).not.toContain('[data-part="list"]:has(:focus-visible)');
+  });
+
   test("the stagger stops growing at the eighth", () => {
     expect(css).toContain("min(var(--i, 0), 7) * 40ms");
   });
