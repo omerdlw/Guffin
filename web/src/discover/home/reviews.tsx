@@ -184,8 +184,10 @@ function pickLead(reviews: HomeReview[]): HomeReview {
 }
 
 export function HomeReviews({
+  number,
   reviews,
 }: {
+  number?: number;
   reviews: HomeReview[];
 }): JSX.Element | null {
   if (reviews.length === 0) return null;
@@ -194,7 +196,7 @@ export function HomeReviews({
 
   return (
     <HomeSection className="flex w-full flex-col" cue="reviews">
-      <Chapter chapter="review" />
+      <Chapter chapter="review" number={number} />
       <div className="grid grid-cols-1 gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <Lead review={lead} />
         {rest.length > 0 ? (

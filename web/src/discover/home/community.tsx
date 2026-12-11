@@ -82,13 +82,15 @@ function ListCard({
 
 export function HomeLists({
   lists,
+  number,
 }: {
   lists: HomeList[];
+  number?: number;
 }): JSX.Element | null {
   if (lists.length === 0) return null;
   return (
     <HomeSection className="flex w-full flex-col" cue="lists">
-      <Chapter chapter="lists" />
+      <Chapter chapter="lists" number={number} />
       <ul className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {lists.slice(0, LIST_LIMIT).map((list, index) => (
           <ListCard index={index} key={list.id} list={list} />

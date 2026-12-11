@@ -53,6 +53,7 @@ export function HomeLibrary({
             </DockLink>
           )
         }
+        label="Library"
         title="Your library"
       />
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">

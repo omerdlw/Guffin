@@ -210,26 +210,32 @@ export interface HomeFeed {
 
 export const CHAPTERS = {
   live: {
+    label: "Happening now",
     text: "See what members are watching, rating and adding to their shelves right now.",
     title: "Happening now",
   },
   watch: {
+    label: "What to watch",
     text: "Save the films and series you mean to see, so choosing tonight takes a minute.",
     title: "What to watch next",
   },
   rate: {
+    label: "The canon",
     text: "Half-star ratings that add up, title by title, to a portrait of your taste.",
     title: "The members’ canon",
   },
   review: {
+    label: "Reviews",
     text: "Write a line or an essay, then read what everyone else made of it.",
     title: "Popular reviews",
   },
   lists: {
+    label: "Lists",
     text: "Rank your favourites or gather a season. Lists are made to be shared.",
     title: "Popular lists",
   },
   follow: {
+    label: "Community",
     text: "Follow friends and critics, and see what they watched last night.",
     title: "Reviewers to follow",
   },
@@ -294,3 +300,58 @@ export const CAPTION_CLASS =
 
 export const ambientImage = (backdropPath: string | null) =>
   tmdbImageUrl("backdrop", backdropPath, "w300");
+
+export type ChapterId =
+  "for-you" | "tv" | "trailers" | "watch" | "canon" | "reviews" | "community";
+
+export type ForYouTab =
+  "friends" | "now" | "waiting" | "shared" | "matches" | "picks";
+
+export type TvTab = "fresh" | "returning";
+
+export const FOR_YOU_MIN = 4;
+export const TV_MIN = 3;
+export const TRAILER_MIN = 2;
+
+/** The sources that have enough titles to fill a row, in tab order. */
+export function forYouTabs(feed: HomeFeed): ForYouTab[] {
+  const { circle } = feed;
+  const tabs: ForYouTab[] = [];
+  if (circle && circle.activity.length >= FOR_YOU_MIN) tabs.push("friends");
+  else if (feed.live.length >= FOR_YOU_MIN) tabs.push("now");
+  if (circle) {
+    if (circle.waiting.length >= FOR_YOU_MIN) tabs.push("waiting");
+    if (circle.shared.length >= FOR_YOU_MIN) tabs.push("shared");
+    if (circle.matches.length >= FOR_YOU_MIN) tabs.push("matches");
+    if ((circle.picks?.titles.length ?? 0) >= FOR_YOU_MIN) tabs.push("picks");
+  }
+  return tabs;
+}
+
+export function tvTabs(feed: HomeFeed): TvTab[] {
+  if (feed.mode !== "series") return [];
+  const tabs: TvTab[] = [];
+  if (feed.fresh.length >= TV_MIN) tabs.push("fresh");
+  if (feed.returning.length >= TV_MIN) tabs.push("returning");
+  return tabs;
+}
+
+/** Which chapters exist, in order. The view numbers them by position. */
+export function chapterOrder(feed: HomeFeed): ChapterId[] {
+  const order: ChapterId[] = [];
+  if (forYouTabs(feed).length > 0) order.push("for-you");
+  if (tvTabs(feed).length > 0) order.push("tv");
+  if (feed.trailers.length >= TRAILER_MIN) order.push("trailers");
+  const shelves: HomeTitle[][] = [
+    feed.popular,
+    feed.rising,
+    feed.soon,
+    feed.theatres,
+  ];
+  if (feed.mode === "series") shelves.push(feed.trending, feed.top);
+  if (shelves.some((shelf) => shelf.length > 0)) order.push("watch");
+  if (feed.rated.length > 0) order.push("canon");
+  if (feed.reviews.length > 0) order.push("reviews");
+  if (feed.lists.length > 0 || feed.members.length > 0) order.push("community");
+  return order;
+}

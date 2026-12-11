@@ -55,13 +55,20 @@ function TrailerCard({ trailer }: { trailer: Trailer }): JSX.Element {
 
 /** The newest official trailers for what is out or on its way. */
 export function HomeTrailers({
+  number,
   trailers,
 }: {
+  number?: number;
   trailers: Trailer[];
 }): JSX.Element | null {
   if (trailers.length < 2) return null;
   return (
-    <Shelf itemClassName={WIDE_ITEM_CLASS} title="Latest trailers">
+    <Shelf
+      itemClassName={WIDE_ITEM_CLASS}
+      label="Trailers"
+      number={number}
+      title="Latest trailers"
+    >
       {trailers.map((trailer) => (
         <TrailerCard key={`${trailer.media}:${trailer.id}`} trailer={trailer} />
       ))}

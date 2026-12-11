@@ -9,7 +9,7 @@ import {
   DockLink,
   MoviePosterLink,
 } from "@/design";
-import { HEADLINE_BOX, RADIUS, TONE } from "@/design/tokens";
+import { HOME, RADIUS, TONE } from "@/design/tokens";
 import { useAuth } from "@/social/account/auth/provider";
 import { AvatarStack } from "@/social/follows/social-proof";
 import { accountHref, titleHref } from "@/lib/site";
@@ -153,21 +153,33 @@ export function FacesCaption({
   );
 }
 
+const pad = (number: number) => String(number).padStart(2, "0");
+
 export function ChapterHead({
   actions,
+  label,
+  number,
   text,
   title,
 }: {
   actions?: ReactNode;
+  label: string;
+  number?: number;
   text?: string;
   title: string;
 }): JSX.Element {
   return (
-    <div className="relative z-10 mb-8 flex flex-col gap-5 sm:mb-10">
+    <div className="relative z-10 mb-8 flex flex-col gap-4 sm:mb-10">
+      <HomeText
+        as="p"
+        className={`${TONE.label} text-content-tertiary tabular-nums`}
+        part="mark"
+        text={number ? `${pad(number)} — ${label}` : label}
+      />
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <HomeText
           as="h2"
-          className={`${HEADLINE_BOX} min-w-0 font-zuume text-display-sm text-balance text-content uppercase`}
+          className={HOME.chapterTitle}
           part="title"
           text={title}
         />
@@ -177,6 +189,7 @@ export function ChapterHead({
           </HomePart>
         ) : null}
       </div>
+      <HomePart className="h-px w-full origin-left bg-border" name="rule" />
       {text ? (
         <GuestOnly>
           <HomeText
@@ -194,16 +207,20 @@ export function ChapterHead({
 export function Chapter({
   actions,
   chapter,
+  number,
   title,
 }: {
   actions?: ReactNode;
   chapter: ChapterKey;
+  number?: number;
   title?: string;
 }): JSX.Element {
   const entry = CHAPTERS[chapter];
   return (
     <ChapterHead
       actions={actions}
+      label={entry.label}
+      number={number}
       text={entry.text}
       title={title ?? entry.title}
     />
@@ -213,17 +230,26 @@ export function Chapter({
 export function Shelf({
   children,
   itemClassName = ROW_ITEM_CLASS,
+  label,
+  number,
   text,
   title,
 }: {
   children: ReactNode;
   itemClassName?: string;
+  label?: string;
+  number?: number;
   text?: string;
   title: string;
 }): JSX.Element {
   return (
     <HomeSection className="flex w-full flex-col" cue="row">
-      <ChapterHead text={text} title={title} />
+      <ChapterHead
+        label={label ?? title}
+        number={number}
+        text={text}
+        title={title}
+      />
       <Carousel
         arrowClassName={TONE.arrows}
         itemClassName={itemClassName}

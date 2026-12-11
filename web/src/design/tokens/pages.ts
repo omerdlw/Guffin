@@ -17,7 +17,9 @@ export const HOME = {
   reelPick:
     "group flex w-64 cursor-pointer items-center gap-3 text-left lg:w-full",
   reelLogoGhost: "w-[calc(100%/1.618)]",
-  chapters: "mt-16 flex w-full flex-col gap-28 sm:mt-24 sm:gap-40",
+  chapters: "mt-16 flex w-full flex-col gap-24 sm:mt-24 sm:gap-32",
+  chapterTitle:
+    "min-w-0 text-heading font-semibold text-balance text-content sm:text-figure sm:leading-[1.1]",
   manifesto: "lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)]",
   wall: "h-96 sm:h-120 lg:h-144",
   diaryRow:

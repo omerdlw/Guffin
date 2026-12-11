@@ -2,7 +2,12 @@ import type { JSX } from "react";
 import type { AmbientPalette } from "@omerdlw/base-framework/ambient";
 import { DockClear } from "@/design";
 import { CONTAINER_CLASS, HOME, PAGE_CLASS } from "@/design/tokens";
-import { CANON_LIMIT, type HomeFeed } from "./model";
+import {
+  CANON_LIMIT,
+  chapterOrder,
+  type ChapterId,
+  type HomeFeed,
+} from "./model";
 import { HomeStage } from "./theme";
 import { HomeCircle } from "./circle";
 import { HomeLists, HomeMembers } from "./community";
@@ -25,6 +30,8 @@ export function HomeView({
   const { circle, mode } = feed;
   const series = mode === "series";
   const friends = circle !== null && circle.activity.length >= 4;
+  const order = chapterOrder(feed);
+  const numberOf = (id: ChapterId) => order.indexOf(id) + 1 || undefined;
 
   return (
     <HomeStage
@@ -76,10 +83,16 @@ export function HomeView({
               <>
                 <HomeFresh episodes={feed.fresh} />
                 <HomeReturning shows={feed.returning} />
-                <HomeTrailers trailers={feed.trailers} />
+                <HomeTrailers
+                  number={numberOf("trailers")}
+                  trailers={feed.trailers}
+                />
               </>
             ) : (
-              <HomeTrailers trailers={feed.trailers} />
+              <HomeTrailers
+                number={numberOf("trailers")}
+                trailers={feed.trailers}
+              />
             )}
             <HomeLive
               entries={friends ? circle.activity : feed.live}
@@ -87,6 +100,7 @@ export function HomeView({
             />
             {circle ? <HomeCircle circle={circle} /> : null}
             <HomeWatch
+              number={numberOf("watch")}
               popular={feed.popular}
               rising={feed.rising}
               soon={feed.soon}
@@ -105,9 +119,9 @@ export function HomeView({
                 />
               </>
             ) : null}
-            <HomeCanon films={feed.rated} />
-            <HomeReviews reviews={feed.reviews} />
-            <HomeLists lists={feed.lists} />
+            <HomeCanon films={feed.rated} number={numberOf("canon")} />
+            <HomeReviews number={numberOf("reviews")} reviews={feed.reviews} />
+            <HomeLists lists={feed.lists} number={numberOf("community")} />
             <HomeMembers
               members={feed.members}
               title={
