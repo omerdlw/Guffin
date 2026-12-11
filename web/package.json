@@ -37,6 +37,7 @@
     "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
     "@better-auth/passkey": "^1.7.25",
     "@iconify-icon/react": "3.0.3",
     "@omerdlw/base-framework": "^4.0.3",
