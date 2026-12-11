@@ -65,6 +65,7 @@ import {
   SIGNAL_HUES,
   SIGNAL_LC,
   VIVID,
+  COLOURS,
 } from "@/design/tokens/colour";
 import {
   CONTROL,
@@ -116,6 +117,7 @@ import {
   tintFor,
 } from "@/design/liquid-glass.theme";
 import { DesignProvider } from "@/design/provider";
+import { Specimen } from "@/design/specimen";
 import { cn } from "@/design/tokens/recipe";
 import * as surface from "@/design/dock/surface";
 import { FRAMEWORK_ICONS, themes } from "@/design/framework.theme";
@@ -1983,5 +1985,37 @@ describe("design classes", () => {
       cases.map(([a, b]) => [`${a} + ${b}`, cn(a, b)]),
     );
     await expect(json(out)).toMatchFileSnapshot(file("cn"));
+  });
+});
+
+describe("the specimen", () => {
+  const html = renderToStaticMarkup(
+    createElement(DesignProvider, null, createElement(Specimen)),
+  );
+
+  test("COLOURS is the registered colour list, in the stylesheet's order", () => {
+    const registered = [
+      ...COLOUR_TOKENS.matchAll(/--color-([a-z-]+): var\(--color-\1\);/g),
+    ].map((m) => m[1]);
+    expect([...COLOURS]).toEqual(registered);
+    expect(COLOURS).toHaveLength(28);
+  });
+
+  test.each([...COLOURS])("shows the colour %s", (name) => {
+    expect(html).toContain(`--color-${name}`);
+  });
+
+  test.each(Object.keys(TYPE))("shows the type step %s", (step) => {
+    expect(html).toContain(`text-${step}`);
+  });
+
+  test.each(Object.keys(RADIUS))("shows the radius %s", (name) => {
+    expect(html).toContain(`rounded-${name}`);
+  });
+
+  test("three page scopes, each with its own ambient colour", () => {
+    expect(html.match(/data-page-scope/g)).toHaveLength(3);
+    for (const hex of ["#000000", "#1a2436", "#3a2c10"])
+      expect(html).toContain(`--ambient-page:${hex}`);
   });
 });

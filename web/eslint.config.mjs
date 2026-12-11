@@ -65,12 +65,27 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  layer(
-    "app",
-    DESIGN_INSIDE,
-    DESIGN_GATE,
-    PAGE_PATHS,
-  ),
+  layer("app", DESIGN_INSIDE, DESIGN_GATE, PAGE_PATHS),
+  {
+    files: ["src/app/design/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: PAGE_PATHS.paths.map((name) => ({
+            name,
+            message: DESIGN_GATE,
+          })),
+          patterns: [
+            {
+              group: [...DESIGN_INSIDE, "!@/design/specimen"],
+              message: DESIGN_GATE,
+            },
+          ],
+        },
+      ],
+    },
+  },
   layer(
     "discover",
     [APP, ...DESIGN_INSIDE],

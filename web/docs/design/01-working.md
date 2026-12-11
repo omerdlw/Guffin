@@ -60,6 +60,9 @@ src/design/
     cinema.css             cut-whole, ui-slide; [data-cinematic] selection, cine-lens,
                            cine-card
     cast.css               cast-*: the cast's seats and shelf
+  specimen.tsx             the specimen page at /design (development only):
+                           every colour, type step, radius and control on
+                           three page colours; not exported from @/design
   provider.tsx             DesignProvider: module themes and motion, the
                            components and icons the framework's modules draw
                            with (Button, Glyph, Spinner, FloatTip), tip timing,

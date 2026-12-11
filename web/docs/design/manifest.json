@@ -630,6 +630,9 @@
       "GlassEngine",
       "LiquidTouch",
       "NoTab"
+    ],
+    "@/design/specimen": [
+      "Specimen"
     ]
   },
   "surfaces": {

@@ -19,6 +19,40 @@ export const INK: Rgb = rgb(255, 255, 255);
 
 export const PAGE_NEUTRAL = "#000000";
 
+/** Every colour role, in the order colour.css registers them. */
+export const COLOURS = [
+  "surface",
+  "surface-raised",
+  "surface-overlay",
+  "scrim",
+  "fill",
+  "fill-hover",
+  "fill-pressed",
+  "content",
+  "content-secondary",
+  "content-tertiary",
+  "content-quaternary",
+  "content-inverse",
+  "border",
+  "border-strong",
+  "border-control",
+  "accent",
+  "accent-fill",
+  "accent-fill-hover",
+  "accent-border",
+  "accent-content",
+  "action",
+  "action-hover",
+  "danger",
+  "watched",
+  "listed",
+  "liked",
+  "rated",
+  "focus",
+] as const;
+
+export type Colour = (typeof COLOURS)[number];
+
 export const PAGE_GAIN = 1.85;
 
 export const PAGE_CHROMA = 0.065;
