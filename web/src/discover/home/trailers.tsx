@@ -1,14 +1,15 @@
 "use client";
 
-import type { JSX } from "react";
+import { type JSX, useState } from "react";
 import { useModal } from "@omerdlw/base-framework/modal";
-import { Icon, MediaCard } from "@/design";
+import { Icon, Image, MediaCard } from "@/design";
 import { VideoModal } from "@/screen/detail/gallery";
-import { RADIUS } from "@/design/tokens";
+import { HOME, RADIUS } from "@/design/tokens";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { formatReleaseDay } from "@/lib/format";
-import { type Trailer, WIDE_ITEM_CLASS, WIDE_SIZES } from "./model";
-import { Shelf } from "./parts";
+import { type Trailer, WIDE_SIZES } from "./model";
+import { ChapterHead } from "./parts";
+import { HomePart, HomeSection, HomeSwap } from "./theme";
 import { PosterScrim } from "./scrim";
 
 function TrailerCard({ trailer }: { trailer: Trailer }): JSX.Element {
@@ -53,7 +54,55 @@ function TrailerCard({ trailer }: { trailer: Trailer }): JSX.Element {
   );
 }
 
-/** The newest official trailers for what is out or on its way. */
+const POOL = 5;
+
+const dayOf = (trailer: Trailer) =>
+  trailer.publishedAt
+    ? formatReleaseDay(trailer.publishedAt.slice(0, 10))
+    : null;
+
+function Entry({
+  onChoose,
+  trailer,
+}: {
+  onChoose: () => void;
+  trailer: Trailer;
+}): JSX.Element {
+  const day = dayOf(trailer);
+  return (
+    <button
+      aria-label={`Feature the trailer for ${trailer.title}`}
+      className={HOME.trailerEntry}
+      onClick={onChoose}
+      type="button"
+    >
+      <span className="relative block aspect-video w-28 shrink-0 overflow-hidden rounded-thumb bg-surface-raised">
+        <Image
+          alt=""
+          className="object-cover"
+          sizes="112px"
+          src={tmdbImageUrl("backdrop", trailer.backdropPath, "w300")!}
+          wrapperClassName="absolute inset-0"
+        />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="truncate text-body font-semibold text-content-secondary group-hover:text-content">
+          {trailer.title}
+        </span>
+        <span className="truncate text-footnote text-content-tertiary">
+          {trailer.name}
+        </span>
+        {day ? (
+          <span className="text-footnote text-content-quaternary tabular-nums">
+            {day}
+          </span>
+        ) : null}
+      </span>
+    </button>
+  );
+}
+
+/** One trailer on the big screen, the next four beside it. */
 export function HomeTrailers({
   number,
   trailers,
@@ -61,17 +110,36 @@ export function HomeTrailers({
   number?: number;
   trailers: Trailer[];
 }): JSX.Element | null {
+  const [chosen, setChosen] = useState(0);
   if (trailers.length < 2) return null;
+  const pool = trailers.slice(0, POOL);
+  const feature = pool[chosen] ?? pool[0]!;
+  const key = `${feature.media}:${feature.id}`;
+
   return (
-    <Shelf
-      itemClassName={WIDE_ITEM_CLASS}
-      label="Trailers"
-      number={number}
-      title="Latest trailers"
-    >
-      {trailers.map((trailer) => (
-        <TrailerCard key={`${trailer.media}:${trailer.id}`} trailer={trailer} />
-      ))}
-    </Shelf>
+    <HomeSection className="flex w-full flex-col" cue="row">
+      <ChapterHead label="Trailers" number={number} title="Latest trailers" />
+      <div className={HOME.trailers}>
+        <HomeSwap cue="slides" id={key}>
+          <HomePart name="cover">
+            <TrailerCard trailer={feature} />
+          </HomePart>
+        </HomeSwap>
+        <ul className="flex flex-col gap-2">
+          {pool.map((trailer, index) =>
+            index === chosen ? null : (
+              <HomePart
+                as="li"
+                index={index}
+                key={`${trailer.media}:${trailer.id}`}
+                name="entry"
+              >
+                <Entry onChoose={() => setChosen(index)} trailer={trailer} />
+              </HomePart>
+            ),
+          )}
+        </ul>
+      </div>
+    </HomeSection>
   );
 }

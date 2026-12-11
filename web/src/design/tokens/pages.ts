@@ -21,6 +21,10 @@ export const HOME = {
   reelPick:
     "flex min-h-11 w-full cursor-pointer items-baseline gap-3 text-left",
   reelLogoGhost: "w-[calc(100%/1.618)]",
+  trailers:
+    "grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] lg:items-start",
+  trailerEntry:
+    "group flex min-h-11 w-full cursor-pointer items-center gap-4 text-left",
   chapters: "mt-16 flex w-full flex-col gap-24 sm:mt-24 sm:gap-32",
   chapterTitle:
     "min-w-0 text-heading font-semibold text-balance text-content sm:text-figure sm:leading-[1.1]",
