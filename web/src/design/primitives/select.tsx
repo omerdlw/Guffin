@@ -12,6 +12,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useEscapeKey, useScrollLock } from "@omerdlw/base-framework/hooks";
+import { CONTROL_BOX, type ControlSize } from "@/design/tokens/shape";
 import { SHELL } from "@/design/tokens/tones";
 import {
   DRAG_SLOP,
@@ -34,24 +35,38 @@ import { Icon } from "@/design/primitives/icon";
 
 const glyph16 = "size-4 text-[16px]";
 
+const SIZES = ["xs", "sm", "md", "lg"] as const;
+
+const box = (size: ControlSize) => {
+  const { height, px, gap, text } = CONTROL_BOX[size];
+  return [height, px, gap, text].join(" ");
+};
+
 export const SELECT = {
   root: recipe({
     base: "relative inline-flex w-full flex-col gap-1.5",
   }),
   trigger: recipe({
     base: [
-      "ui-fade glass-control liquid-touch liquid-field group relative flex w-full items-center justify-between gap-2 bg-fill text-left text-content ring-1 ring-border ring-inset",
+      "ui-fade glass-control liquid-touch liquid-field group relative flex w-full items-center justify-between bg-fill text-left text-content ring-1 ring-border ring-inset",
       "hover:bg-fill-hover hover:ring-border-strong aria-expanded:bg-fill-hover aria-expanded:ring-border-control",
       "disabled:cursor-not-allowed disabled:opacity-50",
       "",
     ],
     variants: {
       size: {
-        sm: "h-control-sm px-3 text-footnote",
-        md: "h-control-md px-3.5 text-body",
+        xs: box("xs"),
+        sm: box("sm"),
+        md: box("md"),
+        lg: box("lg"),
       },
-      shape: { card: "rounded-card", pill: "rounded-full" },
+      shape: { card: "", pill: "rounded-full" },
     },
+    compoundVariants: SIZES.map((size) => ({
+      shape: "card" as const,
+      size,
+      class: CONTROL_BOX[size].radius,
+    })),
     defaultVariants: { shape: "card", size: "md" },
   }),
   value: recipe({
@@ -75,10 +90,12 @@ export const SELECT = {
       SHELL,
     ],
     variants: {
-      size: { sm: "", md: "" },
+      size: { xs: "", sm: "", md: "", lg: "" },
       shape: { card: "rounded-card", pill: "" },
     },
     compoundVariants: [
+      { shape: "pill", size: "xs", class: "rounded-card" },
+      { shape: "pill", size: "lg", class: "rounded-panel" },
       { shape: "pill", size: "sm", class: "rounded-card" },
       { shape: "pill", size: "md", class: "rounded-panel" },
     ],
@@ -91,12 +108,18 @@ export const SELECT = {
     ],
     variants: {
       size: {
+        xs: "py-1 pr-2 pl-7 text-caption",
         sm: "py-1.5 pr-2.5 pl-7.5 text-footnote",
         md: "py-2 pr-3 pl-8 text-body",
+        lg: "py-2.5 pr-3.5 pl-9 text-callout",
       },
       shape: { card: "", pill: "" },
     },
     compoundVariants: [
+      { shape: "card", size: "xs", class: "rounded-thumb" },
+      { shape: "card", size: "lg", class: "rounded-inset" },
+      { shape: "pill", size: "xs", class: "rounded-full" },
+      { shape: "pill", size: "lg", class: "rounded-full" },
       { shape: "card", size: "sm", class: "rounded-tile" },
       { shape: "card", size: "md", class: "rounded-inset" },
       { shape: "pill", size: "sm", class: "rounded-full" },
@@ -807,7 +830,7 @@ export function Select<T extends string = string>({
       <div
         className={cn(
           "absolute max-h-menu overflow-y-auto overscroll-contain",
-          size === "sm" ? "p-1" : "p-1.5",
+          size === "xs" || size === "sm" ? "p-1" : "p-1.5",
           classNames.content,
         )}
         id={listboxId}

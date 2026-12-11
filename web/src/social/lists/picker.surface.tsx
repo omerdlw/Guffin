@@ -386,7 +386,7 @@ function ListPickerSurface({ data }: { data: ListPickerData }): JSX.Element {
                     }
                     aria-pressed={draft.isPrivate}
                     icon
-                    intent={draft.isPrivate ? "chosen" : "ghost"}
+                    intent={draft.isPrivate ? "accent" : "ghost"}
                     shape="pill"
                     size="sm"
                     title={draft.isPrivate ? "Private" : "Public"}

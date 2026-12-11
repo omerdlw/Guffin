@@ -9,6 +9,7 @@ import type {
 import NextLink from "next/link";
 import { splitVariants } from "@omerdlw/base-framework/recipes";
 import { INLINE_LINK, STATE, TONE, TONES } from "@/design/tokens/tones";
+import { CONTROL_BOX, type ControlSize } from "@/design/tokens/shape";
 import { cn, recipe, type RecipeProps } from "@/design/tokens/recipe";
 import { SKELETON } from "@/design/primitives/skeleton";
 import { Loader, STACKED } from "@/design/primitives/loader";
@@ -18,12 +19,16 @@ const BUTTON_TONES = {
   neutral: `${TONES.neutral} glass-control`,
 } as const;
 
-const BUTTON_SIZES = {
-  xs: "h-control-xs gap-1 px-2.5 text-caption",
-  sm: "h-control-sm gap-1.5 px-3.5 text-footnote",
-  md: "h-control-md gap-2 px-4 text-body",
-  lg: "h-control-lg gap-2.5 px-5 text-body",
-} as const;
+const sizes = <T,>(of: (box: (typeof CONTROL_BOX)[ControlSize]) => T) => ({
+  xs: of(CONTROL_BOX.xs),
+  sm: of(CONTROL_BOX.sm),
+  md: of(CONTROL_BOX.md),
+  lg: of(CONTROL_BOX.lg),
+});
+
+const BUTTON_SIZES = sizes((box) =>
+  [box.height, box.gap, box.px, box.lead, box.text].join(" "),
+);
 
 export const BUTTON = {
   root: recipe({
@@ -35,19 +40,15 @@ export const BUTTON = {
     variants: {
       intent: BUTTON_TONES,
       size: BUTTON_SIZES,
-      shape: {
-        card: "rounded-card",
-        pill: "rounded-full",
-        thumb: "rounded-thumb",
-      },
+      shape: { card: "", pill: "rounded-full", thumb: "rounded-thumb" },
       icon: { false: "", true: "shrink-0 px-0" },
       width: { auto: "", full: "w-full", fill: "min-w-0 flex-1" },
     },
     compoundVariants: [
-      { icon: true, size: "xs", class: "size-control-xs" },
-      { icon: true, size: "sm", class: "size-control-sm" },
-      { icon: true, size: "md", class: "size-control-md" },
-      { icon: true, size: "lg", class: "size-control-lg" },
+      ...(["xs", "sm", "md", "lg"] as const).flatMap((size) => [
+        { icon: true, size, class: CONTROL_BOX[size].square },
+        { shape: "card" as const, size, class: CONTROL_BOX[size].radius },
+      ]),
     ],
     defaultVariants: {
       icon: false,
@@ -169,7 +170,7 @@ export function SkeletonButton({
       className={cn(
         SKELETON.block,
         BUTTON_SIZES[size],
-        BUTTON_SHAPES[shape],
+        shape === "card" ? CONTROL_BOX[size].radius : BUTTON_SHAPES[shape],
         "inline-flex shrink-0 items-center justify-center font-medium text-transparent select-none",
         !label && `aspect-square px-0`,
         className,
@@ -185,7 +186,6 @@ export function SkeletonButton({
 }
 
 const BUTTON_SHAPES = {
-  card: "rounded-card",
   pill: "rounded-full",
   thumb: "rounded-thumb",
 } as const;

@@ -30,6 +30,56 @@ export const CONTROL_PITCH = {
 
 export const CONTROL = pitched(CONTROL_PITCH);
 
+/*
+ * One box per control size (spec, section 7). Button, Input, Select and
+ * Segmented read it, so controls of one size always line up. `lead` is the
+ * optical side: a side that starts with an icon pads less.
+ */
+export const CONTROL_BOX = {
+  xs: {
+    height: "h-control-xs",
+    square: "size-control-xs",
+    text: "text-caption",
+    px: "px-2.5",
+    lead: "has-[>iconify-icon:first-child]:pl-2",
+    icon: 12,
+    gap: "gap-1",
+    radius: "rounded-thumb",
+  },
+  sm: {
+    height: "h-control-sm",
+    square: "size-control-sm",
+    text: "text-footnote",
+    px: "px-3",
+    lead: "has-[>iconify-icon:first-child]:pl-2.5",
+    icon: 14,
+    gap: "gap-1.5",
+    radius: "rounded-inset",
+  },
+  md: {
+    height: "h-control-md",
+    square: "size-control-md",
+    text: "text-body",
+    px: "px-4",
+    lead: "has-[>iconify-icon:first-child]:pl-3.5",
+    icon: 16,
+    gap: "gap-2",
+    radius: "rounded-card",
+  },
+  lg: {
+    height: "h-control-lg",
+    square: "size-control-lg",
+    text: "text-callout",
+    px: "px-5",
+    lead: "has-[>iconify-icon:first-child]:pl-4",
+    icon: 20,
+    gap: "gap-2.5",
+    radius: "rounded-card",
+  },
+} as const;
+
+export type ControlSize = keyof typeof CONTROL_BOX;
+
 /** Clips overflow but leaves room for the 5px a pressed glass swell grows into. */
 export const SWELL_CLIP = "overflow-clip [overflow-clip-margin:5px]";
 

@@ -7,6 +7,12 @@ import type {
 import { splitVariants } from "@omerdlw/base-framework/recipes";
 import { cn, recipe, type RecipeProps } from "@/design/tokens/recipe";
 import { Icon } from "@/design/primitives/icon";
+import { CONTROL_BOX, type ControlSize } from "@/design/tokens/shape";
+
+const box = (size: ControlSize) => {
+  const { height, px, gap, text } = CONTROL_BOX[size];
+  return [height, px, gap, text].join(" ");
+};
 
 export const INPUT = {
   field: recipe({
@@ -14,19 +20,25 @@ export const INPUT = {
     variants: {
       appearance: {
         field: [
-          "ui-fade glass-control liquid-touch liquid-field relative flex w-full cursor-text items-center gap-2 bg-fill text-content ring-1 ring-border ring-inset",
+          "ui-fade glass-control liquid-touch liquid-field relative flex w-full cursor-text items-center bg-fill text-content ring-1 ring-border ring-inset",
           "hover:bg-fill-hover hover:ring-border-strong has-[:is(input,textarea):focus]:bg-fill-hover has-[:is(input,textarea):focus]:ring-border-control",
           "aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
         ],
         bare: "w-full placeholder:text-content-tertiary disabled:opacity-50",
       },
       size: {
-        sm: "h-control-sm px-3 text-footnote",
-        md: "h-control-md px-4 text-body",
-        lg: "h-control-lg px-5 text-body",
+        xs: box("xs"),
+        sm: box("sm"),
+        md: box("md"),
+        lg: box("lg"),
       },
-      shape: { card: "rounded-card", pill: "rounded-full" },
+      shape: { card: "", pill: "rounded-full" },
     },
+    compoundVariants: (["xs", "sm", "md", "lg"] as const).map((size) => ({
+      shape: "card" as const,
+      size,
+      class: CONTROL_BOX[size].radius,
+    })),
     defaultVariants: { appearance: "field", shape: "card" },
   }),
   control: recipe({
@@ -38,7 +50,7 @@ export const INPUT = {
   end: recipe({
     base: "flex shrink-0 items-center gap-1",
     variants: {
-      size: { sm: "-mr-2", md: "-mr-3", lg: "-mr-4" },
+      size: { xs: "-mr-1.5", sm: "-mr-2", md: "-mr-3", lg: "-mr-4" },
     },
     defaultVariants: { size: "md" },
   }),
@@ -98,7 +110,11 @@ export function Input({
     >
       {start ??
         (icon ? (
-          <Icon className={INPUT.glyph()} icon={icon} size={16} />
+          <Icon
+            className={INPUT.glyph()}
+            icon={icon}
+            size={CONTROL_BOX[size ?? "md"].icon}
+          />
         ) : null)}
       <input ref={ref} type={type} className={INPUT.control()} {...rest} />
       {end ? <span className={INPUT.end({ size })}>{end}</span> : null}

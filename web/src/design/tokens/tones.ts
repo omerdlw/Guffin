@@ -12,13 +12,12 @@ export const POSTER_TINT =
 export const TONES = {
   neutral:
     "bg-fill text-content-secondary ring-1 ring-border ring-inset hover:bg-fill-hover hover:text-content hover:ring-border-strong",
-  chosen:
+  accent:
     "rim bg-accent-fill text-accent-content ring-1 ring-accent-border ring-inset hover:bg-accent-fill-hover [--glass-rim:2.2]",
   primary:
     "ui-sheen bg-action text-content-inverse ring-1 ring-action ring-inset [--sheen-ink:0_0_0] [--sheen:0.1] hover:bg-action-hover disabled:not-aria-busy:bg-fill-hover disabled:not-aria-busy:text-content disabled:not-aria-busy:ring-border aria-disabled:not-aria-busy:bg-fill-hover aria-disabled:not-aria-busy:text-content aria-disabled:not-aria-busy:ring-border",
   danger:
     "bg-danger/15 text-danger ring-1 ring-danger/25 ring-inset hover:bg-danger/20 hover:ring-danger/30",
-  armed: "bg-danger text-content-inverse ring-1 ring-danger ring-inset",
   glass: `${FLOAT} text-content`,
   ghost:
     "ui-iris bg-transparent text-content-secondary ring-1 ring-transparent ring-inset hover:text-content",
@@ -46,7 +45,7 @@ const CLEAR_GLASS =
 export const TONE = {
   arrows: CLEAR_GLASS,
   bar: PAGE_GLASS,
-  chosen: TONES.chosen,
+  accent: TONES.accent,
   glass: PAGE_GLASS,
   grade: "bg-accent/15 text-accent ring-1 ring-accent/25 ring-inset",
   label: "text-caption font-semibold tracking-label uppercase",

@@ -857,7 +857,7 @@ export function AwardsView({
             <Button
               aria-pressed={winsOnly}
               className={cn("px-3 font-semibold", look.button)}
-              intent={winsOnly ? "chosen" : "neutral"}
+              intent={winsOnly ? "accent" : "neutral"}
               size="sm"
               onClick={() => updateFilters({ winsOnly: !winsOnly })}
               type="button"

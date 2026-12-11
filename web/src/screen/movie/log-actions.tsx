@@ -228,7 +228,7 @@ export function MovieLogActions({
           <Button
             aria-haspopup={watchlist ? "menu" : undefined}
             disabled={disabled}
-            intent={watchlist ? "chosen" : "neutral"}
+            intent={watchlist ? "accent" : "neutral"}
             onClick={
               watchlist ? openWatchlistMenu : () => void setWatchlist(true)
             }
@@ -248,7 +248,7 @@ export function MovieLogActions({
         {released || watched ? (
           <Button
             disabled={!ready || busy}
-            intent={watched ? "chosen" : "neutral"}
+            intent={watched ? "accent" : "neutral"}
             onClick={openLog}
             ref={pill}
             shape="pill"

@@ -144,7 +144,7 @@ export function ReviewsFilters({
             className={cn(
               CHIP,
               key === chosen.kind
-                ? TONES.chosen
+                ? TONES.accent
                 : "text-content-tertiary hover:bg-fill hover:text-content",
             )}
             key={key}

@@ -75,7 +75,7 @@ export function ActivityFilters({
           className={cn(
             CHIP,
             key === chosen
-              ? TONES.chosen
+              ? TONES.accent
               : "text-content-tertiary hover:bg-fill hover:text-content",
           )}
           key={key}

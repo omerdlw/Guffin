@@ -156,7 +156,7 @@ export function ProgressPicker({
           </span>
           {watchedHere ? (
             <Button
-              intent={selection?.kind === "unmark" ? "chosen" : "neutral"}
+              intent={selection?.kind === "unmark" ? "accent" : "neutral"}
               onClick={() =>
                 toggle({
                   episode: current.episodes[0]!.number,
@@ -174,7 +174,7 @@ export function ProgressPicker({
             intent={
               selection?.kind === "season" &&
               selection.season === current.season
-                ? "chosen"
+                ? "accent"
                 : "neutral"
             }
             onClick={() => toggle({ kind: "season", season: current.season })}
@@ -226,7 +226,7 @@ export function ProgressPicker({
           Watched through
         </span>
         <Button
-          intent={selection?.kind === "series" ? "chosen" : "neutral"}
+          intent={selection?.kind === "series" ? "accent" : "neutral"}
           onClick={() => toggle({ kind: "series" })}
           shape="pill"
           size="sm"

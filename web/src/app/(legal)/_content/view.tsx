@@ -30,7 +30,7 @@ const LEGAL_PILL_BASE_CLASS =
 
 const LEGAL_PILL_IDLE_CLASS = TONES.neutral;
 
-const LEGAL_PILL_ACTIVE_CLASS = TONES.chosen;
+const LEGAL_PILL_ACTIVE_CLASS = TONES.accent;
 
 const LEGAL_TOKEN_PATTERN = /(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g;
 

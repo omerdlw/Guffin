@@ -88,7 +88,7 @@ export function SeriesLogActions({
           <Button
             aria-haspopup={log.watchlist ? "menu" : undefined}
             disabled={disabled}
-            intent={log.watchlist ? "chosen" : "neutral"}
+            intent={log.watchlist ? "accent" : "neutral"}
             onClick={
               log.watchlist ? openWatchlistMenu : () => void setWatchlist(true)
             }
@@ -110,7 +110,7 @@ export function SeriesLogActions({
         {hasAired ? (
           <Button
             disabled={!ready || busy}
-            intent={started ? "chosen" : "neutral"}
+            intent={started ? "accent" : "neutral"}
             onClick={openLog}
             shape="pill"
             size="lg"
@@ -155,7 +155,7 @@ export function SeasonLogButton({
       <span className={MOVIE_HERO.actionGroup}>
         <Button
           disabled={!ready || !isLoaded || busy}
-          intent={watched > 0 ? "chosen" : "neutral"}
+          intent={watched > 0 ? "accent" : "neutral"}
           onClick={openLog}
           shape="pill"
           size="lg"

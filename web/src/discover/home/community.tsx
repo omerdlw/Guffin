@@ -135,7 +135,7 @@ function FollowButton({ member }: { member: HomeMember }): JSX.Element {
   return (
     <Button
       aria-pressed={status !== null}
-      intent={status ? "chosen" : "neutral"}
+      intent={status ? "accent" : "neutral"}
       shape="pill"
       size="sm"
       disabled={pending}

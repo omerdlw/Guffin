@@ -68,6 +68,7 @@ import {
 } from "@/design/tokens/colour";
 import {
   CONTROL,
+  CONTROL_BOX,
   CONTROL_PITCH,
   nested,
   RADIUS,
@@ -1587,7 +1588,7 @@ const RENDER_CASES: Record<string, ReactNode> = {
     ),
   ),
   ...Object.fromEntries(
-    (["xs", "sm", "chrome", "md", "lg"] as const).map((size) => [
+    (["xs", "sm", "md", "lg"] as const).map((size) => [
       `button icon ${size}`,
       h(
         Button,
@@ -2139,5 +2140,41 @@ describe("keyboard and focus", () => {
     [{ type: "pointerdown" }, false],
   ])("%o puts the keyboard %s", (event, expected) => {
     expect(keyboardAfter(event)).toBe(expected);
+  });
+});
+
+describe("one control table", () => {
+  const SIZES = ["xs", "sm", "md", "lg"] as const;
+
+  test("the table is the spec's", () => {
+    expect(
+      SIZES.map((size) => {
+        const { height, text, px, icon, gap, radius } = CONTROL_BOX[size];
+        return [height, text, px, icon, gap, radius];
+      }),
+    ).toEqual([
+      ["h-control-xs", "text-caption", "px-2.5", 12, "gap-1", "rounded-thumb"],
+      ["h-control-sm", "text-footnote", "px-3", 14, "gap-1.5", "rounded-inset"],
+      ["h-control-md", "text-body", "px-4", 16, "gap-2", "rounded-card"],
+      ["h-control-lg", "text-callout", "px-5", 20, "gap-2.5", "rounded-card"],
+    ]);
+  });
+
+  test.each(SIZES)("button, field and select share the %s box", (size) => {
+    const box = CONTROL_BOX[size];
+    const drawn = [
+      BUTTON.root({ size, shape: "card" }),
+      INPUT.field({ size, shape: "card" }),
+      SELECT.trigger({ size, shape: "card" }),
+    ];
+    for (const classes of drawn)
+      for (const part of [box.height, box.text, box.px, box.radius])
+        expect(classes.split(" ")).toContain(part);
+  });
+
+  test("six intents, one of them accent", () => {
+    expect(Object.keys(tones.TONES).sort()).toEqual(
+      ["accent", "danger", "ghost", "glass", "neutral", "primary"].sort(),
+    );
   });
 });
