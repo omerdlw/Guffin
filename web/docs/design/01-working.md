@@ -11,7 +11,7 @@ src/app/globals.css        imports Tailwind and src/design/styles/index.css
 src/app/layout.tsx         fonts (Geist → --font-geist, Newsreader → --font-newsreader,
                            Zuume → --font-zuume, Ultra → --font-rating)
 src/app/providers.tsx      mounts DesignProvider, GlassEngine, LiquidTouch,
-                           NoTab, TipHost, DockHover, SurfaceStyle,
+                           Keyboard, TipHost, DockHover, SurfaceStyle,
                            BackdropPreloader, CardTilt, ActionArrival, Cursor,
                            the dock registry
 
@@ -47,8 +47,8 @@ src/design/
                            (glass tint, light, shadow), palette.css (action,
                            status colours), content.css (the four text
                            ranks), contexts.css (dock, reticle overrides)
-    base.css               the page ground and light fall, outline: none on
-                           every focus, no scrollbars
+    base.css               the page ground and light fall, the focus look, no
+                           scrollbars
     utilities.css          center, lift, scrollbar-none, stars, ui-sheen
     deal.css               deal-*, generated from DEAL (dealCss())
     loading.css            ui-skeleton(-soft, -solid, -text), ui-dots/ui-dot, the
@@ -66,7 +66,7 @@ src/design/
   provider.tsx             DesignProvider: module themes and motion, the
                            components and icons the framework's modules draw
                            with (Button, Glyph, Spinner, FloatTip), tip timing,
-                           NoTab
+                           Keyboard (the skip link)
   framework.theme.ts       the framework modules' themes: FRAMEWORK_ICONS,
                            themes, modal, context menu, notification, ambient,
                            controls and error
@@ -180,5 +180,5 @@ components to import.
     `content-secondary` or brighter and rises to `content`; a chosen control is
     never primary.
 
-Keyboard focus is deliberately absent: Tab is blocked and nothing draws a focus
-outline or a `focus-visible:` state (section 7.2).
+Every control works from the keyboard and draws the one focus look (section
+7.2); walk a new screen with Tab before calling it done.

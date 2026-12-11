@@ -84,46 +84,43 @@ lock) uses `ActionLabel` / `ActionIcon` too.
 | Rest     | Text `content-secondary` (never dimmer for a control); surface `fill`, ring `border` |
 | Hover    | Text `content`; surface `fill-hover`, ring `border-strong`                           |
 | Active   | The active fill                                                                      |
-| Chosen   | `TONE.chosen`: accent 15% fill, an accent-tinted ring, the chosen rim lights         |
+| Chosen   | `TONES.accent`: accent 15% fill, an accent-tinted ring, the chosen rim lights        |
 | Disabled | `STATE.disabled`: `opacity-50`, no pointer, no press                                 |
 | Busy     | `STATE.busy`: keeps its colour, wait cursor, the loader over the label               |
 | Submit   | `<Button intent="primary">`. The accent marks a chosen state, never a submit         |
 
 Each row is one tone in `src/design/tokens/tones.ts` (`TONES.neutral`,
-`chosen`, `primary`, `danger`, `armed`, `glass`, `ghost`): a complete
+`accent`, `primary`, `danger`, `glass`, `ghost`): a complete
 answer to rest and hover, written against roles only. `STATE.disabled` and
 `STATE.busy` are added by the recipe base.
 
 | Tone      | Rest                                             | Hover                                    |
 | --------- | ------------------------------------------------ | ---------------------------------------- |
 | `neutral` | `fill`, `border` ring, `content-secondary`       | `fill-hover`, `border-strong`, `content` |
-| `chosen`  | `accent-fill`, `accent-border`, `accent-content` | `accent-fill-hover`                      |
+| `accent`  | `accent-fill`, `accent-border`, `accent-content` | `accent-fill-hover`                      |
 | `primary` | `action`, `content-inverse`, `ui-sheen` (10%)    | `action-hover`                           |
 | `danger`  | `danger/15`, ring `danger/25`, `text-danger`     | `20 / 30`                                |
-| `armed`   | solid `danger`, `content-inverse`                | —                                        |
 | `glass`   | the liquid lens, `content`                       | `--glass-tint-hover`                     |
 | `ghost`   | clear, no ring, `content-secondary`, `ui-iris`   | `content`, iris fill                     |
 
-**No keyboard focus, no Tab.** Guffin is pointer-first and does not do keyboard
-navigation. `Tab` is swallowed globally (`src/design/provider.tsx`,
-mounted in `src/app/providers.tsx`) and nothing ever draws a focus outline, ring
-or fill: `outline: none` on every `:focus` / `:focus-visible`
-(`styles/base.css`). So:
+**Keyboard.** Everything that works with a pointer works from the keyboard.
 
-- no `focus-visible:`, `group-focus-visible:`, `group-has-focus-visible:`
-  classes, and no `:focus-visible` in CSS or choreography (`Moves` has no
-  `focus` beat);
-- no focus outline tokens (`--focus-*`), no skip link, no `data-own-focus`;
-- no `onFocus` handlers that light a state for the keyboard;
-- a modal closing on `Esc`, or anything that returns focus, shows nothing.
-
-This knowingly does not meet WCAG 2.2 success criteria 2.1.1 (Keyboard) and
-2.4.7 (Focus Visible): someone who cannot use a pointer cannot use Guffin. It is
-a product decision, not an oversight; do not "fix" it.
-
-The one focus state left is a field's (its shell lights while the `<input>`
-inside it has focus): it comes from
-clicking into it to type, not from the keyboard.
+- **Focus look:** `:focus-visible` only, so a mouse or a finger never shows it.
+  A 2px `focus` outline 2px outside the control, springing in from 6px further
+  out, while the control's glass rim lights to full (`styles/base.css`). Never
+  switch it off with a utility; the rule is unlayered so you cannot.
+- A field draws it on its shell, and only after the keyboard was used
+  (`html[data-keyboard]`, set by `<Keyboard />`): a text input matches
+  `:focus-visible` under a mouse too.
+- Rows of a select draw it inside the row, where the list cannot clip it.
+- The first Tab stop is "Skip to content"; order follows the page and the dock
+  comes last.
+- A carousel is one Tab stop: Left, Right, Home and End move between its cards.
+- Radios and tabs are one Tab stop each; the arrows move inside them.
+- A `data-tip` shows on keyboard focus as on hover; `Esc` closes it.
+- Escape, focus trap and focus return in surfaces and modals are the
+  framework's. Anything portaled out of a dock surface must be a
+  `role="dialog" aria-modal="true"`, or the dock pulls focus back.
 
 **Inside one hover target** (`group`: a row, card or tile) the title rises to
 `content` and its secondary parts (an icon, a meta line) take one step,

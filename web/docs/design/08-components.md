@@ -12,6 +12,7 @@ variant API every component shares, and the module themes.
 | You need                                  | Use                                                                                              |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | Any button                                | `<Button intent size shape icon width>`                                                          |
+| A button that stays down                  | `<Toggle pressed onPressedChange>`                                                               |
 | A link drawn as a button                  | `<Link className={BUTTON.root({ intent, size, shape })}>`                                        |
 | A link: a card, a row, running text       | `<Link variant>`, `<DockLink variant>`, `<ExternalLink variant>`                                 |
 | A text action (Read more, Show it anyway) | `<TextButton variant>` (`inline`, `reveal`, `label`, `quiet`)                                    |
@@ -19,17 +20,30 @@ variant API every component shares, and the module themes.
 | What a dock action shows                  | `<ActionIcon>`, `<ActionLabel>` (never a bare `Icon` and span)                                   |
 | The button that shows the rest of a list  | `<Button intent="neutral" shape="pill" width="full">`                                            |
 | A text field                              | `<Input size shape icon start end>`, `<Textarea>` (a glass `<label>` shell round a bare control) |
+| A field with a name, hint or error        | `<Field label hint error hideLabel>` round the control                                           |
+| A one-time code                           | `<OtpField length value onValueChange>`                                                          |
+| A search box over results                 | `<Combobox items>` with `ComboboxInput`, `ComboboxList`, `ComboboxItem`                          |
 | A choice that applies at once             | `<Switch>`                                                                                       |
-| A select                                  | `<Select size shape>`                                                                            |
-| Tabs that switch a view                   | `<Segmented items value onChange width>` (one size: `h-control-sm` pill)                         |
+| A select                                  | `<Select size shape>` (type to find)                                                             |
+| Tabs that switch a view                   | `<Segmented items value onChange size width>`                                                    |
+| A choice between a few values             | `<Segmented kind="value">` (radios)                                                              |
+| A score                                   | `<Rating value onChange>` (radios, half a star apart)                                            |
 | A picture that is a target                | `<MediaCard aspect framed>` in a `<Carousel>`                                                    |
-| A label on hover                          | `<Tooltip>`                                                                                      |
+| A label on hover or focus                 | `<Tooltip>`, or `tipProps()`                                                                     |
 | A row or tile inside a surface            | `rowVariants({ intent })`, `tileVariants()` and the anatomy                                      |
 | Floating chrome over a picture            | `TONE.glass`; carousel arrows `TONE.arrows` (clear)                                              |
 | A small caps label                        | `TONE.label`                                                                                     |
 | Dividers between rows                     | `TONE.rule`, `TONE.rules`                                                                        |
 | Long-form reading                         | `PROSE_CLASS` (`PROSE_TYPE`)                                                                     |
 | A page headline                           | `headlineClass()`, `HEADLINE_*`                                                                  |
+
+**One control table.** `CONTROL_BOX` (`tokens/shape.ts`) gives Button, Input,
+Select and Segmented their `xs` 24, `sm` 32, `md` 40 and `lg` 48 boxes: height,
+text step, side padding, icon size, gap and corner. A side that starts with an
+icon pads 2px less (4px at `lg`).
+
+Controls stand on Base UI (`@base-ui/react`), which owns state, focus and ARIA.
+The glass thumb of Switch and Segmented moves with `useGlassThumb`.
 
 ## 8.2 Layers
 
