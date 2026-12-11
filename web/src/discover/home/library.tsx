@@ -1,8 +1,8 @@
 "use client";
 
 import { type JSX, useSyncExternalStore } from "react";
-import { Button, DockLink, Icon, MediaCard } from "@/design";
-import { RADIUS } from "@/design/tokens";
+import { Button, Carousel, DockLink, Icon, MediaCard } from "@/design";
+import { RADIUS, TONE } from "@/design/tokens";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { useBackdropPath } from "@/screen/detail/artwork";
 import { formatCompact } from "@/lib/format";
@@ -13,9 +13,12 @@ import {
   WIDE_ITEM_CLASS,
   WIDE_SIZES,
 } from "./model";
-import { HomeCount, HomeSection, HomeText } from "./theme";
-import { Shelf } from "./parts";
+import { HomeCount, HomePart, HomeSection } from "./theme";
+import { ChapterHead } from "./parts";
 import { PosterScrim } from "./scrim";
+
+/** Up to this many cards sit in a plain grid: a row that fits has nothing to drag. */
+const WIDE_FIT = 3;
 
 const FIGURES = [
   { key: "films", one: "film", many: "films", path: "movies" },
@@ -44,7 +47,7 @@ function useGreeting(): string | null {
   );
 }
 
-/** One line: who you are, and the four shelves of your library. */
+/** A quiet line over the opening's picture: who you are, and your shelves. */
 export function HomeGreeting({
   library,
   name,
@@ -57,39 +60,31 @@ export function HomeGreeting({
   const greeting = useGreeting();
   const first = name.trim().split(/\s+/)[0] ?? name;
   const empty = FIGURES.every((figure) => library[figure.key] === 0);
-  const line = `${greeting ?? "Welcome back"}, ${first}`;
 
   return (
-    <HomeSection
-      className="flex w-full flex-wrap items-baseline gap-x-8 gap-y-3"
-      cue="library"
+    <HomePart
+      className="flex flex-wrap items-center gap-x-5 gap-y-1 on-media"
+      name="greet"
     >
-      {greeting ? (
-        <HomeText
-          as="h2"
-          className="text-heading font-semibold text-content"
-          part="greet"
-          text={line}
-        />
-      ) : (
-        <h2 className="text-heading font-semibold text-content opacity-0">
-          {line}
-        </h2>
-      )}
+      <span
+        className={`text-callout font-semibold text-content ${greeting ? "" : "opacity-0"}`}
+      >
+        {greeting ?? "Welcome back"}, {first}
+      </span>
       {empty ? (
-        <span className="flex flex-wrap items-center gap-x-4 gap-y-2 text-callout text-content-tertiary">
+        <span className="flex flex-wrap items-center gap-x-3 text-footnote text-content-tertiary">
           Your library is empty
           <Button href={TOP_100_HREF} intent="primary" shape="pill" size="sm">
             Find something to watch
           </Button>
         </span>
       ) : (
-        <ul className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-callout text-content-tertiary">
+        <ul className="flex min-w-0 flex-wrap items-center gap-x-2 text-footnote text-content-tertiary">
           {FIGURES.map((figure, index) => (
             <li className="flex items-center gap-2" key={figure.key}>
               {index > 0 ? <span aria-hidden="true">·</span> : null}
               <DockLink
-                className="inline-flex min-h-11 items-baseline gap-1.5 py-3 hover:text-content"
+                className="inline-flex min-h-11 items-baseline gap-1.5 py-3.5 hover:text-content"
                 href={`${accountHref(username)}/${figure.path}`}
               >
                 <HomeCount
@@ -103,20 +98,20 @@ export function HomeGreeting({
               </DockLink>
             </li>
           ))}
-          <li className="ml-2">
+          <li>
             <DockLink
               aria-label="Open your profile"
               className="inline-flex size-11 items-center justify-center text-content-tertiary hover:text-content"
               href={accountHref(username)}
             >
               <span className="inline-flex" data-arrow="">
-                <Icon icon="solar:arrow-right-linear" size={16} />
+                <Icon icon="solar:arrow-right-linear" size={14} />
               </span>
             </DockLink>
           </li>
         </ul>
       )}
-    </HomeSection>
+    </HomePart>
   );
 }
 
@@ -183,14 +178,28 @@ export function HomeContinue({
 }): JSX.Element | null {
   if (shows.length === 0) return null;
   return (
-    <Shelf
-      itemClassName={WIDE_ITEM_CLASS}
-      label="Continue"
-      title="Keep watching"
-    >
-      {shows.map((show) => (
-        <KeepCard key={show.id} show={show} />
-      ))}
-    </Shelf>
+    <HomeSection className="flex w-full flex-col" cue="row">
+      <ChapterHead title="Keep watching" />
+      {shows.length <= WIDE_FIT ? (
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          {shows.map((show, index) => (
+            <HomePart as="li" index={index} key={show.id} name="slide">
+              <KeepCard show={show} />
+            </HomePart>
+          ))}
+        </ul>
+      ) : (
+        <Carousel
+          arrowClassName={TONE.arrows}
+          itemClassName={WIDE_ITEM_CLASS}
+          label="Keep watching"
+          part="slide"
+        >
+          {shows.map((show) => (
+            <KeepCard key={show.id} show={show} />
+          ))}
+        </Carousel>
+      )}
+    </HomeSection>
   );
 }

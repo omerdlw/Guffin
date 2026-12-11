@@ -1,7 +1,7 @@
 "use client";
 
-import { type JSX, useEffect, useRef, useState } from "react";
-import { BackdropProjection, Button, cn, Icon } from "@/design";
+import { type JSX, type ReactNode, useEffect, useRef, useState } from "react";
+import { BackdropProjection, Button, cn, Icon, Image } from "@/design";
 import { DETAIL, HOME, MOVIE_HERO, TONE } from "@/design/tokens";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
 import { AvatarStack } from "@/social/follows/social-proof";
@@ -276,6 +276,7 @@ function Strip({
     <ol className={HOME.reelStrip}>
       {features.map((film, index) => {
         const active = index === at;
+        const poster = tmdbImageUrl("poster", film.posterPath, "w185");
         return (
           <li
             className={`${HOME.reelStripItem} on-media`}
@@ -290,20 +291,34 @@ function Strip({
                 onClick={() => onChoose(index)}
               >
                 <span
-                  className={`text-caption font-medium tabular-nums group-hover:text-content-secondary ${
-                    active
-                      ? "text-content-secondary"
-                      : "text-content-quaternary"
+                  className={`relative block aspect-poster w-11 shrink-0 overflow-hidden rounded-thumb bg-surface-raised group-hover:opacity-100 ${
+                    active ? "opacity-100" : "opacity-60"
                   }`}
                 >
-                  {pad(index + 1)}
+                  {poster ? (
+                    <Image
+                      alt=""
+                      className="object-cover"
+                      sizes="44px"
+                      src={poster}
+                      wrapperClassName="absolute inset-0"
+                    />
+                  ) : null}
                 </span>
-                <span
-                  className={`truncate text-body font-semibold group-hover:text-content ${
-                    active ? "text-content" : "text-content-tertiary"
-                  }`}
-                >
-                  {film.title}
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-caption font-medium text-content-quaternary tabular-nums">
+                    {pad(index + 1)}
+                  </span>
+                  <span
+                    className={`truncate text-body font-semibold group-hover:text-content ${
+                      active ? "text-content" : "text-content-tertiary"
+                    }`}
+                  >
+                    {film.title}
+                  </span>
+                  <span className="truncate text-footnote text-content-tertiary tabular-nums">
+                    {[film.year, film.genres[0]].filter(Boolean).join(" · ")}
+                  </span>
                 </span>
               </Button>
               <HomePart className={PICK_LINE} index={index} name="stripLine">
@@ -360,12 +375,17 @@ function Welcome({ mode }: { mode: HomeMode }): JSX.Element {
 
 const CUT_PATIENCE_MS = 1600;
 
+/** How long the page waits for the picture before the titles play. */
+const PREMIERE_HOLD_MS = 900;
+
 export function HomeReel({
   features,
+  greeting = null,
   mode,
   username,
 }: {
   features: Feature[];
+  greeting?: ReactNode;
   mode: HomeMode;
   username: string | null;
 }): JSX.Element {
@@ -378,6 +398,7 @@ export function HomeReel({
   const [ready, setReady] = useState(false);
   const [visible, setVisible] = useState(true);
   const [cut, setCut] = useState(false);
+  const [waited, setWaited] = useState(false);
   const chosen = features[at] ?? features[0] ?? null;
   const film = features[shown] ?? chosen;
   const first = features[0] ?? null;
@@ -388,6 +409,12 @@ export function HomeReel({
   useEffect(() => {
     if (inView) setLead(ambientImage(film?.backdropPath ?? null));
   }, [film, inView, setLead]);
+
+  // the page holds a moment for the picture, so the titles come out of it
+  useEffect(() => {
+    const limit = setTimeout(() => setWaited(true), PREMIERE_HOLD_MS);
+    return () => clearTimeout(limit);
+  }, []);
 
   useEffect(() => {
     const sync = () => setVisible(document.visibilityState === "visible");
@@ -431,6 +458,7 @@ export function HomeReel({
   return (
     <div
       className={cn(REEL_CLASS, "relative flex flex-col justify-end")}
+      data-curtain={!ready && !waited ? "" : undefined}
       data-ready={ready ? "" : undefined}
       ref={root}
     >
@@ -443,6 +471,7 @@ export function HomeReel({
             mask={REEL_MASK}
             onCut={cutTo}
             onReady={() => setReady(true)}
+            premiere
             size="fill"
             src={original(first.backdropPath)}
             still={at === 0 ? null : original(chosen.backdropPath)}
@@ -468,7 +497,12 @@ export function HomeReel({
         )}
       />
 
-      <div className="relative z-10 flex w-full flex-col gap-12 sm:gap-14">
+      {greeting ? (
+        <div className="relative z-10 mb-auto">{greeting}</div>
+      ) : null}
+      <div
+        className={`relative z-10 grid w-full grid-cols-1 items-end gap-x-16 gap-y-8 ${HOME.reelGrid}`}
+      >
         <HomeSection as="div" className="min-w-0" cue="opening" now>
           <HomeSwap cue="feature" id={featureKey(film)}>
             <Copy cut={cut} film={film} username={username} />

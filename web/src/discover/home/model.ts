@@ -210,32 +210,26 @@ export interface HomeFeed {
 
 export const CHAPTERS = {
   live: {
-    label: "Happening now",
     text: "See what members are watching, rating and adding to their shelves right now.",
     title: "Happening now",
   },
   watch: {
-    label: "What to watch",
     text: "Save the films and series you mean to see, so choosing tonight takes a minute.",
     title: "What to watch next",
   },
   rate: {
-    label: "The canon",
     text: "Half-star ratings that add up, title by title, to a portrait of your taste.",
     title: "The members’ canon",
   },
   review: {
-    label: "Reviews",
     text: "Write a line or an essay, then read what everyone else made of it.",
     title: "Popular reviews",
   },
   lists: {
-    label: "Community",
     text: "Rank your favourites or gather a season. Lists are made to be shared.",
     title: "Popular lists",
   },
   follow: {
-    label: "Community",
     text: "Follow friends and critics, and see what they watched last night.",
     title: "Reviewers to follow",
   },
@@ -300,9 +294,6 @@ export const CAPTION_CLASS =
 export const ambientImage = (backdropPath: string | null) =>
   tmdbImageUrl("backdrop", backdropPath, "w300");
 
-export type ChapterId =
-  "for-you" | "tv" | "trailers" | "watch" | "canon" | "reviews" | "community";
-
 export type ForYouTab =
   "friends" | "now" | "waiting" | "shared" | "matches" | "picks";
 
@@ -335,27 +326,4 @@ export function tvTabs(feed: HomeFeed): TvTab[] {
   if (feed.fresh.length >= TV_MIN) tabs.push("fresh");
   if (feed.returning.length >= TV_MIN) tabs.push("returning");
   return tabs;
-}
-
-/** Which chapters exist, in order. The view numbers them by position. */
-export function chapterOrder(feed: HomeFeed): ChapterId[] {
-  const order: ChapterId[] = [];
-  if (forYouTabs(feed).length > 0) order.push("for-you");
-  if (tvTabs(feed).length > 0) order.push("tv");
-  if (feed.trailers.length >= TRAILER_MIN) order.push("trailers");
-  const shelves: HomeTitle[][] = [
-    feed.popular,
-    feed.rising,
-    feed.soon,
-    feed.theatres,
-  ];
-  if (feed.mode === "series") {
-    if (feed.trending.length >= EXTRA_MIN) shelves.push(feed.trending);
-    if (feed.top.length >= EXTRA_MIN) shelves.push(feed.top);
-  }
-  if (shelves.some((shelf) => shelf.length > 0)) order.push("watch");
-  if (feed.rated.length > 0) order.push("canon");
-  if (feed.reviews.length > 0) order.push("reviews");
-  if (feed.lists.length > 0 || feed.members.length > 0) order.push("community");
-  return order;
 }

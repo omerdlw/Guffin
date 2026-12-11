@@ -29,16 +29,12 @@ interface Tab<K extends string> {
 function TabbedRow<K extends string>({
   ariaLabel,
   children,
-  label,
-  number,
   tabs,
   text,
   title,
 }: {
   ariaLabel: string;
   children: (tab: K) => ReactNode;
-  label: string;
-  number?: number;
   tabs: Tab<K>[];
   text?: string;
   title: string;
@@ -61,8 +57,6 @@ function TabbedRow<K extends string>({
             />
           ) : null
         }
-        label={label}
-        number={number}
         text={text}
         title={title}
       />
@@ -89,13 +83,7 @@ const FOR_YOU_LABEL: Record<Exclude<ForYouTab, "picks">, string> = {
 };
 
 /** Everything that exists because of who you follow and what you love. */
-export function HomeForYou({
-  feed,
-  number,
-}: {
-  feed: HomeFeed;
-  number?: number;
-}): JSX.Element | null {
+export function HomeForYou({ feed }: { feed: HomeFeed }): JSX.Element | null {
   const { circle } = feed;
   const keys = forYouTabs(feed);
   const tabs = keys.map((key) => ({
@@ -120,8 +108,6 @@ export function HomeForYou({
   return (
     <TabbedRow
       ariaLabel="Titles for you"
-      label={circle ? "For you" : "Happening now"}
-      number={number}
       tabs={tabs}
       text={circle ? undefined : CHAPTERS.live.text}
       title={circle ? "For you" : CHAPTERS.live.title}
@@ -186,21 +172,13 @@ const TV_TABS: Record<TvTab, Tab<TvTab>> = {
 };
 
 /** Series mode: what aired this week and what is on its way back. */
-export function HomeTv({
-  feed,
-  number,
-}: {
-  feed: HomeFeed;
-  number?: number;
-}): JSX.Element | null {
+export function HomeTv({ feed }: { feed: HomeFeed }): JSX.Element | null {
   const tabs = tvTabs(feed).map((key) => TV_TABS[key]);
   if (tabs.length === 0) return null;
 
   return (
     <TabbedRow
       ariaLabel="This week on TV"
-      label="This week"
-      number={number}
       tabs={tabs}
       text="Episodes from the last week, and shows with a new season or a premiere on the calendar."
       title="This week on TV"

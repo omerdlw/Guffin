@@ -11,15 +11,14 @@ export const HOME = {
     "line-clamp-2 text-display-sm font-semibold text-balance wrap-anywhere text-content",
   reelLogline:
     "mt-5 line-clamp-3 min-h-[3lh] max-w-measure-narrow font-sans text-title font-normal text-pretty text-content-secondary sm:line-clamp-2 sm:min-h-[2lh]",
+  reelGrid: "lg:grid-cols-[minmax(0,1fr)_17rem]",
   reelStrip:
-    "scrollbar-none -mx-4 flex snap-x gap-6 overflow-x-auto px-4 sm:mx-0 sm:gap-8 sm:px-0",
-  reelStripItem:
-    "group w-44 shrink-0 snap-start sm:w-auto sm:min-w-0 sm:flex-1",
-  reelPick:
-    "flex min-h-11 w-full cursor-pointer items-baseline gap-3 text-left",
+    "scrollbar-none -mx-4 flex snap-x gap-5 overflow-x-auto px-4 sm:mx-0 sm:px-0 lg:flex-col lg:gap-4 lg:overflow-visible",
+  reelStripItem: "group w-56 shrink-0 snap-start lg:w-full",
+  reelPick: "flex min-h-11 w-full cursor-pointer items-center gap-3 text-left",
   reelLogoGhost: "w-[calc(100%/1.618)]",
   trailers:
-    "grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] lg:items-start",
+    "grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)]",
   trailerEntry:
     "group flex min-h-11 w-full cursor-pointer items-center gap-4 text-left",
   chapters: "mt-16 flex w-full flex-col gap-24 sm:mt-24 sm:gap-32",

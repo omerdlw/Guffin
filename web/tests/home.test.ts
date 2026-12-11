@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  chapterOrder,
   forYouTabs,
   tvTabs,
   type ActivityEntry,
@@ -150,93 +149,5 @@ describe("tvTabs", () => {
       })),
     });
     expect(tvTabs(f)).toEqual(["fresh"]);
-  });
-});
-
-describe("chapterOrder", () => {
-  it("is empty for an empty feed", () => {
-    expect(chapterOrder(feed())).toEqual([]);
-  });
-
-  it("needs two trailers", () => {
-    const trailer = {
-      ...title(1),
-      name: "T",
-      publishedAt: null,
-      videoKey: "k",
-    };
-    expect(chapterOrder(feed({ trailers: [trailer] }))).not.toContain(
-      "trailers",
-    );
-    expect(chapterOrder(feed({ trailers: [trailer, trailer] }))).toContain(
-      "trailers",
-    );
-  });
-
-  it("does not count a series shelf too thin to draw as the watch chapter", () => {
-    const f = feed({ mode: "series", trending: many(3, title) });
-    expect(chapterOrder(f)).not.toContain("watch");
-  });
-
-  it("lists every chapter for a full member series feed", () => {
-    const f = feed({
-      circle: circle({ activity: many(4, entry) }),
-      fresh: many(3, (i) => ({
-        ...title(i),
-        airDate: "2026-12-01",
-        episode: 1,
-        following: false,
-        name: null,
-        season: 1,
-      })),
-      lists: [
-        {
-          description: "",
-          films: 1,
-          id: "l",
-          kind: "movie",
-          likes: 0,
-          owner: { avatarUrl: null, displayName: "A", username: "a" },
-          previews: [],
-          slug: "s",
-          title: "L",
-        },
-      ],
-      mode: "series",
-      popular: many(4, (i) => ({
-        ...title(i),
-        faces: [],
-        members: 1,
-        rating: null,
-        watchers: 1,
-      })),
-      rated: many(4, (i) => ({ ...title(i), rating: 4, ratings: 3 })),
-      reviews: [
-        {
-          author: { avatarUrl: null, displayName: "A", username: "a" },
-          content: "x",
-          createdAt: "2026-12-01T00:00:00Z",
-          id: "r",
-          likes: 0,
-          rating: null,
-          subject: title(1),
-        },
-      ],
-      trailers: many(2, (i) => ({
-        ...title(i),
-        name: "T",
-        publishedAt: null,
-        videoKey: "k",
-      })),
-    });
-    expect(chapterOrder(f)).toEqual([
-      "for-you",
-      "tv",
-      "trailers",
-      "watch",
-      "canon",
-      "reviews",
-      "community",
-    ]);
   });
 });

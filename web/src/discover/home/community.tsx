@@ -203,12 +203,10 @@ export function HomeCommunity({
   lists,
   members,
   membersTitle,
-  number,
 }: {
   lists: HomeList[];
   members: HomeMember[];
   membersTitle: string;
-  number?: number;
 }): JSX.Element | null {
   const shown = lists.slice(0, LIST_LIMIT);
   if (shown.length === 0 && members.length === 0) return null;
@@ -217,7 +215,6 @@ export function HomeCommunity({
       <div className="flex flex-col">
         <Chapter
           chapter={shown.length > 0 ? "lists" : "follow"}
-          number={number}
           title={shown.length > 0 ? undefined : membersTitle}
         />
         {shown.length > 0 ? (

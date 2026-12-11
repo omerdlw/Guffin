@@ -2,7 +2,7 @@
 
 import { createContext, type ReactNode, use, useMemo, useState } from "react";
 import type { AmbientPalette } from "@omerdlw/base-framework/ambient";
-import type { Moves } from "@/motion/choreography/choreo";
+import type { Enter, Moves, TextMoves } from "@/motion/choreography/choreo";
 import {
   LINEAR,
   BEAT,
@@ -12,7 +12,6 @@ import {
   deal,
   draw,
   exit,
-  expose,
   land,
   pan,
   aperture,
@@ -21,6 +20,7 @@ import {
   focus,
   gather,
   letters,
+  premiere,
   lines,
   rack,
   recede,
@@ -60,6 +60,41 @@ const cutAway: Moves = {
   leave: { to: { opacity: 0, y: -8 }, ...exit("snappy") },
 };
 
+/*
+ * Below the opening the page is read, not watched, so its scenes take their
+ * time: the same materials, 1.5 times as slow, their stagger too.
+ */
+const SLOW = 1.5;
+type Tune = Parameters<typeof settle>[0];
+
+const slow = (enter: Enter): Enter => ({
+  ...enter,
+  duration: enter.duration * SLOW,
+  ...(enter.delay === undefined ? {} : { delay: enter.delay * SLOW }),
+  stagger: (enter.stagger ?? STAGGER) * SLOW,
+});
+
+const slowText = (moves: TextMoves): TextMoves => ({
+  ...moves,
+  ...(moves.line === undefined ? {} : { line: moves.line * SLOW }),
+  enter: slow(moves.enter),
+  stagger: moves.stagger * SLOW,
+});
+
+const calm = {
+  aperture: (m?: Tune) => slow(aperture(m)),
+  deal: (m?: Tune) => slow(deal(m)),
+  draw: (m?: Tune) => slow(draw(m)),
+  fan: (m?: Tune) => slow(fan(m)),
+  gather: (m?: Tune) => slow(gather(m)),
+  land: (m?: Tune) => slow(land(m)),
+  lines: (m?: Tune) => slowText(lines(m)),
+  recede: (m?: Tune) => slow(recede(m)),
+  settle: (m?: Tune) => slow(settle(m)),
+  tally: (m?: Tune) => slow(tally(m)),
+  unveil: (m?: Tune) => slow(unveil(m)),
+};
+
 const HOME = defineStage({
   scope: "home",
   opening: OPENING,
@@ -72,11 +107,8 @@ const HOME = defineStage({
         slots: {
           screen: {
             origin: "center 38%",
-            enter: expose().screen,
+            enter: premiere().screen,
             scroll: { to: { scale: 1.055 }, range: ["0px", "100vh"] },
-          },
-          picture: {
-            enter: expose().picture,
           },
         },
       },
@@ -133,7 +165,7 @@ const HOME = defineStage({
         },
       },
       greet: {
-        text: words(),
+        enter: focus({ on: "load", delay: TITLES.kicker }),
       },
       pick: {
         enter: focus({ on: "load", delay: TITLES.friends, stagger: BEAT }),
@@ -151,11 +183,8 @@ const HOME = defineStage({
           ease: LINEAR,
         },
       },
-      mark: {
-        enter: focus(),
-      },
       slice: {
-        enter: deal(),
+        enter: calm.deal(),
         slots: {
           image: {
             hover: { scale: 1.055, ...spring("smooth") },
@@ -164,106 +193,106 @@ const HOME = defineStage({
         },
       },
       header: {
-        enter: settle({ delay: BEAT * 4 }),
+        enter: calm.settle({ delay: BEAT * 4 }),
       },
       live: {
-        enter: settle(),
+        enter: calm.settle(),
       },
       slide: {
-        enter: deal(),
+        enter: calm.deal(),
       },
       poster: {
-        enter: deal(),
+        enter: calm.deal(),
       },
       card: {
         ...lift,
-        enter: deal(),
+        enter: calm.deal(),
       },
       rank: {
         ...nudge,
-        enter: settle({ stagger: STAGGER }),
+        enter: calm.settle({ stagger: STAGGER }),
       },
       cover: {
-        enter: aperture(),
+        enter: calm.aperture(),
         slots: {
           image: {
-            enter: recede(),
+            enter: calm.recede(),
             hover: { scale: 1.055, ...spring("smooth") },
             rest: { ...spring("smooth") },
           },
         },
       },
       lead: {
-        enter: unveil({ delay: BEAT * 2 }),
+        enter: calm.unveil({ delay: BEAT * 2 }),
       },
       byline: {
-        enter: settle(),
+        enter: calm.settle(),
       },
       review: {
         ...lift,
-        enter: settle({ stagger: STAGGER }),
+        enter: calm.settle({ stagger: STAGGER }),
       },
       list: {
         hover: { opacity: 0.8, ...spring("touch") },
         rest: { ...spring("smooth") },
         press,
-        enter: settle({ stagger: STAGGER }),
+        enter: calm.settle({ stagger: STAGGER }),
         slots: {
           // a squared-up stack fans out, each poster by its own --i
           poster: {
-            enter: fan(),
+            enter: calm.fan(),
           },
         },
       },
       member: {
         ...lift,
-        enter: settle({ stagger: STAGGER }),
+        enter: calm.settle({ stagger: STAGGER }),
         slots: {
           avatar: {
-            enter: gather({ delay: STAGGER * 2 }),
+            enter: calm.gather({ delay: STAGGER * 2 }),
           },
         },
       },
       title: {
-        text: lines(),
+        text: calm.lines(),
       },
       blurb: {
-        enter: settle(),
+        enter: calm.settle(),
       },
       figure: {
-        enter: settle(),
+        enter: calm.settle(),
         slots: {
           reel: {
-            enter: tally({ stagger: BEAT }),
+            enter: calm.tally({ stagger: BEAT }),
           },
         },
       },
       entry: {
         ...nudge,
-        enter: settle({ stagger: STAGGER }),
+        enter: calm.settle({ stagger: STAGGER }),
       },
       crown: {
-        enter: land(),
+        enter: calm.land(),
       },
       fan: {
         ...lift,
-        enter: deal(),
+        enter: calm.deal(),
       },
       rule: {
         origin: "left center",
-        enter: draw({ delay: BEAT * 2 }),
+        enter: calm.draw({ delay: BEAT * 2 }),
       },
       tag: {
-        enter: settle(),
+        enter: calm.settle(),
       },
       finale: {
-        enter: settle(),
+        enter: calm.settle(),
       },
       pitch: {
-        enter: settle(),
+        enter: calm.settle(),
       },
       cta: {
-        enter: settle(),
+        enter: calm.settle(),
       },
     },
     sections: {
@@ -276,16 +305,16 @@ const HOME = defineStage({
       feature: cutAway,
       slides: {
         ...soft,
-        enter: settle(),
+        enter: calm.settle(),
       },
       // a tab change slides the new set in from the side the tab lies on
       slidesNext: {
         leave: { to: { opacity: 0, x: -20 }, ...exit("snappy") },
-        enter: settle({ from: { opacity: 0, x: 28 } }),
+        enter: calm.settle({ from: { opacity: 0, x: 28 } }),
       },
       slidesBack: {
         leave: { to: { opacity: 0, x: 20 }, ...exit("snappy") },
-        enter: settle({ from: { opacity: 0, x: -28 } }),
+        enter: calm.settle({ from: { opacity: 0, x: -28 } }),
       },
     },
     kinds: {
@@ -306,7 +335,7 @@ const HOME = defineStage({
         press,
       },
       segmented: {
-        enter: settle({ along: "section" }),
+        enter: calm.settle({ along: "section" }),
         slots: {
           tab: {
             follow: { of: ["color"], ...spring("touch") },
@@ -315,7 +344,7 @@ const HOME = defineStage({
         },
       },
       arrow: {
-        enter: settle({ along: "section" }),
+        enter: calm.settle({ along: "section" }),
         hover: { opacity: 1, ...spring("touch") },
         rest: { ...spring("touch") },
         press,
@@ -338,7 +367,6 @@ const HOME = defineStage({
     "cutLogo",
     "cutRack",
     "tick",
-    "mark",
     "slice",
     "header",
     "live",

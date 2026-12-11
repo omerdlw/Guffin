@@ -96,23 +96,16 @@ function Heading({
   actions,
   chapter,
   member,
-  number,
   title,
 }: {
   actions?: ReactNode;
   chapter: ChapterKey;
   member: boolean;
-  number?: number;
   title?: string;
 }): JSX.Element {
   const entry = CHAPTERS[chapter];
   return (
     <div className="relative z-10 mb-8 flex flex-col gap-4 sm:mb-10">
-      <SkeletonText
-        as="p"
-        className={`${TONE.label} tabular-nums`}
-        text={number ? `0${number} — ${entry.label}` : entry.label}
-      />
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <SkeletonText
           as="h2"
@@ -227,7 +220,6 @@ function ForYou({ member }: { member: boolean }): JSX.Element {
         }
         chapter="live"
         member={member}
-        number={1}
         title={member ? "For you" : undefined}
       />
       <div className="flex gap-3 overflow-hidden sm:gap-4">
@@ -253,31 +245,10 @@ function ForYou({ member }: { member: boolean }): JSX.Element {
   );
 }
 
-function Greeting(): JSX.Element {
-  return (
-    <section className="flex w-full flex-wrap items-baseline gap-x-8 gap-y-3">
-      <SkeletonText
-        as="h2"
-        className="text-heading font-semibold"
-        text="Good evening, Ömer"
-      />
-      <SkeletonText
-        className="text-callout"
-        text="120 films · 15 series · 73 to watch · 83 reviews"
-      />
-    </section>
-  );
-}
-
 function Trailers({ member }: { member: boolean }): JSX.Element {
   return (
     <section className="flex w-full flex-col">
-      <Heading
-        chapter="watch"
-        member={member}
-        number={2}
-        title="Latest trailers"
-      />
+      <Heading chapter="watch" member={member} title="Latest trailers" />
       <div className={HOME.trailers}>
         <SkeletonBlock className="aspect-video w-full rounded-card" />
         <ul className="flex flex-col gap-2">
@@ -375,7 +346,6 @@ function Watch({ member }: { member: boolean }): JSX.Element {
         }
         chapter="watch"
         member={member}
-        number={3}
         title="What to watch next"
       />
       <ul className="grid grid-cols-3 gap-x-3 gap-y-8 sm:grid-cols-4 sm:gap-x-4 lg:grid-cols-6">
@@ -413,7 +383,7 @@ function Byline(): JSX.Element {
 function Reviews({ member }: { member: boolean }): JSX.Element {
   return (
     <section className="flex w-full flex-col">
-      <Heading chapter="review" member={member} number={5} />
+      <Heading chapter="review" member={member} />
       <div className="grid grid-cols-1 gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <article className="flex min-w-0 flex-col gap-8">
           <SkeletonBlock className="aspect-video w-full rounded-panel" />
@@ -477,7 +447,6 @@ function Canon({ member }: { member: boolean }): JSX.Element {
         actions={<SkeletonText className={TONE.label} text="The top 100" />}
         chapter="rate"
         member={member}
-        number={4}
       />
       <div
         className={`grid grid-cols-1 items-center gap-x-16 gap-y-10 ${HOME.canonGrid}`}
@@ -548,7 +517,7 @@ function Lists({ member }: { member: boolean }): JSX.Element {
   return (
     <section className="flex w-full flex-col gap-14">
       <div className="flex flex-col">
-        <Heading chapter="lists" member={member} number={6} />
+        <Heading chapter="lists" member={member} />
         <ul className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {range(LIST_LIMIT).map((index) => (
             <li className="flex min-w-0 flex-col gap-4" key={index}>
@@ -650,7 +619,7 @@ export function HomeSkeleton(): JSX.Element {
       <div className={CONTAINER_CLASS}>
         <Opening member={member} />
         <div className={HOME.chapters}>
-          {member ? <Greeting /> : <Manifesto />}
+          {member ? null : <Manifesto />}
           <ForYou member={member} />
           <Trailers member={member} />
           <Watch member={member} />

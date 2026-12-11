@@ -95,7 +95,6 @@ function Ticket({
 }
 
 export function HomeWatch({
-  number,
   popular,
   rising,
   soon,
@@ -103,7 +102,6 @@ export function HomeWatch({
   top = [],
   trending = [],
 }: {
-  number?: number;
   popular: PopularTitle[];
   rising: RisingTitle[];
   soon: ShowingFilm[];
@@ -146,7 +144,6 @@ export function HomeWatch({
           ) : null
         }
         chapter="watch"
-        number={number}
       />
       <HomeSwap cue={cue} id={current.key}>
         <ul className={WATCH_GRID}>
@@ -299,10 +296,8 @@ function Rank({
 
 export function HomeCanon({
   films,
-  number,
 }: {
   films: RatedTitle[];
-  number?: number;
 }): JSX.Element | null {
   if (films.length === 0) return null;
   const [crown, ...rest] = films.slice(0, CANON_LIMIT);
@@ -321,7 +316,6 @@ export function HomeCanon({
           </DockLink>
         }
         chapter="rate"
-        number={number}
       />
       <div
         className={`grid grid-cols-1 items-center gap-x-16 gap-y-10 ${HOME.canonGrid}`}

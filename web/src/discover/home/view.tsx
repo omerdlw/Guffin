@@ -2,12 +2,7 @@ import type { JSX } from "react";
 import type { AmbientPalette } from "@omerdlw/base-framework/ambient";
 import { DockClear } from "@/design";
 import { CONTAINER_CLASS, HOME, PAGE_CLASS } from "@/design/tokens";
-import {
-  CANON_LIMIT,
-  chapterOrder,
-  type ChapterId,
-  type HomeFeed,
-} from "./model";
+import { CANON_LIMIT, type HomeFeed } from "./model";
 import { HomeStage } from "./theme";
 import { HomeCommunity } from "./community";
 import { HomeCanon, HomeWatch } from "./films";
@@ -27,8 +22,6 @@ export function HomeView({
 }): JSX.Element {
   const { circle, mode } = feed;
   const series = mode === "series";
-  const order = chapterOrder(feed);
-  const numberOf = (id: ChapterId) => order.indexOf(id) + 1 || undefined;
 
   return (
     <HomeStage
@@ -49,22 +42,24 @@ export function HomeView({
         <div className={CONTAINER_CLASS}>
           <HomeReel
             features={feed.features}
+            greeting={
+              circle?.library && circle.username ? (
+                <HomeGreeting
+                  library={circle.library}
+                  name={circle.name}
+                  username={circle.username}
+                />
+              ) : null
+            }
             mode={mode}
             username={circle?.username ?? null}
           />
 
           <div className={HOME.chapters}>
             {circle ? (
-              <>
-                {circle.library && circle.username ? (
-                  <HomeGreeting
-                    library={circle.library}
-                    name={circle.name}
-                    username={circle.username}
-                  />
-                ) : null}
-                {series ? <HomeContinue shows={circle.continuing} /> : null}
-              </>
+              series ? (
+                <HomeContinue shows={circle.continuing} />
+              ) : null
             ) : (
               <HomeManifesto
                 films={[
@@ -77,14 +72,10 @@ export function HomeView({
                 pulse={feed.pulse}
               />
             )}
-            <HomeForYou feed={feed} number={numberOf("for-you")} />
-            {series ? <HomeTv feed={feed} number={numberOf("tv")} /> : null}
-            <HomeTrailers
-              number={numberOf("trailers")}
-              trailers={feed.trailers}
-            />
+            <HomeForYou feed={feed} />
+            {series ? <HomeTv feed={feed} /> : null}
+            <HomeTrailers trailers={feed.trailers} />
             <HomeWatch
-              number={numberOf("watch")}
               popular={feed.popular}
               rising={feed.rising}
               soon={feed.soon}
@@ -92,8 +83,8 @@ export function HomeView({
               top={feed.top}
               trending={feed.trending}
             />
-            <HomeCanon films={feed.rated} number={numberOf("canon")} />
-            <HomeReviews number={numberOf("reviews")} reviews={feed.reviews} />
+            <HomeCanon films={feed.rated} />
+            <HomeReviews reviews={feed.reviews} />
             <HomeCommunity
               lists={feed.lists}
               members={feed.members}
@@ -102,7 +93,6 @@ export function HomeView({
                   ? "People you may know"
                   : "Reviewers to follow"
               }
-              number={numberOf("community")}
             />
             <HomeJoin
               films={feed.rated.slice(CANON_LIMIT)}

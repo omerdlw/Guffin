@@ -54,7 +54,7 @@ function TrailerCard({ trailer }: { trailer: Trailer }): JSX.Element {
   );
 }
 
-const POOL = 5;
+const POOL = 6;
 
 const dayOf = (trailer: Trailer) =>
   trailer.publishedAt
@@ -103,10 +103,8 @@ function Entry({
 
 /** One trailer on the big screen, the next four beside it. */
 export function HomeTrailers({
-  number,
   trailers,
 }: {
-  number?: number;
   trailers: Trailer[];
 }): JSX.Element | null {
   const [chosen, setChosen] = useState(0);
@@ -117,14 +115,14 @@ export function HomeTrailers({
 
   return (
     <HomeSection className="flex w-full flex-col" cue="row">
-      <ChapterHead label="Trailers" number={number} title="Latest trailers" />
+      <ChapterHead title="Latest trailers" />
       <div className={HOME.trailers}>
         <HomeSwap cue="slides" id={key}>
           <HomePart name="cover">
             <TrailerCard trailer={feature} />
           </HomePart>
         </HomeSwap>
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col justify-between gap-2">
           {pool.map((trailer, index) =>
             index === chosen ? null : (
               <HomePart
