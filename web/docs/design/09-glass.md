@@ -1,40 +1,35 @@
 # 9. Liquid glass
 
 One material for everything that floats: the dock, modals, menus, tooltips,
-toasts, carousel arrows and controls laid over a picture. A related, lighter
-material covers controls lying on the page.
+toasts, carousel arrows and controls laid over a picture.
 
 **Source of truth:**
 
 | File                                                 | What                                                                                              |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `src/design/styles/liquid.css`                       | The classes: material, frost, lens, clear, control                                                |
+| `src/design/styles/liquid.css`                       | The classes `glass`, `glass-sheer`, `glass-lens`, `glass-control`, and the rim                    |
 | `src/design/liquid-glass.theme.ts`, `GlassEngine`    | The engine: materials, maps, per-surface filters                                                  |
-| `src/design/styles/themes/`                          | `--liquid-*` and `--glass-control-*` values                                                       |
+| `src/design/styles/themes/`                          | The `--glass-*` values                                                                            |
 | `src/design/liquid-glass.theme.ts` (`TOUCH`, `FEEL`) | Swell and press for `.liquid-touch` controls (section 7.1); springs for thumbs that turn to glass |
 
 `GlassEngine` and `LiquidTouch` are mounted once in `src/app/providers.tsx`.
 
 ## 9.1 The classes
 
-Combine a material class with what it does to the scene behind it.
+A surface takes exactly one of the three glass classes. Each is complete: the
+tint, the shadow, the lit rim (9.8) and what it does to the scene behind it.
 
-| Class                  | Effect                                                                                                                                                                  |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `liquid`               | The material: `--liquid-tint` fill, the layer shadow and the lit rim (9.8)                                                                                              |
-| `liquid-flat`          | No shadow: a control on a page or picture, or a card inside another layer                                                                                               |
-| `liquid-frost`         | Backdrop: `--liquid-frost` (blur, saturate, tone) in every browser                                                                                                      |
-| `liquid-lens`          | Backdrop: refraction at the bezel, then frost, then edge light, as one SVG filter (Chromium); elsewhere the frost                                                       |
-| `liquid-clear`         | The lens without frost or `--liquid-lens-tone` (the ink under it stays ink); nothing at all outside Chromium (a drop of water: the cursor, a segmented or switch thumb) |
-| `liquid-fluid`         | No per-size maps; keeps the gradient rim (a surface that morphs every frame)                                                                                            |
-| `liquid-control`       | The page-control material (section 9.4)                                                                                                                                 |
-| `liquid-control-clear` | The page-control material with no tint until touched (`outline` buttons)                                                                                                |
-| `liquid-control-lit`   | The page-control material a step brighter, no drop shadow (`lit` buttons)                                                                                               |
-| `liquid-poster`        | A tint and a star colour taken from `--poster`: a review card in its film's own colour                                                                                  |
+| Class           | Material  | Backdrop                                                           | For                                                    |
+| --------------- | --------- | ------------------------------------------------------------------ | ------------------------------------------------------ |
+| `glass`         | `regular` | The lens (Chromium); elsewhere the frost                           | Menus, modals, toasts, controls on a picture           |
+| `glass-sheer`   | `sheer`   | The lens without frost (Chromium); elsewhere the frost             | The dock, tooltips                                     |
+| `glass-lens`    | `lens`    | Clear refraction (Chromium); nothing elsewhere: a drop of water    | Thumbs, carousel arrows, the cursor, captions on cards |
+| `glass-control` | none      | None: `fill` from its tone, and the rim in place of the ring (9.4) | Controls lying on the page                             |
 
-Variables a surface may set: `--liquid-bezel` (rim width, px), `--liquid-bend`
-(× the full lens strength), `--liquid-drop` (its own shadow; `liquid-flat` sets
-it to none).
+`data-glass="regular"` overrides the material (the account tooltip card, whose
+class is the sheer tip). `data-glass-skip` keeps the engine off a surface that
+morphs every frame. `data-glass-text` marks a surface that sets its own tint
+under text, so that a visitor's setting turns it solid (9.3).
 
 A component that takes the material drops its `bg-*`, `ring-*` and `backdrop-*`
 classes: a ring utility would replace the material's box-shadow.
@@ -45,63 +40,59 @@ The layers cut from this material (`SHELL`, `FLOAT`, `TIP`,
 `TONE.glass`, `TONE.arrows`) and the fills that stand beside them are listed
 once, in section 8.2.
 
-The dock's cards are `liquid liquid-flat liquid-lens`, and a top-placed card
-gets its shadow back (`--liquid-drop: var(--liquid-shadow)`).
+The dock's cards are `glass-sheer`, flat unless placed at the top, with
+`--glass-bend: 1.25`.
 
 ## 9.3 Tokens
 
-| Token                                          | Value                                                                                                    |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `--liquid-stain`                               | 0                                                                                                        |
-| `--liquid-tint` / `-hover`                     | surface (L − 0.03) 60% / surface 52% with near-white 8%                                                  |
-| `--liquid-tint-dock`                           | `--color-surface` 60%, the same open or closed                                                           |
-| `--liquid-tint-deep`                           | `--color-surface` 80%: clear glass that must stay legible over any poster (the library tile drawer)      |
-| `--liquid-tint-card`                           | `--color-surface` at L 0.22, chroma ×φ² ≤ 0.08, 60%: the account tooltip card, in its own picture's page |
-| `--liquid-tint-vivid`                          | `--_light-vivid` (L 0.42) 85% over `--liquid-tint`, by presence                                          |
-| `--liquid-shadow`                              | black 30% `0 1px 2px`, 50% `0 6px 16px -6px`, 70% `0 24px 56px -20px`                                    |
-| `--liquid-frost`                               | `blur(18px) saturate(1.9) brightness(0.5)`                                                               |
-| `--liquid-lens-tone`                           | `saturate(1.6) contrast(1.02) brightness(0.5)`                                                           |
-| `--liquid-lens-tone-bar` / `--liquid-tint-bar` | `saturate(1.9) contrast(0.95) brightness(0.82)` / surface 22%: a page's fixed section nav (`TONE.bar`)   |
-| `--liquid-tint-chosen`                         | `--_light-glow` 20% over white 3%, by presence: a chosen glass thumb or pill (`CHOSEN`)                  |
-| `--well-lit`                                   | white with glow ≤ 38.2% folded in: the glass's `fill` / `-hover` / `-pressed` take 6 / 10 / 14% of it    |
-| `--liquid-well-shadow`                         | `inset 0 1px 0` white 5%                                                                                 |
+Twelve variables, and no others. What the engine and the touch system write at
+runtime is private and prefixed `--_glass-`.
+
+| Token                | Value                                                                      |
+| -------------------- | -------------------------------------------------------------------------- |
+| `--glass-tint`       | surface (L − 0.03) 60%                                                     |
+| `--glass-tint-hover` | surface 52% with near-white 8%                                             |
+| `--glass-light`      | white with the page's glow ≤ 30% folded in: rims, edge light, wells, glow  |
+| `--glass-rim`        | 1: the rim's strength (chosen 2.2, the cursor reticle 4.236)               |
+| `--glass-rim-width`  | 1px (the reticle 1.5px)                                                    |
+| `--glass-shadow`     | black 30% `0 1px 2px`, 50% `0 6px 16px -6px`, 70% `0 24px 56px -20px`      |
+| `--glass-frost`      | `blur(18px) saturate(1.9) brightness(0.5)`                                 |
+| `--glass-tone`       | `saturate(1.6) contrast(1.02) brightness(0.5)`                             |
+| `--glass-bend`       | unset: the material's own pull. A surface may set × the full lens strength |
+| `--glass-bezel`      | unset: the material's own rim width in px. A surface may set it            |
+| `--glass-glow`       | `--glass-light` 16%: the glow under a finger                               |
+| `--glass-glow-wash`  | `--glass-light` 5%                                                         |
+
+A surface with its own tint writes `--glass-tint` where it is used: the chosen
+thumb and the hero's social proof (the accent, by the page's presence), the
+library drawer (`surface` 80%), the account card (`styles/tip.css`), a review's
+poster colour (`POSTER_TINT`). A flat surface writes
+`--glass-shadow: 0 0 transparent`.
 
 Under `prefers-reduced-transparency: reduce` and under `prefers-contrast: more`
-the tints that carry text (`--liquid-tint`, `-hover`, `-dock`, `-deep`, `-card`,
-`-bar`, `-vivid`, `-pure`) become `--color-surface-overlay`, where they are declared, and
-a poster's tint turns opaque. Glass that sets its own tint (a lens, a thumb,
-the cursor reticle, a cinema lens) keeps it, so clear glass stays clear over
-what it covers. Under more contrast the colour contexts of section 3.1 also take
-their more-contrast column.
+`--glass-tint` and `-hover` become `--color-surface-overlay` where the page
+declares them, so glass that sets its own tint keeps it: clear glass stays clear
+over what it covers. A surface that sets its own tint under text carries
+`data-glass-text` (the account card is named in the same rule) and turns solid
+too. Under more contrast the colour contexts of section 3.1 also take their
+more-contrast column.
 
 The tint, the frost and the lens tone are the glass the text contrast was
 solved on (`GLASS_TINT` 60%, `GLASS_TONE` 0.5 in `tokens/colour.ts`): every
 content rank passes over pure white on the glass, and on a filled row inside it.
-The page's fixed section nav (`--liquid-tint-bar`, 22%) is outside this glass,
-and so is its text.
 
 ## 9.4 Controls on the page
 
-Buttons (`neutral`, `outline`), a select's trigger, an `Input` and a segmented
-track lying on the page are `liquid-control`: there is nothing behind them to
-bend, so no lens and no frost; a light glass, the lit rim (9.8) and a soft lift.
+Buttons (`neutral`), a select's trigger, an `Input` and a segmented track are
+`glass-control`: there is nothing behind them to bend, so no lens and no frost.
+They are their tone's `fill` with the lit rim (9.8) in place of its ring, and
+have no values of their own.
 
-| Token                                        | Value                              |
-| -------------------------------------------- | ---------------------------------- |
-| `--glass-control` / `-hover` / `-active`     | near-white 6 / 10 / 14%            |
-| `--glass-control-bevel`                      | `inset 0 1px 0` white 5%           |
-| `--glass-control-lift`                       | `0 1px 2px` black 20%              |
-| `--glass-control-focus`                      | inset 1px `--color-border-control` |
-| `--glass-control-lit` / `-hover` / `-active` | near-white 10 / 15 / 20%           |
-| `--glass-control-lit-bevel`                  | `inset 0 1px 0` white 10%, no lift |
-
-| Tone / part                                                | Material                                                                                            |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `neutral` button, select trigger, `Input`, segmented track | Glass (`liquid-control`)                                                                            |
-| `outline` button                                           | Clear (`liquid-control-clear`): bevel and lift, tint on touch                                       |
-| `lit` button (a film hero's actions, over the picture)     | Lit glass (`liquid-control-lit`): a step brighter, full-strength text, lit top edge, no drop shadow |
-| `ghost`, `primary`, `chosen`, `danger`, `armed`            | Their own fill; touch only                                                                          |
-| `glass` (over a picture)                                   | The full lens                                                                                       |
+| State                               | Draws                                                   |
+| ----------------------------------- | ------------------------------------------------------- |
+| Resting, hovered                    | the tone's `fill` / `fill-hover`                        |
+| Pressed (a button or link)          | `fill-pressed`                                          |
+| `aria-expanded`, or a focused field | `fill-hover` with an inset 1px `--color-border-control` |
 
 A component takes the material from its intent; the call site adds nothing
 (`src/discover/home/reel.tsx`, over the hero picture):
@@ -113,43 +104,36 @@ import { Button, Icon } from "@/design";
   <Icon icon="solar:notebook-bold" size={16} />
   Your diary
 </Button>;
-// On the page, a neutral button is liquid-control by itself.
+// On the page, a neutral button is glass-control by itself.
 <Button intent="neutral">Show all</Button>;
 ```
 
-The rule is unlayered and scoped
-`.liquid-control:not(:where(.dock-root, .liquid, [role="dialog"]) *)`: on the
-page it replaces the tone's fill and ring; inside a layer the tone's fill stays.
-**Never glass on glass**: inside the dock a control is a `WELL`
-(`bg-fill ring-border`, which the glass context values) with `WELL_HOVER`.
+Inside a layer a control keeps the same class: the layer's context values its
+fill (6 / 10 / 14% of `--glass-light`). A film hero's actions sit in
+`.on-media`. **Never glass on glass**: `glass-control` has no backdrop, and a
+control inside the dock is a `WELL` (`bg-fill ring-border`) with `WELL_HOVER`.
 
 ## 9.5 The glass engine (`src/design/liquid-glass.theme.ts`)
 
 | Where                                    | What                                                                                                              |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `liquid-glass.theme.ts` `MATERIALS`      | The kinds of glass as data: `shell`, `float`, `dock`, `tip`, `card`, `unfrosted`, `clear`                         |
-| `liquid-glass.theme.ts` `GLASS`, `TOUCH` | Guffin's vocabulary for the engine: selectors, `--liquid-*` names, map store key, touch feel                      |
+| `liquid-glass.theme.ts` `MATERIALS`      | The kinds of glass as data: `regular`, `sheer`, `lens`                                                            |
+| `liquid-glass.theme.ts` `GLASS`, `TOUCH` | Guffin's vocabulary for the engine: selectors, variable names, map store key, touch feel                          |
 | `liquid-glass.theme.ts` feel, springs    | Hover and press scales, hand-off timing, motion tint, the springs of thumbs that turn to glass                    |
 | `provider.tsx`                           | `GlassEngine`, `LiquidTouch`: mount `@omerdlw/liquid-glass` (maps, SVG filter, fitting, touch) with those options |
 
-A surface's glass is its `data-glass`, else read from its classes:
-`liquid-clear` → clear, `liquid-lens liquid-tip` → tip, `liquid-lens dock-card`
-→ dock, `liquid-lens liquid-flat` → float, `liquid-lens` → shell. A plain
-`liquid` gets no lens.
+A surface's glass is its `data-glass`, else read from its class: `glass-lens`
+→ `lens`, `glass-sheer` → `sheer`, `glass` → `regular`.
 
 The numbers follow iOS 26.5's glass (reverse-engineered in
 `robinwongm/liquid-glass`, `platform/ios26_5.ts`): the regular recipe for
 surfaces, the lens variant for thumbs and drops.
 
-| Material    | ior / Abbe | Rim (share of short side, px)       | Reach (rims) | Frost σ (48→160px) | Edge gain / blur | For                                                                |
-| ----------- | ---------- | ----------------------------------- | ------------ | ------------------ | ---------------- | ------------------------------------------------------------------ |
-| `shell`     | 1.5 / 30   | 0.3, 6–28                           | 1.6          | 2 → 4              | 1.6 / 1.5        | Modal, menu, select, toast                                         |
-| `float`     | 1.5 / 30   | 0.3, 6–28; past 80px +0.22/px to 44 | 1.6          | 2 → 5              | 1.65 / 1.25      | Controls on a picture, the status card                             |
-| `dock`      | 1.5 / 30   | 0.3, 14–28; bend × 1.25             | 1.6          | 0                  | 1.65 / 1.25      | The dock's cards (`.dock-card`)                                    |
-| `tip`       | 1.5 / 30   | 0.3, 6–28                           | 1.6          | 0                  | 1.6 / 1.5        | Tooltips                                                           |
-| `card`      | 1.5 / 30   | 0.3, 6–28                           | 1.6          | 6 → 12             | 1.6 / 1.5        | Account tooltip card (`data-glass="card"`), tinted from its banner |
-| `unfrosted` | 1.5 / 30   | 0.3, 6–28                           | 1.6          | 0                  | 1.6 / 1.5        | A shell that bends without frost (cast)                            |
-| `clear`     | 1.5 / —    | 0.22, 5–24                          | 1.5          | 0                  | 1.35 / 0         | Thumbs, the cursor's drop                                          |
+| Material  | ior / Abbe | Rim (share of short side, px) | Reach (rims) | Frost σ (48→160px) | Edge gain / blur |
+| --------- | ---------- | ----------------------------- | ------------ | ------------------ | ---------------- |
+| `regular` | 1.5 / 30   | 0.3, 6–28                     | 1.6          | 2 → 4              | 1.6 / 1.5        |
+| `sheer`   | 1.5 / 30   | 0.3, 6–28                     | 1.6          | 0                  | 1.6 / 1.5        |
+| `lens`    | 1.5 / —    | 0.22, 5–24                    | 1.5          | 0                  | 1.35 / 0         |
 
 - **Strength is the rim, not the pull.** The pull reaches `2 × reach × bend`
   rims (the filter's `scale` is that × the rim). Keep it at about 3–4: past
@@ -163,7 +147,7 @@ surfaces, the lens variant for thumbs and drops.
   the material's ior gives the shift (`h · tan(θi − θt)`), normalised. While a
   surface resizes the pull (`scale`) follows every frame; new maps are drawn
   once it has settled (140ms). Maps are dithered across each edge.
-- **Bend** (`liquid-lens`, Chromium only): each colour channel through its own
+- **Bend** (Chromium only): each colour channel through its own
   index from the Abbe number (the pull grows with n − 1). The frost (σ grows
   with the surface, set in place as it resizes) blurs the scene _before_ the
   bend, so the compressed rim is pre-filtered. **The rim frosts more**: after
@@ -173,9 +157,9 @@ surfaces, the lens variant for thumbs and drops.
   pull's magnitude stands for thickness, so the rim darkens as thicker glass
   does; then the **edge light**: the
   scene caught in the bezel, saturated and brightened.
-- **Levels, not blur**: legibility comes from `--liquid-lens-tone` pressing the
+- **Levels, not blur**: legibility comes from `--glass-tone` pressing the
   scene's range (iOS's face colour matrix), so the frost stays light.
-- **Edge light is directional and Fresnel-weighted** (`--liquid-glint` 20% of `--lit`): a key light from the top
+- **Edge light is directional and Fresnel-weighted** (`--glass-light` 20%): a key light from the top
   left (−45°, 1.45) and a fill from the bottom right (0.8), lobe `cos²`, plus
   0.15 ambient, each × Schlick Fresnel at the rim's tilt above its flat-glass
   floor (from the same height profile), in the scene's own colours. The engine
@@ -185,14 +169,14 @@ surfaces, the lens variant for thumbs and drops.
   own `light` and `profile`.
 - **The rim is lit, never a wire.** No even white hairline all round and no
   top-only line: the rim follows the two lights (9.8).
-- `--liquid-bend` overrides are × the full pull: the segmented thumb takes 0.08,
+- `--glass-bend` overrides are × the full pull: the segmented thumb takes 0.08,
   the switch knob 0.18, the cursor's card lens 0.32 (with a 10px rim), a media
   card's hover lens (`.cine-lens`) 0.5 (with a 26px rim).
 
 The engine refits a surface when its
 `class`, `data-glass`, `data-glint` or `data-placement` changes. `[data-glass-lazy]`
 glass (a card's lens) is fitted when its `[data-glass-wake]` host is first
-touched; `.liquid-fluid` is skipped.
+touched; `data-glass-skip` is skipped.
 
 The maps depend only on corner radius and bezel, are drawn once for a small
 square and laid out as nine slices, so a resizing surface keeps them exact.
@@ -213,9 +197,9 @@ The engine's cost rules (measured; keep them when changing it):
   edge folds the picture over itself (seen 2026-12-08). Do not drop `reach`.
 - **Light turns per surface** (`GLASS.light`): each surface is lit from a point
   above and left of the viewport, clamped to −60…−30° in 15° steps (−45° is the
-  old fixed rig). The engine writes `--liquid-light-turn` (the ring's conic
-  `from`), `--liquid-light-x` / `-y` (the shadow's direction, used by
-  `--liquid-shadow` on `.liquid`). The angle is read when the surface fits, not
+  old fixed rig). The engine writes `--_glass-light-turn` (the ring's conic
+  `from`), `--_glass-light-x` / `-y` (the shadow's direction, used by
+  `--glass-shadow` on glass). The angle is read when the surface fits, not
   while it scrolls.
 - **Dispersion has a size limit** (`dispersion.area` 200 000 px²): three
   displacement passes over a large surface cost frames while it resizes
@@ -248,7 +232,7 @@ The segmented control's indicator and the switch's knob are solid at rest.
 Pressed, dragged, or crossing to a new choice, they swell into clear liquid
 glass that bends what lies under them, and settle solid again (section 7.1).
 
-- **One element** with `liquid liquid-lens` is the glass; the solid fill under
+- **One element** with `glass-lens` is the glass; the solid fill under
   it may scale, the glass never does.
 - **The glass is sized, not scaled** (`swellBox`): its width and height follow
   the swell, so its lens is always laid out for the box it bends.
@@ -257,7 +241,7 @@ glass that bends what lies under them, and settle solid again (section 7.1).
   switch, segmented control, select all use it,
   and all read reduced motion through `reducedMotion()`.
 - **Solid → glass** is an inline
-  `color-mix(var(--rest) X%, var(--liquid-tint))`.
+  `color-mix(var(--rest) X%, var(--glass-tint))`.
 - **The springs** run on one frame loop in `liquid-glass.theme.ts` (`drive`), moved by
   their exact solution (`oscillate`), and the loop stops when everything rests.
   A per-trip latch keeps the spring's overshoot from turning the thumb back to
@@ -283,27 +267,27 @@ One light rig for every glass edge: a **key** up and to the left, a weaker
 **fill** back from the lower right (Apple's −45° / 135°). Each stretch of edge
 is lit by where it faces; the edges between fall to a shade.
 
-`.liquid`, a `liquid-control` on the page and `.rim` (the `chosen` tone) draw it
-in `::after`: a `--rim-width` ring cut from a conic laid round the shape
+The three glass classes, a `glass-control` and `.rim` (the `chosen` tone) draw
+it in `::after`: a `--glass-rim-width` ring cut from a conic laid round the shape
 (`liquid.css`). A field is no exception: `<Input>` and `<Textarea>` draw their
 glass on a `<label>` shell round a bare `<input>`, so the rim is the same.
 The ring stays on lensed glass too: the lens's edge light only lifts the
-scene's own colours plus `--liquid-glint`, so over a dark scene it cannot draw
-the outline by itself (tried 2026-12-05: the dock lost its edge).
+scene's own colours plus the glint, so over a dark scene it cannot draw the
+outline by itself (tried 2026-12-05: the dock lost its edge).
 
-| Token                 | Value                                                                                              |
-| --------------------- | -------------------------------------------------------------------------------------------------- |
-| `--rim-width`         | 1px (the reticle 1.5px)                                                                            |
-| `--rim-key`           | white φ⁻⁴, 14.6% (the reticle φ⁻¹ 61.8% in the page's vibrant tone; `chosen` tinted by the accent) |
-| `--rim-fill`          | white φ⁻⁵, 9% (the reticle φ⁻² 38.2%, page-tinted)                                                 |
-| `--rim-shade`         | white φ⁻⁷, 3.4% (the reticle φ⁻³ 23.6%, page-tinted)                                               |
-| `--reticle-pane`      | white φ⁻⁶, 5.6%: the fill of the cursor's wrapping glass                                           |
-| `--reticle-pane-edge` | 0.5px black 30%: its contour on bright pictures                                                    |
+The rim is one gradient with fixed proportions, in `--glass-light` times
+`--glass-rim`. The proportions are a series (`RIM`,
+`src/design/tokens/colour.ts`): the fill falls a golden section under the key,
+the shade two more.
 
-The white rim is a series (`RIM`, `src/design/tokens/colour.ts`): the fill
-falls a golden section under the key, the shade two more. Where a picture tints
-a rim (`--rim-grade-*`, `--rim-chosen-*`) its light is `--_light-glow`, the page's
-own hue, folded in at 61.8% of φ × `--ambient-presence` (`--_light-share`). `tests/design.test.ts` holds `styles/themes/` to both.
+| Stop  | Alpha      |
+| ----- | ---------- |
+| key   | φ⁻⁴, 14.6% |
+| fill  | φ⁻⁵, 9%    |
+| shade | φ⁻⁷, 3.4%  |
+
+`--glass-light` takes the page's own hue by `--ambient-presence`, so a rim is
+always mostly white. `tests/design.test.ts` holds the stylesheet to these.
 
 In Chromium the lens adds its own edge light in the scene's colours, from the
 same two directions. Never light an edge from one side only, and never give
@@ -366,5 +350,5 @@ swell by changing a container's overflow.
 
 **Motion tint**: moving glass thickens, still glass clears. `motionTint`
 maps speed to 0–0.3 and `tintFor` writes it as the element's own
-`background-color` (`--liquid-tint` mixed toward `--color-surface-raised`); "" hands the
+`background-color` (`--glass-tint` mixed toward `--color-surface-raised`); "" hands the
 fill back to the class. The filter is never rebuilt for it.

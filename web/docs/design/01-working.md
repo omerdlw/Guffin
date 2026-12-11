@@ -44,7 +44,7 @@ src/design/
                            page.css (surface, light), surfaces.css (raised
                            and overlay surfaces, fills, borders), accent.css
                            (accent, its fill, border and text), glass.css
-                           (liquid, rims, controls), palette.css (action,
+                           (glass tint, light, shadow), palette.css (action,
                            status colours), content.css (the four text
                            ranks), contexts.css (dock, reticle overrides)
     base.css               the page ground and light fall, outline: none on
@@ -170,12 +170,12 @@ components to import.
 4. **Controls sit on the ladder:** xs 24, sm 32, md 40, lg 48.
 5. **Radius is a named token.** A frame nested in a frame uses `nested()`.
 6. **Stacking comes from `Z_INDEX`** (`src/design/tokens/shape.ts`).
-7. **Depth is glass, ring and `lift`.** Tailwind's shadows are off; a shadow is
+7. **Depth is glass, ring and `shadow-raised`.** Tailwind's shadows are off; a shadow is
    a shadow token or nothing. No bare `<img>`: use `Image`.
 8. **Motion belongs to the page.** Timing comes from `pace.ts`; components only
    name roles (`data-part`, `data-section`, `data-kind`).
-9. **A glass control is one `liquid liquid-lens` element.** Never blur or fade a
-   liquid ancestor; no new refraction or mask system.
+9. **A glass surface is one element with one glass class.** Never blur or fade a
+   glass ancestor; no new refraction or mask system.
 10. **`primary` is the submit action and nothing else.** A control rests at
     `content-secondary` or brighter and rises to `content`; a chosen control is
     never primary.

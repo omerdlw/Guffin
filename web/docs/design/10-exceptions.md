@@ -12,8 +12,8 @@ here.
 
 - **Pointer followers** (the cursor and reticle, glass touch and glass thumbs in
   `liquid-glass.theme.ts`) run their own frame loop, because they track the pointer.
-- **The liquid glass** (`liquid.css`, `liquid-glass.theme.ts`, `--liquid-*`,
-  `--glass-control-*`): raw white and black, off-grid alphas, real shadows and
+- **The liquid glass** (`liquid.css`, `liquid-glass.theme.ts`,
+  `--glass-*`): raw white and black, off-grid alphas, real shadows and
   `plus-lighter` blending, because it imitates light in a material.
 - **The dock's geometry** (`dock/motion.ts`, `dock/theme.ts`): the 520px width, the 48px header
   row and icon.

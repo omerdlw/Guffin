@@ -1,5 +1,6 @@
 {
   "rounded-card + rounded-sheet": "rounded-sheet",
+  "shadow-raised + shadow-none": "shadow-none",
   "text-footnote + text-body": "text-body",
   "h-control-sm + h-control-md": "h-control-md",
   "gap-2 + gap-3": "gap-3",

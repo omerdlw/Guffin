@@ -35,7 +35,7 @@ picture ──► framework ambient, ground "dark" (shared/ambient.ts, server an
               │                                                  chroma ×φ², ≤ 0.12: its light
               └─► --ambient-presence  0…1, how much colour the picture has
                                        └─► --_light-presence  min(1, φ × presence); --_light-share = 61.8% of it
---color-surface ──► --_light-glow   the page's own hue at L 0.8, chroma ×φ², ≤ 0.08: rims, edges, wells, --lit
+--color-surface ──► --_light-glow   the page's own hue at L 0.8, chroma ×φ², ≤ 0.08: rims, edges, wells, --glass-light
 ```
 
 The framework writes eleven variables a picture (`AMBIENT_CSS_VARS`: the page,
@@ -53,9 +53,9 @@ with an orange lamp gives a blue page, a blue accent and a blue light, never an
 orange accent against a blue room.
 
 The light the glass catches is not the accent. Rims, well edges, wells and
-`--lit` take `--_light-glow`, the page's hue with a whisper of chroma, folded in by
-`--_light-presence`: rims and well edges at most 61.8% (`--_light-share`), the wells'
-white (`--well-lit`) 38.2%, `--lit` 30%, so a rim is always mostly white. The accent
+`--glass-light` take `--_light-glow`, the page's hue with a whisper of chroma,
+folded in by
+`--_light-presence`: `--glass-light` at most 30%, so a rim is always mostly white. The accent
 stays for what it means (chosen, the accent ramp).
 
 A layer that shows a picture of its own (the account tooltip card) carries
@@ -161,7 +161,7 @@ are light breathed onto the dark page, in the page's own hue.
 | 2     | Dock, menu, tooltip, toast | glass                                          | lit rim  | `shadow-floating` |
 | 3     | Modal                      | glass over `scrim`                             | lit rim  | `shadow-floating` |
 
-Depth reads from light. `shadow-raised` (`--lift`) is for pictures only.
+Depth reads from light. `shadow-raised` is for pictures only.
 
 ### Contexts
 
@@ -171,32 +171,29 @@ order of precedence: the page's values, then glass, then media, then more
 contrast. A context on an inner element wins by being declared on that element;
 on one element the later rule wins.
 
-- **Glass** is `:is(.dock-root, .liquid)`, and a `[data-page-scope]` inside it.
-  It needs no class: the dock, a `.liquid` layer and a `.liquid` control all
-  take it.
+- **Glass** is `:is(.dock-root, .glass, .glass-sheer, .glass-lens)`, and a
+  `[data-page-scope]` inside it. It needs no further class.
 - **`on-media`** is text and controls on a picture: home's reel and its
   covers. It takes the page's values with tertiary raised and fills a step up.
 - **`prefers-contrast: more`** wins over all of them: tertiary takes
   secondary's value, and the edges of rows, tiles and cards (`border`,
-  `border-strong`, `border-control`) go to 35 / 35 / 50%. A page control's own
-  glass (`liquid-control`) replaces its ring with its own shadow, so a page
+  `border-strong`, `border-control`) go to 35 / 35 / 50%. A page control (`glass-control`) draws the rim in place of its ring, so a page
   field or button does not get a stronger edge yet. The text-bearing glass
   tints turn solid (`surface-overlay`); see section 9.3.
 
-| Role                              | Page         | Glass                        | `on-media`            | `prefers-contrast: more` |
-| --------------------------------- | ------------ | ---------------------------- | --------------------- | ------------------------ |
-| `content-secondary` L             | 0.842        | 0.88                         | page's                | page's                   |
-| `content-tertiary` L              | 0.72         | 0.80                         | = `content-secondary` | = `content-secondary`    |
-| `content-quaternary` L            | 0.58         | 0.68                         | = page's tertiary     | = page's tertiary        |
-| `fill` / `-hover` / `-pressed`    | 5 / 10 / 15% | 6 / 10 / 14% of `--well-lit` | 10 / 15 / 20%         | page's                   |
-| `border` / `-strong` / `-control` | 6 / 11 / 35% | 8 / 12 / 35%                 | page's                | 35 / 35 / 50%            |
-| `--_content-ground` chroma        | × 1          | × 0.382                      | × 1                   | × 1                      |
+| Role                              | Page         | Glass                           | `on-media`            | `prefers-contrast: more` |
+| --------------------------------- | ------------ | ------------------------------- | --------------------- | ------------------------ |
+| `content-secondary` L             | 0.842        | 0.88                            | page's                | page's                   |
+| `content-tertiary` L              | 0.72         | 0.80                            | = `content-secondary` | = `content-secondary`    |
+| `content-quaternary` L            | 0.58         | 0.68                            | = page's tertiary     | = page's tertiary        |
+| `fill` / `-hover` / `-pressed`    | 5 / 10 / 15% | 6 / 10 / 14% of `--glass-light` | 10 / 15 / 20%         | page's                   |
+| `border` / `-strong` / `-control` | 6 / 11 / 35% | 8 / 12 / 35%                    | page's                | 35 / 35 / 50%            |
+| `--_content-ground` chroma        | × 1          | × 0.382                         | × 1                   | × 1                      |
 
 Glass is glass over the picture, so its content carries less of the picture's
 colour (`--_content-ground` at φ^−2 of the page's chroma) and its edges are the
-plain white-ish, without the picture's glow. A control lying on the page
-(`liquid-control`, section 9.4) keeps its own `--glass-control*` values in every
-context.
+plain white-ish, without the picture's glow. A control lying on the page (`glass-control`, section 9.4) has no values of its
+own: it takes the context's fills.
 
 ### Page, layers and the primary action
 
@@ -209,8 +206,8 @@ context.
 | `text-content-inverse` | `--color-surface`             | Text on the action, or on a solid accent or danger fill             |
 | `ring-focus`           | accent 35% in white           | Reserved for keyboard focus; nothing draws it yet                   |
 
-Floating chrome is not `bg-surface-overlay`; it is the liquid material (chapter 9), valued
-by the `--liquid-*` tokens.
+Floating chrome is not `bg-surface-overlay`; it is the glass material (chapter 9), valued
+by the `--glass-*` tokens.
 
 - **`action`** is the submit action (`intent="primary"`), a checked switch track and the
   text caret. A chosen control is never an action.

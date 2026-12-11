@@ -38,33 +38,33 @@ material, liquid glass (chapter 9). The named layers live once, in
 `tokens/tones.ts`; tones, recipes and module themes build on those names
 and never spell the glass classes again:
 
-| Name                        | Classes                                                | For                                       |
-| --------------------------- | ------------------------------------------------------ | ----------------------------------------- |
-| `SHELL`                     | `liquid liquid-lens`                                   | Modal, context menu, select menu, toasts  |
-| `FLOAT`                     | `liquid liquid-flat liquid-lens`                       | Dock controls, the dock's status card     |
-| `TIP`                       | `liquid liquid-lens liquid-tip text-content`           | Tooltips (`TOOLTIP.content`), dock tips   |
-| `TONES.glass`, `TONE.glass` | `FLOAT` + `text-content` (+ `rounded-full`)            | A control over a picture                  |
-| `TONE.arrows`               | `liquid liquid-clear liquid-flat` + `text-content`     | Carousel arrows: clear glass              |
-| `TONE.bar`                  | `TONE.glass` with a lighter tint and lens tone         | A page's fixed section nav                |
-| `CHOSEN`                    | the chosen tint and rims on a glass element            | A glass thumb or pill that is chosen      |
-| `BACKDROP`                  | `bg-scrim`                                             | What veils the page behind a layer        |
-| `DIM`                       | `bg-scrim`                                             | A layer left under the top one            |
-| `FILL`                      | `fill` / `border`, one step up on hover                | A control inside a layer outside the dock |
-| `WELL` + `WELL_HOVER`       | `fill` / `border` of the glass, `--liquid-well-shadow` | A control or tile inside the dock         |
-| `PRIMARY`                   | `TONES.primary`                                        | The one action a layer exists for         |
+| Name                        | Classes                                        | For                                       |
+| --------------------------- | ---------------------------------------------- | ----------------------------------------- |
+| `SHELL`                     | `glass`                                        | Modal, context menu, select menu, toasts  |
+| `FLOAT`                     | `glass`, flat                                  | Dock controls, the dock's status card     |
+| `TIP`                       | `glass-sheer text-content`                     | Tooltips (`TOOLTIP.content`), dock tips   |
+| `TONES.glass`, `TONE.glass` | `FLOAT` + `text-content` (+ `rounded-full`)    | A control over a picture                  |
+| `TONE.arrows`               | `glass-lens`, flat + `text-content`            | Carousel arrows: clear glass              |
+| `TONE.bar`                  | `TONE.glass` with a lighter tint and lens tone | A page's fixed section nav                |
+| `CHOSEN`                    | the chosen tint and rims on a glass element    | A glass thumb or pill that is chosen      |
+| `BACKDROP`                  | `bg-scrim`                                     | What veils the page behind a layer        |
+| `DIM`                       | `bg-scrim`                                     | A layer left under the top one            |
+| `FILL`                      | `fill` / `border`, one step up on hover        | A control inside a layer outside the dock |
+| `WELL` + `WELL_HOVER`       | `fill` / `border` of the glass                 | A control or tile inside the dock         |
+| `PRIMARY`                   | `TONES.primary`                                | The one action a layer exists for         |
 
 Shells hold content on the card scale: the dock card is `rounded-shell` (32,
 12px padding), the context menu `rounded-sheet` (29), and what sits inside is
 `rounded-card`. A select's menu is `SHELL` at `rounded-card` (a pill `md`
 select's menu: `rounded-panel`).
 
-Controls lying on the page are glass too (`liquid-control`, section 9.4); inside
+Controls lying on the page are glass too (`glass-control`, section 9.4); inside
 a layer they keep their fill. Never glass on glass.
 
 **Inside the dock there is one control tone.** The glass context (section 3.1,
 `src/design/styles/themes/contexts.css`) declares `--color-fill`, `--color-fill-hover`,
 `--color-border`, `--color-border-strong` and `--color-border-control` for
-the dock and every `.liquid` layer (6 / 10 / 14% of `--well-lit`, and white-ish
+the dock and every glass layer (6 / 10 / 14% of `--glass-light`, and white-ish
 8 / 12 / 35%), so a field, a segmented track, a select, a sheet of rows and a
 tile are the same lit white behind the same hairline. The card has one tint
 and the accent rim (`.dock-card`), so opening a surface never changes the
@@ -114,7 +114,7 @@ choreographed (section 6.8).
   is always `<Button intent="primary">`. The accent marks a chosen state, never a
   submit.
 - **A text action at the end of a row** is a small pill
-  (`<Button size="sm" shape="pill">`): `outline` for the quiet one (Reject,
+  (`<Button size="sm" shape="pill">`): `neutral` for the quiet one (Reject,
   Following), `neutral` for one revealed on hover (Unfollow, Remove),
   `primary` for the one beside it (Follow, Accept), `ghost` once sent
   (Requested). An action that is hard to undo asks first with `useConfirm()`.
@@ -145,12 +145,12 @@ instead of both landing in the DOM. A recipe can be called directly:
 
 The props mean the same thing on every component:
 
-| Prop     | Values                                                                                                                    |
-| -------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `intent` | `neutral`, `outline`, `chosen`, `primary`, `danger`, `armed`, `glass`, `ghost`; `lit` on a `Button` (over a hero picture) |
-| `size`   | a rung of the ladder: `xs`, `sm`, `md`, `lg`                                                                              |
-| `shape`  | `card`, `pill` (and `thumb` for a button)                                                                                 |
-| `width`  | `auto`, `full`, `fill` (shares a row with its siblings); the segmented control `fit`, `fill`                              |
+| Prop     | Values                                                                                       |
+| -------- | -------------------------------------------------------------------------------------------- |
+| `intent` | `neutral`, `chosen`, `primary`, `danger`, `armed`, `glass`, `ghost`                          |
+| `size`   | a rung of the ladder: `xs`, `sm`, `md`, `lg`                                                 |
+| `shape`  | `card`, `pill` (and `thumb` for a button)                                                    |
+| `width`  | `auto`, `full`, `fill` (shares a row with its siblings); the segmented control `fit`, `fill` |
 
 A `<Button>` with no `intent` takes no recipe at all: it is a bare button
 (`BUTTON.bare`: only the disabled and busy states) for a call site that draws
@@ -201,14 +201,14 @@ them with `defineTheme(moduleTheme, { slots, styles, motion })`, and `src/design
   `data-anchored`, `data-ghost`, `data-active`), styled with `data-[…]:`
   variants in the slot string.
 
-| Module       | File                                                                   | Notes                                                                                                                                                                                                               |
-| ------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dock         | `dock/theme.ts`, `dock/motion.ts`, `styles/dock.css`, `styles/tip.css` | Width 520px, card padding 12px, cards `rounded-shell` glass (`--liquid-tint-dock`, the `dock` lens); an anchored ghost card holds 96px (`6rem` in `dock.css`); header icon 48px; commands 36px clear with `ui-iris` |
-| Modal        | `framework.theme.ts`                                                   | `SHELL` frame, `BACKDROP` veil, `DIM` under the top one; positions center/top/right/bottom/left                                                                                                                     |
-| Context menu | `framework.theme.ts`                                                   | `SHELL` at `rounded-sheet`, 8px padding, items 40px `rounded-card`, `TONE.label` eyebrow                                                                                                                            |
-| Toast        | `framework.theme.ts`                                                   | A 40px `SHELL` pill, `text-footnote`, max 380px, docked 6px under the dock                                                                                                                                          |
-| Controls     | `framework.theme.ts`                                                   | The side rail for page controls (lg and up)                                                                                                                                                                         |
-| Error        | `framework.theme.ts`                                                   | The crash screen; retry is `BUTTON.root({ intent: "primary" })`                                                                                                                                                     |
+| Module       | File                                                                   | Notes                                                                                                                                                                                                      |
+| ------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dock         | `dock/theme.ts`, `dock/motion.ts`, `styles/dock.css`, `styles/tip.css` | Width 520px, card padding 12px, cards `rounded-shell` `glass-sheer` (`--glass-bend: 1.25`); an anchored ghost card holds 96px (`6rem` in `dock.css`); header icon 48px; commands 36px clear with `ui-iris` |
+| Modal        | `framework.theme.ts`                                                   | `SHELL` frame, `BACKDROP` veil, `DIM` under the top one; positions center/top/right/bottom/left                                                                                                            |
+| Context menu | `framework.theme.ts`                                                   | `SHELL` at `rounded-sheet`, 8px padding, items 40px `rounded-card`, `TONE.label` eyebrow                                                                                                                   |
+| Toast        | `framework.theme.ts`                                                   | A 40px `SHELL` pill, `text-footnote`, max 380px, docked 6px under the dock                                                                                                                                 |
+| Controls     | `framework.theme.ts`                                                   | The side rail for page controls (lg and up)                                                                                                                                                                |
+| Error        | `framework.theme.ts`                                                   | The crash screen; retry is `BUTTON.root({ intent: "primary" })`                                                                                                                                            |
 
 A page puts its own actions in the dock with `useDockCommands`
 (`src/design/dock/control.tsx`); `DockHover` slides one fill between the

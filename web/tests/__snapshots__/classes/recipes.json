@@ -17,7 +17,7 @@
   "listMark": {
     "{}": "center size-7 shrink-0 rounded-full text-content-tertiary ring-1 ring-border-strong ring-inset group-hover:text-content",
     "{\"chosen\":false}": "center size-7 shrink-0 rounded-full text-content-tertiary ring-1 ring-border-strong ring-inset group-hover:text-content",
-    "{\"chosen\":true}": "center size-7 shrink-0 rounded-full bg-accent text-content-inverse shadow-(--lift)",
+    "{\"chosen\":true}": "center size-7 shrink-0 rounded-full bg-accent text-content-inverse shadow-raised",
     "placed": "center size-7 shrink-0 ring-1 ring-border-strong ring-inset group-hover:text-content m-2 w-auto rounded-full p-0 text-content"
   },
   "listRow": {

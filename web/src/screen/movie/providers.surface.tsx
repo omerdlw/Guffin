@@ -181,7 +181,7 @@ function ProviderTile({
     <>
       <MediaCard
         aspect="free"
-        className="shrink-0 shadow-(--lift)"
+        className="shrink-0 shadow-raised"
         fallbackIcon="solar:tv-bold"
         fallbackIconSize={20}
         frameClassName={cn(

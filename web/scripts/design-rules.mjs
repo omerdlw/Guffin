@@ -4,8 +4,8 @@ export const CLASS_ROLES = [
     pattern: /[a-z]+\/\[[0-9.]+\]/,
   },
   {
-    name: "a shadow outside a shadow token (shadow-(--…))",
-    pattern: /\b(shadow|drop-shadow|inset-shadow)-(?!\(--|none\b)/,
+    name: "a shadow outside a shadow token (shadow-raised, shadow-(--…))",
+    pattern: /\b(shadow|drop-shadow|inset-shadow)-(?!\(--|none\b|raised\b)/,
   },
   {
     name: "a Tailwind palette colour (use a content, fill or border role)",
@@ -52,6 +52,13 @@ export const CLASS_ROLES = [
     under: /^src\/.*\.(tsx?|css)$/,
     pattern:
       /(?<![\w-])(?:text|bg|ring|border|divide|from|via|to|fill|stroke|decoration|outline|placeholder)-(?:ink(?:-(?:lead|plain|body|muted|faint))?|role-[a-z]+|page|plate|glass|veil|dim|edge(?:-(?:hover|focus))?|rule|line|grade|chosen(?:-(?:hover|edge|edge-hover|ink))?|heat-[1-4]|primary(?:-hover)?|rated-off|on-primary|on-accent|fill-(?:lift|active))(?![\w-])|(?<![\w-])type-(?:micro|label|meta|control|body|copy|base|prose|title|heading)(?![\w-])|(?<![\w-])-?(?:p|m|gap|space|size|w|h|inset|top|left|right|bottom)[xytrbl]?-(?:fib-[1-7]|hair)(?![\w-])|max-w-(?:article|prose|legal|copy|quote|synopsis)(?![\w-])|max-h-(?:scroll-(?:xs|md|xl)|menu-tall)(?![\w-])|tracking-(?:tagline|slate)(?![\w-])/,
+  },
+  {
+    name: "a retired glass name (liquid-*, --liquid-*, --rim-*, --lift … became glass, --glass-*, shadow-raised)",
+    stylesheets: true,
+    under: /^src\/.*\.(tsx?|css)$/,
+    pattern:
+      /(?<![\w\/.@-])liquid-(?!(?:touch|field|glass)(?![a-z]))[a-z]+|--(?:liquid|rim|reticle|well|glass-control)(?![a-z])|--(?:lit|lift)(?![\w-])/,
   },
   {
     name: "an arbitrary transition or animation class",

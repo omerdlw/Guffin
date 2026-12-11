@@ -1925,6 +1925,7 @@ describe("design classes", () => {
   test("cn merges with Guffin's vocabulary", async () => {
     const cases = [
       ["rounded-card", "rounded-sheet"],
+      ["shadow-raised", "shadow-none"],
       ["text-footnote", "text-body"],
       ["h-control-sm", "h-control-md"],
       ["gap-2", "gap-3"],
@@ -1984,8 +1985,8 @@ function customProperties(dir: string): Set<string> {
 }
 
 test("the design system stays small", () => {
-  // Phase 2 takes this to 170, phase 4 to 150 (spec, section 4).
-  expect(customProperties("src").size).toBeLessThanOrEqual(196);
+  // Phase 4 takes this to 150 (spec, section 4).
+  expect(customProperties("src").size).toBeLessThanOrEqual(157);
 });
 
 describe("three materials, three classes", () => {

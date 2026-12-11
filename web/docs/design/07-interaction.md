@@ -16,11 +16,11 @@ Transforms never transition there: they belong to the page's stage.
 **Every control answers with touch.** Every `.liquid-touch` element is driven by
 `src/design/liquid-glass.theme.ts` (`TOUCH`):
 
-| Touch | Answer                                                                                                                                                                                                                                              |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hover | A mouse grows it 1px a side, without a wobble; the cursor's glass wraps it                                                                                                                                                                          |
-| Press | It grows 2px a side and gives towards the point pressed (a field never gives); a soft glow lights under the finger and a faint wash fills it (`data-touch-glow`, `--liquid-touch-glow` / `-wash`), on a control with no background image of its own |
-| Key   | Space and Enter press it from the centre                                                                                                                                                                                                            |
+| Touch | Answer                                                                                                                                                                                                                                       |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hover | A mouse grows it 1px a side, without a wobble; the cursor's glass wraps it                                                                                                                                                                   |
+| Press | It grows 2px a side and gives towards the point pressed (a field never gives); a soft glow lights under the finger and a faint wash fills it (`data-touch-glow`, `--glass-glow` / `-wash`), on a control with no background image of its own |
+| Key   | Space and Enter press it from the centre                                                                                                                                                                                                     |
 
 Hovering, no light of its own follows the pointer: the cursor marks the
 pointer, wrapped round the control's shape (section 6.9). Only a press lights
@@ -30,7 +30,7 @@ way as the page: the dock's actions, commands, surface controls, media buttons
 and floating back/close, and the modal's close and switcher, all carry
 `liquid-touch`. The framework's own press (`dockMotion.variants.press`) writes
 no transform, so the glass spring is the only thing that moves them. A new control that should feel like glass
-carries `liquid-touch` (and `liquid-control` for the material, section 9.4); it
+carries `liquid-touch` (and `glass-control` for the material, section 9.4); it
 never runs its own pointer loop.
 
 Who carries it: each `Button`, a select's trigger, a field, the segmented
@@ -90,20 +90,19 @@ lock) uses `ActionLabel` / `ActionIcon` too.
 | Submit   | `<Button intent="primary">`. The accent marks a chosen state, never a submit         |
 
 Each row is one tone in `src/design/tokens/tones.ts` (`TONES.neutral`,
-`outline`, `chosen`, `primary`, `danger`, `armed`, `glass`, `ghost`): a complete
+`chosen`, `primary`, `danger`, `armed`, `glass`, `ghost`): a complete
 answer to rest and hover, written against roles only. `STATE.disabled` and
 `STATE.busy` are added by the recipe base.
 
-| Tone      | Rest                                                        | Hover                                    |
-| --------- | ----------------------------------------------------------- | ---------------------------------------- |
-| `neutral` | `fill`, `border` ring, `content-secondary`                  | `fill-hover`, `border-strong`, `content` |
-| `outline` | clear, `border-strong` ring, `content-secondary`, `ui-iris` | `content`, iris fill                     |
-| `chosen`  | `accent-fill`, `accent-border`, `accent-content`            | `accent-fill-hover`                      |
-| `primary` | `action`, `content-inverse`, `ui-sheen` (10%)               | `action-hover`                           |
-| `danger`  | `danger/15`, ring `danger/25`, `text-danger`                | `20 / 30`                                |
-| `armed`   | solid `danger`, `content-inverse`                           | —                                        |
-| `glass`   | the liquid lens, `content`                                  | `--liquid-tint-hover`                    |
-| `ghost`   | clear, no ring, `content-secondary`, `ui-iris`              | `content`, iris fill                     |
+| Tone      | Rest                                             | Hover                                    |
+| --------- | ------------------------------------------------ | ---------------------------------------- |
+| `neutral` | `fill`, `border` ring, `content-secondary`       | `fill-hover`, `border-strong`, `content` |
+| `chosen`  | `accent-fill`, `accent-border`, `accent-content` | `accent-fill-hover`                      |
+| `primary` | `action`, `content-inverse`, `ui-sheen` (10%)    | `action-hover`                           |
+| `danger`  | `danger/15`, ring `danger/25`, `text-danger`     | `20 / 30`                                |
+| `armed`   | solid `danger`, `content-inverse`                | —                                        |
+| `glass`   | the liquid lens, `content`                       | `--glass-tint-hover`                     |
+| `ghost`   | clear, no ring, `content-secondary`, `ui-iris`   | `content`, iris fill                     |
 
 **No keyboard focus, no Tab.** Guffin is pointer-first and does not do keyboard
 navigation. `Tab` is swallowed globally (`src/design/provider.tsx`,

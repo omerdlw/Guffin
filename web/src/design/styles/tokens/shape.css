@@ -10,6 +10,8 @@
   --radius-shell: 32px;
 
   --shadow-*: initial;
+  --shadow-raised:
+    0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -16px rgb(0 0 0 / 0.6);
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
 

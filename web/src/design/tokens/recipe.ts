@@ -12,6 +12,7 @@ export type { RecipeProps } from "@omerdlw/base-framework/recipes";
 const MERGE = {
   theme: {
     leading: ["crop"],
+    shadow: ["raised"],
     radius: [
       "mark",
       "thumb",

@@ -26,7 +26,11 @@ tester.run(
       {
         code: `const a = "text-content-tertiary bg-fill rounded-card text-footnote";`,
       },
-      { code: "const a = `ring-1 ring-border ${x} shadow-(--liquid-shadow)`;" },
+      { code: "const a = `ring-1 ring-border ${x} shadow-(--glass-shadow)`;" },
+      { code: `const a = "glass glass-lens liquid-touch liquid-field";` },
+      { code: `const a = "shadow-raised shadow-none";` },
+      { code: `import { GLASS } from "@/design/liquid-glass.theme";` },
+      { code: `import { mountGlass } from "@omerdlw/liquid-glass";` },
       { code: `const a = "shadow-none font-medium tracking-label";` },
       {
         code: `const a = "text-content ring-border bg-surface bg-surface-raised text-content-inverse";`,
@@ -59,6 +63,17 @@ tester.run(
       },
     ],
     invalid: [
+      ...[
+        "liquid-lens",
+        "[--liquid-tint:transparent]",
+        "[--rim-key:red]",
+        "shadow-(--lift)",
+        "bg-(--glass-control)",
+      ].map((name) => ({
+        code: `const a = "${name}";`,
+        filename: "src/design/tokens/tones.ts",
+        errors: 1,
+      })),
       raw(`const a = "bg-fill/[0.3]";`),
       raw(`const a = "shadow-lg";`),
       raw(`const a = "text-red-500";`),
