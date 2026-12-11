@@ -2,14 +2,7 @@
 
 import type { JSX } from "react";
 import { formatReleaseDay } from "@/lib/format";
-import {
-  CAPTION_CLASS,
-  type FreshEpisode,
-  type HomeTitle,
-  POSTER_SIZES,
-  type ReturningShow,
-} from "./model";
-import { Shelf, TitlePoster } from "./parts";
+import { CAPTION_CLASS, type FreshEpisode, type ReturningShow } from "./model";
 
 export const NEW_CHIP =
   "absolute top-2 right-2 z-10 rounded-full bg-content px-2 py-0.5 text-caption font-semibold tracking-label text-surface uppercase";
@@ -64,25 +57,5 @@ export function ReturningCaption({
         {WHAT[show.kind](show)}
       </span>
     </span>
-  );
-}
-
-/** A plain shelf of series posters. */
-export function HomeSeriesShelf({
-  text,
-  title,
-  titles,
-}: {
-  text?: string;
-  title: string;
-  titles: HomeTitle[];
-}): JSX.Element | null {
-  if (titles.length < 4) return null;
-  return (
-    <Shelf text={text} title={title}>
-      {titles.map((entry) => (
-        <TitlePoster key={entry.id} sizes={POSTER_SIZES} title={entry} />
-      ))}
-    </Shelf>
   );
 }

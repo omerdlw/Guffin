@@ -89,7 +89,7 @@ export function HomeGreeting({
             <li className="flex items-center gap-2" key={figure.key}>
               {index > 0 ? <span aria-hidden="true">·</span> : null}
               <DockLink
-                className="inline-flex min-h-11 items-baseline gap-1.5 leading-[2.75rem] hover:text-content"
+                className="inline-flex min-h-11 items-baseline gap-1.5 py-3 hover:text-content"
                 href={`${accountHref(username)}/${figure.path}`}
               >
                 <HomeCount

@@ -330,8 +330,7 @@ const HOME = defineStage({
     "slides",
     "reviews",
     "canon",
-    "lists",
-    "members",
+    "community",
     "join",
   ],
 });

@@ -9,14 +9,13 @@ import {
   type HomeFeed,
 } from "./model";
 import { HomeStage } from "./theme";
-import { HomeLists, HomeMembers } from "./community";
+import { HomeCommunity } from "./community";
 import { HomeCanon, HomeWatch } from "./films";
 import { HomeJoin, HomeManifesto } from "./guest";
 import { HomeForYou, HomeTv } from "./for-you";
 import { HomeContinue, HomeGreeting } from "./library";
 import { HomeReel } from "./reel";
 import { HomeReviews } from "./reviews";
-import { HomeSeriesShelf } from "./series";
 import { HomeTrailers } from "./trailers";
 
 export function HomeView({
@@ -90,30 +89,20 @@ export function HomeView({
               rising={feed.rising}
               soon={feed.soon}
               theatres={feed.theatres}
+              top={feed.top}
+              trending={feed.trending}
             />
-            {series ? (
-              <>
-                <HomeSeriesShelf
-                  title="Trending this week"
-                  titles={feed.trending}
-                />
-                <HomeSeriesShelf
-                  text="The best-rated series of all time, ready to binge."
-                  title="Worth the binge"
-                  titles={feed.top}
-                />
-              </>
-            ) : null}
             <HomeCanon films={feed.rated} number={numberOf("canon")} />
             <HomeReviews number={numberOf("reviews")} reviews={feed.reviews} />
-            <HomeLists lists={feed.lists} number={numberOf("community")} />
-            <HomeMembers
+            <HomeCommunity
+              lists={feed.lists}
               members={feed.members}
-              title={
+              membersTitle={
                 circle && circle.following > 0
                   ? "People you may know"
                   : "Reviewers to follow"
               }
+              number={numberOf("community")}
             />
             <HomeJoin
               films={feed.rated.slice(CANON_LIMIT)}

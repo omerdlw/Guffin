@@ -80,26 +80,6 @@ function ListCard({
   );
 }
 
-export function HomeLists({
-  lists,
-  number,
-}: {
-  lists: HomeList[];
-  number?: number;
-}): JSX.Element | null {
-  if (lists.length === 0) return null;
-  return (
-    <HomeSection className="flex w-full flex-col" cue="lists">
-      <Chapter chapter="lists" number={number} />
-      <ul className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-        {lists.slice(0, LIST_LIMIT).map((list, index) => (
-          <ListCard index={index} key={list.id} list={list} />
-        ))}
-      </ul>
-    </HomeSection>
-  );
-}
-
 type MemberFollowState = "accepted" | "pending" | null;
 
 function FollowButton({ member }: { member: HomeMember }): JSX.Element {
@@ -194,22 +174,48 @@ function MemberCard({
   );
 }
 
-export function HomeMembers({
+/** Lists to open and people to follow, under one heading. */
+export function HomeCommunity({
+  lists,
   members,
-  title,
+  membersTitle,
+  number,
 }: {
+  lists: HomeList[];
   members: HomeMember[];
-  title: string;
+  membersTitle: string;
+  number?: number;
 }): JSX.Element | null {
-  if (members.length === 0) return null;
+  const shown = lists.slice(0, LIST_LIMIT);
+  if (shown.length === 0 && members.length === 0) return null;
   return (
-    <HomeSection className="flex w-full flex-col" cue="members">
-      <Chapter chapter="follow" title={title} />
-      <ul className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
-        {members.map((member, index) => (
-          <MemberCard index={index} key={member.id} member={member} />
-        ))}
-      </ul>
+    <HomeSection className="flex w-full flex-col gap-14" cue="community">
+      <div className="flex flex-col">
+        <Chapter
+          chapter={shown.length > 0 ? "lists" : "follow"}
+          number={number}
+          title={shown.length > 0 ? undefined : membersTitle}
+        />
+        {shown.length > 0 ? (
+          <ul className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {shown.map((list, index) => (
+              <ListCard index={index} key={list.id} list={list} />
+            ))}
+          </ul>
+        ) : null}
+      </div>
+      {members.length > 0 ? (
+        <div className="flex flex-col gap-8">
+          {shown.length > 0 ? (
+            <h3 className="text-title text-content">{membersTitle}</h3>
+          ) : null}
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
+            {members.map((member, index) => (
+              <MemberCard index={index} key={member.id} member={member} />
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </HomeSection>
   );
 }

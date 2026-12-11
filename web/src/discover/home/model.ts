@@ -230,7 +230,7 @@ export const CHAPTERS = {
     title: "Popular reviews",
   },
   lists: {
-    label: "Lists",
+    label: "Community",
     text: "Rank your favourites or gather a season. Lists are made to be shared.",
     title: "Popular lists",
   },
@@ -259,7 +259,7 @@ export const MEMBER_LIMIT = 6;
 
 export const CANON_LIMIT = 6;
 
-export const LIST_LIMIT = 6;
+export const LIST_LIMIT = 3;
 
 const REEL_MASK_IMAGE = [
   `linear-gradient(to bottom, ${MASK_KEEP} 0%, ${MASK_KEEP} 58%, ${shade(0.55)} 80%, transparent 100%)`,

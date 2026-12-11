@@ -9,6 +9,7 @@ import { TOP_100_HREF, titleHref } from "@/lib/site";
 import {
   CANON_LIMIT,
   CAPTION_CLASS,
+  type HomeTitle,
   type Member,
   POPULAR_LIMIT,
   type PopularTitle,
@@ -19,7 +20,11 @@ import {
 import { HomePart, HomeSection, HomeSwap } from "./theme";
 import { Chapter, TitleName, TitlePoster } from "./parts";
 
-type WatchShelf = "popular" | "rising" | "theatres" | "soon";
+type WatchShelf =
+  "popular" | "rising" | "theatres" | "soon" | "trending" | "top";
+
+/** The two series-only shelves need enough titles to fill a grid. */
+const EXTRA_MIN = 4;
 
 const WATCH_GRID =
   "grid grid-cols-3 gap-x-3 gap-y-8 sm:grid-cols-4 sm:gap-x-4 lg:grid-cols-6";
@@ -97,19 +102,32 @@ export function HomeWatch({
   rising,
   soon,
   theatres,
+  top = [],
+  trending = [],
 }: {
   number?: number;
   popular: PopularTitle[];
   rising: RisingTitle[];
   soon: ShowingFilm[];
   theatres: ShowingFilm[];
+  top?: HomeTitle[];
+  trending?: HomeTitle[];
 }): JSX.Element | null {
-  const films = { popular, rising, soon, theatres };
+  const films = {
+    popular,
+    rising,
+    soon,
+    theatres,
+    top: top.length >= EXTRA_MIN ? top : [],
+    trending: trending.length >= EXTRA_MIN ? trending : [],
+  };
   const shelves = [
     { key: "popular" as const, label: "Popular" },
     { key: "rising" as const, label: "Rising" },
     { key: "theatres" as const, label: "In theatres" },
     { key: "soon" as const, label: "Coming soon" },
+    { key: "trending" as const, label: "Trending" },
+    { key: "top" as const, label: "Worth the binge" },
   ].filter((entry) => films[entry.key].length > 0);
   const [shelf, setShelf] = useState<WatchShelf>(shelves[0]?.key ?? "popular");
   if (shelves.length === 0) return null;
@@ -165,18 +183,35 @@ export function HomeWatch({
                     />
                   </HomePart>
                 ))
-              : (current.key === "theatres" ? theatres : soon)
-                  .slice(0, POPULAR_LIMIT)
-                  .map((film, index) => (
-                    <HomePart as="li" index={index} key={film.id} name="card">
-                      <TitlePoster
-                        caption={<Ticket film={film} shelf={current.key} />}
-                        radius={RADIUS.card}
-                        sizes={WATCH_SIZES}
-                        title={film}
-                      />
-                    </HomePart>
-                  ))}
+              : current.key === "trending" || current.key === "top"
+                ? (current.key === "trending" ? trending : top)
+                    .slice(0, POPULAR_LIMIT)
+                    .map((film, index) => (
+                      <HomePart
+                        as="li"
+                        index={index}
+                        key={`${film.media}:${film.id}`}
+                        name="card"
+                      >
+                        <TitlePoster
+                          radius={RADIUS.card}
+                          sizes={WATCH_SIZES}
+                          title={film}
+                        />
+                      </HomePart>
+                    ))
+                : (current.key === "theatres" ? theatres : soon)
+                    .slice(0, POPULAR_LIMIT)
+                    .map((film, index) => (
+                      <HomePart as="li" index={index} key={film.id} name="card">
+                        <TitlePoster
+                          caption={<Ticket film={film} shelf={current.key} />}
+                          radius={RADIUS.card}
+                          sizes={WATCH_SIZES}
+                          title={film}
+                        />
+                      </HomePart>
+                    ))}
         </ul>
       </HomeSwap>
     </HomeSection>
@@ -213,7 +248,7 @@ function Crown({ film }: { film: RatedTitle }): JSX.Element {
       <div className="flex min-w-0 flex-col items-start gap-3">
         <span className={`${TONE.label} text-accent`}>No. 1 with members</span>
         <DockLink
-          className="line-clamp-3 font-zuume text-display-sm text-balance text-content uppercase underline decoration-transparent underline-offset-2 hover:decoration-current"
+          className="line-clamp-3 text-heading font-semibold text-balance text-content underline decoration-transparent underline-offset-2 hover:decoration-current"
           href={titleHref(film.media, film.id)}
         >
           {film.title}
