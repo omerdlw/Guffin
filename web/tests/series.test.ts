@@ -1,4 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { onGrid } from "@/motion/choreography/beat";
+import {
+  FEATURE_BEAT,
+  SERIAL_MOTION,
+  SERIAL_OPTIONS,
+  SERIAL_BEAT,
+} from "@/screen/detail/feature";
 import { readOutsideRatings } from "@/lib/mdblist";
 import { getSeries } from "@/screen/person/credits";
 import {
@@ -203,5 +210,18 @@ describe("series ratings", () => {
     expect(
       readOutsideRatings(stored, "movie").map((rating) => rating.source),
     ).toContain("letterboxd");
+  });
+});
+
+describe("the series's composition", () => {
+  it("keeps every entrance on its own beat", () => {
+    expect(SERIAL_BEAT).toBeGreaterThan(0);
+    expect(Object.keys(SERIAL_MOTION.parts ?? {}).length).toBeGreaterThan(20);
+    expect(onGrid(SERIAL_MOTION, SERIAL_BEAT)).toEqual([]);
+    expect(onGrid(SERIAL_OPTIONS, SERIAL_BEAT)).toEqual([]);
+  });
+
+  it("does not keep the other's time", () => {
+    expect(FEATURE_BEAT).not.toBe(SERIAL_BEAT);
   });
 });

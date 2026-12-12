@@ -1,4 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { onGrid } from "@/motion/choreography/beat";
+import {
+  FEATURE_BEAT,
+  FEATURE_MOTION,
+  FEATURE_OPTIONS,
+  SERIAL_BEAT,
+} from "@/screen/detail/feature";
 import {
   gatherCandidates,
   type KeywordPage,
@@ -280,5 +287,18 @@ describe("rankCareerFilms series", () => {
       { ...film(3), title: "Hero", voteCount: 3_000 },
     ];
     expect(rankCareerFilms(films, new Set()).map((f) => f.id)).toEqual([3, 1]);
+  });
+});
+
+describe("the movie's composition", () => {
+  it("keeps every entrance on its own beat", () => {
+    expect(FEATURE_BEAT).toBeGreaterThan(0);
+    expect(Object.keys(FEATURE_MOTION.parts ?? {}).length).toBeGreaterThan(20);
+    expect(onGrid(FEATURE_MOTION, FEATURE_BEAT)).toEqual([]);
+    expect(onGrid(FEATURE_OPTIONS, FEATURE_BEAT)).toEqual([]);
+  });
+
+  it("does not keep the other's time", () => {
+    expect(FEATURE_BEAT).not.toBe(SERIAL_BEAT);
   });
 });

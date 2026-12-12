@@ -10,6 +10,7 @@ import {
 import * as pace from "@/motion/choreography/pace";
 import { createWrites } from "@/motion/choreography/writes";
 import { createInertia, INERTIA } from "@/motion/effects/inertia";
+import { beats, onGrid } from "@/motion/choreography/beat";
 import { bezier, oscillate } from "@/motion/core/math";
 import { CRITICAL, period, ratioFor, tone } from "@/motion/core/lattice";
 
@@ -510,5 +511,24 @@ describe("inertia", () => {
     expect(inertia.y).toBe(1234);
     expect(inertia.target).toBe(1234);
     expect(inertia.step(1 / 60, REACH).moving).toBe(false);
+  });
+});
+
+describe("beat", () => {
+  test("beats count in seconds, to the millisecond", () => {
+    expect(beats(0.4)(2.5)).toBe(1);
+    expect(beats(0.36)(1 / 3)).toBe(0.12);
+  });
+
+  test("onGrid names what falls between the beats", () => {
+    const off = { parts: { a: { enter: { on: "view", from: {}, duration: 0.33 } } } };
+    const on = { parts: { a: { enter: { on: "view", from: {}, duration: 1.2 } } } };
+    expect(onGrid(off, 0.4)).toEqual(["parts.a.enter.duration"]);
+    expect(onGrid(on, 0.4)).toEqual([]);
+  });
+
+  test("springs keep their own time", () => {
+    const touch = { parts: { a: { hover: { duration: 0.217 }, rest: { duration: 0.31 } } } };
+    expect(onGrid(touch, 0.4)).toEqual([]);
   });
 });

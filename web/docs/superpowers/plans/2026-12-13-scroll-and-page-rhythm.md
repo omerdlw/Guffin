@@ -260,3 +260,15 @@ Synthetic notches (`WheelEvent`, deltaY 120) and one real CDP wheel event (delta
 - Reversal mid-glide: the first frame after the turn already moves the other way (after the momentum fix, test `reversal leaves the old momentum behind`).
 - `scrollTo` from code mid-glide: the page stays where code put it; the glide does not pull it back.
 
+### Task 7: movie and series on their own beat
+
+Movie beat 0.36 s, series 0.30 s; every entrance timing on k × beat / {1, 2, 3, 4} (tests `onGrid`). On-view wipes, gates and veils became rises, fades and `grow` lines (compositor only); load-time ones (title bloom, the series logo wipe) stay.
+
+| page | pass | dropped | note |
+|---|---|---|---|
+| movie | first | 9.5–13% | load still variable; LoAFs are the first section's style pass (59 ms) |
+| movie | warm | 0% | |
+| series | first | 8.2% | worst frame 33 ms |
+
+No `[data-part]` left hidden after a full pass on either page; the opening plays title → tagline → billing → scores in order.
+

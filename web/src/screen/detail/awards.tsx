@@ -362,7 +362,7 @@ function Summary({ awards }: { awards: Awards }) {
       </div>
       <div className="h-1 overflow-hidden rounded-full bg-fill">
         <span
-          className="block h-full rounded-full bg-accent"
+          className="block h-full origin-left rounded-full bg-accent"
           style={{ width: `${(awards.wins / Math.max(total, 1)) * 100}%` }}
           data-part="meter"
         />

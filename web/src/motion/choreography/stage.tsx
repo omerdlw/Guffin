@@ -362,7 +362,7 @@ export function Header({
             aria-valuemax={meter === null ? undefined : 100}
             aria-valuemin={meter === null ? undefined : 0}
             aria-valuenow={meter === null ? undefined : Math.round(meter * 100)}
-            className="relative h-2 min-w-6 flex-1"
+            className="relative h-2 min-w-6 flex-1 origin-left"
             data-slot="rule"
             role={meter === null ? undefined : "progressbar"}
           >

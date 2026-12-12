@@ -1,10 +1,15 @@
 import "server-only";
 import { type JSX, Suspense } from "react";
 import { notFound } from "next/navigation";
-import { cn, DockLink, MediaCard } from "@/design";
+import { DockLink, MediaCard } from "@/design";
 import { MOVIE_HERO, RADIUS } from "@/design/tokens";
 import { DetailStage, DetailViews } from "@/screen/detail/stage";
-import { DetailCredits, DetailLayout, textFact } from "@/screen/detail/layout";
+import {
+  DetailCredits,
+  DetailHeroFacts,
+  DetailLayout,
+  textFact,
+} from "@/screen/detail/layout";
 import {
   DetailBloom,
   DetailPart,
@@ -17,6 +22,7 @@ import {
   detailSwatch,
   titleClass,
   pickEntryBackdrop,
+  pickPortrait,
   runtimeLabel,
 } from "@/screen/detail/model";
 import {
@@ -46,7 +52,9 @@ const COVER_SIZES = "(min-width: 768px) 48rem, 100vw";
 const COVER_WIDTHS = ["w780", "w1280", "original"] as const;
 
 const EPISODE_ROW =
-  "flex w-full flex-col items-center gap-8 text-center not-first:border-t not-first:border-border not-first:pt-22";
+  "relative flex w-full flex-col items-center gap-8 text-center not-first:pt-22";
+
+const EPISODE_RULE = "absolute inset-x-0 top-0 h-px origin-left bg-border";
 
 const EPISODE_TITLE =
   "font-zuume text-figure text-balance wrap-anywhere text-content uppercase";
@@ -113,7 +121,9 @@ function SeasonHeader({
     season.episodes.length > 0
       ? countLabel(season.episodes.length, "episode")
       : null,
-  ].filter((fact): fact is number | string => Boolean(fact));
+  ]
+    .filter((fact): fact is number | string => Boolean(fact))
+    .map(String);
 
   return (
     <>
@@ -135,15 +145,7 @@ function SeasonHeader({
             text={season.name}
           />
         </div>
-        {meta.length > 0 ? (
-          <DetailPart as="ul" className={MOVIE_HERO.facts} name="meta">
-            {meta.map((fact) => (
-              <li className={MOVIE_HERO.fact} key={fact}>
-                {fact}
-              </li>
-            ))}
-          </DetailPart>
-        ) : null}
+        {meta.length > 0 ? <DetailHeroFacts facts={meta} /> : null}
         {season.number >= 1 && airedEpisodes(season).length > 0 ? (
           <SeasonLogButton
             episodes={airedEpisodes(season).map((episode) => episode.number)}
@@ -154,7 +156,7 @@ function SeasonHeader({
       {season.overview ? (
         <DetailText
           as="p"
-          className={cn(MOVIE_HERO.synopsis, MOVIE_HERO.story)}
+          className={MOVIE_HERO.synopsis}
           part="overview"
           text={season.overview}
         />
@@ -193,17 +195,21 @@ function SeasonEpisodes({
             .filter(Boolean)
             .join(", ");
           return (
-            <DetailPart
-              as="li"
-              className={EPISODE_ROW}
-              index={index}
-              key={episode.id}
-              name="row"
-            >
-              <h3 className={EPISODE_TITLE}>{episode.name}</h3>
-              <p className={EPISODE_LINE}>{line}</p>
+            <li className={EPISODE_ROW} key={episode.id}>
+              {index > 0 ? (
+                <DetailPart className={EPISODE_RULE} name="rule" />
+              ) : null}
+              <DetailText
+                as="h3"
+                className={EPISODE_TITLE}
+                part="episode"
+                text={episode.name}
+              />
+              <DetailPart as="p" className={EPISODE_LINE} name="airing">
+                {line}
+              </DetailPart>
               {src ? (
-                <div className="w-full">
+                <DetailPart className="w-full" name="still">
                   <MediaCard
                     {...backdropAttributes(episode.stillPath)}
                     aspect="video"
@@ -230,12 +236,14 @@ function SeasonEpisodes({
                     }
                     radius={RADIUS.card}
                   />
-                </div>
+                </DetailPart>
               ) : null}
               {episode.overview ? (
-                <p className={EPISODE_BODY}>{episode.overview}</p>
+                <DetailPart as="p" className={EPISODE_BODY} name="prose">
+                  {episode.overview}
+                </DetailPart>
               ) : null}
-            </DetailPart>
+            </li>
           );
         })}
       </ol>
@@ -271,7 +279,11 @@ function SeasonView({
         <DetailLayout
           backdrop={
             backdrop ? (
-              <SeriesBackdropHero artwork={artwork} series={series} />
+              <SeriesBackdropHero
+                artwork={artwork}
+                portrait={pickPortrait(series)}
+                series={series}
+              />
             ) : null
           }
           className="movie-page"
