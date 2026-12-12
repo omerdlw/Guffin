@@ -36,6 +36,12 @@ export interface Enter {
   ease?: Curve;
   stagger?: number;
   wrap?: number;
+  /**
+   * A CSS count, positive for a piece that starts beyond what the eye can see
+   * (a carousel card past its row): it arrives at once, unanimated, so it
+   * opens no layer while the page scrolls.
+   */
+  beyond?: string;
   along?: "self" | "section";
   budget?: number;
   /** Seconds the opacity takes beside a move; by default only its first beat. */
@@ -329,7 +335,11 @@ function enterTrack(
   else if (!own && enter.stagger)
     parts.push(`${at} * ${seconds(enter.stagger)}`);
   if (line) parts.push(`var(--i, 0) * ${seconds(line)}`);
-  const paced = (value: string) => (cued ? `${value} * var(--pace, 1)` : value);
+  const gone = enter.beyond ? `(1 - clamp(0, ${enter.beyond}, 1))` : null;
+  const paced = (value: string) => {
+    const timed = cued ? `${value} * var(--pace, 1)` : value;
+    return gone ? `${timed} * ${gone}` : timed;
+  };
   const inner =
     parts.length > 1 ? `(${parts.join(" + ")})` : (parts[0] as string);
   /*
@@ -351,7 +361,8 @@ function enterTrack(
     : parts.length > 1
       ? `calc(${inner})`
       : inner;
-  const length = cued ? `calc(${paced(seconds(duration))})` : seconds(duration);
+  const length =
+    cued || gone ? `calc(${paced(seconds(duration))})` : seconds(duration);
   const to = reduced
     ? []
     : [
@@ -365,7 +376,7 @@ function enterTrack(
     : from;
   const main = `${name} ${length} ${curve(enter.ease)} ${delay} backwards`;
   const cover = seconds(reduced ? COVER : (enter.cover ?? COVER));
-  const fade = cued ? `calc(${paced(cover)})` : cover;
+  const fade = cued || gone ? `calc(${paced(cover)})` : cover;
   return {
     keyframes:
       `@keyframes ${name}{from{${moved.join(";")}}${to.length ? `to{${to.join(";")}}` : ""}}` +

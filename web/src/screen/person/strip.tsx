@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { type CSSProperties, useMemo, useState } from "react";
 import { cn, DockLink } from "@/design";
 import { PERSON_HERO, TONE } from "@/design/tokens";
 import { useSeen } from "@/social/diary/hooks";
@@ -99,23 +99,28 @@ export function PersonStrip({ films }: { films: readonly PersonFilm[] }) {
           href={movieHref(film.id)}
           onPointerLeave={() => setActive(null)}
         >
-          <span className={cn(row, "h-28 sm:h-36")}>
+          <span
+            className={cn(row, "h-28 sm:h-36")}
+            style={{ "--n": bars.length } as CSSProperties}
+          >
             {bars.map((bar, index) => (
               <span
                 aria-hidden="true"
                 className={column}
                 key={bar.film.key}
                 onPointerEnter={() => setActive(index)}
+                style={{ "--i": index } as CSSProperties}
               >
                 <span
                   className={cn(
-                    "block w-full rounded-t-mark",
+                    "block w-full origin-bottom rounded-t-mark",
                     index === lit
                       ? "bg-content"
                       : known && watched.has(bar.film.id)
                         ? "bg-watched"
                         : "bg-content-quaternary",
                   )}
+                  data-slot="bar"
                   style={{ height: `${bar.height * 100}%` }}
                 />
               </span>
@@ -123,7 +128,8 @@ export function PersonStrip({ films }: { films: readonly PersonFilm[] }) {
           </span>
           <span
             aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-px bg-border-strong"
+            className="absolute inset-x-0 bottom-0 h-px origin-left bg-border-strong"
+            data-slot="rule"
           />
         </DockLink>
       </PersonPart>

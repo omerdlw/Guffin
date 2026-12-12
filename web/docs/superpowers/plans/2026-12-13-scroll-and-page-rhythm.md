@@ -236,3 +236,18 @@ The machine came under load during this task (Chrome helper ~90% CPU, cloudd), s
 
 After a full pass the only `[data-part]` at opacity 0 are prints clipped inside the filmography carousel (seen when it scrolls), as before.
 
+### Task 4: what entered the frame, and how
+
+Sampling running animations during a first pass named the cost: up to 136 entrances at once, most of them carousel cards past their row (clipped, never seen) and clip-path wipes. Bisect by injected `animation: none`: all entrances off 2.5% (the load floor), person `slide` off alone 27% → 3.3%.
+
+1. `grow(edge)` (scale from an edge, compositor) replaces `wipe` for the career strip's ~100 bars and its rule.
+2. `Enter.beyond`: a card whose `--i` is past `--deal-n` arrives at once (duration and delay × 0), so it opens no layer. On person `slide`, feature `still` (+ image slot) and feature `slide`.
+
+| page | pass | before | after |
+|---|---|---|---|
+| person | first | 26.6% (peak 136 running) | 8.8% (peak 77) |
+| movie | first | 22.6% (peak 126) | 9.6–10% (peak 107) |
+| movie | warm | 0% | 0% |
+
+Stopped here: what remains is scroll-time clip-path and mask on the movie's late sections (`star` clip, `review` veil, `person` clip, `header-rule` clip) and many text pieces (`header-t`). Those are compositions, rewritten under Tasks 7–8 with the rule "on view: transform, opacity, filter on pictures only". The target (< 2%) is below the current machine's floor with entrances off (2.5%); judged against that floor.
+

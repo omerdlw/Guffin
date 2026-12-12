@@ -376,3 +376,47 @@ describe("writes", () => {
     expect(calls).toEqual(["--pace=1", "@data-seen="]);
   });
 });
+
+describe("scroll-time paint", () => {
+  test("a piece beyond the visible row arrives at once, unanimated", () => {
+    const css = compile("b", {
+      parts: {
+        card: {
+          enter: {
+            on: "view",
+            from: { opacity: 0, x: 48 },
+            duration: 1,
+            stagger: 0.1,
+            beyond: "var(--i, 0) + 1 - var(--deal-n, 99)",
+          },
+        },
+      },
+    } as Choreography<string, string>);
+    const gone = "(1 - clamp(0, var(--i, 0) + 1 - var(--deal-n, 99), 1))";
+    const animation = css.match(/animation: (c-b-p-card [^;]*)/)![1]!;
+    expect(animation.split(gone).length - 1).toBeGreaterThanOrEqual(4);
+  });
+
+  test("the gallery's stills and the neighbours' posters past the row do not enter", async () => {
+    await import("@/screen/detail/feature");
+    const css = sheets.get("feature")!;
+    expect(css).toMatch(/c-feature-p-still calc\([^;]*var\(--deal-n, 99\)/);
+    expect(css).toMatch(/c-feature-p-slide calc\([^;]*var\(--deal-n, 99\)/);
+  });
+
+  test("the archive's cards past the row do not enter", async () => {
+    await STAGES.person();
+    expect(sheets.get("person")).toContain("var(--deal-n, 99)");
+  });
+
+  test("the career bars rise on the compositor, not by clip-path", async () => {
+    await STAGES.person();
+    const css = sheets.get("person")!;
+    for (const name of ["c-person-p-strip-bar", "c-person-p-strip-rule"]) {
+      const frames = css.match(new RegExp(`@keyframes ${name}\\{[^@]*?\\}\\}`));
+      expect(frames?.[0]).toBeDefined();
+      expect(frames![0]).not.toContain("clip-path");
+      expect(frames![0]).toContain("scale");
+    }
+  });
+});
