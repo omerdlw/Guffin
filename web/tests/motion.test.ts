@@ -9,6 +9,7 @@ import {
 } from "@/motion/choreography/choreo";
 import * as pace from "@/motion/choreography/pace";
 import { createWrites } from "@/motion/choreography/writes";
+import { createInertia, INERTIA } from "@/motion/effects/inertia";
 import { bezier, oscillate } from "@/motion/core/math";
 import { CRITICAL, period, ratioFor, tone } from "@/motion/core/lattice";
 
@@ -418,5 +419,87 @@ describe("scroll-time paint", () => {
       expect(frames![0]).not.toContain("clip-path");
       expect(frames![0]).toContain("scale");
     }
+  });
+});
+
+describe("inertia", () => {
+  const REACH = 1e4;
+  const glide = (from = 0) => createInertia(INERTIA, from);
+
+  test("a notch asks for 0.7 of it", () => {
+    expect(glide().push(100, 0, REACH)).toBeCloseTo(70);
+  });
+
+  test("a notch is clamped", () => {
+    expect(glide().push(1000, 0, REACH)).toBe(220);
+  });
+
+  test("notches add while gliding", () => {
+    const inertia = glide();
+    inertia.push(100, 0, REACH);
+    inertia.step(1 / 120, REACH);
+    inertia.push(100, inertia.y, REACH);
+    inertia.step(1 / 120, REACH);
+    expect(inertia.push(100, inertia.y, REACH)).toBeCloseTo(210);
+  });
+
+  test("reversal starts from the page", () => {
+    const inertia = glide();
+    inertia.push(100, 0, REACH);
+    inertia.push(100, 0, REACH);
+    inertia.push(100, 0, REACH);
+    while (inertia.y < 60) inertia.step(1 / 120, REACH);
+    const at = inertia.y;
+    expect(inertia.push(-100, at, REACH)).toBe(Math.max(0, at - 70));
+    expect(glide().push(-100, 60, REACH)).toBe(0);
+  });
+
+  test("settles in time without overshoot", () => {
+    const inertia = glide();
+    inertia.push(1000, 0, REACH);
+    let t = 0;
+    let most = 0;
+    let state = { y: 0, moving: true };
+    while (t < INERTIA.settle - 1e-9) {
+      state = inertia.step(1 / 120, REACH);
+      t += 1 / 120;
+      most = Math.max(most, state.y);
+    }
+    expect(most).toBeLessThanOrEqual(220);
+    expect(Math.abs(state.y - 220)).toBeLessThan(0.5);
+    state = inertia.step(1 / 120, REACH);
+    expect(state.moving).toBe(false);
+    expect(state.y).toBe(220);
+  });
+
+  test("same path at 60 and 144 Hz", () => {
+    const at = (hz: number) => {
+      const inertia = glide();
+      inertia.push(1000, 0, REACH);
+      for (let i = 0; i < Math.round(0.25 * hz); i++)
+        inertia.step(1 / hz, REACH);
+      return inertia.y;
+    };
+    expect(Math.abs(at(60) - at(144))).toBeLessThan(0.5);
+  });
+
+  test("clamps to a shrinking reach", () => {
+    const inertia = glide(680);
+    expect(inertia.push(1000, 680, REACH)).toBe(900);
+    for (let i = 0; i < 120; i++) {
+      const { y } = inertia.step(1 / 120, 500);
+      expect(y).toBeLessThanOrEqual(500);
+    }
+    expect(inertia.target).toBe(500);
+  });
+
+  test("resync cancels a glide", () => {
+    const inertia = glide();
+    inertia.push(1000, 0, REACH);
+    inertia.step(1 / 60, REACH);
+    inertia.resync(1234);
+    expect(inertia.y).toBe(1234);
+    expect(inertia.target).toBe(1234);
+    expect(inertia.step(1 / 60, REACH).moving).toBe(false);
   });
 });
