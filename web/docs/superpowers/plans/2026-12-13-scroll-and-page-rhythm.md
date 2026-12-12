@@ -211,3 +211,12 @@ Probe: `scripts/scroll-probe.js`, 1400 px/s, instant writes, Chrome, `next start
 | person | warm | 251 | 0.4% | 33 ms | none |
 
 Style/layout sources (no Performance panel through the extension; instead layout reads were instrumented during the first pass): the only read inside scroll dispatch is `projector.ts` `draw()` reading `canvas.clientWidth` for `uRim` (42 × per pass), which forces the style pass the stage's entrance writes just dirtied — that is the 41–58 ms forced style in the one LoAF. Other drops are 25–50 ms frames below the LoAF threshold: entrance style + paint, first pass only (warm ≈ 0%).
+
+### Task 2: positive section gate, self-form hold on its own attribute
+
+| page | pass | frames | dropped | worst frame | LoAF > 50 ms |
+|---|---|---|---|---|---|
+| movie | first | 166 | 10.8% (from 14–16%) | 67 ms | 2: engine `scroll` listener, 59 ms and 35 ms forced style (the projector `clientWidth` read, Task 3) |
+| movie | warm | 189 | 0% | 18 ms | none |
+
+After a full pass no `[data-part]` is left at opacity 0 (stuck check).

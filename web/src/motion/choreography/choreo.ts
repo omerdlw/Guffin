@@ -1,3 +1,5 @@
+import { MASK_KEEP } from "@/design/tokens/colour";
+
 export type Bezier = readonly [number, number, number, number];
 export type Curve = Bezier | `linear(${string})`;
 
@@ -12,7 +14,11 @@ export interface Look {
   opacity?: number;
   bright?: number | string;
   saturate?: number | string;
+  /** Out of focus, in pixels. Entrances only. */
+  blur?: number;
   clip?: string;
+  /** A soft edge that passes over and leaves the whole thing. Entrances only. */
+  veil?: "down" | "across";
 }
 
 interface Beat extends Look {
@@ -32,7 +38,37 @@ export interface Enter {
   wrap?: number;
   along?: "self" | "section";
   budget?: number;
+  /** Seconds the opacity takes beside a move; by default only its first beat. */
+  cover?: number;
+  /**
+   * When it starts, relative to another entrance (resolved before compiling,
+   * `score.ts`). A `delay` beside it is added on top.
+   */
+  cue?: Cue;
+  /**
+   * The section whose scene it plays in: it waits for that section and counts
+   * from the section's start, on the scene's own clock.
+   */
+  scene?: string;
+  /**
+   * In view, but held to the opening's score: when it is on screen as the page
+   * opens it waits for this beat; seen later, it plays as it is seen. Resolved
+   * into `floor` before compiling.
+   */
+  hold?: Cue;
+  /** Seconds into the opening before which a held entrance may not start. */
+  floor?: number;
 }
+
+/**
+ * Relative time. `at` alone is absolute on its clock; `with` starts at a
+ * fraction (0..1) of another entrance's span; `after` starts when it ends.
+ * `gap` shifts either, and may be negative to overlap.
+ */
+export type Cue =
+  | { at: number }
+  | { with: string; at?: number; gap?: number }
+  | { after: string; gap?: number };
 
 interface Drift {
   to: Look;
@@ -120,6 +156,13 @@ const SLOTS = {
   flap: '[data-slot="flap"]',
   spine: '[data-slot="spine"]',
   shade: '[data-slot="shade"]',
+  spill: '[data-slot="spill"]',
+  reel: '[data-slot="reel"]',
+  avatar: '[data-slot="avatar"]',
+  poster: '[data-slot="poster"]',
+  bar: '[data-slot="bar"]',
+  control: ".choreo-button",
+  face: ".choreo-button > *",
 } as const;
 
 type Kind = keyof typeof KINDS;
@@ -143,6 +186,23 @@ const offset = (v: Offset | undefined) =>
 const seconds = (s: number) => `${Math.round(s * 1000)}ms`;
 const degrees = (v: number | string) => (typeof v === "number" ? `${v}deg` : v);
 
+const VEIL = {
+  across: { to: "right", size: "250% 100%", from: "100% 0", rest: "4% 0" },
+  down: { to: "bottom", size: "100% 250%", from: "0 100%", rest: "0 4%" },
+} as const;
+
+/** The mask is the same at both ends, so only its position moves. */
+function veiled(veil: NonNullable<Look["veil"]>, at: "from" | "rest") {
+  const { to, size, [at]: position } = VEIL[veil];
+  return [
+    `mask-image: linear-gradient(to ${to}, ${MASK_KEEP} 46%, transparent 60%)`,
+    "mask-repeat: no-repeat",
+    "mask-clip: no-clip",
+    `mask-size: ${size}`,
+    `mask-position: ${position}`,
+  ];
+}
+
 function declare(look: Look, reduced: boolean): string[] {
   const out: string[] = [];
   if (look.opacity !== undefined) out.push(`opacity: ${look.opacity}`);
@@ -159,8 +219,10 @@ function declare(look: Look, reduced: boolean): string[] {
   const filters: string[] = [];
   if (look.bright !== undefined) filters.push(`brightness(${look.bright})`);
   if (look.saturate !== undefined) filters.push(`saturate(${look.saturate})`);
+  if (look.blur !== undefined) filters.push(`blur(${look.blur}px)`);
   if (filters.length) out.push(`filter: ${filters.join(" ")}`);
   if (look.clip !== undefined) out.push(`clip-path: ${look.clip}`);
+  if (look.veil) out.push(...veiled(look.veil, "from"));
   return out;
 }
 
@@ -193,11 +255,28 @@ function gate(place: Place, enter: Enter): string {
   if (enter.on === "load") return inside(target);
   if (enter.on === "ready")
     return `${inside(target)}:is([data-ready], [data-ready] *)`;
+  /* Positive: a section's flip matches its own pieces, never every descendant. */
   if (enter.along === "section")
-    return `${inside(target)}:not([data-section]:not([data-seen]) *)`;
+    return `${played} [data-section][data-seen] ${below(root, target)}`;
   return host === target
     ? `${inside(target)}[data-seen]`
     : `${inside(host)}[data-seen] ${below(host, target)}`;
+}
+
+const LEAVING_OUT = ":not([data-leaving], [data-leaving] *)";
+
+/**
+ * A piece that waits on its own `data-seen` rests on its own attribute, plus
+ * the root's `data-play` (flipped once): the flip restyles that one node.
+ */
+function heldBy(place: Place, enter: Enter): string | undefined {
+  const { root, host, target } = place;
+  if (enter.on !== "view" || enter.along === "section" || host !== target)
+    return undefined;
+  return (
+    `${target}:not([data-seen])${LEAVING_OUT}, ` +
+    `${root}:not([data-play]) ${below(root, target)}${LEAVING_OUT}`
+  );
 }
 
 interface Track {
@@ -208,6 +287,8 @@ interface Track {
   timeline?: string;
   range?: string;
   gate?: string;
+  /** Where the resting `from` holds; defaults to everything the gate misses. */
+  held?: string;
   hold?: string[];
   props: string[];
 }
@@ -224,12 +305,21 @@ function enterTrack(
   const from = declare(enter.from, reduced);
   if (!from.length) return null;
   const duration = reduced ? Math.min(enter.duration, 0.3) : enter.duration;
+  /* A budget already bounds the spread, so a long row can sweep through. */
   const at = enter.wrap
     ? `mod(${order}, ${enter.wrap})`
-    : text
+    : text || enter.budget
       ? order
       : `min(${order}, ${STAGGER_CAP - 1})`;
-  const parts = [seconds(enter.delay ?? 0)];
+  const wait = seconds(
+    reduced ? Math.min(enter.delay ?? 0, 0.3) : (enter.delay ?? 0),
+  );
+  /* What streams in after the opening began has already waited that long. */
+  const parts = [
+    enter.on === "load" && enter.delay
+      ? `max(0s, ${wait} - var(--late, 0s))`
+      : wait,
+  ];
   const cued = enter.on === "view";
   const own = cued && enter.along !== "section" && !text;
   if (!own && enter.stagger && enter.budget)
@@ -242,10 +332,19 @@ function enterTrack(
   const paced = (value: string) => (cued ? `${value} * var(--pace, 1)` : value);
   const inner =
     parts.length > 1 ? `(${parts.join(" + ")})` : (parts[0] as string);
+  /*
+   * Held to the score: what has already been open longer waits less. A piece
+   * that plays along its section is held too: its section's `--since` says
+   * how long the opening had run when the section came into view.
+   */
+  const floor =
+    cued && !reduced && enter.floor !== undefined
+      ? `max(0s, ${seconds(enter.floor)} - var(--since, 1000s)) + `
+      : "";
   const cue = cued
     ? enter.along === "section"
-      ? "var(--lead, 0s)"
-      : "var(--cue, 0s)"
+      ? `${floor}var(--lead, 0s)`
+      : `${floor}var(--cue, 0s)`
     : null;
   const delay = cue
     ? `calc(${cue} + ${paced(inner)})`
@@ -253,23 +352,30 @@ function enterTrack(
       ? `calc(${inner})`
       : inner;
   const length = cued ? `calc(${paced(seconds(duration))})` : seconds(duration);
-  const open = enter.from.clip !== undefined && !reduced;
+  const to = reduced
+    ? []
+    : [
+        ...(enter.from.clip === undefined ? [] : ["clip-path: inset(0 0 0 0)"]),
+        ...(enter.from.veil ? veiled(enter.from.veil, "rest") : []),
+      ];
   const fades = from.filter((entry) => property(entry) === "opacity");
   const covered = fades.length > 0 && fades.length < from.length;
   const moved = covered
     ? from.filter((entry) => property(entry) !== "opacity")
     : from;
   const main = `${name} ${length} ${curve(enter.ease)} ${delay} backwards`;
-  const fade = cued ? `calc(${paced(seconds(COVER))})` : seconds(COVER);
+  const cover = seconds(reduced ? COVER : (enter.cover ?? COVER));
+  const fade = cued ? `calc(${paced(cover)})` : cover;
   return {
     keyframes:
-      `@keyframes ${name}{from{${moved.join(";")}}${open ? "to{clip-path: inset(0 0 0 0)}" : ""}}` +
+      `@keyframes ${name}{from{${moved.join(";")}}${to.length ? `to{${to.join(";")}}` : ""}}` +
       (covered ? `@keyframes ${name}-o{from{${fades.join(";")}}}` : ""),
     shorthand: covered
       ? `${main}, ${name}-o ${fade} ${curve([0, 0, 1, 1])} ${delay} backwards`
       : main,
     count: covered ? 2 : 1,
     gate: gate(place, enter),
+    held: heldBy(place, enter),
     hold: from,
     props: from.map(property),
   };
@@ -334,7 +440,7 @@ function trackRules(selector: string, tracks: (Track | null)[]): string {
         (line) => !later.includes(property(line)),
       );
       return rule(
-        `${selector}:not(${t.gate}, [data-leaving], [data-leaving] *)`,
+        t.held ?? `${selector}:not(${t.gate}, [data-leaving], [data-leaving] *)`,
         lines.map((line) => `${line} !important`),
       );
     })
@@ -425,9 +531,13 @@ function stateRules(
       ...declare(moves.hover, reduced),
       ...timing(moves.hover, "in"),
     ])}}`;
-  /* What only a pointer could uncover would be an invisible focus stop. */
+  /*
+   * What only a pointer could uncover would be an invisible focus stop. Asked
+   * as focus within under the keyboard, not `:has(:focus-visible)`: a `:has()`
+   * made every node the page added restyle the whole document.
+   */
   if (moves.hover?.opacity !== undefined)
-    css += rule(swap(":has(:focus-visible)"), [
+    css += rule(`html[data-keyboard] ${swap(":focus-within")}`, [
       ...declare(moves.hover, reduced),
       ...timing(moves.hover, "in"),
     ]);

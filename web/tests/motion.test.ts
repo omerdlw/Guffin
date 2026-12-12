@@ -92,6 +92,35 @@ const CHOREO: Choreography<"title", "list"> = {
   },
 };
 
+describe("gates", () => {
+  test("a piece that plays along its section waits on the section, positively", () => {
+    const css = compile("t", {
+      sections: { s: {} },
+      parts: {
+        p: {
+          enter: {
+            on: "view",
+            along: "section",
+            from: { opacity: 0 },
+            duration: 1,
+          },
+        },
+      },
+    } as Choreography<string, string>);
+    expect(css).not.toContain(":not([data-section]:not([data-seen]) *)");
+    expect(css).toContain(
+      '[data-choreo="t"][data-play] [data-section][data-seen] [data-part="p"]',
+    );
+  });
+
+  test("a held piece's resting rule names no subtree under :not", () => {
+    const css = compile("t", {
+      parts: { p: { enter: { on: "view", from: { opacity: 0 }, duration: 1 } } },
+    } as Choreography<string, string>);
+    expect(css).toMatch(/\[data-part="p"\]:not\(\[data-seen\]\)/);
+  });
+});
+
 describe("compiled entrances", () => {
   const css = compile("t", CHOREO);
 
