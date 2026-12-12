@@ -68,6 +68,8 @@ export function createInertia(options: InertiaOptions, from: number): Inertia {
       const heading = Math.sign(target - y);
       const along = !resting() && heading !== 0 && heading === Math.sign(ask);
       y = at;
+      /* A turn the other way starts from the page, not from its momentum. */
+      if (!along && Math.sign(velocity) !== Math.sign(ask)) velocity = 0;
       target = clamp(along ? target + ask : at + ask, 0, Math.max(0, reach));
       return target;
     },

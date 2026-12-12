@@ -454,6 +454,15 @@ describe("inertia", () => {
     expect(glide().push(-100, 60, REACH)).toBe(0);
   });
 
+  test("reversal leaves the old momentum behind", () => {
+    const inertia = glide();
+    inertia.push(300, 0, REACH);
+    while (inertia.y < 100) inertia.step(1 / 120, REACH);
+    const at = inertia.y;
+    inertia.push(-100, at, REACH);
+    expect(inertia.step(1 / 120, REACH).y).toBeLessThan(at);
+  });
+
   test("settles in time without overshoot", () => {
     const inertia = glide();
     inertia.push(1000, 0, REACH);

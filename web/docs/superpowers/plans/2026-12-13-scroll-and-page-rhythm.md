@@ -251,3 +251,12 @@ Sampling running animations during a first pass named the cost: up to 136 entran
 
 Stopped here: what remains is scroll-time clip-path and mask on the movie's late sections (`star` clip, `review` veil, `person` clip, `header-rule` clip) and many text pieces (`header-t`). Those are compositions, rewritten under Tasks 7–8 with the rule "on view: transform, opacity, filter on pictures only". The target (< 2%) is below the current machine's floor with entrances off (2.5%); judged against that floor.
 
+### Task 6: the wheel engine, checked in Chrome (prod build)
+
+Synthetic notches (`WheelEvent`, deltaY 120) and one real CDP wheel event (deltaY 300, wheelDeltaY −120: taken as notched, default prevented), movie page:
+
+- One notch: moves on the next frame, 84 px (120 × 0.7), rests at ~510 ms. A 300 px event: 210 px, rests at ~570 ms.
+- Six notches 40 ms apart: one continuous motion, ~25 px a frame at speed, no backwards frame; one 84 ms frame hole where a section entered (entrance cost, not the engine).
+- Reversal mid-glide: the first frame after the turn already moves the other way (after the momentum fix, test `reversal leaves the old momentum behind`).
+- `scrollTo` from code mid-glide: the page stays where code put it; the glide does not pull it back.
+
