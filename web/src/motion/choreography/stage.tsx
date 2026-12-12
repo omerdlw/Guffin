@@ -19,6 +19,7 @@ import {
   useAmbientTheme,
 } from "@omerdlw/base-framework/ambient";
 import { PAGE_NEUTRAL } from "@/design/tokens/colour";
+import { usePathname } from "next/navigation";
 import { useEngine } from "@/motion/core/react";
 import {
   type Choreography,
@@ -28,6 +29,17 @@ import {
   type TextMoves,
 } from "@/motion/choreography/choreo";
 import { SPRINGS, STAGGER } from "@/motion/choreography/pace";
+import { createWrites } from "@/motion/choreography/writes";
+import {
+  type Marks,
+  resolve,
+  scenes,
+} from "@/motion/choreography/score";
+import {
+  type HandOff,
+  landHand,
+  listenForHand,
+} from "@/motion/choreography/hand-off";
 
 interface StageRoles<P extends string, S extends string> {
   parts: readonly P[];
@@ -37,7 +49,43 @@ interface StageRoles<P extends string, S extends string> {
   glide?: Glide;
   opening?: number;
   inset?: number;
+  /** Seconds between neighbours that come into view together. */
+  tempo?: number;
+  /** The least of its own length an entrance is cut to by a fast scroll. */
+  patience?: number;
+  /** Named beats the score can hang cues on (`score.ts`). */
+  marks?: Marks;
+  /** A section's own tick between rows, in place of `tempo`. */
+  ticks?: Partial<Record<S, number>>;
+  /**
+   * Where a row of a part opens from, in place of reading order: `center`
+   * starts in the middle and spreads to both edges together.
+   */
+  fans?: Partial<Record<P, "center">>;
+  /**
+   * A picture picked up on the page before lands in this page's dock: how it
+   * flies (`hand-off.ts`). Without it the page lets the dock change in place.
+   */
+  handoff?: HandOff;
 }
+
+/** Every stage listens for the hand; one that asks lands what it picked up. */
+function useHand(handoff: HandOff | undefined) {
+  const path = usePathname();
+  useEffect(() => {
+    listenForHand();
+    if (handoff) return landHand(path, handoff);
+  }, [handoff, path]);
+}
+
+/** What one stage brings to the sequencer beyond its pulse. */
+interface Cast {
+  ticks?: Partial<Record<string, number>>;
+  fans?: Partial<Record<string, "center">>;
+}
+
+const NO_CAST: Cast = {};
+
 
 interface Glide {
   duration: number;
@@ -373,14 +421,58 @@ function Expose({
   );
 }
 
+const DIGITS = "0123456789";
+
+/* A low digit takes a full turn first, so every reel visibly runs. */
+const reelOf = (digit: string) => {
+  const at = DIGITS.indexOf(digit);
+  return (at < 5 ? DIGITS : "") + DIGITS.slice(0, at + 1);
+};
+
+/**
+ * A figure whose digits are reels. It rests on the value, so it needs no
+ * script; a role with a `reel` slot runs them up to it.
+ */
+export function Figure({
+  text,
+  className,
+}: {
+  text: string;
+  className?: string;
+}) {
+  return (
+    <span className={className}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {[...text].map((char, at) =>
+          DIGITS.includes(char) ? (
+            <span className="relative inline-block tabular-nums" key={at}>
+              <span className="invisible">{char}</span>
+              <span className="absolute inset-0 mask-y-from-70%">
+                <span
+                  className="absolute inset-x-0 bottom-0 flex flex-col"
+                  data-slot="reel"
+                >
+                  {[...reelOf(char)].map((digit, row) => (
+                    <span key={row}>{digit}</span>
+                  ))}
+                </span>
+              </span>
+            </span>
+          ) : (
+            char
+          ),
+        )}
+      </span>
+    </span>
+  );
+}
+
 function Count({ part, value, format, index, className }: CountProps<string>) {
   return (
-    <Expose
-      className={className}
-      index={index}
-      part={part}
-      text={format(value)}
-    />
+    <Part as="span" className={className} index={index} name={part}>
+      <Figure text={format(value)} />
+    </Part>
   );
 }
 
@@ -563,9 +655,26 @@ interface Arrival {
   node: Element;
   top: number;
   left: number;
+  width: number;
 }
 
-type Spot = { top: number; left: number };
+type Spot = { top: number; left: number; width: number };
+
+/**
+ * A row's order from its middle: the nearest the centre is first, and two at
+ * the same distance either side share a place, so the row opens symmetrically.
+ */
+function fromCenter(row: Arrival[]): number[] {
+  const lo = Math.min(...row.map((a) => a.left));
+  const hi = Math.max(...row.map((a) => a.left + a.width));
+  const mid = (lo + hi) / 2;
+  const away = row.map((a) => Math.abs(a.left + a.width / 2 - mid));
+  const steps = [...away].sort((a, b) => a - b);
+  const places: number[] = [];
+  for (const d of steps)
+    if (!places.length || d - places.at(-1)! > 8) places.push(d);
+  return away.map((d) => places.findIndex((p) => Math.abs(p - d) <= 8));
+}
 
 function useCue(
   root: { current: HTMLElement | null },
@@ -574,13 +683,16 @@ function useCue(
   inset = INSET,
   pulse: Pulse = PULSE,
   cued = "",
+  cast: Cast = NO_CAST,
 ) {
+  const { ticks, fans } = cast;
   const engine = useEngine();
   useEffect(() => {
     const element = root.current;
     if (!on || !element) return;
 
     let open = opening <= 0;
+    let began = 0;
     let hold: ReturnType<typeof setTimeout> | undefined;
     let origin = performance.now() / 1000;
     let lane = -Infinity;
@@ -606,20 +718,32 @@ function useCue(
     const note = (entries: IntersectionObserverEntry[]) => {
       const y = engine.scroll.get();
       for (const { target, boundingClientRect: rect } of entries)
-        spots.set(target, { top: rect.top + y, left: rect.left });
+        spots.set(target, {
+          top: rect.top + y,
+          left: rect.left,
+          width: rect.width,
+        });
     };
     const measure = (node: Element): Arrival => {
       let spot = spots.get(node);
       if (!spot) {
         const rect = node.getBoundingClientRect();
-        spot = { top: rect.top + engine.scroll.get(), left: rect.left };
+        spot = {
+          top: rect.top + engine.scroll.get(),
+          left: rect.left,
+          width: rect.width,
+        };
       }
-      return { node, top: spot.top, left: spot.left };
+      return { node, top: spot.top, left: spot.left, width: spot.width };
     };
+
+    /* Every entrance decided in a callback lands in one write phase a frame. */
+    const writes = createWrites(requestAnimationFrame);
 
     const forget = (node: Element) => {
       done.add(node);
       seen.unobserve(node);
+      ahead.unobserve(node);
       near?.unobserve(node);
       past?.unobserve(node);
       waiting.delete(node);
@@ -628,7 +752,7 @@ function useCue(
 
     const play = (batch: Element[]) => {
       const fresh = [...new Set(batch)].filter(
-        (node) => !node.hasAttribute("data-seen"),
+        (node) => !done.has(node) && !node.hasAttribute("data-seen"),
       );
       if (!fresh.length) return;
       const queued = (
@@ -658,27 +782,45 @@ function useCue(
         v > 0 ? (reach * engine.viewport.get().height) / v : Infinity;
       const pace = Math.min(1, Math.max(floor, budget / span));
       const latest = now + Math.max(0, budget - pace * span);
-      const beat = (t: number) =>
-        origin + Math.ceil((t - origin) / tick - 1e-6) * tick;
-      let start = beat(Math.max(now, Math.min(lane + tick, now + tick)));
+      /* A section may keep its own tick; the stage's is the fallback. */
+      const tickOf = (node: Element) => {
+        const key = node.closest("[data-section]")?.getAttribute("data-section");
+        return (key && ticks?.[key]) || tick;
+      };
+      const beat = (t: number, step: number) =>
+        origin + Math.ceil((t - origin) / step - 1e-6) * step;
+      const first = rows[0] ? tickOf(rows[0][0]!.node) : tick;
+      let start = beat(
+        Math.max(now, Math.min(lane + first, now + first)),
+        first,
+      );
       const paceValue = String(Math.round(pace * 1000) / 1000);
+      /* How long the opening has been running: a held entrance waits less. */
+      const since = `${Math.round(Math.max(0, now * 1000 - began))}ms`;
       for (const row of rows) {
         row.sort((a, b) => a.left - b.left);
-        if (start > latest) start = Math.max(now, beat(latest) - tick);
+        const step = tickOf(row[0]!.node);
+        if (start > latest)
+          start = Math.max(now, lane, beat(latest, step) - step);
         lane = start;
+        const part = row[0]!.node.getAttribute("data-part");
+        const places =
+          part && fans?.[part] === "center"
+            ? fromCenter(row)
+            : row.map((_, column) => column);
         row.forEach(({ node }, column) => {
-          const fan = tick * Math.min(column, 7) * pace;
+          const fan = step * Math.min(places[column]!, 7) * pace;
           const wait = `${Math.round((start - now + fan) * 1000)}ms`;
-          const style = (node as HTMLElement).style;
-          style.setProperty("--cue", wait);
-          style.setProperty("--pace", paceValue);
+          writes.set(node, "--cue", wait);
+          writes.set(node, "--pace", paceValue);
+          writes.set(node, "--since", since);
           if (node.hasAttribute("data-section"))
-            style.setProperty("--lead", wait);
+            writes.set(node, "--lead", wait);
         });
-        start = beat(start + tick);
+        start = beat(start + step, step);
       }
       for (const node of fresh) {
-        node.setAttribute("data-seen", "");
+        writes.mark(node, "data-seen");
         forget(node);
       }
     };
@@ -715,7 +857,8 @@ function useCue(
     };
     const start = () => {
       element.setAttribute("data-play", "");
-      origin = performance.now() / 1000;
+      began = performance.now();
+      origin = began / 1000;
       if (open || hold) return;
       hold = setTimeout(unhold, opening * 1000);
     };
@@ -729,6 +872,11 @@ function useCue(
         release(crossed.map((e) => e.target));
       },
       { rootMargin: `0px 0px -${inset * 100}% 0px` },
+    );
+    /* Spots are taken before a piece crosses, so crossing measures nothing. */
+    const ahead = new IntersectionObserver(
+      (entries) => note(entries.filter((e) => e.isIntersecting)),
+      { rootMargin: "0px 0px 60% 0px" },
     );
     let past: IntersectionObserver | null = null;
     const ensurePast = () => {
@@ -784,6 +932,7 @@ function useCue(
       const observe = (target: Element) => {
         if (target.hasAttribute("data-seen")) return;
         seen.observe(target);
+        ahead.observe(target);
         waiting.add(target);
         past?.observe(target);
         near?.observe(target);
@@ -798,7 +947,13 @@ function useCue(
     const added = new MutationObserver((records) => {
       for (const record of records)
         record.addedNodes.forEach((node) => {
-          if (node instanceof Element) watch(node);
+          if (!(node instanceof Element)) return;
+          if (began && node instanceof HTMLElement)
+            node.style.setProperty(
+              "--late",
+              `${Math.round(performance.now() - began)}ms`,
+            );
+          watch(node);
         });
     });
     added.observe(element, { childList: true, subtree: true });
@@ -808,6 +963,7 @@ function useCue(
       stopSpeed();
       clearTimeout(hold);
       seen.disconnect();
+      ahead.disconnect();
       near?.disconnect();
       past?.disconnect();
       stopExtent();
@@ -816,7 +972,7 @@ function useCue(
       settleLater.cancel();
       added.disconnect();
     };
-  }, [engine, root, on, opening, inset, pulse, cued]);
+  }, [engine, root, on, opening, inset, pulse, cued, cast]);
 }
 
 function whenLifted(element: HTMLElement, start: () => void) {
@@ -851,8 +1007,22 @@ function useTouch(root: { current: HTMLElement | null }, on: boolean) {
   useEffect(() => {
     const element = root.current;
     if (!on || !element) return;
+    /*
+     * Only a hand that moved touches. A page scrolled under a resting pointer
+     * also sends pointerover, and a card still arriving under the cursor
+     * would be cut to its end mid-flight.
+     */
+    let movedAt = -Infinity;
+    let scrolledAt = -Infinity;
+    const moved = (event: PointerEvent) => {
+      if (event.movementX || event.movementY) movedAt = performance.now();
+    };
+    const scrolled = () => {
+      scrolledAt = performance.now();
+    };
     const touch = (event: Event) => {
       if (!(event.target instanceof Element)) return;
+      if (event.type === "pointerover" && scrolledAt >= movedAt) return;
       let host: Element | null = null;
       for (
         let node = event.target.closest("[data-part]");
@@ -869,6 +1039,9 @@ function useTouch(root: { current: HTMLElement | null }, on: boolean) {
           animation.animationName.endsWith(LEAVING)
         )
           continue;
+        /* One still waiting for its cue is left to arrive in its turn. */
+        const delay = Number(animation.effect?.getTiming().delay ?? 0);
+        if (Number(animation.currentTime ?? 0) < delay) continue;
         const effect = animation.effect as KeyframeEffect | null;
         const target = effect?.target;
         if (!(target instanceof HTMLElement || target instanceof SVGElement))
@@ -910,22 +1083,30 @@ function useTouch(root: { current: HTMLElement | null }, on: boolean) {
     };
     element.addEventListener("pointerover", touch);
     element.addEventListener("focusin", reach);
+    window.addEventListener("pointermove", moved, { passive: true });
+    window.addEventListener("scroll", scrolled, { passive: true });
     return () => {
       element.removeEventListener("pointerover", touch);
       element.removeEventListener("focusin", reach);
+      window.removeEventListener("pointermove", moved);
+      window.removeEventListener("scroll", scrolled);
     };
   }, [root, on]);
 }
 
-function viewRoles(motion: Choreography<string, string> | undefined): string {
+function viewRoles(
+  motion: Choreography<string, string> | undefined,
+  staging: readonly string[] = [],
+): string {
+  /* A scene's pieces wait for their section, which is queued in their place. */
+  const own = (enter: Moves["enter"]) =>
+    enter?.on === "view" && enter.scene === undefined;
   const waits = (moves: Moves | undefined): boolean =>
     Boolean(
       moves &&
-      (moves.enter?.on === "view" ||
-        moves.text?.enter.on === "view" ||
-        Object.values(moves.slots ?? {}).some(
-          (slot) => slot?.enter?.on === "view",
-        )),
+      (own(moves.enter) ||
+        own(moves.text?.enter) ||
+        Object.values(moves.slots ?? {}).some((slot) => own(slot?.enter))),
     );
   const pick = (
     group: Partial<Record<string, Moves>> | undefined,
@@ -934,9 +1115,13 @@ function viewRoles(motion: Choreography<string, string> | undefined): string {
     Object.entries(group ?? {})
       .filter(([, moves]) => waits(moves))
       .map(([key]) => `[${attr}="${key}"]`);
+  const staged = staging.map((key) => `[data-section="${key}"]`);
   return [
-    ...pick(motion?.parts, "data-part"),
-    ...pick(motion?.sections, "data-section"),
+    ...new Set([
+      ...pick(motion?.parts, "data-part"),
+      ...pick(motion?.sections, "data-section"),
+      ...staged,
+    ]),
   ].join(", ");
 }
 
@@ -948,11 +1133,16 @@ function longestReveal(motion: unknown): number {
       on?: unknown;
       duration?: unknown;
       delay?: unknown;
+      scene?: unknown;
     };
+    /* A scene's delays count inside its section, not along the page's rows. */
     if (enter.on === "view" && typeof enter.duration === "number")
       longest = Math.max(
         longest,
-        enter.duration + (typeof enter.delay === "number" ? enter.delay : 0),
+        enter.duration +
+          (typeof enter.delay === "number" && enter.scene === undefined
+            ? enter.delay
+            : 0),
       );
     for (const inner of Object.values(value)) walk(inner);
   };
@@ -964,13 +1154,31 @@ export function defineStage<
   const P extends string,
   const S extends string = never,
 >(roles: StageRoles<P, S>) {
-  const { scope, glide = null, inset, motion, opening = 0 } = roles;
+  const {
+    scope,
+    glide = null,
+    inset,
+    motion: written,
+    marks,
+    ticks,
+    fans,
+    handoff,
+    opening = 0,
+    tempo = STAGGER,
+    patience = PULSE.floor,
+  } = roles;
+  const motion = written && resolve(written, marks, scope);
+  const cast: Cast = { ticks, fans };
+  const surfaceCast: Cast = { ticks };
   const pulse: Pulse = {
     ...PULSE,
-    span: longestReveal(motion) || PULSE.span,
+    tick: tempo,
+    floor: patience,
+    span: longestReveal(written) || PULSE.span,
   };
   const css = scope && motion ? compile(scope, motion) : "";
-  const cued = viewRoles(motion);
+  /* Read before resolving: resolving turns a scene into plain timing. */
+  const cued = viewRoles(written, scenes(written));
   const texts = Object.fromEntries(
     Object.entries(motion?.parts ?? {}).map(([key, moves]) => [
       key,
@@ -982,18 +1190,22 @@ export function defineStage<
     light,
     lightLinger,
     lightPalette,
+    opening: hold = opening,
     children,
   }: {
     light?: StageLight;
     lightLinger?: number;
     lightPalette?: AmbientPalette | null;
+    /** Holds this page's first rows longer than the stage does. */
+    opening?: number;
     children: ReactNode;
   }) {
     useStageLight(light, { linger: lightLinger, palette: lightPalette });
     const root = useRef<HTMLDivElement>(null);
     const on = Boolean(scope && css);
-    useCue(root, on, opening, inset, pulse, cued);
+    useCue(root, on, hold, inset, pulse, cued, cast);
     useTouch(root, on);
+    useHand(handoff);
     if (!scope || !css)
       return <GlideContext value={glide}>{children}</GlideContext>;
     return (
@@ -1002,7 +1214,11 @@ export function defineStage<
           <style href={`choreo-${scope}`} precedence="choreo">
             {css}
           </style>
-          <div className="contents" data-choreo={scope} ref={root}>
+          <div
+            className="contents"
+            data-choreo={scope}
+            ref={root}
+          >
             {children}
           </div>
         </TextContext>
@@ -1012,14 +1228,26 @@ export function defineStage<
 
   function SurfaceRoot({ children }: { children: ReactNode }) {
     const root = useRef<HTMLDivElement>(null);
-    useCue(root, Boolean(scope && css), 0);
+    useCue(
+      root,
+      Boolean(scope && css),
+      0,
+      undefined,
+      undefined,
+      "",
+      surfaceCast,
+    );
     if (!scope || !css) return <>{children}</>;
     return (
       <TextContext value={texts}>
         <style href={`choreo-${scope}`} precedence="choreo">
           {css}
         </style>
-        <div className="contents" data-choreo={scope} ref={root}>
+        <div
+          className="contents"
+          data-choreo={scope}
+          ref={root}
+        >
           {children}
         </div>
       </TextContext>

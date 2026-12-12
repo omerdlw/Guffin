@@ -220,3 +220,19 @@ Style/layout sources (no Performance panel through the extension; instead layout
 | movie | warm | 189 | 0% | 18 ms | none |
 
 After a full pass no `[data-part]` is left at opacity 0 (stuck check).
+
+### Task 3: batched writes, spots taken ahead, no layout read in scroll dispatch
+
+Layout reads inside scroll dispatch during a first pass: 0 (was 42 × `clientWidth` in the projector). The cursor asks `elementFromPoint` only once the page has rested 120 ms. What LoAFs remain carry their cost in the render step's style pass (68 ms at the first section, ~3100 elements), no longer forced from script.
+
+The machine came under load during this task (Chrome helper ~90% CPU, cloudd), so absolute numbers moved for both builds. A/B on the same load, person first pass: before Task 2–3 changes 23.1%, after 24–26%: no measurable change from this task. The steady 33 ms frames from y ≈ 1800 to the end are the render pipeline with ~20 entrances running, not script: Task 4.
+
+| page | pass | dropped | worst | note |
+|---|---|---|---|---|
+| movie | first | 15.4% | 67 ms | one 79 ms LoAF, 68 ms of it style in the render step |
+| movie | warm | 0.5% | 33 ms | |
+| person | first | 21.6–26% | 100 ms | same range as the A/B baseline under load |
+| person | warm | 0% | 18 ms | |
+
+After a full pass the only `[data-part]` at opacity 0 are prints clipped inside the filmography carousel (seen when it scrolls), as before.
+

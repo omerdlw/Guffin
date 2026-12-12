@@ -8,6 +8,7 @@ import {
   compile,
 } from "@/motion/choreography/choreo";
 import * as pace from "@/motion/choreography/pace";
+import { createWrites } from "@/motion/choreography/writes";
 import { bezier, oscillate } from "@/motion/core/math";
 import { CRITICAL, period, ratioFor, tone } from "@/motion/core/lattice";
 
@@ -332,4 +333,46 @@ test("no stage scales a button on hover", async () => {
     const rules = css.match(/\.choreo-button:hover\{[^}]*\}/g) ?? [];
     for (const rule of rules) expect(rule).not.toMatch(/[{;]scale:/);
   }
+});
+
+describe("writes", () => {
+  const fakeNode = () => {
+    const calls: string[] = [];
+    const node = {
+      style: { setProperty: (p: string, v: string) => calls.push(`${p}=${v}`) },
+      setAttribute: (a: string, v: string) => calls.push(`@${a}=${v}`),
+    } as unknown as Element;
+    return { node, calls };
+  };
+
+  test("the last write to one property wins, once", () => {
+    let flush = () => {};
+    const writes = createWrites((f) => (flush = f));
+    const { node, calls } = fakeNode();
+    writes.set(node, "--cue", "10ms");
+    writes.set(node, "--cue", "40ms");
+    flush();
+    expect(calls).toEqual(["--cue=40ms"]);
+  });
+
+  test("a batch schedules one flush", () => {
+    const schedule = vi.fn();
+    const writes = createWrites(schedule);
+    const { node } = fakeNode();
+    writes.mark(node, "data-seen");
+    writes.set(node, "--pace", "1");
+    expect(schedule).toHaveBeenCalledTimes(1);
+  });
+
+  test("a flush leaves nothing pending, styles before marks", () => {
+    let flush = () => {};
+    const writes = createWrites((f) => (flush = f));
+    const { node, calls } = fakeNode();
+    writes.mark(node, "data-seen");
+    writes.set(node, "--pace", "1");
+    expect(writes.pending()).toBe(2);
+    flush();
+    expect(writes.pending()).toBe(0);
+    expect(calls).toEqual(["--pace=1", "@data-seen="]);
+  });
 });

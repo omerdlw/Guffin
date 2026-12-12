@@ -94,7 +94,11 @@ interface ProjectionOptions {
   onFail: () => void;
   onLive: (live: boolean) => void;
   onRestore: () => void;
+  /** The slow opening: the picture's own light brings it up. */
+  premiere: boolean;
   reduced: boolean;
+  /** The picture was already on screen without the projector. */
+  shown: RefObject<boolean>;
   scrollY: ReturnType<typeof useScrollY>;
   src: string;
   wipe?: boolean;
@@ -147,6 +151,7 @@ const PROJECTION_UNIFORMS = [
   "uTime",
   "uFx",
   "uIntro",
+  "uPremiere",
   "uRim",
 ] as const;
 
@@ -155,6 +160,8 @@ const PROJECTION_GRAIN = 0.09;
 const PROJECTION_FRAME_MS = 1000 / 24;
 
 const PROJECTION_INTRO = 1.618;
+
+const PROJECTION_PREMIERE = 4;
 
 const PROJECTION_CAMERA = tone(1, 5);
 
@@ -174,7 +181,13 @@ const PROJECTION_MAX_TEXTURE = 3840;
 
 const PROJECTION_DEVICE_CAP = 2;
 
-const PROJECTION_PIXEL_BUDGET = 5_600_000;
+/*
+ * Pixels the shader may fill a frame. The picture is soft, grained and
+ * graded: past this a sharper canvas is not seen, only paid for, and at a
+ * full retina screen the shader alone took ~7ms of every frame on the GPU,
+ * where scrolling and the glass also have to fit.
+ */
+const PROJECTION_PIXEL_BUDGET = 2_400_000;
 
 const PROJECTION_DEFOCUS_LAG = 0.16;
 
@@ -239,6 +252,7 @@ uniform float uGrain;
 uniform float uTime;
 uniform float uFx;
 uniform float uIntro;
+uniform float uPremiere;
 uniform float uRim;
 in vec2 vUv;
 out vec4 outColor;
@@ -250,12 +264,22 @@ const float AWAY_SOFT = ${PROJECTION_AWAY_SOFT.toFixed(2)};
 const float STREAK_GAIN = ${PROJECTION_STREAK_GAIN.toFixed(1)};
 ${EXPOSURE_GLSL}
 const vec2 SCRIM_REACH = vec2(0.42, 0.3);
+// On a phone the titles fill the width and start higher up.
+const vec2 SCRIM_REACH_TALL = vec2(1.1, 0.42);
+const float SCRIM_RISE = 0.06;
+const float SCRIM_GAIN = 1.3;
 const float INTRO_BLUR = 0.62;
 const float INTRO_PUSH = 0.07;
 const float INTRO_DARK = 0.2;
+const float PREMIERE_PUSH = 0.24;
+const float PREMIERE_FLARE = 5.0;
 const float GRADE = 0.1;
 const vec3 GRADE_SHADE = vec3(0.42, 0.72, 1.0);
 const vec3 GRADE_LIGHT = vec3(1.0, 0.86, 0.66);
+
+float push() {
+  return mix(uIntro * INTRO_PUSH, pow(uIntro, 2.6) * PREMIERE_PUSH, uPremiere);
+}
 
 vec2 cover(vec2 uv, vec2 imageSize) {
   float canvasAspect = uCanvas.x / uCanvas.y;
@@ -264,7 +288,7 @@ vec2 cover(vec2 uv, vec2 imageSize) {
     ? vec2(1.0, imageAspect / canvasAspect)
     : vec2(canvasAspect / imageAspect, 1.0);
   float dolly = 1.0 + uFx * 0.034 * (0.5 - 0.5 * cos(uTime * 0.224));
-  visible /= OVERSCAN * (1.0 + uRack * 0.012) * dolly * (1.0 + uIntro * INTRO_PUSH);
+  visible /= OVERSCAN * (1.0 + uRack * 0.012) * dolly * (1.0 + push());
   return uFocus * (1.0 - visible) + uv * visible;
 }
 
@@ -364,7 +388,13 @@ void main() {
     / (1.0 + sqrt(run) * 1.5);
 
   float foot = uFoot.y * smoothstep(uFoot.x, 1.0, vUv.y);
-  float focus = min(uDefocus + away * AWAY_SOFT + foot + uIntro * INTRO_BLUR, 1.0);
+  float opened = 1.0 - uIntro;
+  float unsharp = mix(
+    uIntro * INTRO_BLUR,
+    1.0 - smoothstep(0.1, 0.7, opened),
+    uPremiere
+  );
+  float focus = min(uDefocus + away * AWAY_SOFT + foot + unsharp, 1.0);
   float rack = uWipe * sin(uCut * 3.14159265);
   float focusOut = min(focus + uWipe * uCut * 0.55, 1.0);
 
@@ -490,7 +520,26 @@ void main() {
     color *= 1.0 - smoothstep(0.38, 1.0, rim) * 0.3 * calm;
   }
 
-  color = shoulder(color * exposure * (1.0 - uIntro * INTRO_DARK));
+  float unlit = 0.0;
+  if (uPremiere > 0.5 && uIntro > 0.0) {
+    /* The brightest areas light first and the rest follows by brightness. */
+    const vec3 EYE = vec3(0.299, 0.587, 0.114);
+    float level = dot(texture(uLevel3, st).rgb, EYE);
+    float lead = smoothstep(0.12, 0.78, level / (level + dot(mood, EYE) + 0.02));
+    float late = 0.7 * (1.0 - lead)
+      + 0.2 * vnoise(vUv * vec2(aspect * 2.0, 2.0) + 2.0)
+      + 0.1 * length((vUv - vec2(0.5, 0.45)) * vec2(aspect * 0.6, 1.0));
+    float lit = smoothstep(late * 0.46, late * 0.46 + 0.54, opened / 0.82);
+    unlit = 1.0 - lit;
+    color *= lit * (1.0 + 1.4 * lit * unlit);
+
+    /* Light drawn sideways by an anamorphic lens, there before the picture. */
+    float flare = smoothstep(0.02, 0.2, opened) * (1.0 - smoothstep(0.24, 0.72, opened));
+    float streak = texture(uStreak, st).r / STREAK_GAIN;
+    color += mix(vec3(0.32, 0.6, 1.0), hue, 0.45) * streak * flare * PREMIERE_FLARE;
+  }
+
+  color = shoulder(color * exposure * (1.0 - (1.0 - uPremiere) * uIntro * INTRO_DARK));
 
   float shade = dot(color, vec3(0.299, 0.587, 0.114));
   vec3 grade = mix(
@@ -502,8 +551,11 @@ void main() {
   color *= mix(vec3(1.0), grade, GRADE * (1.0 - uDefocus));
 
   if (uScrim.y > 0.0) {
-    float at = length((vUv - vec2(0.5, uScrim.x)) / SCRIM_REACH);
-    color *= 1.0 - uScrim.y * (1.0 - smoothstep(0.0, 1.0, at));
+    float phone = uPremiere * step(uCanvas.x, uCanvas.y);
+    vec2 reach = mix(SCRIM_REACH, SCRIM_REACH_TALL, phone);
+    float at = length((vUv - vec2(0.5, uScrim.x - SCRIM_RISE * phone)) / reach);
+    float depth = uScrim.y * mix(1.0, SCRIM_GAIN, phone);
+    color *= 1.0 - depth * (1.0 - smoothstep(0.0, 1.0, at));
   }
 
   float grey = dot(color, vec3(0.299, 0.587, 0.114));
@@ -518,6 +570,9 @@ void main() {
   float lift = pool * pool;
   color *= 1.0 + lift * 0.2 - (uRack - pool) * 0.07;
   color += vec3(1.0, 0.5, 0.2) * grey * lift * 0.05;
+
+  /* Before the picture there is the page's own ground, and it goes down. */
+  color += uGround * unlit * (1.0 - smoothstep(0.0, 0.45, opened));
 
   vec2 cell = floor(gl_FragCoord.xy);
   float n = hash(cell) * 0.7 + hash(floor(cell / 2.0) + 17.0) * 0.3 - 0.5;
@@ -603,8 +658,10 @@ export function project(
     onFail,
     onLive,
     onRestore,
+    premiere,
     reduced,
     scrollY,
+    shown,
     src,
     wipe = false,
   }: ProjectionOptions,
@@ -690,6 +747,7 @@ export function project(
     );
   };
 
+  let cssWidth = 0;
   let bounds: DOMRect | null = null;
   let boundsAt = Number.NaN;
   let settling = 0;
@@ -703,7 +761,9 @@ export function project(
 
   const draw = () => {
     if (resized) {
-      const area = canvas.clientWidth * canvas.clientHeight;
+      /* Read on resize only: a per-frame read forces the style pass mid-scroll. */
+      cssWidth = canvas.clientWidth;
+      const area = cssWidth * canvas.clientHeight;
       const budget =
         area > 0
           ? Math.sqrt(PROJECTION_PIXEL_BUDGET / area)
@@ -754,11 +814,12 @@ export function project(
     gl.uniform1f(u.uGrain, PROJECTION_GRAIN);
     gl.uniform1f(
       u.uRim,
-      (canvas.width / Math.max(1, canvas.clientWidth)) * 2 + 1,
+      (canvas.width / Math.max(1, cssWidth)) * 2 + 1,
     );
     gl.uniform1f(u.uTime, clock);
     gl.uniform1f(u.uFx, reduced ? 0 : 1);
     gl.uniform1f(u.uIntro, intro);
+    gl.uniform1f(u.uPremiere, premiere ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
@@ -881,9 +942,10 @@ export function project(
       introFrom ??= timestamp;
       const t = Math.min(
         1,
-        (timestamp - introFrom) / (PROJECTION_INTRO * 1000),
+        (timestamp - introFrom) /
+          ((premiere ? PROJECTION_PREMIERE : PROJECTION_INTRO) * 1000),
       );
-      intro = t >= 1 ? 0 : (1 - t) ** 2.2;
+      intro = t >= 1 ? 0 : premiere ? 1 - t : (1 - t) ** 2.2;
       dirty = true;
     }
 
@@ -1090,7 +1152,7 @@ export function project(
     ready = true;
     settling = performance.now() + PROJECTION_SETTLING_MS;
     defocus = reduced ? 0 : (defocusAt.current?.(scrollY.get()) ?? 0);
-    intro = reduced ? 0 : 1;
+    intro = reduced || shown.current ? 0 : 1;
     draw();
     onLive(true);
     run();

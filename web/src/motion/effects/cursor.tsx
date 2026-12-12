@@ -233,6 +233,8 @@ const CURSOR_TURN = 9;
 const CURSOR_STILL = 0.01;
 
 const CURSOR_REREAD_MS = 120;
+/* What lies under a still pointer is asked again once the page rests. */
+const CURSOR_SCROLL_REST_MS = 120;
 
 const CURSOR_GUTTER = 14;
 
@@ -636,6 +638,11 @@ function Reticle() {
       touched = true;
       wake();
     };
+    let scrolledAt = -Infinity;
+    const scrolled = () => {
+      scrolledAt = performance.now();
+      mark();
+    };
     const down = () => {
       pressed = true;
       wake();
@@ -684,7 +691,11 @@ function Reticle() {
       const pointer = pointerSample();
       const moved = touched;
       touched = false;
-      if (dirty && pointer.present) {
+      if (
+        dirty &&
+        pointer.present &&
+        performance.now() - scrolledAt >= CURSOR_SCROLL_REST_MS
+      ) {
         resolve(now, pointer.x, pointer.y);
       }
 
@@ -966,7 +977,10 @@ function Reticle() {
       subtree: true,
     });
     window.addEventListener("pointermove", mark, { passive: true });
-    window.addEventListener("scroll", mark, { capture: true, passive: true });
+    window.addEventListener("scroll", scrolled, {
+      capture: true,
+      passive: true,
+    });
     window.addEventListener("pointerdown", down, { passive: true });
     window.addEventListener("pointerup", up, { passive: true });
     window.addEventListener("blur", up);
@@ -978,7 +992,7 @@ function Reticle() {
       sizing.disconnect();
       env.removeEventListener("change", sync);
       window.removeEventListener("pointermove", mark);
-      window.removeEventListener("scroll", mark, { capture: true });
+      window.removeEventListener("scroll", scrolled, { capture: true });
       window.removeEventListener("pointerdown", down);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("blur", up);
