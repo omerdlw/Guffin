@@ -532,3 +532,16 @@ describe("beat", () => {
     expect(onGrid(touch, 0.4)).toEqual([]);
   });
 });
+
+describe("the person's composition", () => {
+  test("keeps every entrance on its own beat, unlike the film's or the series'", async () => {
+    const person = await import("@/screen/person/theme");
+    const feature = await import("@/screen/detail/feature");
+    expect(person.PERSON_BEAT).toBeGreaterThan(0);
+    expect(Object.keys(person.PERSON_MOTION.parts ?? {}).length).toBeGreaterThan(15);
+    expect(onGrid(person.PERSON_MOTION, person.PERSON_BEAT)).toEqual([]);
+    expect(onGrid(person.PERSON_OPTIONS, person.PERSON_BEAT)).toEqual([]);
+    expect(person.PERSON_BEAT).not.toBe(feature.FEATURE_BEAT);
+    expect(person.PERSON_BEAT).not.toBe(feature.SERIAL_BEAT);
+  });
+});

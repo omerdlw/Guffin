@@ -272,3 +272,14 @@ Movie beat 0.36 s, series 0.30 s; every entrance timing on k × beat / {1, 2, 3,
 
 No `[data-part]` left hidden after a full pass on either page; the opening plays title → tagline → billing → scores in order.
 
+### Task 8: the person on its own beat
+
+Person beat 0.42 s (calmer than the film's 0.36 and the series' 0.30); all timings on the grid. The biography's veil became a slow rise; the heading rule and the awards meter grow from the left.
+
+| page | pass | dropped | note |
+|---|---|---|---|
+| person | first | 8.2% | from 13–27% at baseline under the same load range |
+| person | warm | 0.4% | |
+
+The opening plays portrait → name (letter by letter) → the life's facts; the career bars rise from the baseline. Only carousel-clipped prints stay unseen after a pass, as before.
+
