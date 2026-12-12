@@ -1,7 +1,9 @@
 # 6. Motion
 
 Nothing animates by default. Each page writes its own choreography from one
-shared vocabulary, and the choreography compiles to CSS.
+shared vocabulary, and the choreography compiles to CSS. Most pages are used,
+so they move once and quickly; a film's or a series' page is also watched, so
+it opens as a title sequence (section 6.12).
 
 **Source of truth:** `src/motion/choreography/pace.ts` (the springs, the two
 curves, `STAGGER`, one entrance per material),
@@ -35,7 +37,7 @@ No `transition-*`, `duration-*`, `ease-*` or `animate-*` class exists
 | ----------- | ------------------------------------ | --------------------------------------------------------- |
 | `home`      | `src/discover/home/theme.tsx`        | The home page; the template for the others                |
 | `detail`    | `src/screen/detail/theme.tsx`        | Movie, series, reviews                                    |
-| `person`    | `src/screen/person/theme.tsx`        | The person page: the portrait lands, the name rises after |
+| `person`    | `src/screen/person/theme.tsx`        | The person page: a title sequence of its own (6.12)       |
 | `account`   | `src/social/account/theme.tsx`       | The profile and every tab                                 |
 | `company`   | `src/screen/company/theme.tsx`       | The company page, the film's sibling on detail's timeline |
 | `search`    | `src/discover/search/theme.tsx`      | The search surface and results                            |
@@ -95,8 +97,10 @@ const PagePart = PAGE.Part;
 | `scope`             | The stylesheet's scope; without `scope` and `motion` all stays still |
 | `motion`            | `parts`, `sections`, `kinds`: what each role does (6.3)              |
 | `glide`             | How a carousel's arrows pan: `pan("smooth")`                         |
-| `opening`           | How long in-view roles wait for the opening to play                  |
+| `opening`           | How long in-view roles wait for the opening; a root may override it  |
 | `inset`             | How far up the screen a role plays (a fraction of the height)        |
+| `tempo`             | Seconds between neighbours that come into view together (`STAGGER`)  |
+| `patience`          | The least of its length a fast scroll cuts an entrance to (0.236)    |
 
 `OPENING` (0.35s) is the hold for every page except account (0.1).
 
@@ -135,7 +139,9 @@ It returns the stage's typed components:
 A **Look** is `x`, `y` (px or CSS length), `scale` (number, string or `[x, y]`),
 `rotate`, `tilt` (about the horizontal axis; wins over `rotate`), `opacity`,
 `bright` and `saturate` (filters), `clip` (a
-`clip-path`; entrances open it to `inset(0)`). `scale`, `rotate`, `tilt` and
+`clip-path`; entrances open it to `inset(0)`). Two are for entrances only:
+`blur` (out of focus, in pixels) and `veil` (`"down"` or `"across"`: a soft
+edge passes over and leaves the whole thing). `scale`, `rotate`, `tilt` and
 `bright` accept CSS expressions (`"calc(var(--fan-r) * 1.3)"`) so one rule can
 move each item by its own variables.
 
@@ -173,6 +179,10 @@ they move only through `follow`.
 | `thumb`                          | `[data-slot="thumb"]`                                    | A result row's thumbnail                                     |
 | `folder`, `deck`, `leaf`, `flap` | `[data-slot=…]`                                          | The cast stack (detail): seat, glass frame, posters          |
 | `spine`, `shade`                 | `[data-slot=…]`                                          | A line and a shade a stage moves on its own                  |
+| `spill`                          | `[data-slot="spill"]`                                    | The picture's light on the page under a tall backdrop        |
+| `reel`                           | `[data-slot="reel"]`                                     | One digit of a `Figure`                                      |
+| `avatar`, `poster`               | `[data-slot=…]`                                          | A face in an avatar stack, a card in a list's poster stack   |
+| `control`, `face`                | `.choreo-button`, `.choreo-button > *`                   | A part's buttons, and what is inside them                    |
 
 A new slot or kind is added to `KINDS` / `SLOTS` in `choreography/choreo.ts`.
 
@@ -189,15 +199,19 @@ Entrances are timed CSS animations, paused on their first frame until a trigger:
 - `delay`, `stagger` (seconds per `index`; it stops growing at the eighth),
   `wrap` (restart the count every n, so a grid cascades across a row),
   `budget` (cap a text's total spread).
+- `cover`: the seconds opacity takes beside a move (default 0.12).
+- A `load` delay counts from the opening, not from mounting: what streams in
+  later (ratings, friends) gets `--late` from the stage and waits only the rest.
 - Every `view` and `ready` gate also waits for `data-play`: nothing in view
   plays behind the opening or a curtain.
 - **Curtain**: an element with `data-curtain` holds `data-play` until the
   attribute goes (12s cap). A `held` `Backdrop` is one: it holds the page
-  until its picture has loaded (2.5s fallback).
+  until its picture has loaded (2.5s fallback); a `premiere` one holds it at
+  most 0.9s.
 - **`opening`**: roles already in view on arrival wait this many seconds, so the
   page reads top-down.
 - **A sequenced opening** is written as delays on the `load` entrances (detail's
-  `AT` timeline), not a runtime queue: one stylesheet, nothing to wait on.
+  `AT` timeline, section 6.12), not a runtime queue: one stylesheet, nothing to wait on.
 - A role plays once, the first time it is in view; nothing replays.
 - An entrance gated only by `data-play` below the fold is spent off screen: use
   `on: "view"` for anything not in the first viewport.
@@ -232,11 +246,12 @@ never bouncing. `EASE_LIGHT` is light and colour coming up on a picture.
 | Line, figure, mark | `draw()`                     | Drawn from its origin                                       |
 | Glass              | its own touch (section 9.9)  | Grows out of what opened it and goes back; it never fades   |
 
-Opacity covers the first 120ms of a move and never the whole of it. No entrance
-blurs. Reduced, a move is opacity only, at most 0.3s.
+Opacity covers the first 120ms of a move and never the whole of it, and none of
+these blurs; the title sequence's own materials do both (section 6.12).
+Reduced, a move is opacity only, at most 0.3s, and waits at most 0.3s.
 
 What opens each page: Home's reel exposes, then rows deal from the right; a
-film or series exposes its picture, raises the title and deals the cast; a
+film or series plays its title sequence (section 6.12); a
 person's portrait lands first and the films deal after; a company's mark draws
 and the films fill as a wall, nearest the mark first; a profile's avatar lands;
 search and dock surfaces answer on `snappy` with no delay; legal pages are
@@ -256,8 +271,8 @@ screen of scroll.
 
 - **Pick a material, not numbers.** A role takes one of the functions above; a
   move takes a named spring. A new need goes into `pace.ts` first.
-- Never blur in an entrance, and never animate blur in a hover, follow or
-  scroll drift.
+- Blur belongs to the title sequence's materials, on type and logos only; never
+  animate blur in a hover, follow or scroll drift.
 - Never scale the canvas inside the masked hero picture (a pixel seam at the
   foot): move the `screen` slot.
 - `scroll` drift composes with `enter`; keep them on different properties.
@@ -354,3 +369,238 @@ so any rule of a component's own wins.
   springs, which write opacity per frame, are never held back. A spring-driven
   element that would match takes `data-spring` to opt out.
 - Never add a `transition-*` utility to undo it on a control; a snap is a bug.
+
+## 6.12 The title sequence
+
+The film, series and season pages (the `detail` stage) open like a film does.
+The first screen plays on one timeline, `TITLES` in
+`src/motion/choreography/pace.ts`, shared by every page that opens this way:
+
+| At    | What                                                                            |
+| ----- | ------------------------------------------------------------------------------- |
+| 0     | The page's ground goes down and the picture comes up out of it                  |
+| 0.2s  | The kicker (a premiere date, a season's series)                                 |
+| 0.45s | The logo, or the title letter by letter from the middle out                     |
+| 1.15s | The tagline, word by word                                                       |
+| 1.5s  | Certificate, year, runtime, genres, 90ms apart                                  |
+| 1.85s | The ratings, their digits running up                                            |
+| 2.05s | The actions: the frames come up, their labels rack in; quicker than the billing |
+| 2.3s  | Friends, face by face                                                           |
+
+**The picture** is the projector's (`premiere` on `Backdrop`,
+`PROJECTION_PREMIERE` in `webgl/projector.ts`), because only the shader knows
+where the picture's light is. Over 4s its brightest areas light first, far out
+of focus, with a streak across them; the rest follows by brightness, the lens
+racks to sharp and the camera pulls back throughout. Its CSS layer only fades
+in, which is also what a browser without WebGL shows. A picture that was
+already on screen does not play it again.
+
+**The first screen** holds, in reading order: kicker, logo, tagline, facts,
+ratings, actions, friends. It ends just over the dock; the synopsis starts
+under the fold and plays when it is scrolled to. Logos cover equal areas
+(`DETAIL.logoArea`), whatever their shape. Ratings and friends arrive late, so
+they keep their place (`scoresGhost`, `proofGhost`). The skeleton leaves the
+titles dark: they come out of the dark anyway.
+
+On a phone the picture is the best rated poster without lettering
+(`pickPortrait`), never the key art, which would print the title a second time;
+without one the backdrop is cropped. The shade there is wider, higher and
+deeper. The buttons stack the other way up, so `actionTurn` brings the log's in
+first.
+
+| Material                   | What it is for                                         |
+| -------------------------- | ------------------------------------------------------ |
+| `premiere()`               | The hero picture's layer and its spill                 |
+| `emerge()`                 | A title card, out of the dark and out of focus         |
+| `letters()`, `words()`     | A title and a tagline set in type                      |
+| `focus()`                  | Small type racks into focus                            |
+| `rack()`                   | A button's label, inside a frame that is already there |
+| `tally()`                  | A figure's digits run up (the `reel` slot)             |
+| `unveil()`                 | Prose, uncovered from its first line down              |
+| `unfold()` with `recede()` | A tall panel opens from its foot, its picture settling |
+| `aperture()`               | A still or a panel opens from its middle               |
+| `flick()`                  | A company's sign comes on                              |
+| `gather()`, `fan()`        | Faces stack in; a squared-up stack of posters spreads  |
+| `grow()`                   | A chart's bars rise from their foot along the row      |
+
+**Below the fold** each section plays one scene: its heading rises word by word
+and its rule is drawn, then the facts rack in and their figures run, the cast
+unfolds, companies flick on, stills and videos open, poster rows are dealt,
+reviews are uncovered and their stars drawn, list stacks fan out and the
+collection panel opens. A section whose pieces enter does not also fade itself
+(`held`). `tempo` and `patience` keep a scene readable at scrolling speed.
+
+**A season's episodes** are scenes of their own, each played as it is scrolled
+to: the rule is drawn, the name comes up as a small title card (`episode`), its
+date racks in (`airing`), the still opens, the watched button lands on it
+(`stamp`) and the synopsis is uncovered (`prose`).
+
+**A reviews page** has its list right under the title, so its first rows wait
+for the logo (`BOARD_OPENING`, through `board` on `DetailStage`; any stage root
+takes an `opening` of its own). The filters come first, then each review is
+uncovered: the face gathers, the text follows, the stars are drawn. A profile's
+reviews (the `account` stage) use the same two moves, and the rating chart grows
+from its foot, half a star to five.
+
+**A person's page** (the `person` stage) plays the same opening with the same
+materials, each piece in the place of its counterpart on a film's page:
+
+| At    | What                                                  | As on a film's page |
+| ----- | ----------------------------------------------------- | ------------------- |
+| 0     | The picture comes up                                  | The same            |
+| 0.2s  | The portrait lands (`land()`, a poster's move)        | The kicker          |
+| 0.45s | The name, letter by letter from the middle out        | The title           |
+| 1.5s  | Role, dates, birthplace, age, 90ms apart              | The facts           |
+| 1.85s | Films, career, wins and seen: their digits running up | The ratings         |
+| 2.05s | The profiles: the frames come up, their icons rack in | The actions         |
+
+Below it the career strip plays as one scene: its baseline is drawn, then every
+film rises from it in the order it was made, the whole row in 1.3s however long
+the career (`grow()`: its `budget` lifts the stagger cap, so each bar carries
+`--i` and the row `--n`), then the decades rack in. The four films the person is
+known for open from their foot, the biography comes up, the rows are dealt.
+Its timings are in its own beat (section 6.15).
+The skeleton leaves the face and titles dark.
+
+Use these where a page is watched. A tool (search, the dock, settings) keeps to
+the materials in section 6.6.
+
+## 6.13 The home page
+
+The home page (the `home` stage, `src/discover/home/`) opens with the same
+title sequence as a film's page and then reads as a few chapters, each with a
+scene of its own.
+
+**The opening** fills the first screen (`HOME.reel`, `min-h-svh`) with the
+reel's picture; the copy sits bottom-left, a member's greeting and library
+figures are a quiet line at the top, and the picks are a rail of posters on the
+right (a row that scrolls on a phone). The picture is the projector's
+(`premiere`, as on a film's page) and the page holds a moment for it
+(`data-curtain`), so the titles come out of it. It plays on `TITLES`:
+
+| At    | What                                                                    |
+| ----- | ----------------------------------------------------------------------- |
+| 0     | The projector lights the picture, brightest areas first (`premiere`)    |
+| 0.2s  | The eyebrow racks into focus                                            |
+| 0.45s | The logo emerges, or the title is set letter by letter                  |
+| 1.15s | The logline is uncovered                                                |
+| 1.5s  | The facts, 90ms apart                                                   |
+| 2.05s | The buttons: the frames come up, their labels rack in                   |
+| 2.3s  | The rail: each pick racks in and its line is drawn, one after the other |
+
+The rail's running line (`tick`) fills over the reel's hold; choosing a pick
+cuts to it. A cut does not replay the sequence: the incoming copy plays a short
+version (`cutLogo`, `cutRack`, about a second) while the outgoing copy leaves
+(`feature`). The page's light (`useHomeLead`) follows the reel only while the
+reel is in view, so reading further down never changes the page's colour.
+
+**Chapters.** For you, This week on TV (series mode), Trailers, What to watch,
+The canon, Reviews, Community. Every chapter opens with `ChapterHead`: the title
+(`title`, line by line), the rule (`rule`, drawn) and the actions (`header`),
+with no label above it. A tab only exists with enough titles (`forYouTabs`,
+`tvTabs`); a chapter with no tab is not drawn. Keep watching is a plain grid up
+to three cards, and a carousel only when there is something to scroll.
+
+Below the opening the page is read, not watched: the chapter scenes use the same
+materials 1.5 times as slow (`calm` in `theme.tsx`, its stagger too).
+
+Each chapter then plays its own scene: posters are dealt along the row (`slide`,
+`card`), the greeting is spoken word by word and its figures run, the trailer's
+feature opens from its middle (`aperture`, `recede`) and the list entries
+settle, the canon's crown lands and its ranks and scores follow, the lead
+review is uncovered, list stacks fan out and the members' faces gather.
+
+**Tabs** change the set in the direction of the tab: `useSlideCue` picks
+`slidesNext` or `slidesBack`, which leave and enter from the matching side.
+
+**Micro-interactions.** A poster lifts 4px on hover, its picture scales to 1.04,
+it presses to 0.97, and (fine pointer, motion welcome) it leans up to 3° toward
+the pointer with a sheen under it: `Lean` (`src/motion/effects/lean.tsx`) writes
+`--tx` and `--ty`, `home.css` reads them. Text links draw their underline from
+the left (`.link-draw`), an arrow nudges 3px (`data-arrow`), a row's carousel
+arrows show while the row is hovered or focused, a new Following draws its
+check, and a heart's count pops in once. All of them are opacity changes or
+nothing under reduced motion.
+
+## 6.14 Account
+
+The profile is a card, not a poster. `AccountHero` sets the avatar beside one
+column (name, `@handle · joined`, bio, six figures: movies, series, watchlist,
+lists, following, followers); on a phone it stacks and centres. The first
+screen leaves the backdrop room above it (`ACCOUNT_HERO.head`), and the page
+content starts one rung higher than on the film pages.
+
+The opening uses the title-sequence materials on `TITLES`: the backdrop
+`premiere`s, the avatar `emerge`s at the kicker's beat, the name is spoken
+letter by letter, the line racks into focus, the bio is uncovered, the figures
+rack in one `BEAT` apart and their digits run (`Figure`, `reel`). Tabs enter
+like a button: full size from 0.94, well under a second.
+
+The section tabs (`PageNav`) carry no blur: a flat dark plate with a hairline,
+the current tab in full content colour and the others at half of it.
+Series in the figures counts shows a member has started (a cursor or a rewatch).
+
+## 6.15 Scroll, the wheel and a page's beat
+
+**While the page scrolls, the main thread stays free.** Scrolling writes no
+React state and reads no layout from script; anything a scroll listener does
+beyond recording a number waits for an observer callback, one rAF or rest.
+
+- Entrances are gated positively: a piece waits on its own `data-seen`, or one
+  that plays along its section on `[data-section][data-seen] <piece>`. Never a
+  gate whose match depends on an ancestor's state for every descendant (the old
+  `:not([data-section]:not([data-seen]) *)`), and no `:has()`.
+- The stage batches every entrance write of a frame (`choreography/writes.ts`:
+  styles first, then the attribute that starts the animation) and takes each
+  piece's place from an observer 60% of a screen ahead, so a crossing measures
+  nothing.
+- On view only `transform`, `opacity` and a picture's `filter` move. A line is
+  grown from its edge (`grow()`, scale on the compositor, with `origin-*` on the
+  element), not wiped; prose and reviews rise and fade, not veiled. Clips and
+  veils stay for what plays on load.
+- A carousel card past its row (`--i` ≥ `--deal-n`) is in place at once
+  (`Enter.beyond`): it is clipped anyway, and would only open a layer.
+
+**The wheel** (`effects/scroll.tsx`, `SteadyScroll`, mounted once in
+`providers.tsx`) takes over only a notched mouse wheel over the page: not a
+trackpad or touch, not reduced motion, not a modal, an inner scroller, ctrl/⌘
+or a sideways turn. Notches move a target; one rAF loop, alive only while the
+page is on its way, writes the position of a critically damped spring
+(`effects/inertia.ts`) with `behavior: "instant"`. The page's own scroll
+position stays the truth, so scroll timelines, sticky and observers see an
+ordinary scroll. Three constants, `INERTIA`:
+
+| Constant | Value | Meaning                                                    |
+| -------- | ----- | ---------------------------------------------------------- |
+| `weight` | 0.7   | Of the browser's distance a notch asks for                 |
+| `notch`  | 220   | The most one notch may ask for, px                         |
+| `settle` | 0.6   | Seconds a full notch takes to rest (within 0.5 px, 1 px/s) |
+
+Notches in the same direction add to the target; a turn the other way starts
+from where the page is and leaves the old momentum behind. Any scroll the loop
+did not write (keys, the scrollbar, an anchor, find-in-page, focus, code)
+ends the glide where the page stands; so do a key, a pointer or a touch.
+
+**A page's beat.** Each page that is watched keeps its own pulse and writes
+every entrance in it: `const b = beats(0.36)`, then `duration: b(3)`,
+`stagger: b(1 / 4)` (`choreography/beat.ts`). Durations come from a few lengths
+(1, 2, 3, 4, 6, 8 beats), staggers and gaps from halves, thirds and quarters,
+cues as a `gap` in beats rather than a fraction of another piece. The helper
+holds no beat itself; the number lives in the page and no two pages share it:
+
+| Page   | Beat   | Character                             |
+| ------ | ------ | ------------------------------------- |
+| Film   | 0.36 s | Broad: a lens coming to rest          |
+| Series | 0.30 s | Even: a run of episodes               |
+| Person | 0.42 s | Calm: a life told at a sitting's pace |
+
+`onGrid(choreography, beat)` names every timing off the grid; each page's
+test holds it empty. Springs (hover, rest, press, follow, leave) keep the
+lattice's time, not the page's.
+
+**Measuring** is done on `next build && next start`, never dev. Paste
+`scripts/scroll-probe.js` into the page and run
+`await __scrollProbe({ speed: 1400 })` on a fresh load (first pass) and again
+(warm pass): it reports frames, dropped frames (> 1.5 × the median) and long
+animation frames with their scripts. A reload restores the scroll position and
+lands every entrance, so a first pass needs a fresh navigation.

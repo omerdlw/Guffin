@@ -1985,7 +1985,7 @@ describe("keyboard and focus", () => {
 
   test("a field draws it on its shell, and only under the keyboard", () => {
     expect(css).toContain(
-      "html[data-keyboard] .liquid-field:has(:focus-visible)",
+      "html[data-keyboard] .liquid-field:focus-within",
     );
     expect(css).toContain(".liquid-field :focus-visible { outline: none;");
   });

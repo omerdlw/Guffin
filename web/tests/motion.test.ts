@@ -73,7 +73,9 @@ describe("materials", () => {
 
   test("a card is dealt from the side its row scrolls from", () => {
     expect(pace.deal().from).toEqual({ opacity: 0, x: 28, rotate: 2 });
-    expect(pace.deal().duration).toBe(pace.spring("heavy").duration);
+    // a scene plays its spring a little longer than a touch would
+    expect(pace.deal().duration).toBeGreaterThan(pace.spring("heavy").duration);
+    expect(pace.deal({ duration: 1 }).duration).toBe(1);
   });
 
   test("text moves 12px as one block", () => {
@@ -163,8 +165,10 @@ describe("compiled entrances", () => {
         list: { hover: { y: -2, ...pace.spring("touch") } },
       },
     } as unknown as Choreography<"title" | "list", never>);
-    expect(css).toContain('[data-part="title"]:has(:focus-visible){opacity: 1');
-    expect(css).not.toContain('[data-part="list"]:has(:focus-visible)');
+    expect(css).toContain(
+      'html[data-keyboard] [data-choreo="r"] [data-part="title"]:focus-within{opacity: 1',
+    );
+    expect(css).not.toContain(":has(");
   });
 
   test("the stagger stops growing at the eighth", () => {
