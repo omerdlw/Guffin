@@ -10,6 +10,8 @@ const UNITS: Readonly<Record<number, number>> = { 1: 16, 2: 800 };
 const GESTURE_MS = 240;
 /** The longest frame the glide steps over: a stall does not become a jump. */
 const LONGEST_STEP = 1 / 30;
+/** The step a glide's first frame takes when its clock has not moved yet. */
+const FIRST_STEP = 1 / 60;
 /** Further than this from what we wrote, someone else moved the page. */
 const DRIFT_PX = 1;
 
@@ -96,7 +98,10 @@ export function SteadyScroll(): null {
         inertia.resync(at);
         return;
       }
-      const dt = Math.min(LONGEST_STEP, Math.max(0, (now - lastAt) / 1000));
+      /* The first frame after a notch may carry a stamp older than the notch:
+       * step it a frame's length anyway, so the page moves on that frame. */
+      const elapsed = (now - lastAt) / 1000;
+      const dt = Math.min(LONGEST_STEP, elapsed > 0 ? elapsed : FIRST_STEP);
       lastAt = now;
       const { y, moving } = inertia.step(dt, reach);
       window.scrollTo({ top: y, behavior: "instant" });

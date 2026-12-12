@@ -459,6 +459,12 @@ describe("inertia", () => {
     expect(glide().push(-100, 60, REACH)).toBe(0);
   });
 
+  test("a notch moves the page on its first frame, not after a heavy start", () => {
+    const inertia = glide();
+    inertia.push(1000, 0, REACH);
+    expect(inertia.step(1 / 60, REACH).y).toBeGreaterThan(0.15 * 220);
+  });
+
   test("reversal leaves the old momentum behind", () => {
     const inertia = glide();
     inertia.push(300, 0, REACH);

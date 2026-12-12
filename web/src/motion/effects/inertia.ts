@@ -30,16 +30,14 @@ const REST_PX = 0.5;
 const REST_SPEED = 1;
 
 /**
- * The spring's stiffness: the least ω for which a full notch, released from
- * rest, is within half a pixel and under a pixel a second after `settle`.
+ * The spring's stiffness: the least ω for which a full notch, set off at the
+ * speed that makes it a pure decay (see `push`), is within half a pixel and
+ * under a pixel a second after `settle`.
  */
 function omegaFor({ notch, settle }: InertiaOptions): number {
   const rested = (u: number) => {
     const fade = Math.exp(-u);
-    return (
-      notch * (1 + u) * fade <= REST_PX &&
-      ((u * u) / settle) * notch * fade <= REST_SPEED
-    );
+    return notch * fade <= REST_PX && (u / settle) * notch * fade <= REST_SPEED;
   };
   let u = 1;
   while (!rested(u)) u += 0.01;
@@ -60,17 +58,25 @@ export function createInertia(options: InertiaOptions, from: number): Inertia {
 
   return {
     push(delta, at, reach) {
-      const ask = clamp(
-        delta * options.weight,
-        -options.notch,
-        options.notch,
-      );
+      const ask = clamp(delta * options.weight, -options.notch, options.notch);
       const heading = Math.sign(target - y);
       const along = !resting() && heading !== 0 && heading === Math.sign(ask);
       y = at;
       /* A turn the other way starts from the page, not from its momentum. */
       if (!along && Math.sign(velocity) !== Math.sign(ask)) velocity = 0;
       target = clamp(along ? target + ask : at + ask, 0, Math.max(0, reach));
+      /*
+       * The page sets off at once: at least the speed for which the spring's
+       * lead is zero, so it closes the gap as a pure decay, never from a
+       * standstill and never past the target.
+       */
+      const away = target - y;
+      const off = omega * away;
+      if (
+        Math.abs(off) > Math.abs(velocity) ||
+        Math.sign(velocity) !== Math.sign(away)
+      )
+        velocity = off;
       return target;
     },
 
@@ -85,7 +91,7 @@ export function createInertia(options: InertiaOptions, from: number): Inertia {
         const next = (gap + lead * dt) * fade;
         velocity = (velocity - omega * lead * dt) * fade;
         /* Never past the target: a glide only ever comes to it. */
-        if (gap !== 0 && Math.sign(next) !== Math.sign(gap)) {
+        if (Math.sign(next) !== Math.sign(gap)) {
           y = target;
           velocity = 0;
         } else y = target + next;
