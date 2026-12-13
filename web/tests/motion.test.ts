@@ -584,6 +584,28 @@ describe("the person's composition", () => {
   });
 });
 
+describe("the home page's composition", () => {
+  /* A beat, a dotted beat, or a half of one, down to a 32nd of a second. */
+  const PARTS_OF_A_BEAT = [1, 2, 4, 8, 16];
+
+  test("keeps every entrance on its own beat, unlike the person's", async () => {
+    const home = await import("@/discover/home/theme");
+    const person = await import("@/screen/person/theme");
+    const parts = Object.keys(home.HOME_MOTION.parts ?? {});
+    expect(parts.length).toBeGreaterThan(30);
+    const { HOME_BEAT, HOME_MOTION, HOME_OPTIONS } = home;
+    expect(onGrid(HOME_MOTION, HOME_BEAT, PARTS_OF_A_BEAT)).toEqual([]);
+    expect(onGrid(HOME_OPTIONS, HOME_BEAT, PARTS_OF_A_BEAT)).toEqual([]);
+    expect(HOME_BEAT).not.toBe(person.PERSON_BEAT);
+  });
+
+  test("every chapter's name speaks before what it heads", async () => {
+    const { leads } = (await import("@/discover/home/theme")).HOME_OPTIONS;
+    expect(leads.title).toBeGreaterThan(0);
+    expect(leads.marquee).toBe(leads.title);
+  });
+});
+
 describe("arrival", () => {
   const entrance = (over: Partial<ArrivalAnimation> = {}): ArrivalAnimation => ({
     name: "c-feature-p-person",

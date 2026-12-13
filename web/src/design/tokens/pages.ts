@@ -21,9 +21,23 @@ export const HOME = {
     "grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)]",
   trailerEntry:
     "group flex min-h-11 w-full cursor-pointer items-center gap-4 text-left",
-  chapters: "mt-16 flex w-full flex-col gap-24 sm:mt-24 sm:gap-32",
+  // the programme: acts a fifth further apart than the chapters inside them,
+  // its chapters counted in order (`chapterNumber`)
+  chapters:
+    "mt-16 flex w-full flex-col gap-24 [counter-reset:chapter] sm:mt-24 sm:gap-36",
+  act: "flex w-full flex-col gap-16 empty:hidden sm:gap-24",
+  railHead: "relative z-10 mb-8 flex flex-col gap-4 sm:mb-10",
+  marqueeHead:
+    "relative z-10 mb-10 flex flex-col items-center gap-5 text-center sm:mb-14",
+  chapterNumber:
+    "font-zuume text-figure leading-none text-content-quaternary tabular-nums [counter-increment:chapter] before:content-[counter(chapter,decimal-leading-zero)]",
   chapterTitle:
     "min-w-0 text-heading font-semibold text-balance text-content sm:text-figure sm:leading-[1.1]",
+  marqueeTitle:
+    "block font-zuume text-display-md text-balance text-content uppercase",
+  seam: "h-px w-full max-w-md origin-center bg-border",
+  chapterBlurb:
+    "max-w-measure-narrow text-callout text-pretty text-content-tertiary",
   manifesto: "lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)]",
   wall: "h-96 sm:h-120 lg:h-144",
   diaryRow:

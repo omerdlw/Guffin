@@ -95,33 +95,54 @@ function Circle({ size }: { size: number }): JSX.Element {
 function Heading({
   actions,
   chapter,
+  form = "rail",
   member,
   title,
 }: {
   actions?: ReactNode;
   chapter: ChapterKey;
+  form?: "rail" | "marquee";
   member: boolean;
   title?: string;
 }): JSX.Element {
   const entry = CHAPTERS[chapter];
-  return (
-    <div className="relative z-10 mb-8 flex flex-col gap-4 sm:mb-10">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+  const blurb = member ? null : (
+    <SkeletonText
+      as="p"
+      className="max-w-measure-narrow text-callout text-pretty"
+      text={entry.text}
+    />
+  );
+  if (form === "marquee") {
+    return (
+      <div className={HOME.marqueeHead}>
+        <span aria-hidden="true" className={HOME.chapterNumber} />
         <SkeletonText
           as="h2"
-          className={HOME.chapterTitle}
+          className={`${HEADLINE_BOX} ${HOME.marqueeTitle}`}
           text={title ?? entry.title}
         />
+        <span className={HOME.seam} />
+        {blurb}
+        {actions ? <div className="max-w-full min-w-0">{actions}</div> : null}
+      </div>
+    );
+  }
+  return (
+    <div className={HOME.railHead}>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div className="flex min-w-0 items-baseline gap-4 sm:gap-5">
+          <span aria-hidden="true" className={HOME.chapterNumber} />
+          <SkeletonText
+            as="h2"
+            className={HOME.chapterTitle}
+            text={title ?? entry.title}
+          />
+        </div>
         {actions ? <div className="max-w-full min-w-0">{actions}</div> : null}
       </div>
       <span className="block h-px w-full bg-border" />
-      {member ? null : (
-        <SkeletonText
-          as="p"
-          className="max-w-measure-narrow text-callout text-pretty"
-          text={entry.text}
-        />
-      )}
+      {blurb}
     </div>
   );
 }
@@ -446,6 +467,7 @@ function Canon({ member }: { member: boolean }): JSX.Element {
       <Heading
         actions={<SkeletonText className={TONE.label} text="The top 100" />}
         chapter="rate"
+        form="marquee"
         member={member}
       />
       <div
@@ -619,13 +641,19 @@ export function HomeSkeleton(): JSX.Element {
       <div className={CONTAINER_CLASS}>
         <Opening member={member} />
         <div className={HOME.chapters}>
-          {member ? null : <Manifesto />}
-          <ForYou member={member} />
-          <Trailers member={member} />
-          <Watch member={member} />
+          <div className={HOME.act}>
+            {member ? null : <Manifesto />}
+            <ForYou member={member} />
+          </div>
+          <div className={HOME.act}>
+            <Trailers member={member} />
+            <Watch member={member} />
+          </div>
           <Canon member={member} />
-          <Reviews member={member} />
-          <Lists member={member} />
+          <div className={HOME.act}>
+            <Reviews member={member} />
+            <Lists member={member} />
+          </div>
           {member ? null : <Join />}
         </div>
       </div>

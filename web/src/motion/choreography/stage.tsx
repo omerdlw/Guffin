@@ -780,7 +780,8 @@ function useCue(
         cued ? fresh.filter((node) => node.matches(cued)) : fresh
       ).map(measure);
       const nodes = new Set(queued.map(({ node }) => node));
-      const leads = queued.filter(({ node }) => {
+      /* The outermost pieces: a piece inside another plays on its cue. */
+      const tops = queued.filter(({ node }) => {
         for (
           let up = node.parentElement?.closest("[data-part]");
           up && element.contains(up);
@@ -789,10 +790,10 @@ function useCue(
           if (nodes.has(up)) return false;
         return true;
       });
-      leads.sort((a, b) => a.top - b.top || a.left - b.left);
+      tops.sort((a, b) => a.top - b.top || a.left - b.left);
       const now = performance.now() / 1000;
       const rows: Arrival[][] = [];
-      for (const arrival of leads) {
+      for (const arrival of tops) {
         const row = rows.at(-1);
         if (row && arrival.top - row[0]!.top <= ROW_SLACK) row.push(arrival);
         else rows.push([arrival]);
@@ -839,7 +840,13 @@ function useCue(
           if (node.hasAttribute("data-section"))
             writes.set(node, "--lead", wait);
         });
-        const said = part ? leads?.[part] : undefined;
+        /* A row speaks first when any piece in it is a lead. */
+        const said = Math.max(
+          0,
+          ...row.map(
+            ({ node }) => leads?.[node.getAttribute("data-part") ?? ""] ?? 0,
+          ),
+        );
         if (said) quiet = Math.max(quiet, start + said * pace);
         start = beat(start + step, step);
       }
