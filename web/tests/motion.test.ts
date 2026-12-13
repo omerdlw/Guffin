@@ -584,6 +584,22 @@ describe("the person's composition", () => {
   });
 });
 
+describe("the account's composition", () => {
+  test("keeps every entrance on its own beat, unlike the person's or home's", async () => {
+    const account = await import("@/social/account/theme");
+    const person = await import("@/screen/person/theme");
+    const home = await import("@/discover/home/theme");
+    expect(account.ACCOUNT_BEAT).toBeGreaterThan(0);
+    expect(
+      Object.keys(account.ACCOUNT_MOTION.parts ?? {}).length,
+    ).toBeGreaterThan(15);
+    expect(onGrid(account.ACCOUNT_MOTION, account.ACCOUNT_BEAT)).toEqual([]);
+    expect(onGrid(account.ACCOUNT_OPTIONS, account.ACCOUNT_BEAT)).toEqual([]);
+    expect(account.ACCOUNT_BEAT).not.toBe(person.PERSON_BEAT);
+    expect(account.ACCOUNT_BEAT).not.toBe(home.HOME_BEAT);
+  });
+});
+
 describe("arrival", () => {
   const entrance = (over: Partial<ArrivalAnimation> = {}): ArrivalAnimation => ({
     name: "c-feature-p-person",

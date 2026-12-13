@@ -102,7 +102,8 @@ const PagePart = PAGE.Part;
 | `tempo`             | Seconds between neighbours that come into view together (`STAGGER`)  |
 | `patience`          | The least of its length a fast scroll cuts an entrance to (0.236)    |
 
-`OPENING` (0.35s) is the hold for every page except account (0.1).
+`OPENING` (0.35s) is the hold for the pages still on the shared timing; a
+page on its own beat writes its own (account: a third of a beat, 0.107s).
 
 It returns the stage's typed components:
 
@@ -439,8 +440,8 @@ date racks in (`airing`), the still opens, the watched button lands on it
 for the logo (`BOARD_OPENING`, through `board` on `DetailStage`; any stage root
 takes an `opening` of its own). The filters come first, then each review is
 uncovered: the face gathers, the text follows, the stars are drawn. A profile's
-reviews (the `account` stage) use the same two moves, and the rating chart grows
-from its foot, half a star to five.
+reviews (the `account` stage, section 6.14) rise at a reading pace instead, and
+the rating chart grows from its foot, half a star to five.
 
 **A person's page** (the `person` stage) plays the same opening with the same
 materials, each piece in the place of its counterpart on a film's page:
@@ -530,11 +531,31 @@ lists, following, followers); on a phone it stacks and centres. The first
 screen leaves the backdrop room above it (`ACCOUNT_HERO.head`), and the page
 content starts one rung higher than on the film pages.
 
-The opening uses the title-sequence materials on `TITLES`: the backdrop
-`premiere`s, the avatar `emerge`s at the kicker's beat, the name is spoken
-letter by letter, the line racks into focus, the bio is uncovered, the figures
-rack in one `BEAT` apart and their digits run (`Figure`, `reel`). Tabs enter
-like a button: full size from 0.94, well under a second.
+The page keeps its own beat (`ACCOUNT_BEAT`, 0.32 s, section 6.15) and reads
+as a card on the table, then the member's shelves, thumbed through:
+
+| At    | What                                                              |
+| ----- | ----------------------------------------------------------------- |
+| 0     | The picture comes up quickly, a lit room (2 beats)                |
+| 0.32s | The tabs (a control: full size from 0.94) and the face, in focus  |
+| 0.64s | The name, letter by letter from its middle out, each coming sharp |
+| 1.28s | `@handle · joined` racks in                                       |
+| 1.6s  | The bio is uncovered from the top                                 |
+| 1.92s | The six figures, a quarter beat apart, their digits running       |
+
+The marks are `light` (half the screen's fade), `seen` (the face plus a beat),
+`named` (the name plus two beats) and `counted` (the handle plus two beats).
+The tab content below waits a third of a beat (`opening`): it is a page to
+use, not to watch.
+
+Below the card only transform and opacity move. Headings rise word by word and
+their rule grows from the left; the four favourites are pinned from the middle
+of their row out (`fans`), turning a few degrees into place; posters rise in
+rows; lists are set down like stacks; reviews come up at a reading pace and
+their stars follow; the rating chart grows from its foot, a quarter beat a bar;
+the diary's month comes up and its entries come in from the left; a week of
+activity rises and its rows follow. A section only fades, quietly, under the
+pieces that make its entrance.
 
 The section tabs (`PageNav`) carry no blur: a flat dark plate with a hairline,
 the current tab in full content colour and the others at half of it.
@@ -588,11 +609,12 @@ every entrance in it: `const b = beats(0.36)`, then `duration: b(3)`,
 cues as a `gap` in beats rather than a fraction of another piece. The helper
 holds no beat itself; the number lives in the page and no two pages share it:
 
-| Page   | Beat   | Character                             |
-| ------ | ------ | ------------------------------------- |
-| Film   | 0.36 s | Broad: a lens coming to rest          |
-| Series | 0.30 s | Even: a run of episodes               |
-| Person | 0.42 s | Calm: a life told at a sitting's pace |
+| Page    | Beat   | Character                             |
+| ------- | ------ | ------------------------------------- |
+| Film    | 0.36 s | Broad: a lens coming to rest          |
+| Series  | 0.30 s | Even: a run of episodes               |
+| Person  | 0.42 s | Calm: a life told at a sitting's pace |
+| Account | 0.32 s | Light: a hand going along a shelf     |
 
 `onGrid(choreography, beat)` names every timing off the grid; each page's
 test holds it empty. Springs (hover, rest, press, follow, leave) keep the
