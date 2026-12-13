@@ -17,13 +17,19 @@ import {
   personNameClass,
   ACCOUNT_HERO,
 } from "@/design/tokens";
-import { type PublicAccount, profileBackdrop, profileSwatch } from "./model";
+import {
+  accountMeta,
+  type PublicAccount,
+  profileBackdrop,
+  profileSwatch,
+} from "./model";
 import { useAccount } from "./provider";
 import { AccountAvatarImage } from "@/social/follows/tiles";
 import { followsSurface } from "@/social/surfaces";
 import { formatCompact, formatWhole } from "@/lib/format";
 import { accountHref } from "@/lib/site";
-import { AccountPart } from "./theme";
+import { Figure } from "@/motion/choreography/stage";
+import { AccountPart, AccountText } from "./theme";
 import type { AccountCounts } from "./queries";
 import { AccountBio } from "./bio";
 function figure(value: number): string {
@@ -33,7 +39,7 @@ function figure(value: number): string {
 function FigureBody({ label, value }: { label: string; value: number }) {
   return (
     <>
-      <span className={ACCOUNT_HERO.statValue}>{figure(value)}</span>
+      <Figure className={ACCOUNT_HERO.statValue} text={figure(value)} />
       <span className={ACCOUNT_HERO.statLabel}>{label}</span>
     </>
   );
@@ -67,6 +73,11 @@ function Figures({
       href: `${base}/movies`,
       label: counts.watched === 1 ? "Movie" : "Movies",
       value: counts.watched,
+    },
+    {
+      href: `${base}/series`,
+      label: "Series",
+      value: counts.series,
     },
     { href: `${base}/watchlist`, label: "Watchlist", value: counts.watchlist },
     {
@@ -141,6 +152,7 @@ export function AccountHero({
   useNavigationPayload("palette", lit);
   const name = account.displayName || account.username;
   const bio = account.bio?.trim();
+  const meta = accountMeta(account);
 
   return (
     <div className={FILM_CONTAINER_CLASS}>
@@ -159,25 +171,32 @@ export function AccountHero({
             </div>
           </AccountPart>
 
-          <AccountPart
-            as="h1"
-            className={cn(personNameClass(name), ACCOUNT_HERO.name)}
-            name="name"
-          >
-            {name}
-          </AccountPart>
-
-          {counts ? <Figures account={account} counts={counts} /> : null}
-
-          {bio ? (
-            <AccountPart className={ACCOUNT_HERO.bio} name="bio">
-              <AccountBio
-                bio={bio}
-                displayName={name}
-                username={account.username}
+          <div className={ACCOUNT_HERO.column}>
+            <div className="flex flex-col items-center gap-2 md:items-start">
+              <AccountText
+                as="h1"
+                className={cn(personNameClass(name), ACCOUNT_HERO.name)}
+                part="name"
+                text={name}
               />
-            </AccountPart>
-          ) : null}
+              <AccountPart className={ACCOUNT_HERO.line} name="line">
+                @{account.username}
+                {meta ? ` · ${meta}` : ""}
+              </AccountPart>
+            </div>
+
+            {bio ? (
+              <AccountPart className={ACCOUNT_HERO.bio} name="bio">
+                <AccountBio
+                  bio={bio}
+                  displayName={name}
+                  username={account.username}
+                />
+              </AccountPart>
+            ) : null}
+
+            {counts ? <Figures account={account} counts={counts} /> : null}
+          </div>
         </header>
       </div>
     </div>

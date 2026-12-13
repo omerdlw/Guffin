@@ -61,3 +61,15 @@ export function onGrid(
   walk(tree, "");
   return off;
 }
+
+/** The golden ratio: the measure an opening can be written in instead of a beat. */
+export const PHI = (1 + Math.sqrt(5)) / 2;
+
+/**
+ * Seconds on the golden ladder: `golden(n)` is φⁿ, to the millisecond.
+ * …0.146, 0.236, 0.382, 0.618, 1, 1.618, 2.618, 4.236… Each rung is the sum
+ * of the two below it, so a gap of one rung plus the next equals the one above:
+ * a sequence written on it adds up to its own steps.
+ */
+export const golden = (n: number): number =>
+  Math.round(PHI ** n * 1000) / 1000;

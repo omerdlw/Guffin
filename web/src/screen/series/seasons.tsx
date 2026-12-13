@@ -137,12 +137,14 @@ const CENTERED = "justify-center-safe";
 
 function SeasonCarousel({
   aired,
+  part,
   seasons,
   series,
   stills,
   title,
 }: {
   aired: AiredThrough;
+  part: string;
   seasons: readonly Season[];
   series: Pick<SeriesDetails, "backdropPath" | "id">;
   stills: Stills;
@@ -155,7 +157,7 @@ function SeasonCarousel({
       deal="poster"
       itemClassName={dealFit(seasons.length)}
       label={title}
-      part="slide"
+      part={part}
     >
       {seasons.map((season) => (
         <SeasonCard
@@ -173,9 +175,12 @@ function SeasonCarousel({
 }
 
 export async function SeasonRail({
+  part = "still",
   seasons,
   series,
 }: {
+  /** The name the page's choreography knows the cards by. */
+  part?: string;
   seasons: readonly Season[];
   series: Pick<SeriesDetails, "backdropPath" | "id">;
 }): Promise<JSX.Element | null> {
@@ -186,6 +191,7 @@ export async function SeasonRail({
     <div className="w-full">
       <SeasonCarousel
         aired={aired}
+        part={part}
         seasons={seasons.slice(0, RAIL_LIMIT)}
         series={series}
         stills={stills}

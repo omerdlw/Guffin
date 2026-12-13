@@ -526,3 +526,5 @@ export const LIBRARY_COPY: Record<LibraryKind, { empty: string; own: string }> =
       own: "Films you save for later show up here",
     },
   };
+
+export type Media = "movies" | "series";

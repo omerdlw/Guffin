@@ -379,7 +379,8 @@ export function Select<T extends string = string>({
     const draw = () => {
       const box = shell.current;
       const menu = list.current;
-      if (!box || !menu) return;
+      // A last frame after the shell is gone would hide the trigger for good.
+      if (!box || !menu || state === "closed") return;
       const width = Math.max(1, right.x - left.x);
       const height = Math.max(1, bottom.x - top.x);
       const f = (n: number) => n.toFixed(2);

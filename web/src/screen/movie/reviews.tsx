@@ -167,6 +167,7 @@ function ReviewRow({
           >
             <Avatar
               className="rounded-full"
+              data-slot="avatar"
               name={review.author.displayName}
               size={32}
               src={review.author.avatarUrl ?? undefined}
@@ -441,28 +442,32 @@ export function MovieReviews({
 
   return (
     <DetailSection className="flex w-full flex-col" cue="board">
-      <DetailPart className="mb-6 grid w-full grid-cols-2 gap-3" name="control">
-        <Select
-          ariaLabel="Filter reviews"
-          className="w-full min-w-0"
-          shape="pill"
-          onChange={(value) =>
-            isMovieReviewFilter(value) && change({ filter: value })
-          }
-          options={MOVIE_REVIEW_FILTERS}
-          value={filter}
-        />
-        <Select
-          ariaLabel="Sort reviews"
-          className="w-full min-w-0"
-          shape="pill"
-          onChange={(value) =>
-            isMovieReviewSort(value) && change({ sort: value })
-          }
-          options={REVIEW_SORT_OPTIONS}
-          value={sort}
-        />
-      </DetailPart>
+      <div className="mb-6 grid w-full grid-cols-2 gap-3">
+        <DetailPart className="min-w-0" name="control">
+          <Select
+            ariaLabel="Filter reviews"
+            className="w-full min-w-0"
+            shape="pill"
+            onChange={(value) =>
+              isMovieReviewFilter(value) && change({ filter: value })
+            }
+            options={MOVIE_REVIEW_FILTERS}
+            value={filter}
+          />
+        </DetailPart>
+        <DetailPart className="min-w-0" name="control">
+          <Select
+            ariaLabel="Sort reviews"
+            className="w-full min-w-0"
+            shape="pill"
+            onChange={(value) =>
+              isMovieReviewSort(value) && change({ sort: value })
+            }
+            options={REVIEW_SORT_OPTIONS}
+            value={sort}
+          />
+        </DetailPart>
+      </div>
 
       {page ? (
         <DetailSwap

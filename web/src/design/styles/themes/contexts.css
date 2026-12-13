@@ -113,7 +113,7 @@
     }
 
     [data-glass-text],
-    [data-part="tip"]:has(> [data-layout="account"]) {
+    [data-part="tip"][data-layout="account"] {
       --glass-tint: var(--color-surface-overlay) !important;
       --glass-tint-hover: var(--color-surface-overlay) !important;
     }

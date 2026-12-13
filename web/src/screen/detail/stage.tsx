@@ -12,7 +12,7 @@ import { PageDim } from "@/screen/detail/house-lights";
 import { MAIN_COLUMN_CLASS, VIEW_CLASS } from "@/design/tokens";
 import { useWall } from "@/motion/choreography/stage";
 import { REDUCED_MOTION_QUERY } from "@/motion/core/engine";
-import { DetailDeck, DetailStageRoot } from "./theme";
+import { BOARD_OPENING, DetailDeck, DetailStageRoot } from "./theme";
 import { Intermission } from "@/screen/detail/intermission";
 
 interface StageWallSet {
@@ -41,9 +41,15 @@ const WallSetContext = createContext<StageWallSet>({
 export const useWallSet = () => use(WallSetContext);
 
 export function DetailStage({
+  board = false,
   children,
   light,
+  root: Root = DetailStageRoot,
 }: {
+  /** The stage whose composition plays: the detail stage by default. */
+  root?: typeof DetailStageRoot;
+  /** What is under the title is on the first screen: it waits for the title. */
+  board?: boolean;
   children: ReactNode;
   light?: string | null;
 }) {
@@ -51,10 +57,14 @@ export function DetailStage({
   const wall = useMemo(() => ({ choose, set }), [set]);
 
   return (
-    <DetailStageRoot light={light ?? undefined} lightLinger={0}>
+    <Root
+      light={light ?? undefined}
+      lightLinger={0}
+      opening={board ? BOARD_OPENING : undefined}
+    >
       <PageDim />
       <WallSetContext value={wall}>{children}</WallSetContext>
-    </DetailStageRoot>
+    </Root>
   );
 }
 

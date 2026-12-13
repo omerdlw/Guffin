@@ -3,7 +3,6 @@ import { DiaryMonthView } from "@/social/diary/months";
 import { DIARY_PARAM, readDiaryMonth, shiftMonth } from "@/social/diary/model";
 import { getDiaryMonth } from "@/social/diary/queries";
 import { loadAccountPage } from "@/social/account/queries";
-import { MediaSegments } from "@/social/account/media-segments";
 import { readMedia, SeriesDiaryList } from "@/social/account/series-activity";
 import type { SearchParams } from "@/lib/http";
 import { accountHref } from "@/lib/site";
@@ -23,7 +22,6 @@ export default async function AccountDiaryPage({
   if (readMedia(query) === "series") {
     return (
       <section className="flex flex-col gap-8" data-section="diary">
-        <MediaSegments base={root} media="series" />
         <SeriesDiaryList
           accountId={account.id}
           isOwner={isOwner}
@@ -56,7 +54,6 @@ export default async function AccountDiaryPage({
 
   return (
     <section className="flex flex-col gap-8" data-section="diary">
-      <MediaSegments base={root} media="movies" />
       <DiaryMonthView
         empty={empty}
         entries={diary.entries}

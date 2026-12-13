@@ -11,7 +11,6 @@ import {
   REVIEW_KINDS,
 } from "@/social/reviews/model";
 import { getReviewsPage, getReviewSummary } from "@/social/reviews/queries";
-import { MediaSegments } from "@/social/account/media-segments";
 import { readMedia, SeriesReviewsList } from "@/social/account/series-activity";
 import type { SearchParams } from "@/lib/http";
 import { accountHref } from "@/lib/site";
@@ -31,7 +30,6 @@ export default async function AccountReviewsPage({
   if (readMedia(query) === "series") {
     return (
       <section className="flex flex-col gap-8" data-section="reviews">
-        <MediaSegments base={base} media="series" />
         <SeriesReviewsList
           accountId={account.id}
           isOwner={isOwner}
@@ -56,7 +54,6 @@ export default async function AccountReviewsPage({
   if (summary.rated + summary.written === 0) {
     return (
       <section className="flex flex-col gap-8" data-section="reviews">
-        <MediaSegments base={base} media="movies" />
         <p className="py-14 text-center text-body text-content-tertiary">
           {isOwner
             ? "Rate or review a title from its page and it shows up here"
@@ -68,7 +65,6 @@ export default async function AccountReviewsPage({
 
   return (
     <section className="flex flex-col gap-8" data-section="reviews">
-      <MediaSegments base={base} media="movies" />
       <ReviewsSummary summary={summary} />
       <ReviewsFilters base={base} kind={kind} sort={sort} />
       {page.items.length > 0 ? (

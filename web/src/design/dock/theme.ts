@@ -71,7 +71,8 @@ export const dockThemeConfig = defineTheme(dockTheme, {
     descriptionText:
       "text-content-secondary data-[multiline=false]:truncate data-[multiline=true]:wrap-break-word data-[multiline=true]:whitespace-normal",
 
-    icon: "relative size-12 shrink-0",
+    // `dock-picture`: where a poster handed off from the page before lands
+    icon: "dock-picture relative size-12 shrink-0",
     iconMotion: "size-full",
     iconImage: `size-12 shrink-0 ${INNER} bg-cover bg-center bg-no-repeat`,
     iconGlyph: `center size-12 shrink-0 ${INNER} text-content ${WELL}`,

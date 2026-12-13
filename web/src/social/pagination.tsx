@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { cn, DockLink, Button } from "@/design";
-import { TONE, TONES } from "@/design/tokens";
+import { TONES } from "@/design/tokens";
 
 const SHAPE = "rounded-full px-5 h-control-sm text-body font-medium";
 
@@ -46,7 +46,10 @@ export function PageNav({
   label: string;
 }): JSX.Element {
   return (
-    <nav aria-label={label} className={cn(TONE.bar, "flex p-1", className)}>
+    <nav aria-label={label} className={cn(
+        "glass-sheer flex rounded-full p-1 [--glass-shadow:0_0_transparent]",
+        className,
+      )}>
       <ul className="flex flex-wrap items-center justify-center">
         {items.map((item) => (
           <li className="flex" key={item.key}>
@@ -56,7 +59,7 @@ export function PageNav({
                 "center h-control-md rounded-full px-4 text-body font-medium whitespace-nowrap tabular-nums",
                 item.current
                   ? "text-content"
-                  : "text-content-tertiary hover:text-content-secondary",
+                  : "text-content/50 hover:text-content/80",
               )}
               data-cursor-fit="snug"
               href={item.href}

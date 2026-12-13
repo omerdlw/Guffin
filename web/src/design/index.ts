@@ -2,7 +2,7 @@ export { cn, recipe } from "@/design/tokens/recipe";
 
 export { DesignProvider } from "@/design/provider";
 
-export { ActionArrival, ActionIcon, ActionLabel } from "@/design/dock/action";
+export { ActionIcon, ActionLabel } from "@/design/dock/action";
 
 export { Avatar } from "@/design/primitives/avatar";
 export {

@@ -66,13 +66,13 @@
     }
   }
 
-  .cast-stack:not(:has(> .cast-seat:focus-within)) > .cast-seat[data-lead],
+  .cast-stack:not(:focus-within) > .cast-seat[data-lead],
   .cast-seat:focus-within {
     flex-grow: var(--grow);
     z-index: 2;
   }
   :is(
-    .cast-stack:not(:has(> .cast-seat:focus-within)) > .cast-seat[data-lead],
+    .cast-stack:not(:focus-within) > .cast-seat[data-lead],
     .cast-seat:focus-within
   ) {
     & .cast-photo {
@@ -88,17 +88,18 @@
       translate: 0 0;
     }
   }
+  /* Hover waits for the cast to land: `data-arriving` (`useArrival`). */
   @media (hover: hover) {
-    .cast-stack:not(:has(> .cast-seat:is(:hover, :focus-within)))
+    .cast-stack:is(:not(:hover), [data-arriving]):not(:focus-within)
       > .cast-seat[data-lead],
-    .cast-seat:hover {
+    .cast-stack:not([data-arriving]) > .cast-seat:hover {
       flex-grow: var(--grow);
       z-index: 2;
     }
     :is(
-      .cast-stack:not(:has(> .cast-seat:is(:hover, :focus-within)))
+      .cast-stack:is(:not(:hover), [data-arriving]):not(:focus-within)
         > .cast-seat[data-lead],
-      .cast-seat:hover
+      .cast-stack:not([data-arriving]) > .cast-seat:hover
     ) {
       & .cast-photo {
         scale: 1;
@@ -113,7 +114,7 @@
         translate: 0 0;
       }
     }
-    .cast-stack:has(> .cast-seat:hover) > .cast-seat[data-lead]:not(:hover) {
+    .cast-stack:hover:not([data-arriving]) > .cast-seat[data-lead]:not(:hover) {
       flex-grow: 1;
       z-index: auto;
 
@@ -136,7 +137,7 @@
     .cast-stack {
       aspect-ratio: 4 / 3;
     }
-    .cast-stack:not(:has(> .cast-seat:focus-within)) > .cast-seat[data-lead],
+    .cast-stack:not(:focus-within) > .cast-seat[data-lead],
     .cast-seat:focus-within {
       flex-grow: 4;
     }
@@ -160,13 +161,13 @@
   }
 
   @media (hover: hover) {
-    .cast-seat:hover .cast-frame {
+    .cast-stack:not([data-arriving]) > .cast-seat:hover .cast-frame {
       visibility: visible;
       width: calc(100% + 2 * var(--pad));
       height: calc(100% + 3 * var(--pad) + var(--poster) * 1.5);
       translate: -50% calc(-1 * var(--pad));
     }
-    .cast-seat:hover .cast-shelf {
+    .cast-stack:not([data-arriving]) > .cast-seat:hover .cast-shelf {
       pointer-events: auto;
     }
   }

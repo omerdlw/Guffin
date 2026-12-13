@@ -1,3 +1,4 @@
+import { FeatureSection } from "@/screen/detail/feature";
 import { JSX, type ReactNode, Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Carousel, cn, DockLink, Image, MoviePosterLink } from "@/design";
@@ -11,6 +12,7 @@ import {
 import {
   DetailAwards,
   DetailCredits,
+  DetailHeroFacts,
   DetailLayout,
   DetailLogo,
   DetailReviewsLayout,
@@ -29,6 +31,7 @@ import {
   getVideoTypes,
   pathsOf,
   pickEntryBackdrop,
+  pickPortrait,
   runtimeLabel,
   TITLE_LIMITS,
   titleClass,
@@ -327,26 +330,7 @@ function MovieMeta({ movie }: { movie: MovieDetails }): JSX.Element | null {
   if (facts.length === 0 && !certificate && !genres) return null;
 
   return (
-    <DetailPart as="ul" className={MOVIE_HERO.facts} name="meta">
-      {certificate ? (
-        <li className={MOVIE_HERO.fact}>
-          <span
-            aria-label={`Rated ${certificate}`}
-            className={MOVIE_HERO.plate}
-          >
-            {certificate}
-          </span>
-        </li>
-      ) : null}
-      {facts.map((fact) => (
-        <li className={MOVIE_HERO.fact} key={fact}>
-          {fact}
-        </li>
-      ))}
-      {genres ? (
-        <li className={cn(MOVIE_HERO.fact, MOVIE_HERO.genres)}>{genres}</li>
-      ) : null}
-    </DetailPart>
+    <DetailHeroFacts certificate={certificate} facts={facts} genres={genres} />
   );
 }
 
@@ -378,6 +362,14 @@ function MovieHeader({
             text={movie.title}
           />
           {logo ? <DetailLogo logo={logo} title={movie.title} /> : null}
+          {movie.tagline ? (
+            <DetailText
+              as="p"
+              className={MOVIE_HERO.tagline}
+              part="tagline"
+              text={movie.tagline}
+            />
+          ) : null}
         </div>
         <MovieMeta movie={movie} />
         {isReleased(movie) ? (
@@ -397,21 +389,10 @@ function MovieHeader({
           <MovieSocialProof movieId={movie.id} title={movie.title} />
         </div>
       </div>
-      {movie.tagline ? (
-        <DetailText
-          as="p"
-          className={MOVIE_HERO.tagline}
-          part="tagline"
-          text={movie.tagline}
-        />
-      ) : null}
       {movie.overview ? (
         <DetailText
           as="p"
-          className={cn(
-            MOVIE_HERO.synopsis,
-            movie.tagline ? MOVIE_HERO.synopsisEnd : MOVIE_HERO.story,
-          )}
+          className={MOVIE_HERO.synopsis}
           part="overview"
           text={movie.overview}
         />
@@ -436,6 +417,7 @@ function MovieView({
 }): JSX.Element {
   const backdrop = tmdbImageUrl("backdrop", movie.backdropPath, "original");
   const art = artworkOf(movie);
+  const portrait = pickPortrait(movie);
   const { cast, crew } = toPersonEntries(movie);
   const knownFor = getPeopleKnownFor({ cast, crew }, movie.id);
   const backdrops = getGalleryImages(images);
@@ -446,10 +428,16 @@ function MovieView({
     const reviewsLogo = pickLogo(movie.images.logos);
     return (
       <ReelProvider>
-        <MovieStage>
+        <MovieStage board>
           <DetailReviewsLayout
             backdrop={
-              backdrop ? <MovieBackdropHero movie={art} tall={false} /> : null
+              backdrop ? (
+                <MovieBackdropHero
+                  movie={art}
+                  portrait={portrait}
+                  tall={false}
+                />
+              ) : null
             }
             className="movie-page"
             header={
@@ -505,7 +493,11 @@ function MovieView({
                 </Suspense>
               </>
             }
-            backdrop={backdrop ? <MovieBackdropHero movie={art} /> : null}
+            backdrop={
+              backdrop ? (
+                <MovieBackdropHero movie={art} portrait={portrait} />
+              ) : null
+            }
             className="movie-page"
             header={<MovieHeader awards={awards} movie={movie} stats={stats} />}
             hero
@@ -677,11 +669,11 @@ async function MovieCollection({
   const still = tmdbImageUrl("backdrop", backdropPath, "w1280");
 
   return (
-    <DetailSection className="flex w-full flex-col" cue="row">
+    <FeatureSection className="flex w-full flex-col" cue="saga">
       <Heading title={name} />
       <DetailPart
         className="relative isolate overflow-hidden rounded-panel bg-surface-raised"
-        name="tile"
+        name="panel"
       >
         {still ? (
           <>
@@ -720,7 +712,7 @@ async function MovieCollection({
               className="px-5 sm:px-6 md:justify-end-safe md:px-0"
               itemClassName="w-24 sm:w-28"
               label={name}
-              part="slide"
+              part="film"
             >
               {parts.map((part, index) => {
                 const current = index === at;
@@ -754,6 +746,6 @@ async function MovieCollection({
           </div>
         </div>
       </DetailPart>
-    </DetailSection>
+    </FeatureSection>
   );
 }

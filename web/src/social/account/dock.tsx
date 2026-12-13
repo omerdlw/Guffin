@@ -1,6 +1,7 @@
 "use client";
 
 import { type JSX, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   useDockActions,
   useDockRegistration,
@@ -13,12 +14,44 @@ import {
   useDockCommands,
   useSurfacePreload,
 } from "@/design";
-import { accountMeta, DEFAULT_ACCOUNT_ICON, type PublicAccount } from "./model";
+import {
+  accountMeta,
+  DEFAULT_ACCOUNT_ICON,
+  type Media,
+  type PublicAccount,
+} from "./model";
 import { type Inbox, useAccount, useInbox } from "./provider";
 import { accountSettingsSurface, followsSurface } from "@/social/surfaces";
 import { accountHref } from "@/lib/site";
 import { useFollow } from "@/social/follows/hooks";
 type AccountTab = "films" | "inbox";
+
+/** Pages whose content comes in a movie and a series half. */
+const MEDIA_PAGES = new Set([
+  "diary",
+  "likes",
+  "lists",
+  "reviews",
+  "watchlist",
+]);
+
+interface Switcher {
+  items: readonly { icon?: string; key: string; label: string }[];
+  label: string;
+  /** Where each choice leads. */
+  href: (key: string) => string;
+  value: string;
+}
+
+const MEDIA_ITEMS = [
+  { icon: "solar:clapperboard-play-bold", key: "movies", label: "Movies" },
+  { icon: "solar:tv-bold", key: "series", label: "Series" },
+] as const satisfies readonly { icon: string; key: Media; label: string }[];
+
+const SHOW_ITEMS = [
+  { icon: "solar:play-circle-bold", key: "watching", label: "Watching" },
+  { icon: "solar:check-circle-bold", key: "completed", label: "Completed" },
+] as const;
 
 const INBOX_ICON = "solar:inbox-archive-bold";
 
@@ -33,30 +66,40 @@ const FILMS_ITEM = {
 function AccountSwitch({
   inbox,
   inboxOpen,
+  switcher,
 }: {
-  inbox: Inbox;
+  inbox: Inbox | null;
   inboxOpen: boolean;
+  switcher: Switcher | null;
 }): JSX.Element {
-  const choose = (next: AccountTab) => {
-    if (next === "inbox") inbox.open();
-  };
-
-  return (
-    <DockAction>
-      <Segmented
-        ariaLabel="Movies or inbox"
-        className="h-control-md"
-        items={[
-          FILMS_ITEM,
+  const router = useRouter();
+  const items = [
+    ...(switcher?.items ?? [FILMS_ITEM]),
+    ...(inbox
+      ? [
           {
             count: inbox.count,
             icon: INBOX_ICON,
             key: "inbox",
             label: "Inbox",
           },
-        ]}
+        ]
+      : []),
+  ];
+  const choose = (next: string) => {
+    if (next === "inbox") inbox?.open();
+    else if (switcher && next !== switcher.value)
+      router.push(switcher.href(next));
+  };
+
+  return (
+    <DockAction>
+      <Segmented
+        ariaLabel={switcher?.label ?? "Movies or inbox"}
+        className="h-control-md"
+        items={items}
         onChange={choose}
-        value={inboxOpen ? "inbox" : "films"}
+        value={inboxOpen ? "inbox" : (switcher?.value ?? "films")}
         width="fill"
       />
     </DockAction>
@@ -110,18 +153,51 @@ export function AccountDock({
   useOwnerSettings(isOwner);
   const { avatarUrl, displayName, username } = account;
   const description = accountMeta(account);
+  const pathname = usePathname();
+  const search = useSearchParams();
+  const root = accountHref(username);
+  const section = decodeURIComponent(pathname)
+    .slice(decodeURIComponent(root).length + 1)
+    .split("/");
+  const first = section[0];
+  const page = section.length === 1 ? `${root}/${section[0]}` : null;
+  const media = search.get("media") === "series" ? "series" : "movies";
+  const show = search.get("show") === "completed" ? "completed" : "watching";
+  const switcher = useMemo<Switcher | null>(() => {
+    if (!page) return null;
+    if (MEDIA_PAGES.has(first))
+      return {
+        href: (key) => (key === "series" ? `${page}?media=series` : page),
+        items: MEDIA_ITEMS,
+        label: "Movies or series",
+        value: media,
+      };
+    if (first === "series")
+      return {
+        href: (key) => (key === "watching" ? page : `${page}?show=${key}`),
+        items: SHOW_ITEMS,
+        label: "Series in progress or completed",
+        value: show,
+      };
+    return null;
+  }, [first, media, page, show]);
 
   const config = useMemo(
     () => ({
-      action: inbox ? (
-        <AccountSwitch inbox={inbox} inboxOpen={inboxOpen} />
-      ) : null,
+      action:
+        inbox || switcher ? (
+          <AccountSwitch
+            inbox={inbox}
+            inboxOpen={inboxOpen}
+            switcher={switcher}
+          />
+        ) : null,
       description,
       icon: avatarUrl || DEFAULT_ACCOUNT_ICON,
       path: accountHref(username),
       title: displayName || username,
     }),
-    [avatarUrl, description, displayName, inbox, inboxOpen, username],
+    [avatarUrl, description, displayName, inbox, inboxOpen, switcher, username],
   );
 
   useDockRegistration(config, {

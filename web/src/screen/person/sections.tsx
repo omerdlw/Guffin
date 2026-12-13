@@ -55,7 +55,7 @@ export function PersonBackdrop({
   const image = tmdbImageUrl("backdrop", path, "original");
   if (!image) return null;
 
-  return <Backdrop size="tall" src={image} />;
+  return <Backdrop premiere size="tall" src={image} />;
 }
 
 export function PersonSignature({
@@ -322,7 +322,7 @@ export function PersonSheet({
         deal="poster"
         itemClassName={DEAL_ITEM}
         label={`Portraits of ${name}`}
-        part="slide"
+        part="print"
       >
         {portraits.map((portrait, index) => {
           const full = tmdbImageUrl("profile", portrait.filePath, "original");

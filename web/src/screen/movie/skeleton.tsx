@@ -5,12 +5,10 @@ import {
   range,
   SkeletonBlock,
   SkeletonCircle,
-  SkeletonButton,
   SkeletonLines,
   SkeletonText,
 } from "@/design";
 import {
-  DETAIL,
   FILM_CONTAINER_CLASS,
   HEADLINE_BOX,
   HEADLINE_TYPE,
@@ -28,6 +26,7 @@ import {
   PeopleSkeleton,
   StillsSkeleton,
   DetailFrameSkeleton,
+  HeroHeadSkeleton,
 } from "@/screen/detail/skeleton";
 import { DetailHeadingSkeleton } from "@/screen/detail/skeleton";
 import { DetailPostersSkeleton } from "@/screen/detail/skeleton";
@@ -79,35 +78,10 @@ const HERO_SYNOPSIS = ["100%", "100%", "100%", "56%"];
 function HeroSkeleton(): JSX.Element {
   return (
     <>
-      <div className={MOVIE_HERO.head}>
-        <SkeletonBlock className={`${DETAIL.logo} h-24 w-80 rounded-card`} />
-        <SkeletonBlock
-          className={`${MOVIE_HERO.facts} h-6 w-72 rounded-full`}
-        />
-        <div aria-hidden="true" className={MOVIE_HERO.scores}>
-          {["Guffin", "TMDB"].map((label) => (
-            <div className={MOVIE_HERO.score} key={label}>
-              <SkeletonBlock className="h-7 w-12 rounded-full" />
-              <SkeletonBlock className="h-3 w-10 rounded-full" />
-            </div>
-          ))}
-        </div>
-        <div aria-hidden="true" className={MOVIE_HERO.actions}>
-          <span className={MOVIE_HERO.actionGroup}>
-            <SkeletonButton icon size="lg" />
-          </span>
-          <span className={MOVIE_HERO.actionGroup}>
-            <SkeletonButton icon label="Watchlist" size="lg" />
-            <SkeletonButton icon label="Watched" size="lg" />
-          </span>
-        </div>
-      </div>
-      <SkeletonBlock
-        className={`${MOVIE_HERO.tagline} h-5 w-64 rounded-full`}
-      />
+      <HeroHeadSkeleton />
       <div
         aria-hidden="true"
-        className={`${MOVIE_HERO.synopsis} flex w-full flex-col items-center gap-2`}
+        className={`${MOVIE_HERO.synopsis} invisible flex w-full flex-col items-center gap-2`}
       >
         {HERO_SYNOPSIS.map((width, index) => (
           <SkeletonBlock
@@ -248,7 +222,7 @@ export function ReviewsPageSkeleton(): JSX.Element {
         >
           <header className="relative flex w-full min-w-0 flex-col items-center text-center">
             <TitleSkeleton
-              className={`${marqueeClass("Film title", TITLE_LIMITS)} flex w-full flex-col items-center`}
+              className={`${marqueeClass("Film title", TITLE_LIMITS)} invisible flex w-full flex-col items-center`}
               width="3.6em"
             />
           </header>

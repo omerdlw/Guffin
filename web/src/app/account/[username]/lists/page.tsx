@@ -5,7 +5,6 @@ import { LIST_SORTS } from "@/social/lists/model";
 import { getListsPage } from "@/social/lists/queries";
 import { readQuery, readSort, sortField } from "@/social/account/model";
 import { loadAccountPage } from "@/social/account/queries";
-import { MediaSegments } from "@/social/account/media-segments";
 import { readMedia } from "@/social/account/series-activity";
 import type { SearchParams } from "@/lib/http";
 import { accountHref } from "@/lib/site";
@@ -37,7 +36,6 @@ export default async function AccountListsPage({
   if (page.items.length === 0 && !text && !isOwner) {
     return (
       <section className="flex flex-col gap-8" data-section="lists">
-        <MediaSegments base={root} media={media} />
         <p className="py-14 text-center text-body text-content-tertiary">
           No {kind === "series" ? "series " : ""}lists yet
         </p>
@@ -47,7 +45,6 @@ export default async function AccountListsPage({
 
   return (
     <section className="flex flex-col gap-8" data-section="lists">
-      <MediaSegments base={root} media={media} />
       {page.items.length > 0 || text ? (
         <ListsToolbar
           base={root}

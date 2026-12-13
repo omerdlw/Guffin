@@ -212,6 +212,7 @@ export function MovieLogActions({
         {children}
         <Button
           aria-label="Add to list"
+          className={MOVIE_HERO.actionTurn.list}
           disabled={!ready}
           icon
           intent="neutral"
@@ -227,6 +228,7 @@ export function MovieLogActions({
         {watched ? null : (
           <Button
             aria-haspopup={watchlist ? "menu" : undefined}
+            className={MOVIE_HERO.actionTurn.first}
             disabled={disabled}
             intent={watchlist ? "accent" : "neutral"}
             onClick={
@@ -247,6 +249,7 @@ export function MovieLogActions({
         )}
         {released || watched ? (
           <Button
+            className={MOVIE_HERO.actionTurn[watched ? "first" : "second"]}
             disabled={!ready || busy}
             intent={watched ? "accent" : "neutral"}
             onClick={openLog}

@@ -73,6 +73,15 @@ export function pickEntryBackdrop(
   return pool[Math.floor(Math.random() * pool.length)]!.filePath;
 }
 
+/**
+ * The picture a phone's hero shows. A poster with the title printed on it would
+ * say the title twice; without a clean one the backdrop is used there too.
+ */
+export function pickPortrait(movie: Pick<MovieDetails, "images">) {
+  const clean = movie.images.posters.filter((image) => !image.language);
+  return clean.sort(byVotes)[0]?.filePath ?? null;
+}
+
 export function getPosterImages(images: MovieImages) {
   return [...images.posters].sort(byVotes);
 }

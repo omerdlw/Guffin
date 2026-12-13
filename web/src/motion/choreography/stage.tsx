@@ -63,6 +63,12 @@ interface StageRoles<P extends string, S extends string> {
    */
   fans?: Partial<Record<P, "center">>;
   /**
+   * A part that speaks first: once it starts, whatever comes into view after
+   * it waits this long (seconds), so a section's heading is read before what
+   * it heads. A fast scroll still cuts the wait to its pace.
+   */
+  leads?: Partial<Record<P, number>>;
+  /**
    * A picture picked up on the page before lands in this page's dock: how it
    * flies (`hand-off.ts`). Without it the page lets the dock change in place.
    */
@@ -82,6 +88,9 @@ function useHand(handoff: HandOff | undefined) {
 interface Cast {
   ticks?: Partial<Record<string, number>>;
   fans?: Partial<Record<string, "center">>;
+  leads?: Partial<Record<string, number>>;
+  /** The parts whose length is counted in their lines (`Enter.lines`). */
+  measured?: string;
 }
 
 const NO_CAST: Cast = {};
@@ -685,7 +694,7 @@ function useCue(
   cued = "",
   cast: Cast = NO_CAST,
 ) {
-  const { ticks, fans } = cast;
+  const { ticks, fans, leads, measured } = cast;
   const engine = useEngine();
   useEffect(() => {
     const element = root.current;
@@ -696,6 +705,8 @@ function useCue(
     let hold: ReturnType<typeof setTimeout> | undefined;
     let origin = performance.now() / 1000;
     let lane = -Infinity;
+    /* Nothing new starts before this: a lead (a heading) is still speaking. */
+    let quiet = -Infinity;
     const held: Element[] = [];
     const done = new WeakSet<Element>();
     let speed = 0;
@@ -755,6 +766,16 @@ function useCue(
         (node) => !done.has(node) && !node.hasAttribute("data-seen"),
       );
       if (!fresh.length) return;
+      /* A paragraph's length follows its lines: count them as it plays. */
+      if (measured)
+        for (const node of fresh) {
+          if (!(node instanceof HTMLElement) || !node.matches(measured)) continue;
+          const style = getComputedStyle(node);
+          const line =
+            parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5;
+          const lines = Math.max(1, Math.round(node.offsetHeight / line));
+          writes.set(node, "--lines", String(lines));
+        }
       const queued = (
         cued ? fresh.filter((node) => node.matches(cued)) : fresh
       ).map(measure);
@@ -800,6 +821,7 @@ function useCue(
       for (const row of rows) {
         row.sort((a, b) => a.left - b.left);
         const step = tickOf(row[0]!.node);
+        if (start < quiet) start = beat(quiet, step);
         if (start > latest)
           start = Math.max(now, lane, beat(latest, step) - step);
         lane = start;
@@ -817,6 +839,8 @@ function useCue(
           if (node.hasAttribute("data-section"))
             writes.set(node, "--lead", wait);
         });
+        const said = part ? leads?.[part] : undefined;
+        if (said) quiet = Math.max(quiet, start + said * pace);
         start = beat(start + step, step);
       }
       for (const node of fresh) {
@@ -1031,6 +1055,9 @@ function useTouch(root: { current: HTMLElement | null }, on: boolean) {
       )
         host = node;
       if (!host) return;
+      /* A group that asks its hover to wait (`useArrival`) is let land. */
+      if (event.type === "pointerover" && host.closest("[data-arriving]"))
+        return;
       for (const animation of host.getAnimations({ subtree: true })) {
         if (
           !(animation instanceof CSSAnimation) ||
@@ -1162,13 +1189,18 @@ export function defineStage<
     marks,
     ticks,
     fans,
+    leads,
     handoff,
     opening = 0,
     tempo = STAGGER,
     patience = PULSE.floor,
   } = roles;
   const motion = written && resolve(written, marks, scope);
-  const cast: Cast = { ticks, fans };
+  const measured = Object.entries(written?.parts ?? {})
+    .filter(([, moves]) => (moves as Moves | undefined)?.enter?.lines)
+    .map(([key]) => `[data-part="${key}"]`)
+    .join(", ");
+  const cast: Cast = { ticks, fans, leads, measured };
   const surfaceCast: Cast = { ticks };
   const pulse: Pulse = {
     ...PULSE,

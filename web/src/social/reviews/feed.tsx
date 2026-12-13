@@ -15,8 +15,8 @@ import { REVIEW_ROW, ReviewCard, ReviewMeta } from "@/social/reviews/card";
 import { ReviewActions } from "@/social/reviews/controls";
 import { isRated } from "@/social/reviews/model";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
-import { pluralize } from "@/lib/format";
 import { usePages } from "@/lib/hooks";
+import { Figure } from "@/motion/choreography/stage";
 import { reviewHref } from "@/lib/site";
 import { LOAD_MORE_FAILED, SORT_PARAM } from "@/social/account/model";
 import { loadReviewsPage } from "./actions";
@@ -46,8 +46,8 @@ export function ReviewsSummary({
 }): JSX.Element {
   const peak = Math.max(1, ...summary.distribution);
   const parts = [
-    pluralize(summary.written, "review"),
-    pluralize(summary.rated, "rating"),
+    { count: summary.written, noun: "review" },
+    { count: summary.rated, noun: "rating" },
   ];
 
   return (
@@ -57,13 +57,14 @@ export function ReviewsSummary({
     >
       <p className="flex flex-wrap items-center gap-x-2 text-footnote text-content-tertiary tabular-nums">
         {parts.map((part, index) => (
-          <span key={part}>
+          <span key={part.noun}>
             {index > 0 ? (
               <span aria-hidden="true" className="mr-2 text-content-quaternary">
                 ·
               </span>
             ) : null}
-            {part}
+            <Figure text={part.count.toLocaleString("en-US")} />{" "}
+            {part.count === 1 ? part.noun : `${part.noun}s`}
           </span>
         ))}
         {summary.average !== null ? (
@@ -72,7 +73,7 @@ export function ReviewsSummary({
               ·
             </span>
             <Star fill={1} size={11} />
-            {summary.average.toFixed(1)} average
+            <Figure text={summary.average.toFixed(1)} /> average
           </span>
         ) : null}
       </p>
@@ -87,11 +88,17 @@ export function ReviewsSummary({
             {summary.distribution.map((total, step) => (
               <li
                 className={cn(
-                  "w-2 rounded-t-mark",
+                  "w-2 origin-bottom rounded-t-mark",
                   total > 0 ? "bg-rated" : "bg-fill",
                 )}
+                data-part="bar"
                 key={step}
-                style={{ height: `${Math.max(8, (total / peak) * 100)}%` }}
+                style={
+                  {
+                    "--i": step,
+                    height: `${Math.max(8, (total / peak) * 100)}%`,
+                  } as CSSProperties
+                }
                 title={`${(step + 1) / 2} stars: ${total}`}
               />
             ))}
@@ -276,6 +283,13 @@ function Row({
           </>
         }
         rating={review.rating}
+        stars={
+          isRated(review.rating) ? (
+            <span className="inline-flex shrink-0" data-part="star">
+              <RatingStars rating={review.rating} size={14} />
+            </span>
+          ) : null
+        }
         title={review.title}
       />
     </li>

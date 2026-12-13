@@ -12,26 +12,27 @@ const PORTRAIT_IMAGE_SIZE = "original";
 interface SeriesArtwork {
   id: number;
   backdropPath: string | null;
-  posterPath: string | null;
   title: string;
 }
 
 export function SeriesBackdropHero({
   artwork,
+  portrait,
   series,
   tall = true,
 }: {
   artwork: SeriesArtworkKey;
+  portrait: string | null;
   series: SeriesArtwork;
   tall?: boolean;
 }) {
   const path = useBackdropPath(artwork.kind, artwork.id, series.backdropPath);
-  const posterPath = series.posterPath;
   const src = tmdbImageUrl("backdrop", path, "original");
   if (!src) return null;
   return (
     <Backdrop
-      portrait={tmdbImageUrl("poster", posterPath, PORTRAIT_IMAGE_SIZE)}
+      portrait={tmdbImageUrl("poster", portrait, PORTRAIT_IMAGE_SIZE)}
+      premiere
       size={tall ? "tall" : "short"}
       src={src}
     />

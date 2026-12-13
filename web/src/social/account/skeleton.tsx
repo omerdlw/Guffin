@@ -741,21 +741,27 @@ function AccountHeroSkeleton(): JSX.Element {
               className={cn(ACCOUNT_HERO.avatarFrame, "w-full shadow-none")}
             />
           </div>
-          <div className={cn(personNameClass(NAME), ACCOUNT_HERO.name)}>
-            <SkeletonBlock className="mx-auto h-[0.72em] w-[5.4em] rounded-tile" />
-          </div>
-          <div className={ACCOUNT_HERO.stats}>
-            {STATS.map((label) => (
-              <div className={ACCOUNT_HERO.statCell} key={label}>
-                <div className={ACCOUNT_HERO.stat}>
-                  <SkeletonBlock className="h-7 w-10 rounded-tile" />
-                  <SkeletonText
-                    className={ACCOUNT_HERO.statLabel}
-                    text={label}
-                  />
-                </div>
+          <div className={ACCOUNT_HERO.column}>
+            <div className="flex flex-col items-center gap-2 md:items-start">
+              <div className={cn(personNameClass(NAME), ACCOUNT_HERO.name)}>
+                <SkeletonBlock className="h-[0.72em] w-[5.4em] rounded-tile" />
               </div>
-            ))}
+              <SkeletonBlock className="h-4 w-44 rounded-tile" />
+            </div>
+            <SkeletonBlock className="h-10 w-full max-w-xl rounded-tile" />
+            <div className={ACCOUNT_HERO.stats}>
+              {STATS.map((label) => (
+                <div className={ACCOUNT_HERO.statCell} key={label}>
+                  <div className={ACCOUNT_HERO.stat}>
+                    <SkeletonBlock className="h-7 w-10 rounded-tile" />
+                    <SkeletonText
+                      className={ACCOUNT_HERO.statLabel}
+                      text={label}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

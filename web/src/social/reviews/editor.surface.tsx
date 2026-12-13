@@ -89,7 +89,7 @@ function CommentEditorSurface({
       <form onSubmit={submit}>
         <div className={SURFACE_STACK}>
           <SurfacePart className="w-full" name="item">
-            <label className="flex w-full cursor-text flex-col rounded-card ring-1 ring-border-strong ring-inset hover:bg-fill has-[textarea:focus]:ring-border-control has-[textarea:disabled]:opacity-50">
+            <label className={`flex w-full cursor-text flex-col rounded-card ring-1 ring-border-strong ring-inset hover:bg-fill focus-within:ring-border-control${saving ? " opacity-50" : ""}`}>
               <Textarea
                 appearance="bare"
                 aria-label="Comment"

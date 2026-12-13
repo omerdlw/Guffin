@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from "react";
+import type { CSSProperties, JSX, ReactNode } from "react";
 import { cn, DockClear, FactLink, Image, tipProps, Tooltip } from "@/design";
 import {
   COLUMNS_CLASS,
@@ -129,6 +129,53 @@ export function DetailCredits({
   );
 }
 
+export function DetailHeroFacts({
+  certificate = null,
+  facts,
+  genres = "",
+}: {
+  certificate?: string | null;
+  facts: readonly string[];
+  genres?: string;
+}): JSX.Element {
+  const lead = certificate ? 1 : 0;
+  return (
+    <ul className={MOVIE_HERO.facts}>
+      {certificate ? (
+        <DetailPart as="li" className={MOVIE_HERO.fact} index={0} name="meta">
+          <span
+            aria-label={`Rated ${certificate}`}
+            className={MOVIE_HERO.plate}
+          >
+            {certificate}
+          </span>
+        </DetailPart>
+      ) : null}
+      {facts.map((fact, index) => (
+        <DetailPart
+          as="li"
+          className={MOVIE_HERO.fact}
+          index={lead + index}
+          key={fact}
+          name="meta"
+        >
+          {fact}
+        </DetailPart>
+      ))}
+      {genres ? (
+        <DetailPart
+          as="li"
+          className={cn(MOVIE_HERO.fact, MOVIE_HERO.genres)}
+          index={lead + facts.length}
+          name="meta"
+        >
+          {genres}
+        </DetailPart>
+      ) : null}
+    </ul>
+  );
+}
+
 export function DetailLayout({
   after,
   backdrop,
@@ -181,6 +228,9 @@ export function DetailLayout({
 
 const LOGO_WIDTH = 500;
 
+/** A flat one-colour logo is heavier than a drawn one of the same size. */
+const MONO_SPAN = 0.86;
+
 export function DetailLogo({
   logo,
   title,
@@ -188,17 +238,19 @@ export function DetailLogo({
   logo: { aspect: number; mono: boolean; path: string };
   title: string;
 }): JSX.Element {
+  const span = Math.sqrt(logo.aspect) * (logo.mono ? MONO_SPAN : 1);
   return (
     <DetailPart name="logo">
       <Image
         alt={title}
-        className={cn(DETAIL.logo, logo.mono && DETAIL.logoMono)}
+        className={cn(DETAIL.logoArea, logo.mono && DETAIL.logoMono)}
         fit="contain"
         height={Math.round(LOGO_WIDTH / logo.aspect)}
         layout="intrinsic"
         priority
         src={tmdbImageUrl("logo", logo.path, "w500")}
         srcSet={`${tmdbImageUrl("logo", logo.path, "w500")} 1x, ${tmdbImageUrl("logo", logo.path, "original")} 2x`}
+        style={{ "--logo-span": span.toFixed(3) } as CSSProperties}
         width={LOGO_WIDTH}
       />
     </DetailPart>

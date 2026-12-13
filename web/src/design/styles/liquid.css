@@ -118,7 +118,7 @@
   box-shadow: none;
 
   &[aria-expanded="true"],
-  &:has(:is(input, textarea):focus) {
+  &:focus-within {
     background-color: var(--color-fill-hover);
     box-shadow: inset 0 0 0 1px var(--color-border-control);
   }

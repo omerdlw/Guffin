@@ -1,5 +1,7 @@
 import type { JSX } from "react";
 import { LibraryView } from "@/social/account/library";
+import { readMedia } from "@/social/account/series-activity";
+import { SeriesShelfView } from "@/social/account/series-shelf";
 import type { SearchParams } from "@/lib/http";
 
 export default async function AccountLikesPage({
@@ -10,5 +12,7 @@ export default async function AccountLikesPage({
   searchParams: Promise<SearchParams>;
 }): Promise<JSX.Element | null> {
   const [{ username }, query] = await Promise.all([params, searchParams]);
+  if (readMedia(query) === "series")
+    return <SeriesShelfView kind="likes" username={username} />;
   return <LibraryView kind="likes" query={query} username={username} />;
 }

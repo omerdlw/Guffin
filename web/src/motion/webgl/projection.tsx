@@ -26,6 +26,7 @@ interface ProjectionProps {
   onReady?: () => void;
   position?: string;
   portrait?: string | null;
+  premiere?: boolean;
   reel?: string | null;
   src: string;
   upcoming?: string | null;
@@ -87,6 +88,7 @@ export function Projection({
   onReady,
   position = "center 20%",
   portrait = null,
+  premiere = false,
   reel = null,
   src,
   upcoming = null,
@@ -99,6 +101,7 @@ export function Projection({
   const focusRef = useRef(defocusAt);
   const readyRef = useRef(onReady);
   const cutRef = useRef(onCut);
+  const shown = useRef(false);
   const projector = useRef<Projector | null>(null);
   const [live, setLive] = useState(false);
   const [plain, setPlain] = useState(false);
@@ -128,7 +131,9 @@ export function Projection({
   }, [src]);
 
   useEffect(() => {
-    if (live || (late && loaded)) readyRef.current?.();
+    if (!live && !(late && loaded)) return;
+    shown.current = true;
+    readyRef.current?.();
   }, [late, live, loaded]);
 
   useEffect(() => {
@@ -153,8 +158,10 @@ export function Projection({
           onFail: () => setPlain(true),
           onLive: setLive,
           onRestore: () => setAttempt((count) => count + 1),
+          premiere,
           reduced,
           scrollY,
+          shown,
           src: film,
           wipe,
         });
@@ -178,6 +185,7 @@ export function Projection({
     scrim,
     portrait,
     position,
+    premiere,
     reduced,
     scrollY,
     src,

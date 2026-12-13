@@ -12,11 +12,11 @@ import {
 import { PERSON_HERO, personNameClass } from "@/design/tokens";
 import { useSeen } from "@/social/diary/hooks";
 import { Image } from "@/design";
-import { Part } from "@/motion/choreography/stage";
+import { Figure, Part } from "@/motion/choreography/stage";
 import { Tilt } from "@/motion/effects/tilt";
 import { type Awards, type PersonDetails, tmdbImageUrl } from "@/lib/tmdb";
 import type { LifeFacts, SocialLink } from "./model";
-import { PersonPart } from "./theme";
+import { PersonPart, PersonText } from "./theme";
 import { PERSON_FALLBACK_ICON } from "./chrome";
 
 function lifeFacts(
@@ -72,7 +72,7 @@ function AwardStat({
       value={
         <>
           <Icon className="text-rated" icon="solar:cup-star-bold" size={14} />
-          {wins}
+          <Figure text={String(wins)} />
         </>
       }
     />
@@ -80,7 +80,7 @@ function AwardStat({
     <Stat
       index={index}
       label={nominations === 1 ? "Nomination" : "Nominations"}
-      value={String(nominations)}
+      value={<Figure text={String(nominations)} />}
     />
   );
 }
@@ -98,7 +98,7 @@ function SeenStat({ index, total }: { index: number; total: number }) {
             aria-hidden="true"
             className="size-1.5 rounded-full bg-watched"
           />
-          {watched.size}
+          <Figure text={String(watched.size)} />
           <span className="text-content-tertiary">/{total}</span>
         </>
       }
@@ -129,7 +129,9 @@ function AccountLink({
             referrerPolicy="no-referrer"
             {...highlight.props}
           >
-            <Icon icon={link.icon} size={20} />
+            <span className="center" data-slot="icon">
+              <Icon icon={link.icon} size={20} />
+            </span>
           </ExternalLink>
         </Tooltip>
       </PersonPart>
@@ -199,22 +201,27 @@ export function PersonCover({
     <header className={PERSON_HERO.head}>
       <Portrait person={person} />
 
-      <PersonPart
+      <PersonText
         as="h1"
         className={cn(personNameClass(person.name), PERSON_HERO.name)}
-        name="name"
-      >
-        {person.name}
-      </PersonPart>
+        part="name"
+        text={person.name}
+      />
 
       {life.length > 0 ? (
-        <PersonPart as="ul" className={PERSON_HERO.facts} name="life">
-          {life.map((fact) => (
-            <li className={PERSON_HERO.fact} key={fact}>
+        <ul className={PERSON_HERO.facts}>
+          {life.map((fact, index) => (
+            <PersonPart
+              as="li"
+              className={PERSON_HERO.fact}
+              index={index}
+              key={fact}
+              name="life"
+            >
               {fact}
-            </li>
+            </PersonPart>
           ))}
-        </PersonPart>
+        </ul>
       ) : null}
 
       <ul aria-label="Career" className={PERSON_HERO.stats}>
@@ -222,11 +229,15 @@ export function PersonCover({
           <Stat
             index={0}
             label={films === 1 ? "Film" : "Films"}
-            value={String(films)}
+            value={<Figure text={String(films)} />}
           />
         ) : null}
         {span && span.last > span.first ? (
-          <Stat index={1} label="Career" value={`${span.first}–${span.last}`} />
+          <Stat
+            index={1}
+            label="Career"
+            value={<Figure text={`${span.first}–${span.last}`} />}
+          />
         ) : null}
         <Suspense fallback={null}>
           <AwardStat awards={awards} index={2} />

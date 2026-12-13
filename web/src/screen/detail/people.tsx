@@ -4,6 +4,7 @@ import { type CSSProperties, Suspense, use } from "react";
 import { useModal } from "@omerdlw/base-framework/modal";
 import { cn, DockLink, Icon, Image, tipProps, Tooltip, Button } from "@/design";
 import { nested, RADIUS } from "@/design/tokens";
+import { useArrival } from "@/motion/choreography/arrival";
 import {
   DetailExpose,
   detailPart,
@@ -240,11 +241,17 @@ function CreditRoll({
           key={person.id}
         >
           {index === 0 ? (
-            <span className={"text-content-tertiary lowercase"}>with</span>
+            <span
+              {...detailPart("cameo")}
+              className={"text-content-tertiary lowercase"}
+            >
+              with
+            </span>
           ) : null}
           <CreditName index={first + index} person={person} />
           {index < compact.length - 1 ? (
             <span
+              {...detailPart("cameo")}
               aria-hidden="true"
               className={"text-content-quaternary lowercase"}
             >
@@ -301,6 +308,8 @@ export function DetailPeople({
   now = true,
 }: MoviePeopleProps) {
   const [openModal] = useModal(PeopleModal);
+  /* A card is only hovered once the cast has landed. */
+  const stack = useArrival();
   const tab: PeopleTab = cast.length > 0 ? "cast" : "crew";
   const people = tab === "cast" ? cast : crew;
   if (people.length === 0) return null;
@@ -326,7 +335,7 @@ export function DetailPeople({
         intro="casting"
         now={now}
       >
-        <ul className={CAST.stack} style={STACK}>
+        <ul className={CAST.stack} ref={stack} style={STACK}>
           {featured.map((person, index) => (
             <CastCard
               index={index}

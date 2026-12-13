@@ -13,8 +13,10 @@ import {
   useNavigationPayload,
 } from "@omerdlw/base-framework/navigation";
 import { ActionIcon, Button, useSurfacePreload } from "@/design";
+import { MOVIE_HERO } from "@/design/tokens";
 import { MovieAction } from "@/social/diary/movie-action";
 import { DetailStage } from "@/screen/detail/stage";
+import { FeatureStageRoot } from "@/screen/detail/feature";
 import {
   describeReviewStats,
   useReviewsPager,
@@ -31,11 +33,25 @@ import {
 } from "@/screen/detail/artwork";
 const MOVIE_FALLBACK_ICON = "solar:clapperboard-play-bold";
 
-export function MovieStage({ children }: { children: ReactNode }) {
+export function MovieStage({
+  board,
+  children,
+}: {
+  board?: boolean;
+  children: ReactNode;
+}) {
   const { reel } = useReel();
   const light = reel ? tmdbImageUrl("backdrop", reel, "w300") : undefined;
 
-  return <DetailStage light={light}>{children}</DetailStage>;
+  return (
+    <DetailStage
+      board={board}
+      light={light}
+      root={board ? undefined : FeatureStageRoot}
+    >
+      {children}
+    </DetailStage>
+  );
 }
 
 export function MoviePageChrome({
@@ -136,6 +152,7 @@ export function AwardsAction(): JSX.Element {
     <Button
       aria-label="Awards"
       aria-pressed={open}
+      className={MOVIE_HERO.actionTurn.awards}
       icon
       intent={open ? "accent" : "neutral"}
       onClick={() => toggle("awards")}

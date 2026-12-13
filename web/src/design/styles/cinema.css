@@ -21,7 +21,10 @@
 }
 
 @layer components {
-  html:has([data-cinematic]) {
+  /* Pages compose their own entrances: the browser must not shift them.
+     Set on the root outright: asking `html:has([data-cinematic])` made every
+     node added anywhere restyle the whole document. */
+  html {
     overflow-anchor: none;
   }
 

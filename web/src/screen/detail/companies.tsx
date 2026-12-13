@@ -37,7 +37,7 @@ export async function DetailCompanies({
               className={tileGridItem(index, shown.length)}
               index={index}
               key={`${company.kind ?? "company"}-${company.id}`}
-              name="tile"
+              name="mark"
             >
               <DockLink
                 className={cn(

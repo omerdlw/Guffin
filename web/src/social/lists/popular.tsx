@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import type { CSSProperties, JSX } from "react";
 import { ListPreviewTrigger } from "./preview.trigger";
 import { accountTip, Avatar, cn, DockLink, Icon, Image } from "@/design";
 import { TONE } from "@/design/tokens";
@@ -121,8 +121,14 @@ export function PosterStack({
         return (
           <div
             className="relative aspect-poster w-[28%] shrink-0 overflow-hidden rounded-thumb bg-surface-raised not-first:ml-[-10%]"
+            data-slot="poster"
             key={index}
-            style={{ zIndex: POSTER_STACK_SLOTS - index }}
+            style={
+              {
+                "--i": index,
+                zIndex: POSTER_STACK_SLOTS - index,
+              } as CSSProperties
+            }
           >
             {path ? (
               <Image

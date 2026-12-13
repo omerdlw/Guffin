@@ -1,9 +1,10 @@
 import type { JSX } from "react";
 import { SkeletonBlock } from "@/design";
-import { DETAIL, MOVIE_HERO } from "@/design/tokens";
+import { MOVIE_HERO } from "@/design/tokens";
 import {
   CreditsSkeleton,
   DetailFrameSkeleton,
+  HeroHeadSkeleton,
   PeopleSkeleton,
   StillsSkeleton,
 } from "@/screen/detail/skeleton";
@@ -23,15 +24,10 @@ const SYNOPSIS = ["100%", "100%", "100%", "56%"];
 function HeroSkeleton(): JSX.Element {
   return (
     <>
-      <div className={MOVIE_HERO.head}>
-        <SkeletonBlock className={`${DETAIL.logo} h-24 w-80 rounded-card`} />
-        <SkeletonBlock
-          className={`${MOVIE_HERO.facts} h-6 w-72 rounded-full`}
-        />
-      </div>
+      <HeroHeadSkeleton />
       <div
         aria-hidden="true"
-        className={`${MOVIE_HERO.synopsis} flex w-full flex-col items-center gap-2`}
+        className={`${MOVIE_HERO.synopsis} invisible flex w-full flex-col items-center gap-2`}
       >
         {SYNOPSIS.map((width, index) => (
           <SkeletonBlock
@@ -76,15 +72,10 @@ const EPISODES = 2;
 function SeasonHeroSkeleton(): JSX.Element {
   return (
     <>
-      <div className={MOVIE_HERO.head}>
-        <SkeletonBlock className={`${DETAIL.logo} h-24 w-80 rounded-card`} />
-        <SkeletonBlock
-          className={`${MOVIE_HERO.facts} h-6 w-48 rounded-full`}
-        />
-      </div>
+      <HeroHeadSkeleton />
       <div
         aria-hidden="true"
-        className={`${MOVIE_HERO.synopsis} flex w-full flex-col items-center gap-2`}
+        className={`${MOVIE_HERO.synopsis} invisible flex w-full flex-col items-center gap-2`}
       >
         {SYNOPSIS.map((width, index) => (
           <SkeletonBlock

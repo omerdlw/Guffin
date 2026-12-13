@@ -52,7 +52,10 @@ export const DETAIL = {
   personPhoto: "h-19 w-14",
   personRow: "h-21",
   logo: "max-h-32 w-auto max-w-[min(calc(100vw/1.236),var(--container-measure))] object-contain lg:max-h-40",
-  logoMono: "h-20 brightness-0 invert lg:h-24",
+  logoMono: "brightness-0 invert",
+  // every title logo covers the same area, whatever its shape
+  logoArea:
+    "h-auto max-h-40 w-[min(calc(100vw-4rem),calc(var(--logo-span)*10rem))] object-contain sm:w-[min(40rem,calc(var(--logo-span)*13rem))] lg:max-h-56 lg:w-[min(42rem,calc(var(--logo-span)*18rem))]",
   logoLit: "brightness-0 invert",
 } as const;
 
@@ -88,9 +91,15 @@ export function tileGridItem(index: number, count: number): string {
   ].join(" ");
 }
 
+const HERO_HEAD =
+  "flex min-h-[calc(100svh-10rem)] w-full flex-col items-center justify-end gap-8 pt-24";
+
 export const MOVIE_HERO = {
-  head: "flex min-h-[calc(100svh-10rem)] w-full flex-col items-center justify-end gap-8 pt-24",
-  marquee: "flex flex-col items-center gap-8",
+  // the first screen ends just over the dock. Three groups: the titles; the
+  // facts with the ratings; the buttons with the friends. Within a group the
+  // lines sit close, between groups there is air.
+  head: "flex min-h-[calc(100svh-9rem)] w-full flex-col items-center justify-end gap-5 pt-24",
+  marquee: "mb-4 flex flex-col items-center gap-5 sm:gap-6",
   kicker:
     "text-caption font-semibold tracking-label text-center text-content uppercase",
   facts:
@@ -100,25 +109,36 @@ export const MOVIE_HERO = {
   plate:
     "inline-flex h-6 min-w-6 items-center justify-center rounded-mark px-1.5 pt-px font-rating text-footnote leading-none text-content/80 uppercase ring-1 ring-content/30 ring-inset",
   scores:
-    "my-2 flex flex-wrap items-stretch justify-center gap-y-5 empty:hidden lg:flex-nowrap",
-  score:
-    "relative flex min-w-20 basis-1/4 flex-col items-center gap-1 px-1 text-center lg:basis-auto lg:px-7 lg:before:absolute lg:before:inset-y-2 lg:before:left-0 lg:before:w-px lg:before:bg-border-strong lg:first:before:hidden",
+    "flex max-w-lg flex-wrap items-center justify-center gap-x-6 gap-y-3 empty:hidden sm:max-w-none",
+  // what arrives late keeps its place, so the title never jumps
+  scoresGhost: "h-6",
+  score: "flex items-center gap-2",
+  scoreFigure: "text-callout font-medium text-content tabular-nums",
   scoreValue:
     "flex items-center gap-1 text-title font-medium text-content tabular-nums",
   scoreLabel: "text-caption tracking-label text-content-tertiary uppercase",
-  scoreSource: "flex h-7 items-center text-content-quaternary",
-  scoreMarkGuffin: "size-6 text-content",
-  scoreMarkCertified: "h-7 w-auto",
-  scoreMarkRound: "h-6 w-auto",
-  scoreMarkBadge: "h-5 w-auto",
-  scoreMarkDots: "h-3.5 w-auto",
-  scoreMarkWord: "h-3 w-auto",
+  scoreSource: "flex h-6 items-center text-content-quaternary",
+  scoreMarkGuffin: "size-5 text-content",
+  scoreMarkCertified: "h-5.5 w-auto",
+  scoreMarkRound: "h-4.5 w-auto",
+  scoreMarkBadge: "h-4 w-auto",
+  scoreMarkDots: "h-3 w-auto",
+  scoreMarkWord: "h-2 w-auto",
   actions:
-    "on-media flex flex-wrap-reverse items-center justify-center gap-3 max-sm:gap-2",
+    "on-media mt-4 flex flex-wrap-reverse items-center justify-center gap-3 max-sm:gap-2",
   actionGroup: "flex items-center justify-center gap-3 max-sm:gap-2",
+  // the order the buttons arrive in: as they are read, so on a phone, where
+  // the groups stack the other way up, the log's come first
+  actionTurn: {
+    awards: "[--i:0] max-sm:[--i:2]",
+    list: "[--i:1] max-sm:[--i:3]",
+    first: "[--i:2] max-sm:[--i:0]",
+    second: "[--i:3] max-sm:[--i:1]",
+  },
   proof: "flex w-full max-w-sm justify-center empty:hidden",
+  proofGhost: "h-control-sm",
   proofLine:
-    "group relative flex h-control-sm max-w-full min-w-0 cursor-pointer items-center rounded-full pr-3 pl-1 text-footnote font-medium text-content-tertiary hover:text-content",
+    "group relative flex h-control-sm max-w-full min-w-0 cursor-pointer items-center rounded-full pl-1 text-footnote font-medium text-content-secondary hover:text-content",
   proofGlass:
     "glass-lens [--glass-shadow:0_0_transparent] pointer-events-none absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 [--glass-tint:color-mix(in_oklab,var(--color-accent)_calc(var(--ambient-presence,0)*55%),color-mix(in_srgb,var(--color-surface)_60%,transparent))] [--glass-rim:2.2]",
   proofBody: "relative flex min-w-0 items-center gap-2",
@@ -130,15 +150,14 @@ export const MOVIE_HERO = {
   creditValue:
     "flex flex-col items-center gap-1 text-callout font-medium text-balance text-content tabular-nums",
   tagline:
-    "mt-14 font-serif text-title font-normal text-balance text-content italic [text-box:trim-start_cap_alphabetic] sm:text-heading",
-  synopsisEnd: "[text-box:trim-end_cap_alphabetic]",
-  story: "mt-14 [text-box:trim-both_cap_alphabetic]",
+    "max-w-measure font-serif text-title font-normal text-balance text-content italic sm:text-heading",
+  // as far from the hero as the rule under it is from the synopsis
   synopsis:
-    "mt-3 max-w-measure text-justify text-callout text-pretty hyphens-auto text-content-secondary [text-align-last:center] sm:text-reading",
+    "mt-14 max-w-measure text-justify text-callout text-pretty hyphens-auto text-content-secondary [text-align-last:center] sm:text-reading",
 } as const;
 
 export const PERSON_HERO = {
-  head: MOVIE_HERO.head,
+  head: HERO_HEAD,
   portrait: "@container w-36 lg:w-58",
   portraitFrame: "h-[round(100cqw,1px)] rounded-full",
   name: "text-center text-content",
@@ -156,18 +175,23 @@ export const PERSON_HERO = {
 } as const;
 
 export const ACCOUNT_HERO = {
-  head: "flex w-full flex-col items-center gap-5",
-  bare: "pt-22",
-  avatar: "@container w-24 lg:w-36",
+  // a member's card: the avatar beside a column (name, line, bio, figures),
+  // centred and stacked on a phone. The first screen leaves the backdrop room.
+  head: "flex w-full flex-col items-center justify-end gap-6 pt-8 md:min-h-[calc(100svh-46rem)] md:flex-row md:items-end md:justify-start md:gap-10 lg:gap-14",
+  bare: "min-h-0 pt-22",
+  avatar: "@container w-28 shrink-0 md:w-40 lg:w-52",
   avatarFrame: `${PERSON_HERO.portraitFrame} rim relative overflow-hidden bg-fill shadow-(--glass-shadow)`,
-  name: PERSON_HERO.name,
+  column:
+    "flex min-w-0 flex-1 flex-col items-center gap-5 text-center md:items-start md:text-left",
+  name: `${PERSON_HERO.name} md:text-left`,
+  line: "text-body font-medium text-content-secondary tabular-nums",
   stats:
-    "flex flex-wrap items-stretch justify-center gap-y-5 sm:flex-nowrap sm:divide-x sm:divide-border-strong",
+    "flex w-full flex-wrap items-stretch justify-center gap-y-5 sm:flex-nowrap md:justify-start md:gap-x-8 md:border-t md:border-border md:pt-5 lg:gap-x-10",
   statCell: "basis-1/3 sm:basis-auto",
-  stat: "group flex w-full cursor-pointer flex-col items-center gap-1 px-1 sm:min-w-20 sm:px-5 lg:px-7",
+  stat: "group flex w-full cursor-pointer flex-col items-center gap-1 px-1 sm:min-w-20 sm:px-5 md:items-start md:px-0",
   statValue: PERSON_HERO.statValue,
-  statLabel: `${PERSON_HERO.statLabel} group-hover:text-content-secondary`,
-  bio: "w-full max-w-lg",
+  statLabel: `${PERSON_HERO.statLabel} text-content-secondary group-hover:text-content`,
+  bio: "w-full max-w-xl",
   favorites: "grid grid-cols-5 gap-2 sm:gap-3",
 } as const;
 
@@ -185,7 +209,7 @@ export const STUDIO = {
 } as const;
 
 export const COMPANY_HERO = {
-  head: MOVIE_HERO.head,
+  head: HERO_HEAD,
   logo: DETAIL.logo,
   logoBox: "justify-center",
   name: "text-center text-title font-medium text-balance text-content",

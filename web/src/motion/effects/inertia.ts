@@ -8,7 +8,11 @@ export interface InertiaOptions {
   weight: number;
   /** The most one notch may ask for, in px. */
   notch: number;
-  /** Seconds a full notch takes to come to rest. */
+  /**
+   * Seconds a full notch takes to come to rest, to the half pixel. What the
+   * eye reads is the glide's time constant, about an eighth of this: most of
+   * the way is covered in that first eighth, the rest is an unseen tail.
+   */
   settle: number;
 }
 
@@ -23,7 +27,7 @@ export interface Inertia {
   readonly velocity: number;
 }
 
-export const INERTIA: InertiaOptions = { weight: 0.7, notch: 220, settle: 0.6 };
+export const INERTIA: InertiaOptions = { weight: 0.7, notch: 220, settle: 1.3 };
 
 /** Within this, the page snaps to its target and the glide ends. */
 const REST_PX = 0.5;

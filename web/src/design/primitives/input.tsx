@@ -23,7 +23,7 @@ export const INPUT = {
       appearance: {
         field: [
           "ui-fade glass-control liquid-touch liquid-field relative flex w-full cursor-text items-center bg-fill text-content ring-1 ring-border ring-inset",
-          "hover:bg-fill-hover hover:ring-border-strong has-[:is(input,textarea):focus]:bg-fill-hover has-[:is(input,textarea):focus]:ring-border-control",
+          "hover:bg-fill-hover hover:ring-border-strong focus-within:bg-fill-hover focus-within:ring-border-control",
           "aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
         ],
         bare: "w-full placeholder:text-content-tertiary disabled:opacity-50",
@@ -44,10 +44,10 @@ export const INPUT = {
     defaultVariants: { appearance: "field", shape: "card" },
   }),
   control: recipe({
-    base: "h-full min-w-0 flex-1 bg-transparent text-inherit outline-none placeholder:text-content-tertiary group-hover/input:placeholder:text-content-secondary group-has-[input:focus]/input:placeholder:text-content-secondary disabled:cursor-not-allowed",
+    base: "h-full min-w-0 flex-1 bg-transparent text-inherit outline-none placeholder:text-content-tertiary group-hover/input:placeholder:text-content-secondary group-focus-within/input:placeholder:text-content-secondary disabled:cursor-not-allowed",
   }),
   glyph: recipe({
-    base: "pointer-events-none shrink-0 text-content-tertiary group-hover/input:text-content-secondary group-has-[input:focus]/input:text-content",
+    base: "pointer-events-none shrink-0 text-content-tertiary group-hover/input:text-content-secondary group-focus-within/input:text-content",
   }),
   end: recipe({
     base: "flex shrink-0 items-center gap-1",

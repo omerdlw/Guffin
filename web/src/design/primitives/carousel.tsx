@@ -271,21 +271,33 @@ function useDragScroll(ref: { current: HTMLElement | null }): void {
     const onUp = () => {
       pressed = false;
       delete track.dataset.dragging;
+      // the click, if any, comes before this; a drag never outlives its press
+      if (dragged)
+        setTimeout(() => {
+          dragged = false;
+        }, 0);
     };
+    /*
+     * The click a drag ends in is swallowed at the window, before anything
+     * else hears it: the hand-off listens on the document and would lift the
+     * poster under the cursor as if it had been chosen.
+     */
     const onClickCapture = (event: MouseEvent) => {
       if (!dragged) return;
+      if (!(event.target instanceof Node) || !track.contains(event.target))
+        return;
       event.preventDefault();
-      event.stopPropagation();
+      event.stopImmediatePropagation();
       dragged = false;
     };
 
     track.addEventListener("pointerdown", onDown);
-    track.addEventListener("click", onClickCapture, true);
+    window.addEventListener("click", onClickCapture, true);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     return () => {
       track.removeEventListener("pointerdown", onDown);
-      track.removeEventListener("click", onClickCapture, true);
+      window.removeEventListener("click", onClickCapture, true);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
     };

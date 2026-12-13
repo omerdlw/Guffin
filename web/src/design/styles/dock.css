@@ -1,16 +1,9 @@
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
-    @keyframes dock-arrive {
-      from {
-        translate: 0 calc(100% + 34px);
-        scale: 0.94;
-      }
-    }
-
-    .dock-root {
-      animation: dock-arrive var(--spring-heavy-time) var(--spring-heavy)
-        var(--spring-snappy-time) backwards;
-    }
+    /*
+     * The dock does not arrive: it is where it is from the first paint, on
+     * every page, so no page's opening can make it early or late.
+     */
 
     #dock-card-stack[data-controls-hidden="false"]
       > .dock-card[data-ghost="true"],
@@ -74,6 +67,11 @@
     .dock-root .ui-fade {
       transition: opacity var(--soft-in) var(--soft-ease);
     }
+  }
+
+  /* A poster handed off from the page before is on its way to this place. */
+  .dock-root[data-hand] .dock-picture {
+    opacity: 0;
   }
 
   .dock-card[data-ghost="true"]:not([data-peek="true"]) {

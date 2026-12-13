@@ -1,17 +1,29 @@
 "use client";
 
 import {
+  BEAT,
   STAGGER,
+  TITLES,
   deal,
   draw,
-  expose,
-  land,
+  emerge,
+  focus,
+  letters,
   pan,
-  riseLines,
+  premiere,
   settle,
   spring,
+  tally,
+  unveil,
 } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
+
+/*
+ * The opening plays on the film's timeline: the avatar where the kicker is,
+ * the name as the title, the line as the facts, the bio as the tagline and the
+ * figures as the ratings.
+ */
+const AT = TITLES;
 
 const press = { scale: 0.96, ...spring("touch") };
 
@@ -19,9 +31,11 @@ const ACCOUNT = defineStage({
   parts: [
     "avatar",
     "name",
+    "line",
     "bio",
     "section",
     "review",
+    "star",
     "list",
     "tile",
     "header",
@@ -56,7 +70,7 @@ const ACCOUNT = defineStage({
   ] as const,
   scope: "account",
   opening: 0.1,
-  inset: 0.05,
+  inset: 0.2,
   glide: pan("smooth"),
   motion: {
     parts: {
@@ -65,23 +79,26 @@ const ACCOUNT = defineStage({
         slots: {
           screen: {
             origin: "center 38%",
-            enter: expose().screen,
+            enter: premiere().screen,
             scroll: { to: { scale: 1.055 }, range: ["0px", "100vh"] },
           },
-          picture: {
-            enter: expose().picture,
+          spill: {
+            enter: premiere().spill,
           },
         },
       },
       avatar: {
-        enter: land({ on: "load" }),
+        enter: emerge({ delay: AT.kicker }),
       },
-      tabs: { enter: settle() },
+      tabs: { enter: settle({ from: { opacity: 0, scale: 0.94 }, cover: 0.3 }) },
       name: {
-        enter: riseLines({ on: "load", delay: STAGGER * 2 }),
+        text: letters({ delay: AT.title }),
+      },
+      line: {
+        enter: focus({ on: "load", delay: AT.tagline - 0.4 }),
       },
       bio: {
-        enter: settle({ on: "load", delay: STAGGER * 4 }),
+        enter: unveil({ on: "load", delay: AT.tagline, duration: 1.4 }),
       },
       section: { enter: settle() },
       header: {
@@ -89,6 +106,7 @@ const ACCOUNT = defineStage({
         slots: {
           rule: { enter: draw() },
           actions: { enter: settle() },
+          reel: { enter: tally({ duration: 1 }) },
         },
       },
       slide: { enter: deal() },
@@ -97,7 +115,12 @@ const ACCOUNT = defineStage({
         enter: deal(),
       },
       stat: {
-        enter: settle({ on: "load", delay: STAGGER * 4, stagger: STAGGER }),
+        enter: focus({ on: "load", delay: AT.ratings, stagger: BEAT }),
+        slots: {
+          reel: {
+            enter: tally({ on: "load", delay: AT.ratings, stagger: BEAT }),
+          },
+        },
         press,
       },
       week: {
@@ -112,13 +135,18 @@ const ACCOUNT = defineStage({
         origin: "center bottom",
         enter: {
           on: "view",
+          along: "section",
           from: { scale: [1, 0] },
           stagger: STAGGER,
+          wrap: 10,
           ...spring("smooth"),
         },
       },
       review: {
-        enter: deal(),
+        enter: unveil({ duration: 1.1 }),
+      },
+      star: {
+        enter: draw({ delay: STAGGER * 6 }),
       },
       list: {
         enter: deal(),
@@ -176,4 +204,5 @@ const ACCOUNT = defineStage({
 
 export const AccountStageRoot = ACCOUNT.StageRoot;
 export const AccountPart = ACCOUNT.Part;
+export const AccountText = ACCOUNT.Text;
 export const AccountHeader = ACCOUNT.Header;

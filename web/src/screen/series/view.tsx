@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cn } from "@/design";
 import { MOVIE_HERO } from "@/design/tokens";
 import { DetailStage } from "@/screen/detail/stage";
+import { SerialStageRoot } from "@/screen/detail/feature";
 import { DetailPeople } from "@/screen/detail/people";
 import {
   DetailGallery,
@@ -13,6 +14,7 @@ import {
 import {
   DetailAwards,
   DetailCredits,
+  DetailHeroFacts,
   DetailLayout,
   DetailLogo,
   namesFact,
@@ -24,7 +26,7 @@ import { AwardsAction } from "@/screen/movie/chrome";
 import { MovieViewProvider, MovieViews } from "@/screen/movie/context";
 import { MovieRatings } from "@/screen/movie/ratings";
 import { getPeopleKnownFor } from "@/screen/movie/queries";
-import { DetailBloom, DetailPart, DetailText } from "@/screen/detail/theme";
+import { DetailBloom, DetailText } from "@/screen/detail/theme";
 import {
   type Fact,
   formatReleaseDate,
@@ -32,6 +34,7 @@ import {
   detailSwatch,
   titleClass,
   pickEntryBackdrop,
+  pickPortrait,
   runtimeLabel,
   toFactName,
   toPersonEntries,
@@ -165,26 +168,7 @@ function SeriesMeta({ series }: { series: SeriesDetails }): JSX.Element | null {
   if (facts.length === 0 && !certificate && !genres) return null;
 
   return (
-    <DetailPart as="ul" className={MOVIE_HERO.facts} name="meta">
-      {certificate ? (
-        <li className={MOVIE_HERO.fact}>
-          <span
-            aria-label={`Rated ${certificate}`}
-            className={MOVIE_HERO.plate}
-          >
-            {certificate}
-          </span>
-        </li>
-      ) : null}
-      {facts.map((fact) => (
-        <li className={MOVIE_HERO.fact} key={fact}>
-          {fact}
-        </li>
-      ))}
-      {genres ? (
-        <li className={cn(MOVIE_HERO.fact, MOVIE_HERO.genres)}>{genres}</li>
-      ) : null}
-    </DetailPart>
+    <DetailHeroFacts certificate={certificate} facts={facts} genres={genres} />
   );
 }
 
@@ -229,6 +213,14 @@ function SeriesHeader({
             text={series.title}
           />
           {logo ? <DetailLogo logo={logo} title={series.title} /> : null}
+          {series.tagline ? (
+            <DetailText
+              as="p"
+              className={MOVIE_HERO.tagline}
+              part="tagline"
+              text={series.tagline}
+            />
+          ) : null}
         </div>
         <SeriesMeta series={series} />
         {hasAired(series) ? (
@@ -246,21 +238,10 @@ function SeriesHeader({
           </Suspense>
         </SeriesLogActions>
       </div>
-      {series.tagline ? (
-        <DetailText
-          as="p"
-          className={MOVIE_HERO.tagline}
-          part="tagline"
-          text={series.tagline}
-        />
-      ) : null}
       {series.overview ? (
         <DetailText
           as="p"
-          className={cn(
-            MOVIE_HERO.synopsis,
-            series.tagline ? MOVIE_HERO.synopsisEnd : MOVIE_HERO.story,
-          )}
+          className={MOVIE_HERO.synopsis}
           part="overview"
           text={series.overview}
         />
@@ -270,7 +251,11 @@ function SeriesHeader({
           <Suspense
             fallback={<SeasonRailSkeleton count={series.seasons.length} />}
           >
-            <SeasonRail seasons={series.seasons} series={series} />
+            <SeasonRail
+              part="season"
+              seasons={series.seasons}
+              series={series}
+            />
           </Suspense>
         </div>
       ) : null}
@@ -307,7 +292,7 @@ function SeriesView({
         title: series.title,
       }}
     >
-      <DetailStage>
+      <DetailStage root={SerialStageRoot}>
         <DetailLayout
           after={
             <Suspense fallback={null}>
@@ -321,6 +306,7 @@ function SeriesView({
             backdrop ? (
               <SeriesBackdropHero
                 artwork={seriesArtworkKey(series.id)}
+                portrait={pickPortrait(series)}
                 series={series}
               />
             ) : null

@@ -10,6 +10,7 @@ import {
 import * as pace from "@/motion/choreography/pace";
 import { createWrites } from "@/motion/choreography/writes";
 import { createInertia, INERTIA } from "@/motion/effects/inertia";
+import { arriving, type ArrivalAnimation } from "@/motion/choreography/arrival";
 import { beats, onGrid } from "@/motion/choreography/beat";
 import { bezier, oscillate } from "@/motion/core/math";
 import { CRITICAL, period, ratioFor, tone } from "@/motion/core/lattice";
@@ -115,6 +116,25 @@ describe("gates", () => {
     expect(css).not.toContain(":not([data-section]:not([data-seen]) *)");
     expect(css).toContain(
       '[data-choreo="t"][data-play] [data-section][data-seen] [data-part="p"]',
+    );
+  });
+
+  test("a seen outer section does not open a piece whose own section is unseen", () => {
+    const css = compile("t", {
+      sections: { s: {} },
+      parts: {
+        p: {
+          enter: {
+            on: "view",
+            along: "section",
+            from: { opacity: 0 },
+            duration: 1,
+          },
+        },
+      },
+    } as Choreography<string, string>);
+    expect(css).toContain(
+      '[data-section][data-seen] [data-part="p"]:not([data-section]:not([data-seen]) [data-part="p"])',
     );
   });
 
@@ -462,7 +482,15 @@ describe("inertia", () => {
   test("a notch moves the page on its first frame, not after a heavy start", () => {
     const inertia = glide();
     inertia.push(1000, 0, REACH);
-    expect(inertia.step(1 / 60, REACH).y).toBeGreaterThan(0.15 * 220);
+    expect(inertia.step(1 / 60, REACH).y).toBeGreaterThan(0.08 * 220);
+  });
+
+  test("a notch is still visibly on its way after 200 ms: a glide, not a jump", () => {
+    const inertia = glide();
+    inertia.push(1000, 0, REACH);
+    for (let i = 0; i < 24; i++) inertia.step(1 / 120, REACH);
+    expect(inertia.y).toBeLessThan(0.75 * 220);
+    expect(inertia.y).toBeGreaterThan(0.5 * 220);
   });
 
   test("reversal leaves the old momentum behind", () => {
@@ -553,5 +581,32 @@ describe("the person's composition", () => {
     expect(onGrid(person.PERSON_OPTIONS, person.PERSON_BEAT)).toEqual([]);
     expect(person.PERSON_BEAT).not.toBe(feature.FEATURE_BEAT);
     expect(person.PERSON_BEAT).not.toBe(feature.SERIAL_BEAT);
+  });
+});
+
+describe("arrival", () => {
+  const entrance = (over: Partial<ArrivalAnimation> = {}): ArrivalAnimation => ({
+    name: "c-feature-p-person",
+    playState: "running",
+    onPage: true,
+    ...over,
+  });
+
+  test("a card on its way, or waiting for its cue, is still arriving", () => {
+    expect(arriving([entrance()])).toBe(true);
+  });
+
+  test("a compiled hover waits for its group to land", () => {
+    const css = compile("t", {
+      parts: { p: { hover: { y: -2, duration: 0.2 } } },
+    } as Choreography<string, string>);
+    expect(css).toContain('[data-part="p"]:hover:not([data-arriving] *)');
+  });
+
+  test("landed, leaving or scroll-driven: nothing is arriving", () => {
+    expect(arriving([])).toBe(false);
+    expect(arriving([entrance({ playState: "finished" })])).toBe(false);
+    expect(arriving([entrance({ name: "c-feature-p-person-x" })])).toBe(false);
+    expect(arriving([entrance({ onPage: false })])).toBe(false);
   });
 });

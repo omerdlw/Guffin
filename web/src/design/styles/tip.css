@@ -63,7 +63,7 @@
     object-position: top;
     width: 100%;
   }
-  [data-part="tip"]:has(> [data-layout="account"]) {
+  [data-part="tip"][data-layout="account"] {
     --glass-tint: oklch(
       from var(--color-surface) 0.22 calc(min(c * 2.618, 0.08)) h / 0.6
     );

@@ -62,22 +62,23 @@ function Slate({ title }: { title: string }) {
 
 export function MovieBackdropHero({
   movie,
+  portrait,
   tall = true,
 }: {
   movie: MovieArtwork;
+  portrait: string | null;
   tall?: boolean;
 }) {
   const path = useBackdropPath("movie", movie.id, movie.backdropPath);
-  const posterPath = movie.posterPath;
   const { reel } = useReel();
   const image = tmdbImageUrl("backdrop", path, "original");
-  const portrait = tmdbImageUrl("poster", posterPath, PORTRAIT_IMAGE_SIZE);
   const still = reel ? tmdbImageUrl("backdrop", reel, REEL_IMAGE_SIZE) : null;
   if (!image) return null;
 
   return (
     <Backdrop
-      portrait={portrait}
+      portrait={tmdbImageUrl("poster", portrait, PORTRAIT_IMAGE_SIZE)}
+      premiere
       size={tall ? "tall" : "short"}
       src={image}
       still={still}

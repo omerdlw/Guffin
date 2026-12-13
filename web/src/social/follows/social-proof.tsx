@@ -143,15 +143,19 @@ export function AvatarStack({
       {people.slice(0, max).map((person, index) => (
         <Avatar
           className={cn(round && "rounded-full")}
+          data-slot="avatar"
           key={person.id}
           name={person.displayName}
           size={size}
           src={person.avatarUrl}
-          style={{
-            marginLeft: index === 0 ? 0 : -Math.round(size * AVATAR_OVERLAP),
-            zIndex: max - index,
-            ...(index === 0 ? null : cutout(size, round)),
-          }}
+          style={
+            {
+              "--i": index,
+              marginLeft: index === 0 ? 0 : -Math.round(size * AVATAR_OVERLAP),
+              zIndex: max - index,
+              ...(index === 0 ? null : cutout(size, round)),
+            } as CSSProperties
+          }
         />
       ))}
     </span>
@@ -486,7 +490,8 @@ export function MovieSocialProof({
   const proof = loaded.status === "ready" ? (loaded.data.proof ?? null) : null;
   const summary =
     proof && proof.friends.length > 0 ? describeProof(proof) : null;
-  if (!proof || !summary) return null;
+  if (!proof || !summary)
+    return <span aria-hidden="true" className={MOVIE_HERO.proofGhost} />;
 
   return (
     <Part index={index} name={part}>

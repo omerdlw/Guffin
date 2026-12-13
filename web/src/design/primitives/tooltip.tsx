@@ -324,6 +324,10 @@ export function TipHost(): null {
       node.style.padding =
         layout === "portrait" || layout === "account" ? "6px" : "";
       node.replaceChildren(next);
+      /* The tip wears its line's layout: its own look is asked of it, not
+         found with `:has()`, which made every added node restyle the page. */
+      if (layout) node.dataset.layout = layout;
+      else delete node.dataset.layout;
       if (layout === "account") node.dataset.glass = "regular";
       else delete node.dataset.glass;
       if (layout === "account") node.dataset.pageScope = "";

@@ -39,7 +39,8 @@ const clockOf = (name: string, enter: Enter) =>
 const spanOf = (enter: Enter, text?: TextMoves) => {
   const stagger = text?.stagger ?? enter.stagger ?? 0;
   const budget = text?.budget ?? enter.budget;
-  return enter.duration + (budget ?? stagger * SPREAD);
+  /* A piece timed by its lines is taken at three: its usual length. */
+  return enter.duration + (enter.lines ?? 0) * 3 + (budget ?? stagger * SPREAD);
 };
 
 const hasCue = (value: unknown): boolean => {

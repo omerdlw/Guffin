@@ -26,7 +26,7 @@ const soft: Moves = {
 const COMPANY_STAGE = defineStage({
   scope: "company",
   opening: OPENING,
-  inset: 0.05,
+  inset: 0.2,
   glide: pan("smooth"),
   parts: [
     "backdrop",

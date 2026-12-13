@@ -1,7 +1,6 @@
 import type { CSSProperties, JSX, ReactNode } from "react";
-import { Carousel, cn, DockLink, Icon, MediaCard } from "@/design";
+import { cn, DockLink, Icon, MediaCard } from "@/design";
 import {
-  DEAL_ITEM,
   ACCOUNT_HERO,
   POSTER_TINT,
   RADIUS,
@@ -225,22 +224,17 @@ function Watchlist({
         more={total > items.length ? `All ${formatWhole(total)}` : "All"}
         title="Watchlist"
       />
-      <Carousel
-        arrowClassName={TONE.arrows}
-        deal="poster"
-        itemClassName={DEAL_ITEM}
-        label="Watchlist"
-        part="slide"
-      >
+      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
         {items.map((item) => (
-          <MoviePosterLink
-            key={item.tmdbId}
-            movie={asMovie(item)}
-            radius={RADIUS.card}
-            sizes={POSTER_SIZES}
-          />
+          <li className="min-w-0" key={item.tmdbId}>
+            <MoviePosterLink
+              movie={asMovie(item)}
+              radius={RADIUS.card}
+              sizes={POSTER_SIZES}
+            />
+          </li>
         ))}
-      </Carousel>
+      </ul>
     </Section>
   );
 }
@@ -280,12 +274,17 @@ function Ratings({
             {summary.distribution.map((total, step) => (
               <li
                 className={cn(
-                  "flex-1 rounded-t-mark",
+                  "flex-1 origin-bottom rounded-t-mark",
                   total > 0 ? "bg-rated" : "bg-fill",
                 )}
                 data-part="bar"
                 key={step}
-                style={{ height: `${Math.max(6, (total / peak) * 100)}%` }}
+                style={
+                  {
+                    "--i": step,
+                    height: `${Math.max(6, (total / peak) * 100)}%`,
+                  } as CSSProperties
+                }
                 title={`${(step + 1) / 2} stars: ${total}`}
               />
             ))}

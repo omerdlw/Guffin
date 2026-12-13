@@ -26,7 +26,6 @@ import {
 import { notificationModule } from "@omerdlw/base-framework/notification";
 import { CoreProvider } from "@omerdlw/base-framework/provider";
 import {
-  ActionArrival,
   BackdropPreloader,
   CardTilt,
   DesignProvider,
@@ -50,6 +49,7 @@ import { AuthProvider } from "@/social/account/auth/provider";
 import { ReviewLinks } from "@/social/reviews/controls";
 import { SearchDockCommand } from "@/discover/search/command";
 import { Cursor } from "@/motion/effects/cursor";
+import { SteadyScroll } from "@/motion/effects/scroll";
 import { AMBIENT_ANALYSIS, AMBIENT_CSS_VARS, SITE } from "@/lib/site";
 import { TintedFavicon } from "@/screen/detail/intermission";
 
@@ -128,12 +128,12 @@ export function Providers({ children }: { children: ReactNode }): JSX.Element {
       <ScrollReset />
       <TintedFavicon />
       <Cursor />
+      <SteadyScroll />
       <GlassEngine />
       <LiquidTouch />
       <TipHost />
       <CardTilt />
       <ReviewLinks />
-      <ActionArrival />
     </Compose>
   );
 }

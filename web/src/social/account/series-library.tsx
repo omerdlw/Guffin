@@ -4,11 +4,10 @@ import { MediaCard } from "@/design";
 import { ACCOUNT_SHELF, ACCOUNT_SHELF_SIZES, RADIUS } from "@/design/tokens";
 import { accountSeries } from "@/server/db/schema";
 import { type SearchParams, readParam } from "@/lib/http";
-import { accountHref, seriesHref } from "@/lib/site";
+import { seriesHref } from "@/lib/site";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { loadAccountPage } from "./queries";
 import { SeriesProgressCard } from "./series-progress-card";
-import { SeriesSegments } from "./series-segments";
 
 const SERIES_LIMIT = 120;
 
@@ -65,10 +64,6 @@ export async function SeriesLibraryView({
 
   return (
     <section className="flex flex-col gap-8" data-section="series">
-      <SeriesSegments
-        base={`${accountHref(account.username)}/series`}
-        segment={segment}
-      />
       {rows.length === 0 ? (
         <p className="py-14 text-center text-body text-content-tertiary">
           {empty}

@@ -140,11 +140,13 @@ Rules:
 - One rAF loop, alive only while moving; it reads nothing from layout per
   frame except `scrollHeight` when the target clamps (cached, refreshed via
   the engine's `extent` store).
-- Takes over only plain notched wheels over the page (keep today's `notched`,
-  `free`, `insideScroller`, ctrl/meta, horizontal checks).
+- Takes over every plain vertical wheel over the page, notched or pixel
+  stream (keep `free`, `insideScroller`, ctrl/meta, horizontal checks).
+  Revised 2026-12-13: Ömer's Mac sends a pixel stream (1–250 px an event,
+  never a 120 notch), so a notched-only engine never ran for him.
 - Hands control back instantly on: keyboard scroll, scrollbar drag, anchor
   jumps, `scrollTo`/`scrollIntoView` from code, focus scroll, find-in-page,
-  touch, trackpad: any scroll it did not cause (detected by `scrollY`
+  touch: any scroll it did not cause (detected by `scrollY`
   drifting from what it last wrote) cancels the glide and resyncs the target.
 - `prefers-reduced-motion`: off; native wheel.
 - The hand-off FLIP (`hand-off.ts`) and stage velocity reading keep working;

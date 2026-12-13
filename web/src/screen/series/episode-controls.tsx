@@ -3,6 +3,7 @@
 import type { JSX } from "react";
 import { cn, Icon, Toggle } from "@/design";
 import { TONE } from "@/design/tokens";
+import { DetailPart } from "@/screen/detail/theme";
 import { COLLECTION_ICONS } from "@/screen/movie/model";
 import { RatingStars } from "@/social/reviews/rating";
 import { useSeriesLog } from "./log-state";
@@ -51,7 +52,11 @@ export function EpisodeMark({
     : `Mark ${name} as watched`;
 
   return (
-    <span className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+    <DetailPart
+      as="span"
+      className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
+      name="stamp"
+    >
       <Toggle
         aria-label={label}
         pressed={watched}
@@ -77,6 +82,6 @@ export function EpisodeMark({
         />
         {watched ? "Watched" : "Mark as watched"}
       </Toggle>
-    </span>
+    </DetailPart>
   );
 }

@@ -221,6 +221,12 @@ describe("the series's composition", () => {
     expect(onGrid(SERIAL_OPTIONS, SERIAL_BEAT)).toEqual([]);
   });
 
+  it("opens its synopsis line by line and its cast from the foot, as it did", () => {
+    const parts = SERIAL_MOTION.parts!;
+    expect(parts.overview?.enter?.from).toMatchObject({ veil: "down" });
+    expect(parts.person?.enter?.from).toMatchObject({ clip: expect.any(String) });
+  });
+
   it("does not keep the other's time", () => {
     expect(FEATURE_BEAT).not.toBe(SERIAL_BEAT);
   });

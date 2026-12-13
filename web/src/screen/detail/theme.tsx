@@ -2,21 +2,47 @@
 
 import type { Moves } from "@/motion/choreography/choreo";
 import {
+  BEAT,
   OPENING,
   STAGGER,
+  TITLES,
+  aperture,
   deal,
   draw,
+  emerge,
   exit,
-  expose,
+  fan,
+  flick,
+  focus,
+  gather,
   land,
+  letters,
+  lines,
   pan,
-  riseLines,
+  premiere,
+  rack,
+  recede,
   settle,
   spring,
+  tally,
+  unfold,
+  unveil,
+  words,
 } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 
 const press = { scale: 0.96, ...spring("touch") };
+
+/* The opening plays on the title sequence's timeline. */
+const AT = TITLES;
+
+/** How long a page waits that has a list right under its title. */
+export const BOARD_OPENING = 0.95;
+
+/** A section's own pieces make its entrance; the section only leaves. */
+const held: Moves = {
+  leave: { to: { opacity: 0 }, ...exit("snappy") },
+};
 
 const soft: Moves = {
   enter: settle(),
@@ -26,7 +52,9 @@ const soft: Moves = {
 const DETAIL = defineStage({
   scope: "detail",
   opening: OPENING,
-  inset: 0.05,
+  inset: 0.2,
+  tempo: 0.12,
+  patience: 0.85,
   glide: pan("smooth"),
   motion: {
     parts: {
@@ -35,31 +63,36 @@ const DETAIL = defineStage({
         slots: {
           screen: {
             origin: "center 38%",
-            enter: expose().screen,
+            enter: premiere().screen,
             scroll: { to: { scale: 1.055 }, range: ["0px", "100vh"] },
           },
-          picture: {
-            enter: expose().picture,
+          spill: {
+            enter: premiere().spill,
           },
         },
       },
       kicker: {
-        enter: settle({ on: "load", delay: 0 }),
+        enter: focus({ on: "load", delay: AT.kicker }),
       },
       title: {
-        enter: riseLines({ on: "load", delay: STAGGER * 2 }),
+        text: letters({ delay: AT.title }),
       },
       logo: {
-        enter: riseLines({ on: "load", delay: STAGGER * 2 }),
+        enter: emerge({ delay: AT.title }),
       },
       meta: {
-        enter: settle({ on: "load", delay: STAGGER * 4 }),
+        enter: focus({ on: "load", delay: AT.facts, stagger: BEAT }),
       },
       score: {
-        enter: settle({ on: "load", delay: STAGGER * 5, stagger: STAGGER }),
+        enter: focus({ on: "load", delay: AT.ratings, stagger: BEAT }),
+        slots: {
+          reel: {
+            enter: tally({ on: "load", delay: AT.ratings, stagger: BEAT }),
+          },
+        },
       },
       poster: {
-        enter: land({ on: "load", delay: STAGGER * 3 }),
+        enter: land({ on: "load", delay: AT.title }),
       },
       rule: {
         enter: draw(),
@@ -77,16 +110,35 @@ const DETAIL = defineStage({
         enter: settle({ on: "load", delay: STAGGER * 5, stagger: STAGGER }),
       },
       tagline: {
-        enter: settle({ on: "load", delay: STAGGER * 4 }),
+        text: words({ on: "load", delay: AT.tagline }),
       },
       overview: {
-        enter: settle({ on: "load", delay: STAGGER * 5 }),
+        enter: unveil(),
       },
       more: {
         enter: settle({ on: "load", delay: STAGGER * 5 }),
       },
       action: {
-        enter: settle(),
+        slots: {
+          // the frame is there at once, at its full width, and what it says
+          // racks into focus inside; quicker than the billing
+          control: {
+            enter: settle({
+              on: "load",
+              from: { opacity: 0, scale: 0.94 },
+              delay: AT.actions,
+              stagger: STAGGER,
+              cover: 0.3,
+            }),
+          },
+          face: {
+            enter: rack({
+              on: "load",
+              delay: AT.actions + STAGGER * 2,
+              stagger: STAGGER,
+            }),
+          },
+        },
       },
       resume: {
         enter: settle(),
@@ -97,39 +149,67 @@ const DETAIL = defineStage({
         },
       },
       proof: {
-        enter: settle(),
+        enter: focus({ on: "load", delay: AT.friends }),
+        slots: {
+          avatar: {
+            enter: gather({ on: "load", delay: AT.friends, stagger: BEAT }),
+          },
+        },
       },
       row: {
         enter: settle(),
       },
       label: {
-        enter: settle(),
+        enter: focus(),
       },
       value: {
-        enter: settle(),
+        enter: focus({ delay: BEAT * 2 }),
+        slots: {
+          reel: {
+            enter: tally({ delay: BEAT * 2 }),
+          },
+        },
       },
       line: {
         enter: settle(),
       },
+      // a season's episodes: each has its own small title card
+      episode: {
+        text: {
+          ...letters({ on: "view", duration: 0.9, cover: 0.45 }),
+          budget: 0.3,
+        },
+      },
+      airing: {
+        enter: focus({ delay: BEAT * 2, duration: 0.8 }),
+      },
+      prose: {
+        enter: unveil({ duration: 1.1 }),
+      },
       header: {
-        enter: settle(),
+        text: { ...lines(), stagger: BEAT },
         slots: {
           rule: {
-            enter: draw(),
+            enter: draw({ delay: BEAT * 2, ...spring("heavy") }),
           },
           actions: {
-            enter: settle(),
+            enter: settle({ delay: BEAT * 4 }),
           },
         },
       },
       control: {
-        enter: settle(),
+        enter: settle({
+          from: { opacity: 0, scale: 0.94 },
+          duration: 0.6,
+          cover: 0.3,
+        }),
       },
       person: {
-        enter: deal(),
+        enter: unfold(),
         follow: { of: ["flex-grow"], ...spring("smooth") },
         slots: {
           picture: {
+            enter: recede(),
             follow: { of: ["scale"], ...spring("smooth") },
           },
           shade: {
@@ -171,29 +251,53 @@ const DETAIL = defineStage({
         },
       },
       cameo: {
-        enter: deal(),
+        enter: focus(),
         hover: { y: -2, ...spring("touch") },
         rest: { ...spring("touch") },
       },
       credit: {
-        enter: settle(),
+        enter: focus({ delay: BEAT * 6 }),
+      },
+      mark: {
+        enter: flick(),
+      },
+      panel: {
+        enter: aperture(),
       },
       slide: {
         enter: deal(),
       },
+      still: {
+        enter: aperture(),
+        slots: {
+          image: {
+            enter: recede(),
+          },
+        },
+      },
       review: {
-        enter: deal(),
+        enter: unveil({ duration: 1.1 }),
+        slots: {
+          avatar: {
+            enter: gather(),
+          },
+        },
       },
       star: {
-        enter: draw(),
+        enter: draw({ delay: BEAT * 2 }),
       },
       list: {
         rest: { ...spring("smooth") },
         press,
-        enter: deal(),
+        enter: settle(),
+        slots: {
+          poster: {
+            enter: fan({ delay: BEAT }),
+          },
+        },
       },
       awards: {
-        enter: deal(),
+        enter: settle(),
       },
       meter: {
         enter: draw(),
@@ -232,7 +336,12 @@ const DETAIL = defineStage({
         },
       },
       stamp: {
-        enter: settle(),
+        enter: settle({
+          from: { opacity: 0, scale: 0.94 },
+          duration: 0.6,
+          delay: BEAT * 6,
+          cover: 0.3,
+        }),
       },
       entry: {
         enter: settle(),
@@ -246,15 +355,15 @@ const DETAIL = defineStage({
           ...exit("snappy"),
         },
       },
-      shelf: soft,
-      cast: soft,
-      slides: soft,
-      row: soft,
-      reviews: soft,
-      board: soft,
-      lists: soft,
-      awards: soft,
-      tiles: soft,
+      shelf: held,
+      cast: held,
+      slides: held,
+      row: held,
+      reviews: held,
+      board: held,
+      lists: held,
+      awards: held,
+      tiles: held,
       chart: soft,
     },
     kinds: {
@@ -282,7 +391,7 @@ const DETAIL = defineStage({
         },
       },
       arrow: {
-        enter: settle({ along: "section" }),
+        enter: settle({ along: "section", duration: 0.6, delay: BEAT * 8 }),
         hover: { opacity: 1, ...spring("touch") },
         rest: { ...spring("touch") },
         press,
@@ -311,10 +420,16 @@ const DETAIL = defineStage({
     "label",
     "value",
     "line",
+    "episode",
+    "airing",
+    "prose",
     "header",
     "person",
     "cameo",
     "credit",
+    "mark",
+    "panel",
+    "still",
     "name",
     "slide",
     "control",

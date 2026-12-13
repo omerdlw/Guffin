@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { Icon, type IconProps } from "@/design/primitives/icon";
 import { cn } from "@/design/tokens/recipe";
 import { leave, spring } from "@/design/tokens/motion";
@@ -112,61 +111,4 @@ export function ActionLabel({
       </AnimatePresence>
     </span>
   );
-}
-
-const DOCK_LANDS_MS = 382 + 500;
-const WATCH_MS = 6000;
-
-const arrivalOf = (root: ParentNode, name: string) =>
-  (root instanceof Element ? root.getAnimations() : document.getAnimations())
-    .filter(
-      (animation): animation is CSSAnimation =>
-        animation instanceof CSSAnimation && animation.animationName === name,
-    )
-    .at(0);
-
-export function ActionArrival(): null {
-  useEffect(() => {
-    let landed = false;
-    const hold = (action: Element) => {
-      if (landed) return;
-      const dock = arrivalOf(
-        document.querySelector(".dock-root") ?? document,
-        "dock-arrive",
-      );
-      if (dock?.playState === "finished") {
-        landed = true;
-        watcher.disconnect();
-        return;
-      }
-      const own = arrivalOf(action, "dock-action-arrive");
-      const now = Number(document.timeline.currentTime);
-      if (!dock || !own) return;
-      const start = dock.startTime === null ? now : Number(dock.startTime);
-      const wait = start + DOCK_LANDS_MS - now;
-      const { delay = 0 } = own.effect?.getTiming() ?? {};
-      if (wait > 0) own.effect?.updateTiming({ delay: wait + Number(delay) });
-    };
-    const scan = (root: ParentNode) => {
-      if (root instanceof Element && root.matches(".dock-action")) hold(root);
-      root.querySelectorAll(".dock-action").forEach(hold);
-    };
-    const watcher = new MutationObserver((records) => {
-      for (const record of records) {
-        for (const node of record.addedNodes) {
-          if (node instanceof Element) scan(node);
-        }
-      }
-    });
-    scan(document);
-    if (!landed) {
-      watcher.observe(document.body, { childList: true, subtree: true });
-    }
-    const timer = window.setTimeout(() => watcher.disconnect(), WATCH_MS);
-    return () => {
-      window.clearTimeout(timer);
-      watcher.disconnect();
-    };
-  }, []);
-  return null;
 }

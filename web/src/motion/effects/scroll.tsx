@@ -15,20 +15,6 @@ const FIRST_STEP = 1 / 60;
 /** Further than this from what we wrote, someone else moved the page. */
 const DRIFT_PX = 1;
 
-/*
- * A mouse wheel turns in notches; a trackpad or a free-spinning wheel sends a
- * stream of small, uneven pixel steps with its own momentum. Those already
- * scroll smoothly on the compositor, off the main thread: taking them over
- * would only add lag and let every busy frame show as a stutter.
- */
-const notched = (event: WheelEvent): boolean => {
-  if (event.deltaMode !== 0) return true;
-  const legacy = (event as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY;
-  if (typeof legacy === "number" && legacy !== 0)
-    return legacy % 120 === 0 && Math.abs(event.deltaY) >= 50;
-  return Number.isInteger(event.deltaY) && Math.abs(event.deltaY) >= 50;
-};
-
 const scrollsIn = (node: Element, down: boolean): boolean => {
   const { overflowY } = getComputedStyle(node);
   if (!/(auto|scroll|overlay)/.test(overflowY)) return false;
@@ -50,9 +36,16 @@ const insideScroller = (start: EventTarget | null, down: boolean): boolean => {
 
 /**
  * The wheel moves the page by less and lets it arrive: a lighter, steadier
- * scroll. Anything that is not a plain wheel over the page is left alone.
+ * scroll. Anything that is not a plain vertical wheel over the page is left
+ * alone.
  *
- * The arrival is our own: notches move a target, and one rAF loop, alive only
+ * Every wheel is taken, notched or not. A Mac's mouse and trackpad send a
+ * stream of small pixel steps with the system's momentum already in them
+ * (measured 2026-12-13: 1 to 250 px an event, never a 120 notch); left to the
+ * browser they move the page as fast as the hand does. Here the stream only
+ * moves the target, and the page glides after it.
+ *
+ * The arrival is our own: wheel steps move a target, and one rAF loop, alive only
  * while the page is on its way, writes the spring's position once a frame
  * (`inertia.ts`). The page's scroll position stays the truth, so scroll
  * timelines, sticky and observers see an ordinary scroll. Any scroll the loop
@@ -64,9 +57,8 @@ export function SteadyScroll(): null {
   useEffect(() => {
     const quiet = window.matchMedia(REDUCED_MOTION_QUERY);
     const touch = window.matchMedia("(pointer: coarse)");
-    // the current run of wheel events, and whether it is a notched wheel's
+    // the current run of wheel events
     let runAt = -Infinity;
-    let runNotched = false;
 
     let reach = 0;
     const measure = () => {
@@ -135,17 +127,12 @@ export function SteadyScroll(): null {
     const wheel = (event: WheelEvent) => {
       const now = performance.now();
       const down = event.deltaY > 0;
-      if (now - runAt > GESTURE_MS) {
-        runNotched = notched(event);
-        runFree = runNotched && free(event);
-        runDown = down;
-      } else if (runNotched && down !== runDown) {
+      if (now - runAt > GESTURE_MS || down !== runDown) {
         runFree = free(event);
         runDown = down;
       }
       runAt = now;
       if (
-        !runNotched ||
         !runFree ||
         event.defaultPrevented ||
         event.ctrlKey ||

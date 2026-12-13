@@ -33,7 +33,8 @@ export const CONTROL = pitched(CONTROL_PITCH);
 /*
  * One box per control size (spec, section 7). Button, Input, Select and
  * Segmented read it, so controls of one size always line up. `lead` is the
- * optical side: a side that starts with an icon pads less.
+ * optical side: a side that starts with an icon pads less, by pulling the
+ * icon in (a `:has()` on every button made each added node restyle the page).
  */
 export const CONTROL_BOX = {
   xs: {
@@ -41,7 +42,7 @@ export const CONTROL_BOX = {
     square: "size-control-xs",
     text: "text-caption",
     px: "px-2.5",
-    lead: "has-[>iconify-icon:first-child]:pl-2",
+    lead: "[&>iconify-icon:first-child]:-ms-0.5",
     icon: 12,
     gap: "gap-1",
     radius: "rounded-thumb",
@@ -51,7 +52,7 @@ export const CONTROL_BOX = {
     square: "size-control-sm",
     text: "text-footnote",
     px: "px-3",
-    lead: "has-[>iconify-icon:first-child]:pl-2.5",
+    lead: "[&>iconify-icon:first-child]:-ms-0.5",
     icon: 14,
     gap: "gap-1.5",
     radius: "rounded-inset",
@@ -61,7 +62,7 @@ export const CONTROL_BOX = {
     square: "size-control-md",
     text: "text-body",
     px: "px-4",
-    lead: "has-[>iconify-icon:first-child]:pl-3.5",
+    lead: "[&>iconify-icon:first-child]:-ms-0.5",
     icon: 16,
     gap: "gap-2",
     radius: "rounded-card",
@@ -71,7 +72,7 @@ export const CONTROL_BOX = {
     square: "size-control-lg",
     text: "text-callout",
     px: "px-5",
-    lead: "has-[>iconify-icon:first-child]:pl-4",
+    lead: "[&>iconify-icon:first-child]:-ms-1",
     icon: 20,
     gap: "gap-2.5",
     radius: "rounded-card",

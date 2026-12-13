@@ -4,11 +4,14 @@ import {
   and,
   type AnyColumn,
   asc,
+  count,
   countDistinct,
   desc,
   eq,
+  gt,
   gte,
   inArray,
+  isNotNull,
   or,
   type SQL,
   sql,
@@ -27,6 +30,8 @@ import {
   accountFavorites,
   accountLikes,
   accounts,
+  accountSeries,
+  accountSeriesWatchlist,
   accountStats,
   accountWatched,
   accountWatchlist,
@@ -304,6 +309,7 @@ export interface AccountCounts {
   followers: number;
   following: number;
   lists: number;
+  series: number;
   watched: number;
   watchlist: number;
 }
@@ -340,19 +346,43 @@ export const loadAccountPage = cache(
     const session = viewer(user?.id ?? null);
     const account = await getPublicAccount({ session, username: handle });
     if (!account) notFound();
-    const [stats] = await session.db
-      .select({
-        followers: accountStats.followersCount,
-        following: accountStats.followingCount,
-        lists: accountStats.listsCount,
-        watched: accountStats.watchedCount,
-        watchlist: accountStats.watchlistCount,
-      })
-      .from(accountStats)
-      .where(eq(accountStats.accountId, account.id));
+    const [[stats], [shows], [queued]] = await Promise.all([
+      session.db
+        .select({
+          followers: accountStats.followersCount,
+          following: accountStats.followingCount,
+          lists: accountStats.listsCount,
+          watched: accountStats.watchedCount,
+          watchlist: accountStats.watchlistCount,
+        })
+        .from(accountStats)
+        .where(eq(accountStats.accountId, account.id)),
+      session.db
+        .select({ total: count() })
+        .from(accountSeries)
+        .where(
+          and(
+            eq(accountSeries.accountId, account.id),
+            or(
+              isNotNull(accountSeries.cursorSeason),
+              gt(accountSeries.rewatchCount, 0),
+            ),
+          ),
+        ),
+      session.db
+        .select({ total: count() })
+        .from(accountSeriesWatchlist)
+        .where(eq(accountSeriesWatchlist.accountId, account.id)),
+    ]);
     return {
       account,
-      counts: stats ?? null,
+      counts: stats
+        ? {
+            ...stats,
+            series: shows?.total ?? 0,
+            watchlist: stats.watchlist + (queued?.total ?? 0),
+          }
+        : null,
       isOwner: user?.id === account.id,
       session,
       viewerId: user?.id ?? null,
@@ -440,13 +470,17 @@ export async function getAccountNumbers({
   accountId: string;
   session: Session;
 }): Promise<AccountNumbers | null> {
-  const [[row], thisYear, activity] = await Promise.all([
+  const [[row], thisYear, activity, [queued]] = await Promise.all([
     session.db
       .select()
       .from(accountStats)
       .where(eq(accountStats.accountId, accountId)),
     watchedThisYear(session, accountId),
     activityDays(session, accountId),
+    session.db
+      .select({ total: count() })
+      .from(accountSeriesWatchlist)
+      .where(eq(accountSeriesWatchlist.accountId, accountId)),
   ]);
   if (!row) return null;
 
@@ -458,7 +492,7 @@ export async function getAccountNumbers({
       lists: row.listsCount,
       thisYear,
       watched: row.watchedCount,
-      watchlist: row.watchlistCount,
+      watchlist: row.watchlistCount + (queued?.total ?? 0),
     },
   };
 }

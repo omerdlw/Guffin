@@ -1,0 +1,248 @@
+/*
+ * The palette's custom properties, registered.
+ *
+ * Every colour here is derived from the page's light through a chain of
+ * relative colours (`oklch(from var(--color-surface) ...)`, page.css). Left
+ * unregistered, a property keeps its text, so each element that used one
+ * resolved the whole chain again on every style pass: a full pass over a
+ * film page took ~55ms. Registered as a <color>, it is computed once where it
+ * is declared (:root, or a [data-page-scope]) and inherited as a finished
+ * colour: the same pass takes ~25ms and every colour is unchanged.
+ *
+ * A name added to the palette with a colour value belongs here too.
+ */
+@property --_content-ground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_glass-glint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_light-fall-foot {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_light-fall-middle {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_light-fall-top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_light-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_light-ground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_light-key {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_light-key-side {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_light-key-top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_light-tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_light-vivid {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_light-white {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-accent-border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-accent-content {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-accent-fill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-accent-fill-hover {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-action {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-action-hover {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-border-control {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-border-strong {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-content {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-content-inverse {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-content-quaternary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-content-secondary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-content-tertiary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-danger {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-fill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-fill-hover {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-fill-pressed {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-focus {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-liked {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-listed {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-rated {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-scrim {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-surface-overlay {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-surface-raised {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --color-watched {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --glass-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --glass-glow-wash {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --glass-light {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --iris {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --_light-presence {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --_light-share {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}

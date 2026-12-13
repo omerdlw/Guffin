@@ -7,8 +7,9 @@
   outline-offset: 2px;
 }
 
-/* A row's rounded clip would cut the outline off the card it is on. */
-[data-cursor="drag"]:has(:focus-visible) {
+/* A row's rounded clip would cut the outline off the card it is on. Asked
+   without `:has()`: that made every node added anywhere restyle the page. */
+html[data-keyboard] [data-cursor="drag"]:focus-within {
   clip-path: none !important;
 }
 
@@ -33,7 +34,7 @@
   outline: none;
 }
 
-html[data-keyboard] .liquid-field:has(:focus-visible) {
+html[data-keyboard] .liquid-field:focus-within {
   --glass-rim: 4.236;
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -50,7 +51,7 @@ html:not([data-keyboard]) .otp-box:focus-visible {
     }
   }
   :focus-visible,
-  html[data-keyboard] .liquid-field:has(:focus-visible) {
+  html[data-keyboard] .liquid-field:focus-within {
     animation: focus-in var(--spring-touch-time) var(--spring-touch);
   }
 }

@@ -32,6 +32,11 @@ export interface Enter {
   on: "load" | "view" | "ready";
   from: Look;
   duration: number;
+  /**
+   * Seconds added for each line the piece is set in (the stage counts them
+   * as it plays): a long paragraph is read as calmly as a short one.
+   */
+  lines?: number;
   delay?: number;
   ease?: Curve;
   stagger?: number;
@@ -261,9 +266,16 @@ function gate(place: Place, enter: Enter): string {
   if (enter.on === "load") return inside(target);
   if (enter.on === "ready")
     return `${inside(target)}:is([data-ready], [data-ready] *)`;
-  /* Positive: a section's flip matches its own pieces, never every descendant. */
-  if (enter.along === "section")
-    return `${played} [data-section][data-seen] ${below(root, target)}`;
+  /*
+   * Positive: a section's flip matches its own pieces, never every descendant.
+   * Sections nest (the page's view holds the shelf, the shelf the cast): a
+   * seen outer one must not open a piece whose own section is still unseen.
+   * The exclusion names the piece, not `*`, so a flip still restyles only it.
+   */
+  if (enter.along === "section") {
+    const piece = below(root, target);
+    return `${played} [data-section][data-seen] ${piece}:not([data-section]:not([data-seen]) ${piece})`;
+  }
   return host === target
     ? `${inside(target)}[data-seen]`
     : `${inside(host)}[data-seen] ${below(host, target)}`;
@@ -361,8 +373,14 @@ function enterTrack(
     : parts.length > 1
       ? `calc(${inner})`
       : inner;
+  const span =
+    enter.lines && !reduced
+      ? `(${seconds(duration)} + var(--lines, 3) * ${seconds(enter.lines)})`
+      : seconds(duration);
   const length =
-    cued || gone ? `calc(${paced(seconds(duration))})` : seconds(duration);
+    cued || gone || span !== seconds(duration)
+      ? `calc(${paced(span)})`
+      : span;
   const to = reduced
     ? []
     : [
@@ -537,8 +555,9 @@ function stateRules(
       : `${host}${state} ${target.slice(host.length + 1)}`;
   const swap = (state: string) => at(state).trim();
 
+  /* A group still landing (`data-arriving`, `arrival.ts`) is not hovered yet. */
   if (moves.hover)
-    css += `@media (hover: hover){${rule(swap(":hover"), [
+    css += `@media (hover: hover){${rule(swap(":hover:not([data-arriving] *)"), [
       ...declare(moves.hover, reduced),
       ...timing(moves.hover, "in"),
     ])}}`;

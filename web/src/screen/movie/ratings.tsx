@@ -2,6 +2,7 @@ import "server-only";
 import { type JSX, Suspense } from "react";
 import { Icon, Image, LOGO } from "@/design";
 import { MOVIE_HERO } from "@/design/tokens";
+import { Figure } from "@/motion/choreography/stage";
 import { DetailPart } from "@/screen/detail/theme";
 import {
   type OutsideRating,
@@ -103,7 +104,6 @@ function Score({
 }): JSX.Element {
   return (
     <DetailPart as="li" className={MOVIE_HERO.score} index={index} name="score">
-      <span className={MOVIE_HERO.scoreValue}>{value}</span>
       <span className={MOVIE_HERO.scoreSource} title={source.label}>
         {source.mark ? (
           <Image
@@ -122,6 +122,7 @@ function Score({
           </>
         )}
       </span>
+      <Figure className={MOVIE_HERO.scoreFigure} text={value} />
     </DetailPart>
   );
 }
@@ -174,7 +175,9 @@ interface RatingsProps {
 
 export function MovieRatings(props: RatingsProps): JSX.Element {
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={<div aria-hidden="true" className={MOVIE_HERO.scoresGhost} />}
+    >
       <RatingsList {...props} />
     </Suspense>
   );

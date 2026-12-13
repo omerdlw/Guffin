@@ -359,7 +359,7 @@ export function DetailGallery({
             }
             label={view.label}
             onNearEnd={more}
-            part="slide"
+            part="still"
           >
             {images.map((path, index) => {
               const label = `View ${view.noun} ${index + 1} of ${title}`;
@@ -461,7 +461,7 @@ export function DetailVideos({
           deal="still"
           itemClassName={visible.length === 1 ? "w-full" : DEAL_ITEM}
           label="Videos"
-          part="slide"
+          part="still"
         >
           {visible.map((video) => (
             <MediaCard

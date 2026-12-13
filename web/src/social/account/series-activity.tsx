@@ -9,7 +9,7 @@ import { type SearchParams, readParam } from "@/lib/http";
 import { seriesHref } from "@/lib/site";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { RatingStars } from "@/social/reviews/rating";
-import type { Media } from "./media-segments";
+import type { Media } from "./model";
 
 const LIMIT = 100;
 
@@ -72,14 +72,16 @@ export async function SeriesReviewsList({
   return (
     <ul className="flex flex-col gap-8">
       {rows.map((row) => (
-        <li className="flex gap-5" key={row.tmdbId}>
+        <li className="flex gap-5" data-part="review" key={row.tmdbId}>
           <Poster id={row.tmdbId} path={row.posterPath} title={row.title} />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="text-body font-semibold text-content">
               {row.title}
             </span>
             {row.rating === null ? null : (
-              <RatingStars rating={Number(row.rating)} size={13} />
+              <span className="inline-flex self-start" data-part="star">
+                <RatingStars rating={Number(row.rating)} size={13} />
+              </span>
             )}
             {row.content.trim() ? (
               <p
