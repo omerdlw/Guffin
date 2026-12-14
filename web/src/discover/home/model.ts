@@ -247,7 +247,8 @@ export const ROW_ITEM_CLASS =
 
 export const POPULAR_LIMIT = 12;
 
-export const FEATURE_LIMIT = 4;
+/** Seven pictures on the reel: a week's programme. */
+export const FEATURE_LIMIT = 7;
 
 export const MEMBER_LIMIT = 6;
 
@@ -272,10 +273,9 @@ export const REEL_MASK = {
 export const REEL_BLEED =
   "pointer-events-none absolute top-0 left-1/2 w-screen -translate-x-1/2";
 
-export const REEL_MARK_BOX =
-  "flex min-h-40 flex-col items-start justify-end sm:min-h-56 lg:min-h-64";
+export const REEL_MARK_BOX = HOME.reelMark;
 
-export const REEL_CLASS = `${HOME.reel} pt-28`;
+export const REEL_CLASS = HOME.reel;
 
 export const POSTER_SIZES =
   "(min-width: 1024px) 18vw, (min-width: 768px) 22vw, 30vw";

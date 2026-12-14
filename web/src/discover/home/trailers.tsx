@@ -114,11 +114,11 @@ export function HomeTrailers({
   const key = `${feature.media}:${feature.id}`;
 
   return (
-    <HomeSection className="flex w-full flex-col" cue="row">
+    <HomeSection className="flex w-full flex-col" cue="screen">
       <ChapterHead title="Latest trailers" />
       <div className={HOME.trailers}>
         <HomeSwap cue="slides" id={key}>
-          <HomePart name="cover">
+          <HomePart name="projection">
             <TrailerCard trailer={feature} />
           </HomePart>
         </HomeSwap>
