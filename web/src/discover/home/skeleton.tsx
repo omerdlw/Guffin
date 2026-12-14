@@ -183,16 +183,18 @@ function Opening({ member }: { member: boolean }): JSX.Element {
           style={REEL_MASK}
         />
       </div>
-      <div className="relative z-10 flex w-full flex-col gap-12 sm:gap-14">
+      <div
+        className={`relative z-10 grid w-full grid-cols-1 items-end gap-x-16 ${HOME.reelGrid}`}
+      >
         <div className="min-w-0">
           <div className={`flex ${HOME.reelCopy} flex-col`}>
             <div className={REEL_MARK_BOX}>
               <SkeletonText className={TONE.label} text="Trending · No. 1" />
               <SkeletonBlock
-                className={`mt-5 h-24 rounded-card sm:h-32 ${HOME.reelLogoGhost}`}
+                className={`mt-5 rounded-card ${HOME.reelLogoGhost}`}
               />
             </div>
-            <div className={cn(HOME.reelFacts, "mt-8")}>
+            <div className={cn(HOME.reelFacts, HOME.reelGap)}>
               <Bar width="2.5rem" />
               <Bar width="9rem" />
               <Bar width="3.5rem" />
@@ -202,27 +204,47 @@ function Opening({ member }: { member: boolean }): JSX.Element {
               phone={["100%", "100%", "70%"]}
               widths={["100%", "78%"]}
             />
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div
+              className={cn(HOME.reelGap, "flex flex-wrap items-center gap-3")}
+            >
               <SkeletonButton icon label="Open film" size="lg" />
               {member ? (
                 <SkeletonButton icon label="Your library" size="lg" />
               ) : (
-                <SkeletonButton label="Build your library · free" size="lg" />
+                <SkeletonButton label="Build your library" size="lg" />
               )}
             </div>
           </div>
+          <div className={cn(HOME.reelSegments, HOME.reelGap)}>
+            <span className="flex flex-1 gap-1.5">
+              {range(FEATURE_LIMIT).map((index) => (
+                <span className={HOME.reelSegment} key={index}>
+                  <SkeletonBlock className="block h-0.5 w-full rounded-full" />
+                </span>
+              ))}
+            </span>
+            <span className="size-11 shrink-0" />
+          </div>
         </div>
-        <ol className={HOME.reelStrip}>
-          {range(FEATURE_LIMIT).map((index) => (
-            <li className={HOME.reelStripItem} key={index}>
-              <span className="flex min-h-11 items-baseline gap-3">
-                <Bar className="text-caption" width="1rem" />
-                <Bar className="text-body" width="7rem" />
-              </span>
-              <SkeletonBlock className="mt-1 block h-0.5 rounded-full" />
-            </li>
-          ))}
-        </ol>
+        <div className={HOME.reelProgramme}>
+          <div className={HOME.reelBilling}>
+            <SkeletonText className={TONE.label} text="Now showing" />
+            <span className="flex h-11 items-center">
+              <Bar className="text-title" width="4rem" />
+            </span>
+          </div>
+          <ol className="mt-3 flex flex-col gap-1">
+            {range(FEATURE_LIMIT).map((index) => (
+              <li className="flex min-h-11 items-center gap-3 p-2" key={index}>
+                <SkeletonBlock className="aspect-video w-20 shrink-0 rounded-thumb" />
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <Bar className="text-callout" width="8rem" />
+                  <Bar className="text-footnote" width="5rem" />
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </div>
   );

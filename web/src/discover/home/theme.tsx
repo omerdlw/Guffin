@@ -43,18 +43,18 @@ import { Lean } from "@/motion/effects/lean";
  *   h(1)  1.5    a panel, a poster arriving, a picture coming up
  *   h(2)  2      a picture settling in its frame; the title card; a rule
  *   h(4)  4      light
- *   h(6)  8      how long the reel holds a picture
+ *   h(3)  3      the opening has said everything; the reel's clock starts
  *
  * The weight of a thing decides its rung, never the place it is in.
  *
  * ── The shape ──────────────────────────────────────────────────────────────
  *
- * I.   The opening (load). The picture comes up; at two thirds up (the
- *      fifth's own ratio) the eyebrow racks in, the title card follows half a
- *      second behind, then the billing, the logline and the two buttons, each
- *      a rung sooner than the last. Then, as the left column rests, the right
- *      one answers: the programme of what is on is dealt line by line, and the
- *      member's greeting is said last, at the top, once the page is still.
+ * I.   The opening (load). The picture comes up; halfway up the eyebrow
+ *      racks in, the title card a quarter behind, then the billing, the
+ *      logline and the two buttons, each a rung sooner than the last, all
+ *      said inside three seconds. The programme answers on the right while
+ *      the title is still settling: its billing, then each line dealt from
+ *      the top. The member's greeting is said last, at the top.
  * II.  The programme. Each chapter opens with its number and its name: the
  *      number racks in, the words rise behind their line, and for half a
  *      second nothing else moves (`leads`); then the rule draws and what the
@@ -85,8 +85,21 @@ const beat = beats(HOME_BEAT);
 const h = (n: number): number =>
   beat(2 ** (Math.floor(n / 2) + 1) * (n % 2 === 0 ? 1 : 3 / 2));
 
-/** How long the reel holds a picture; reel.tsx cuts when the tick runs out. */
-const REEL_HOLD = h(6);
+/**
+ * How long the reel holds a picture, in seconds: twenty beats. The reel keeps
+ * its own clock (reel.tsx), apart from the stage, so nothing the stage does to
+ * an entrance can end a picture early.
+ */
+export const REEL_HOLD = beat(20);
+
+/** When the reel's clock first starts, counted from the picture coming up. */
+export const REEL_OPENING = h(3);
+
+/** The picture's slow breath while it holds: a push in and back, never still. */
+export const REEL_DRIFT = {
+  duration: beat(64),
+  ease: `cubic-bezier(${CURVES.drift.join(", ")})`,
+} as const;
 
 const press = { scale: 0.96, ...spring("touch") };
 
@@ -122,12 +135,16 @@ const PARTS = [
   "meta",
   "copy",
   "actions",
+  "billing",
   "pick",
   "stripLine",
-  "tick",
   "greet",
+  "cutEyebrow",
+  "cutTitle",
   "cutLogo",
-  "cutRack",
+  "cutMeta",
+  "cutCopy",
+  "cutActions",
   "heart",
   "number",
   "title",
@@ -182,16 +199,20 @@ type Parts = NonNullable<HomeMotion["parts"]>;
  * ── I. The opening ─────────────────────────────────────────────────────────
  *
  *   0      the picture begins to come up                  (h(1) long)
- *   1      light   it is two thirds up: the eyebrow
- *   1.5    titled  the title card                          (h(2) long)
- *   2.5    billed  the facts, an eighth apart
- *   3              the logline, read down
- *   3.5            the buttons: frames at once, labels racked in
- *   3.875  rest    the programme answers on the right, line by line
- *   4.875          the greeting, at the top
+ *   0.75   light   it is halfway up: the eyebrow
+ *   1      titled  the title card                          (h(2) long)
+ *   1.375          the programme's billing on the right
+ *   1.5            its lines, dealt from the top, an eighth apart
+ *   1.75   billed  the facts, an eighth apart
+ *   2.125          the logline, read down
+ *   2.5            the buttons: frames at once, labels racked in
+ *   2.875  rest
+ *   3.375          the greeting, at the top
+ *   3              the reel's clock starts
  *
- * The reel's running line fills over the time it holds a picture. A cut does
- * not replay any of this: the next copy racks in, short, in about a second.
+ * A cut does not replay any of this. The old copy leaves, and the new one is
+ * said again in the same order, short: eyebrow, title, facts, logline,
+ * buttons, a rung apart, inside a second and a half.
  */
 function opening(): Parts {
   return {
@@ -208,14 +229,14 @@ function opening(): Parts {
           },
           scroll: { to: { scale: 1.055 }, range: ["0px", "100vh"] },
         },
-        // the light spills from the picture once it is two thirds up
+        // the light spills from the picture once it is halfway up
         spill: {
           enter: {
             on: "ready",
             from: { opacity: 0 },
             duration: h(4),
             ease: CURVES.light,
-            cue: { with: "backdrop.screen", at: 2 / 3 },
+            cue: { with: "backdrop.screen", at: 1 / 2 },
           },
         },
       },
@@ -277,7 +298,7 @@ function opening(): Parts {
         from: { ...veil("down"), y: 10 },
         duration: h(1),
         ease: READ,
-        cue: { with: "billed", gap: h(-2) },
+        cue: { with: "billed", gap: h(-3) },
       },
     },
     // the frame is there at once and what it says racks in inside
@@ -292,7 +313,7 @@ function opening(): Parts {
             ease: CURVES.glide,
             stagger: h(-6),
             budget: h(-4),
-            cue: { with: "copy", gap: h(-2) },
+            cue: { with: "copy", gap: h(-3) },
           },
         },
         face: {
@@ -309,17 +330,28 @@ function opening(): Parts {
         },
       },
     },
-    // what is on answers the billing: each number racks in, its line drawn
-    pick: {
+    // the programme's billing: what is on, and which of it
+    billing: {
       enter: {
         on: "load",
-        from: { ...rack(6), x: 12 },
+        from: rack(6, { y: 4 }),
         duration: h(-1),
         cover: h(-2),
         ease: CURVES.film,
-        stagger: h(-4),
-        budget: h(0),
-        cue: { with: "rest" },
+        cue: { with: "titled", gap: h(-3) },
+      },
+    },
+    // each line of the programme is dealt from the top, its rule drawn after
+    pick: {
+      enter: {
+        on: "load",
+        from: { ...rack(6), x: 16 },
+        duration: h(-1),
+        cover: h(-2),
+        ease: CURVES.film,
+        stagger: h(-5),
+        budget: h(-1),
+        cue: { with: "titled", gap: h(-2) },
       },
     },
     stripLine: {
@@ -327,21 +359,11 @@ function opening(): Parts {
       enter: {
         on: "load",
         from: grow("left"),
-        duration: h(1),
+        duration: h(0),
         ease: CURVES.film,
-        stagger: h(-4),
-        budget: h(0),
+        stagger: h(-5),
+        budget: h(-1),
         cue: { with: "pick", gap: h(-4) },
-      },
-    },
-    // the line of the picture on show fills over the time the reel holds it
-    tick: {
-      origin: "left center",
-      enter: {
-        on: "load",
-        from: { scale: [0, 1] },
-        duration: REEL_HOLD,
-        ease: CURVES.linear,
       },
     },
     // the greeting is said last, once the page is still
@@ -352,26 +374,68 @@ function opening(): Parts {
         duration: h(0),
         cover: h(-1),
         ease: CURVES.film,
-        cue: { with: "rest", gap: h(0) },
+        cue: { with: "rest", gap: h(-2) },
       },
     },
-    // the same copy after a reel cut: short, in view, no waiting
-    cutLogo: {
-      enter: {
-        on: "view",
-        from: bloom(12, 1.06),
-        duration: h(1),
-        cover: h(-1),
-        ease: CURVES.film,
-      },
-    },
-    cutRack: {
+    // the same copy after a reel cut, said again in order: short, in view
+    cutEyebrow: {
       enter: {
         on: "view",
         from: rack(8, { y: 6 }),
         duration: h(-1),
         cover: h(-2),
         ease: CURVES.film,
+      },
+    },
+    cutTitle: {
+      enter: {
+        on: "view",
+        from: rack(10, { y: 10 }),
+        duration: h(0),
+        cover: h(-2),
+        ease: CURVES.glide,
+        delay: h(-4),
+      },
+    },
+    cutLogo: {
+      enter: {
+        on: "view",
+        from: bloom(14, 1.08),
+        duration: h(1),
+        cover: h(-1),
+        ease: CURVES.film,
+        delay: h(-4),
+      },
+    },
+    cutMeta: {
+      enter: {
+        on: "view",
+        from: rack(6, { y: 4 }),
+        duration: h(-1),
+        cover: h(-2),
+        ease: CURVES.film,
+        stagger: h(-6),
+        budget: h(-3),
+        delay: h(-2),
+      },
+    },
+    cutCopy: {
+      enter: {
+        on: "view",
+        from: { ...veil("down"), y: 8 },
+        duration: h(0),
+        ease: READ,
+        delay: h(-1),
+      },
+    },
+    cutActions: {
+      enter: {
+        on: "view",
+        from: { opacity: 0, scale: 0.96, y: 8 },
+        duration: h(-2),
+        cover: h(-4),
+        ease: CURVES.glide,
+        delay: h(-1) + h(-4),
       },
     },
     // a liked heart pops once as its count comes into view
@@ -389,9 +453,9 @@ function opening(): Parts {
 }
 
 const OPENING_MARKS = {
-  light: { with: "backdrop.screen", at: 2 / 3 },
-  titled: { with: "light", gap: h(-2) },
-  billed: { with: "titled", gap: h(0) },
+  light: { with: "backdrop.screen", at: 1 / 2 },
+  titled: { with: "light", gap: h(-4) },
+  billed: { with: "titled", gap: h(-1) },
   rest: { with: "actions.control", gap: h(-3) },
 } as const;
 
@@ -788,7 +852,7 @@ export const HOME_MOTION: HomeMotion = {
     opening: {
       scroll: { to: { y: -89, opacity: 0 }, range: ["5vh", "80vh"] },
     },
-    feature: { leave: { to: { opacity: 0, y: -8 }, ...exit("snappy") } },
+    feature: { leave: { to: { opacity: 0, y: -12 }, ...exit("snappy") } },
     manifesto: held,
     row: held,
     screen: held,

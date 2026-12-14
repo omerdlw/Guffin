@@ -1,22 +1,40 @@
 export const POSTER_FRAME = "h-[round(150cqw,1px)]";
 
 export const HOME = {
-  reel: "min-h-svh pb-28 sm:pb-32",
+  // the hero is sized by the screen's height, so its two buttons are always
+  // on the first screen, above the dock (reel.tsx clears the dock's height)
+  reel: "min-h-svh pt-[clamp(4.5rem,12svh,7rem)] pb-[clamp(5.5rem,14svh,8rem)]",
   reelCopy: "max-w-xl",
-  reelLogo: "max-h-28 max-w-[min(100%,32rem)] sm:max-h-40 lg:max-h-44",
-  reelLogoMono: "h-28 sm:h-40 lg:h-44",
+  reelMark:
+    "flex min-h-[clamp(6.5rem,22svh,15rem)] flex-col items-start justify-end",
+  reelLogo: "max-h-[clamp(4.5rem,15svh,11rem)] max-w-[min(100%,32rem)]",
+  reelLogoMono: "h-[clamp(4.5rem,15svh,11rem)]",
+  reelGap: "mt-[clamp(1rem,3.5svh,2rem)]",
+  reelTitleGap: "mt-[clamp(0.75rem,2svh,1.25rem)]",
   reelFacts:
     "flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-body font-medium text-content-tertiary tabular-nums sm:text-callout",
   reelTitle:
     "line-clamp-2 text-display-sm font-semibold text-balance wrap-anywhere text-content",
   reelLogline:
-    "mt-5 line-clamp-3 min-h-[3lh] max-w-measure-narrow font-sans text-title font-normal text-pretty text-content-secondary sm:line-clamp-2 sm:min-h-[2lh]",
-  reelGrid: "lg:grid-cols-[minmax(0,1fr)_17rem]",
-  reelStrip:
-    "scrollbar-none -mx-4 flex snap-x gap-5 overflow-x-auto px-4 sm:mx-0 sm:px-0 lg:flex-col lg:gap-4 lg:overflow-visible",
-  reelStripItem: "group w-56 shrink-0 snap-start lg:w-full",
-  reelPick: "flex min-h-11 w-full cursor-pointer items-center gap-3 text-left",
-  reelLogoGhost: "w-[calc(100%/1.618)]",
+    "mt-[clamp(0.75rem,2svh,1.25rem)] line-clamp-3 min-h-[3lh] max-w-measure-narrow font-sans text-callout font-normal text-pretty text-content-secondary sm:line-clamp-2 sm:min-h-[2lh] sm:text-title",
+  reelGrid:
+    "lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem]",
+  // the programme: what is on, beside the copy on a wide screen
+  reelProgramme: "hidden min-w-0 flex-col lg:flex",
+  reelBilling:
+    "flex items-center justify-between gap-4 border-b border-border pb-3",
+  reelCount: "font-zuume text-title leading-none text-content tabular-nums",
+  reelPick:
+    "relative flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-tile p-2 text-left hover:bg-fill data-active:bg-fill",
+  reelPickTrack:
+    "absolute inset-x-2 bottom-0 block h-0.5 overflow-hidden rounded-full bg-border",
+  // on a phone the programme folds into one line of segments under the copy
+  reelSegments: "flex items-center gap-3 lg:hidden",
+  reelSegment:
+    "flex min-h-11 flex-1 cursor-pointer items-center justify-center",
+  reelSegmentTrack:
+    "relative block h-0.5 w-full overflow-hidden rounded-full bg-border-strong",
+  reelLogoGhost: "h-[clamp(4.5rem,15svh,8rem)] w-[calc(100%/1.618)]",
   trailers:
     "grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)]",
   trailerEntry:

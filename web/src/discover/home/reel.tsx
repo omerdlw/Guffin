@@ -1,10 +1,25 @@
 "use client";
 
-import { type JSX, type ReactNode, useEffect, useRef, useState } from "react";
-import { BackdropProjection, Button, cn, Icon, Image } from "@/design";
+import {
+  type JSX,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import {
+  BackdropProjection,
+  Button,
+  cn,
+  DockClear,
+  Icon,
+  Image,
+} from "@/design";
 import { DETAIL, HOME, MOVIE_HERO, TONE } from "@/design/tokens";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
 import { AvatarStack } from "@/social/follows/social-proof";
+import { useReducedMotion } from "@/motion";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { formatCompact, formatRuntime } from "@/lib/format";
 import { accountHref, titleHref } from "@/lib/site";
@@ -23,6 +38,9 @@ import {
   HomeSection,
   HomeSwap,
   HomeText,
+  REEL_DRIFT,
+  REEL_HOLD,
+  REEL_OPENING,
   useHomeLead,
 } from "./theme";
 
@@ -32,12 +50,10 @@ const SCRIM_FADE = "mask-b-from-40%";
 
 const original = (path: string) => tmdbImageUrl("backdrop", path, "original")!;
 
-const PICK_LINE =
-  "relative mt-1 block h-0.5 overflow-hidden rounded-full bg-border-strong group-hover:bg-content-quaternary";
-
 const pad = (number: number) => String(number).padStart(2, "0");
 
-const REEL_CUT = 1.618;
+/** Seconds a cut takes: long enough to read as a dissolve, not a flash. */
+const REEL_CUT = 2;
 
 const featureKey = (film: Feature) => `${film.media}:${film.id}`;
 
@@ -64,6 +80,8 @@ function useInView() {
 
 const MARK_BOX = REEL_MARK_BOX;
 
+const TITLE_GAP = HOME.reelTitleGap;
+
 const logoSources = (path: string) => ({
   full: tmdbImageUrl("logo", path, "original")!,
   w500: tmdbImageUrl("logo", path, "w500")!,
@@ -85,11 +103,11 @@ function useWarmMarks(features: Feature[]) {
 function Title({ cut, film }: { cut: boolean; film: Feature }): JSX.Element {
   if (!film.logo) {
     return (
-      <div className="mt-5 min-w-0">
+      <div className={`${TITLE_GAP} min-w-0`}>
         <HomeText
           as="h2"
           className={HOME.reelTitle}
-          part={cut ? "cutRack" : "headline"}
+          part={cut ? "cutTitle" : "headline"}
           text={film.title}
         />
       </div>
@@ -97,11 +115,15 @@ function Title({ cut, film }: { cut: boolean; film: Feature }): JSX.Element {
   }
   const { full, w500 } = logoSources(film.logo.path);
   return (
-    <HomePart as="h2" className="mt-5 flex" name={cut ? "cutLogo" : "logo"}>
+    <HomePart
+      as="h2"
+      className={`${TITLE_GAP} flex`}
+      name={cut ? "cutLogo" : "logo"}
+    >
       <img
         alt={film.title}
         className={cn(
-          "h-auto w-auto object-contain object-left-bottom",
+          "h-auto w-auto object-contain object-bottom-left",
           HOME.reelLogo,
           film.logo.mono && `${HOME.reelLogoMono} ${DETAIL.logoLit}`,
         )}
@@ -120,7 +142,7 @@ function Eyebrow({ cut, film }: { cut: boolean; film: Feature }): JSX.Element {
   return (
     <HomePart
       className="flex flex-wrap items-center gap-x-3 gap-y-2 on-media"
-      name={cut ? "cutRack" : "eyebrow"}
+      name={cut ? "cutEyebrow" : "eyebrow"}
     >
       <span className={`${TONE.label} text-accent`}>
         {film.trending ? `Trending · No. ${film.trending}` : "Members’ pick"}
@@ -168,7 +190,7 @@ function Facts({ cut, film }: { cut: boolean; film: Feature }): JSX.Element {
           className={MOVIE_HERO.fact}
           index={index}
           key={String(fact)}
-          name={cut ? "cutRack" : "meta"}
+          name={cut ? "cutMeta" : "meta"}
         >
           {fact}
         </HomePart>
@@ -193,7 +215,7 @@ function Actions({
   return (
     <HomePart
       className="flex flex-wrap items-center gap-3"
-      name={cut ? "cutRack" : "actions"}
+      name={cut ? "cutActions" : "actions"}
     >
       <Button
         href={titleHref(film.media, film.id)}
@@ -219,7 +241,9 @@ function Actions({
       ) : (
         <Button intent="glass" onClick={openSignIn} shape="pill" size="lg">
           Build your library
-          <span className="font-normal opacity-70">· free</span>
+          <span className="hidden font-normal opacity-70 sm:inline">
+            · free
+          </span>
         </Button>
       )}
     </HomePart>
@@ -241,48 +265,196 @@ function Copy({
         <Eyebrow cut={cut} film={film} />
         <Title cut={cut} film={film} />
       </div>
-      <div className="mt-8">
+      <div className={HOME.reelGap}>
         <Facts cut={cut} film={film} />
       </div>
       <HomeText
         as="p"
         className={HOME.reelLogline}
-        part={cut ? "cutRack" : "copy"}
+        part={cut ? "cutCopy" : "copy"}
         text={film.logline ?? ""}
       />
-      <div className="mt-8">
+      <div className={HOME.reelGap}>
         <Actions cut={cut} film={film} username={username} />
       </div>
     </div>
   );
 }
 
-function Strip({
-  at,
-  features,
-  onChoose,
+/** Sets every running line to the clock's time, running or held. */
+function follow(
+  lines: Iterable<Animation>,
+  time: CSSNumberish | null,
+  playing: boolean,
+) {
+  for (const line of lines) {
+    line.currentTime = time;
+    if (playing) line.play();
+    else line.pause();
+  }
+}
+
+/** Lays a running line over a track; the reel's clock drives it. */
+type Clocked = (element: HTMLElement | null) => (() => void) | undefined;
+
+/**
+ * The reel's clock: how long a picture has held, kept apart from the stage.
+ *
+ * The running line used to be the stage's own entrance animation, and the
+ * stage finishes any entrance that is scrolled past unseen, so a picture
+ * could end the moment the reel was scrolled by. Its time also started with
+ * the click, not with the picture, so a slow picture was shown for less. This
+ * clock is a Web Animation with no target, which the stage never touches: it
+ * runs only while `playing`, starts again for every `take`, and the lines
+ * that show it are attached with `clocked` and follow it exactly.
+ */
+function useReelClock({
+  duration,
   onDone,
   playing,
-  round,
+  take,
 }: {
-  at: number;
-  features: Feature[];
-  onChoose: (index: number) => void;
+  duration: number;
   onDone: () => void;
   playing: boolean;
-  round: number;
+  take: string;
+}): Clocked {
+  const clock = useRef<Animation | null>(null);
+  const lines = useRef(new Set<Animation>());
+  const done = useRef(onDone);
+
+  useEffect(() => {
+    done.current = onDone;
+  });
+
+  useEffect(() => {
+    const master = new Animation(
+      new KeyframeEffect(null, null, {
+        duration: duration * 1000,
+        fill: "forwards",
+      }),
+      document.timeline,
+    );
+    master.pause();
+    master.onfinish = () => done.current();
+    clock.current = master;
+    follow(lines.current, 0, false);
+    return () => {
+      master.onfinish = null;
+      master.cancel();
+      if (clock.current === master) clock.current = null;
+    };
+  }, [duration, take]);
+
+  useEffect(() => {
+    const master = clock.current;
+    if (!master || master.playState === "finished") return;
+    if (playing) master.play();
+    else master.pause();
+    follow(lines.current, master.currentTime, playing);
+  }, [playing, take]);
+
+  return useCallback(
+    (element: HTMLElement | null) => {
+      if (!element) return;
+      const line = element.animate(
+        [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+        { duration: duration * 1000, easing: "linear", fill: "both" },
+      );
+      const master = clock.current;
+      line.currentTime = master?.currentTime ?? 0;
+      if (master?.playState !== "running") line.pause();
+      lines.current.add(line);
+      return () => {
+        lines.current.delete(line);
+        line.cancel();
+      };
+    },
+    [duration],
+  );
+}
+
+const FILL = "absolute inset-0 block origin-left rounded-full bg-content";
+
+function PauseButton({
+  onToggle,
+  stopped,
+}: {
+  onToggle: () => void;
+  stopped: boolean;
 }): JSX.Element {
   return (
-    <ol className={HOME.reelStrip}>
-      {features.map((film, index) => {
-        const active = index === at;
-        const poster = tmdbImageUrl("poster", film.posterPath, "w185");
-        return (
-          <li
-            className={`${HOME.reelStripItem} on-media`}
-            key={featureKey(film)}
-          >
-            <HomePart className="group" index={index} name="pick">
+    <Button
+      aria-label={stopped ? "Play the programme" : "Pause the programme"}
+      aria-pressed={stopped}
+      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-content-tertiary hover:text-content"
+      onClick={onToggle}
+    >
+      <Icon icon={stopped ? "solar:play-bold" : "solar:pause-bold"} size={16} />
+    </Button>
+  );
+}
+
+/** What is on, beside the copy on a wide screen: one line for each picture. */
+function Programme({
+  at,
+  clocked,
+  features,
+  onChoose,
+  onHold,
+  onToggle,
+  stopped,
+}: {
+  at: number;
+  clocked: Clocked;
+  features: Feature[];
+  onChoose: (index: number) => void;
+  onHold: (by: "focus" | "hand", held: boolean) => void;
+  onToggle: () => void;
+  stopped: boolean;
+}): JSX.Element {
+  return (
+    <nav
+      aria-label="Now showing"
+      className={`${HOME.reelProgramme} on-media`}
+      data-programme=""
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+          onHold("focus", false);
+      }}
+      // a keyboard's focus holds the picture; a click's does not
+      onFocus={(event) => {
+        if (event.target.matches(":focus-visible")) onHold("focus", true);
+      }}
+      onPointerEnter={() => onHold("hand", true)}
+      onPointerLeave={() => onHold("hand", false)}
+    >
+      <HomePart className={HOME.reelBilling} name="billing">
+        <span className={`${TONE.label} text-content-tertiary`}>
+          Now showing
+        </span>
+        <span className="flex items-center gap-1">
+          <span className={HOME.reelCount}>
+            {pad(at + 1)}
+            <span className="text-content-quaternary">
+              {" / "}
+              {pad(features.length)}
+            </span>
+          </span>
+          <PauseButton onToggle={onToggle} stopped={stopped} />
+        </span>
+      </HomePart>
+      <ol className="mt-3 flex flex-col gap-1">
+        {features.map((film, index) => {
+          const active = index === at;
+          return (
+            <HomePart
+              as="li"
+              className="group relative"
+              index={index}
+              key={featureKey(film)}
+              name="pick"
+            >
               <Button
                 aria-current={active ? "true" : undefined}
                 aria-label={`Show ${film.title}`}
@@ -291,56 +463,119 @@ function Strip({
                 onClick={() => onChoose(index)}
               >
                 <span
-                  className={`relative block aspect-poster w-11 shrink-0 overflow-hidden rounded-thumb bg-surface-raised group-hover:opacity-100 ${
-                    active ? "opacity-100" : "opacity-60"
+                  className={`relative block aspect-video w-20 shrink-0 overflow-hidden rounded-thumb bg-surface-raised group-hover:opacity-100 ${
+                    active ? "opacity-100" : "opacity-55"
                   }`}
                 >
-                  {poster ? (
-                    <Image
-                      alt=""
-                      className="object-cover"
-                      sizes="44px"
-                      src={poster}
-                      wrapperClassName="absolute inset-0"
-                    />
-                  ) : null}
+                  <Image
+                    alt=""
+                    className="object-cover"
+                    sizes="80px"
+                    src={tmdbImageUrl("backdrop", film.backdropPath, "w300")!}
+                    wrapperClassName="absolute inset-0"
+                  />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-caption font-medium text-content-quaternary tabular-nums">
-                    {pad(index + 1)}
-                  </span>
                   <span
-                    className={`truncate text-body font-semibold group-hover:text-content ${
+                    className={`truncate text-callout font-semibold group-hover:text-content ${
                       active ? "text-content" : "text-content-tertiary"
                     }`}
                   >
                     {film.title}
                   </span>
-                  <span className="truncate text-footnote text-content-tertiary tabular-nums">
-                    {[film.year, film.genres[0]].filter(Boolean).join(" · ")}
+                  <span className="truncate text-footnote text-content-quaternary tabular-nums">
+                    {[pad(index + 1), film.year, film.genres[0]]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </span>
                 </span>
               </Button>
-              <HomePart className={PICK_LINE} index={index} name="stripLine">
-                {active && playing ? (
-                  <span
-                    className="absolute inset-0 block rounded-full bg-content"
-                    data-part="tick"
-                    key={`${featureKey(film)}-${round}`}
-                    onAnimationEnd={(event) => {
-                      if (event.target === event.currentTarget) onDone();
-                    }}
-                  />
-                ) : active ? (
-                  <span className="absolute inset-0 block rounded-full bg-content" />
+              <HomePart
+                className={HOME.reelPickTrack}
+                index={index}
+                name="stripLine"
+              >
+                {active ? (
+                  <span className={FILL} key={featureKey(film)} ref={clocked} />
                 ) : null}
               </HomePart>
             </HomePart>
-          </li>
-        );
-      })}
-    </ol>
+          );
+        })}
+      </ol>
+    </nav>
   );
+}
+
+/** The programme on a phone: one segment for each picture, under the copy. */
+function Segments({
+  at,
+  clocked,
+  features,
+  onChoose,
+  onToggle,
+  stopped,
+}: {
+  at: number;
+  clocked: Clocked;
+  features: Feature[];
+  onChoose: (index: number) => void;
+  onToggle: () => void;
+  stopped: boolean;
+}): JSX.Element {
+  return (
+    <div className={`${HOME.reelSegments} ${HOME.reelGap}`}>
+      <ol aria-label="Now showing" className="flex flex-1 gap-1.5">
+        {features.map((film, index) => (
+          <HomePart
+            as="li"
+            className="flex flex-1"
+            index={index}
+            key={featureKey(film)}
+            name="pick"
+          >
+            <Button
+              aria-current={index === at ? "true" : undefined}
+              aria-label={`Show ${film.title}`}
+              className={HOME.reelSegment}
+              onClick={() => onChoose(index)}
+            >
+              <span className={HOME.reelSegmentTrack}>
+                {index < at ? <span className={FILL} /> : null}
+                {index === at ? (
+                  <span className={FILL} key={featureKey(film)} ref={clocked} />
+                ) : null}
+              </span>
+            </Button>
+          </HomePart>
+        ))}
+      </ol>
+      <PauseButton onToggle={onToggle} stopped={stopped} />
+    </div>
+  );
+}
+
+/** Lets the picture breathe while it holds: a slow push in and back. */
+function useDrift(still: boolean) {
+  const frame = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = frame.current;
+    if (!element || still) return;
+    const drift = element.animate(
+      [
+        { transform: "scale(1) translate3d(0, 0, 0)" },
+        { transform: "scale(1.06) translate3d(-1.2%, -0.8%, 0)" },
+      ],
+      {
+        duration: REEL_DRIFT.duration * 1000,
+        easing: REEL_DRIFT.ease,
+        iterations: Infinity,
+        direction: "alternate",
+      },
+    );
+    return () => drift.cancel();
+  }, [still]);
+  return frame;
 }
 
 function Welcome({ mode }: { mode: HomeMode }): JSX.Element {
@@ -391,6 +626,7 @@ export function HomeReel({
 }): JSX.Element {
   const setLead = useHomeLead();
   const { inView, root } = useInView();
+  const reduced = Boolean(useReducedMotion());
   useWarmMarks(features);
   const [at, setAt] = useState(0);
   const [shown, setShown] = useState(0);
@@ -399,11 +635,39 @@ export function HomeReel({
   const [visible, setVisible] = useState(true);
   const [cut, setCut] = useState(false);
   const [waited, setWaited] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const [held, setHeld] = useState({ focus: false, hand: false });
+  const [paused, setPaused] = useState<boolean | null>(null);
   const chosen = features[at] ?? features[0] ?? null;
   const film = features[shown] ?? chosen;
   const first = features[0] ?? null;
   const following =
     features.length > 1 ? features[(at + 1) % features.length] : null;
+  // a reader who asked for less motion is not moved on by the reel
+  const stopped = paused ?? reduced;
+  const begun = ready || waited;
+
+  const choose = (index: number) => {
+    setAt(index);
+    setRound((count) => count + 1);
+  };
+
+  // a picture's time starts once its copy is on screen, the opening said
+  const clocked = useReelClock({
+    duration: REEL_HOLD,
+    onDone: () => choose((at + 1) % features.length),
+    playing:
+      features.length > 1 &&
+      opened &&
+      inView &&
+      visible &&
+      shown === at &&
+      !held.focus &&
+      !held.hand &&
+      !stopped,
+    take: `${at}:${round}`,
+  });
+  const drift = useDrift(reduced);
 
   // the page's light follows the reel only while the reel is on screen
   useEffect(() => {
@@ -415,6 +679,13 @@ export function HomeReel({
     const limit = setTimeout(() => setWaited(true), PREMIERE_HOLD_MS);
     return () => clearTimeout(limit);
   }, []);
+
+  // the first picture's time starts once the opening has said everything
+  useEffect(() => {
+    if (!begun) return;
+    const wait = setTimeout(() => setOpened(true), REEL_OPENING * 1000);
+    return () => clearTimeout(wait);
+  }, [begun]);
 
   useEffect(() => {
     const sync = () => setVisible(document.visibilityState === "visible");
@@ -440,11 +711,6 @@ export function HomeReel({
     );
   }
 
-  const choose = (index: number) => {
-    setAt(index);
-    setRound((count) => count + 1);
-  };
-
   const cutTo = (src: string) => {
     const index = features.findIndex(
       (feature) => original(feature.backdropPath) === src,
@@ -455,6 +721,9 @@ export function HomeReel({
     }
   };
 
+  const toggle = () => setPaused(!stopped);
+  const many = features.length > 1;
+
   return (
     <div
       className={cn(REEL_CLASS, "relative flex flex-col justify-end")}
@@ -462,23 +731,29 @@ export function HomeReel({
       data-ready={ready ? "" : undefined}
       ref={root}
     >
+      <DockClear extra="clamp(1rem,3svh,2rem)" />
       <HomeDock film={film} mode={mode} shown={inView} />
 
       <div aria-hidden="true" className={cn(BLEED, "-bottom-24")}>
-        <HomePart className="absolute inset-0" name="backdrop">
-          <BackdropProjection
-            cut={REEL_CUT}
-            mask={REEL_MASK}
-            onCut={cutTo}
-            onReady={() => setReady(true)}
-            premiere
-            size="fill"
-            src={original(first.backdropPath)}
-            still={at === 0 ? null : original(chosen.backdropPath)}
-            upcoming={following ? original(following.backdropPath) : null}
-            wipe
-          />
-        </HomePart>
+        <div
+          className="absolute inset-0 origin-[50%_38%] will-change-transform"
+          ref={drift}
+        >
+          <HomePart className="absolute inset-0" name="backdrop">
+            <BackdropProjection
+              cut={REEL_CUT}
+              mask={REEL_MASK}
+              onCut={cutTo}
+              onReady={() => setReady(true)}
+              premiere
+              size="fill"
+              src={original(first.backdropPath)}
+              still={at === 0 ? null : original(chosen.backdropPath)}
+              upcoming={following ? original(following.backdropPath) : null}
+              wipe
+            />
+          </HomePart>
+        </div>
       </div>
       <div
         aria-hidden="true"
@@ -496,26 +771,44 @@ export function HomeReel({
           "-bottom-24 bg-linear-to-t from-surface via-surface/70 via-45% to-transparent to-85% sm:via-surface/50 sm:via-30% sm:to-70%",
         )}
       />
+      <div
+        aria-hidden="true"
+        className={cn(
+          BLEED,
+          "inset-y-0 hidden bg-linear-to-l from-surface/60 via-surface/15 via-25% to-transparent to-45% lg:block",
+        )}
+      />
 
       {greeting ? (
-        <div className="relative z-10 mb-auto">{greeting}</div>
+        <div className="relative z-10 mb-auto pb-6">{greeting}</div>
       ) : null}
       <div
-        className={`relative z-10 grid w-full grid-cols-1 items-end gap-x-16 gap-y-8 ${HOME.reelGrid}`}
+        className={`relative z-10 grid w-full grid-cols-1 items-end gap-x-16 ${HOME.reelGrid}`}
       >
         <HomeSection as="div" className="min-w-0" cue="opening" now>
           <HomeSwap cue="feature" id={featureKey(film)}>
             <Copy cut={cut} film={film} username={username} />
           </HomeSwap>
+          {many ? (
+            <Segments
+              at={at}
+              clocked={clocked}
+              features={features}
+              onChoose={choose}
+              onToggle={toggle}
+              stopped={stopped}
+            />
+          ) : null}
         </HomeSection>
-        {features.length > 1 ? (
-          <Strip
+        {many ? (
+          <Programme
             at={at}
+            clocked={clocked}
             features={features}
             onChoose={choose}
-            onDone={() => choose((at + 1) % features.length)}
-            playing={inView && visible}
-            round={round}
+            onHold={(by, value) => setHeld((was) => ({ ...was, [by]: value }))}
+            onToggle={toggle}
+            stopped={stopped}
           />
         ) : null}
       </div>

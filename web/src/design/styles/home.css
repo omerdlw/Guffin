@@ -89,3 +89,13 @@
     opacity: 1;
   }
 }
+
+/* The reel's programme answers the hand: a line lights as it is pointed at. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-choreo="home"] [data-programme] :is(button, button span) {
+    transition:
+      background-color var(--spring-touch-time) var(--spring-touch),
+      color var(--spring-touch-time) var(--spring-touch),
+      opacity var(--spring-touch-time) var(--spring-touch);
+  }
+}

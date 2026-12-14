@@ -475,27 +475,42 @@ climbs by a fifth and then a fourth, so two rungs make an octave:
 `theme.tsx` is a rung, `h(n)`, and `tests/motion.test.ts` holds it to the beat.
 
 **The opening** fills the first screen (`HOME.reel`, `min-h-svh`) with the
-reel's picture; the copy sits bottom-left, a member's greeting and library
-figures are a quiet line at the top, and the picks are a rail on the right (a
-row that scrolls on a phone). The picture is the projector's (`premiere`) and
-the page holds a moment for it (`data-curtain`). The score, on named marks:
+reel's picture. Every height in it is set by the screen's height (`svh`
+clamps), and the reel clears the dock's height below it (`DockClear`), so the
+two buttons are on the first screen of a laptop or a phone. The copy sits
+bottom-left, a member's greeting is a quiet line at the top, and the
+programme of seven pictures is on the right: its billing (`Now showing`, the
+count, a pause button), then a line for each, a thumbnail, its title and
+year. On a phone the programme folds into a line of segments under the
+buttons. The picture is the projector's (`premiere`) and the page holds a
+moment for it (`data-curtain`). The score, on named marks:
 
-| At     | What                                                                 |
-| ------ | -------------------------------------------------------------------- |
-| 0      | The picture comes up (1.5s)                                          |
-| 1s     | `light`: two thirds up, the eyebrow racks in                         |
-| 1.5s   | `titled`: the logo blooms in, or the title is set letter by letter   |
-| 2.5s   | `billed`: the facts, an eighth apart                                 |
-| 3s     | The logline is read down under a soft edge                           |
-| 3.5s   | The buttons: the frames come up, their labels rack in                |
-| 3.875s | `rest`: the right column answers, each pick racks in, its line drawn |
-| 4.875s | The greeting, last, once the page is still                           |
+| At     | What                                                               |
+| ------ | ------------------------------------------------------------------ |
+| 0      | The picture comes up (1.5s)                                        |
+| 0.75s  | `light`: halfway up, the eyebrow racks in                          |
+| 1s     | `titled`: the logo blooms in, or the title is set letter by letter |
+| 1.375s | The programme's billing                                            |
+| 1.5s   | Its lines, dealt from the top, a dotted eighth apart, rules drawn  |
+| 1.75s  | `billed`: the facts, an eighth apart                               |
+| 2.125s | The logline is read down under a soft edge                         |
+| 2.5s   | The buttons: the frames come up, their labels rack in              |
+| 3s     | The reel's clock starts                                            |
+| 3.375s | The greeting, last                                                 |
 
-The rail's running line (`tick`) fills over the reel's hold (`h(6)`, 8s);
-choosing a pick cuts to it. A cut does not replay the sequence: the incoming
-copy racks in short (`cutLogo`, `cutRack`) while the outgoing copy leaves
-(`feature`). The page's light (`useHomeLead`) follows the reel only while the
-reel is in view.
+**The reel's clock** is its own (`useReelClock` in `reel.tsx`): a Web
+Animation with no target, which the stage never finishes or cancels, so a
+picture can no longer end early when the reel is scrolled past. It holds each
+picture for twenty beats (`REEL_HOLD`, 10s), counted from the moment its copy
+is on screen, and stops while the reel is out of view, the tab is hidden, the
+programme is pointed at or focused, or the reader pressed pause; a reader who
+asked for less motion is not moved on at all. The running lines are attached
+to it and follow it exactly. Choosing a line cuts to it: the picture
+dissolves for two seconds (`REEL_CUT`), the old copy leaves (`feature`) and
+the new copy is said again in order, short (`cutEyebrow`, `cutTitle` or
+`cutLogo`, `cutMeta`, `cutCopy`, `cutActions`). While it holds, the picture
+breathes: a slow push in and back over thirty-two seconds (`REEL_DRIFT`). The
+page's light (`useHomeLead`) follows the reel only while the reel is in view.
 
 **The programme, in acts.** Below the opening the chapters are grouped
 (`HOME.act`): what is yours (the guest's manifesto or Keep watching, For you,
