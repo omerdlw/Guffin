@@ -76,6 +76,8 @@ export const ANIMATION_LOOPS = [
   "src/app/_route/boundary.tsx",
   "src/design/dock/control.tsx",
   "src/social/account/settings/panel.tsx",
+  /* Measures frame times while a scroll runs, in development on ?frames only. */
+  "src/lib/frame-watch.ts",
 ];
 
 export const loopAllowed = (path) =>

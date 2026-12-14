@@ -646,6 +646,7 @@
     "src/design/primitives/carousel.tsx",
     "src/design/primitives/select.tsx",
     "src/design/primitives/tooltip.tsx",
+    "src/lib/frame-watch.ts",
     "src/motion/choreography/hand-off.ts",
     "src/motion/choreography/stage.tsx",
     "src/motion/core/engine.ts",

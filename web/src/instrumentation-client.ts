@@ -8,9 +8,13 @@ import {
   withScope,
 } from "@sentry/nextjs";
 import { sentryOptions, withSentry } from "@/server/sentry";
+import { watchFrames } from "@/lib/frame-watch";
 import { watchStuckRoutes } from "@/lib/watchdog";
 
-if (process.env.NODE_ENV === "development") watchStuckRoutes();
+if (process.env.NODE_ENV === "development") {
+  watchStuckRoutes();
+  watchFrames();
+}
 
 init({
   ...sentryOptions(),

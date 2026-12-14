@@ -13,17 +13,22 @@ export function Lean(): null {
 
     let card: HTMLElement | null = null;
     let frame = 0;
-    let at: [number, number] = [0, 0];
+    let pointer: [number, number] = [0, 0];
 
     const reset = (element: HTMLElement | null) => {
       element?.style.removeProperty("--tx");
       element?.style.removeProperty("--ty");
     };
+    /* One read and one write a frame, however many moves the frame holds. */
     const write = () => {
       frame = 0;
       if (!card) return;
-      card.style.setProperty("--tx", at[0].toFixed(3));
-      card.style.setProperty("--ty", at[1].toFixed(3));
+      const box = card.getBoundingClientRect();
+      if (box.width === 0 || box.height === 0) return;
+      const x = ((pointer[0] - box.left) / box.width) * 2 - 1;
+      const y = ((pointer[1] - box.top) / box.height) * 2 - 1;
+      card.style.setProperty("--tx", x.toFixed(3));
+      card.style.setProperty("--ty", y.toFixed(3));
     };
     const move = (event: PointerEvent) => {
       const next =
@@ -33,11 +38,7 @@ export function Lean(): null {
         card = next;
       }
       if (!card) return;
-      const box = card.getBoundingClientRect();
-      at = [
-        ((event.clientX - box.left) / box.width) * 2 - 1,
-        ((event.clientY - box.top) / box.height) * 2 - 1,
-      ];
+      pointer = [event.clientX, event.clientY];
       if (!frame) frame = requestAnimationFrame(write);
     };
     const leave = () => {
