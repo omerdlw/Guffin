@@ -145,6 +145,9 @@ const ORIGINAL_WIDTH: Record<TmdbImageKind, number> = {
   profile: 2000,
 };
 
+/* A size given by height: TMDB keeps profiles at 2:3, so h632 is 421 wide. */
+const HEIGHT_SIZE_WIDTH: Partial<Record<string, number>> = { h632: 421 };
+
 const IMAGE_PATH = /^\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp|svg)$/;
 
 export function isTmdbImagePath(value: unknown): value is string {
@@ -169,7 +172,10 @@ export function tmdbImageSrcSet<K extends TmdbImageKind>(
   for (const size of sizes) {
     const match = /^w(\d+)$/.exec(size);
     const width =
-      match?.[1] ?? (size === "original" ? ORIGINAL_WIDTH[kind] : null);
+      match?.[1] ??
+      (size === "original" ? ORIGINAL_WIDTH[kind] : null) ??
+      HEIGHT_SIZE_WIDTH[size] ??
+      null;
     const url = tmdbImageUrl(kind, path, size);
     if (width && url) entries.push(`${url} ${width}w`);
   }

@@ -1,8 +1,9 @@
 "use client";
 
 import { ImageModal, type ImageModalData } from "./image.modal";
+import { VideoModal } from "./video.modal";
 import { useEffect, useRef, useState } from "react";
-import { defineModal, useModal } from "@omerdlw/base-framework/modal";
+import { useModal } from "@omerdlw/base-framework/modal";
 import {
   Button,
   Carousel,
@@ -14,11 +15,8 @@ import {
   Tooltip,
 } from "@/design";
 import { type Deal, DEAL_ITEM, DETAIL, RADIUS, TONE } from "@/design/tokens";
-import { useDimPage } from "@/screen/detail/house-lights";
 import { useWall } from "@/motion/choreography/stage";
 import {
-  type CastModalProps,
-  type VideoModalData,
   WALL_SIZES,
   type WallPicture,
   type WallSet,
@@ -189,29 +187,6 @@ function GalleryWall({
     </div>
   );
 }
-
-function VideoModalView({ data }: CastModalProps<VideoModalData>) {
-  useDimPage();
-  return (
-    <div
-      className={`aspect-video ${DETAIL.galleryModal} overflow-hidden rounded-sheet bg-surface ring-1 ring-border-strong ring-inset`}
-    >
-      <iframe
-        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-        className="size-full"
-        referrerPolicy="strict-origin-when-cross-origin"
-        src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(data.key)}?autoplay=1&rel=0`}
-        title={data.name}
-      />
-    </div>
-  );
-}
-
-export const VideoModal = defineModal({
-  chrome: "bare",
-  component: VideoModalView,
-  position: "center",
-});
 
 type GalleryTab = "backdrops" | "posters";
 

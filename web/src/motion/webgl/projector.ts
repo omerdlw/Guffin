@@ -644,6 +644,28 @@ async function decodeAside(
   }
 }
 
+async function decodeWhole(src: string): Promise<ImageBitmap | null> {
+  if (typeof createImageBitmap !== "function") return null;
+  try {
+    const response = await fetch(src, { mode: "cors" });
+    if (!response.ok) return null;
+    const blob = await response.blob();
+    const whole = await createImageBitmap(blob);
+    if (whole.width <= PROJECTION_MAX_TEXTURE) return whole;
+    const height = Math.round(
+      (whole.height * PROJECTION_MAX_TEXTURE) / whole.width,
+    );
+    whole.close();
+    return await createImageBitmap(blob, {
+      resizeHeight: height,
+      resizeQuality: "high",
+      resizeWidth: PROJECTION_MAX_TEXTURE,
+    });
+  } catch {
+    return null;
+  }
+}
+
 export function project(
   canvas: HTMLCanvasElement,
   image: HTMLImageElement,
@@ -812,10 +834,7 @@ export function project(
     gl.uniform2f(u.uGain, current.gain, incoming.gain);
     gl.uniform2f(u.uScrim, scrim[0], scrim[1]);
     gl.uniform1f(u.uGrain, PROJECTION_GRAIN);
-    gl.uniform1f(
-      u.uRim,
-      (canvas.width / Math.max(1, cssWidth)) * 2 + 1,
-    );
+    gl.uniform1f(u.uRim, (canvas.width / Math.max(1, cssWidth)) * 2 + 1);
     gl.uniform1f(u.uTime, clock);
     gl.uniform1f(u.uFx, reduced ? 0 : 1);
     gl.uniform1f(u.uIntro, intro);
@@ -1122,6 +1141,10 @@ export function project(
         width,
         Math.round((image.naturalHeight * width) / image.naturalWidth),
       )) ?? image;
+    return expose(source, name);
+  };
+
+  const expose = (source: ImageBitmap | HTMLImageElement, name: string) => {
     if (disposed || lost || gl.isContextLost()) {
       if (source instanceof ImageBitmap) source.close();
       return null;
@@ -1159,7 +1182,15 @@ export function project(
     drain();
   };
 
-  const fetchReel = (name: string) => {
+  const fetchReel = async (name: string) => {
+    /*
+     * A picture off the page is decoded once, aside. Going through an <img>
+     * first decoded a full-size copy only to read its width, then decoded it
+     * again for the texture: twice the work and memory at every cut.
+     */
+    const bitmap = await decodeWhole(readable(name));
+    if (bitmap) return expose(bitmap, name);
+    if (disposed) return null;
     const picture = new Image();
     picture.crossOrigin = "anonymous";
     picture.decoding = "async";

@@ -9,7 +9,7 @@ import {
 import { cn, DockLink, MediaCard, Segmented } from "@/design";
 import { DETAIL, nested, RADIUS, TONE } from "@/design/tokens";
 import { DetailExpose } from "@/screen/detail/theme";
-import { tmdbImageUrl } from "@/lib/tmdb";
+import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { personHref } from "@/lib/site";
 import {
   type CastModalProps,
@@ -17,6 +17,8 @@ import {
   peopleTabs,
   type PersonEntry,
 } from "./model";
+
+const PERSON_PHOTO_WIDTHS = ["w45", "w185", "h632"] as const;
 
 function PersonCard({
   compact = false,
@@ -36,7 +38,10 @@ function PersonCard({
   const staged = index !== undefined;
   const photoRadius = radius === undefined ? undefined : nested(radius, 4);
   const photoPath = person.profilePath;
-  const src = tmdbImageUrl("profile", photoPath, "original");
+  const src = tmdbImageUrl("profile", photoPath, "h632");
+  /* Shown at 32 to 56px: the original is ~2000px tall. */
+  const srcSet =
+    tmdbImageSrcSet("profile", photoPath, PERSON_PHOTO_WIDTHS) ?? undefined;
   const href = personHref(person.id);
 
   const photo = (
@@ -49,7 +54,11 @@ function PersonCard({
         compact ? "size-8" : dense ? "h-12 w-9" : DETAIL.personPhoto
       }
       framed={false}
-      image={{ sizes: compact ? "32px" : dense ? "36px" : "56px", src }}
+      image={{
+        sizes: compact ? "32px" : dense ? "36px" : "56px",
+        src,
+        srcSet,
+      }}
       radius={photoRadius}
     />
   );

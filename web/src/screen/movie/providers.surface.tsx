@@ -20,7 +20,7 @@ import {
   SurfaceSwap,
 } from "@/design";
 import { RADIUS, WELL, WELL_HOVER } from "@/design/tokens";
-import { tmdbImageUrl } from "@/lib/tmdb";
+import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { useLoad } from "@/lib/hooks";
 import { createStore } from "@/lib/store";
 import { useStore } from "@/lib/use-store";
@@ -80,6 +80,9 @@ const PROVIDER_LAYOUT = {
   hero: "items-center gap-4 p-3 pr-5",
   grid: "flex-col items-center gap-3 px-2 pt-5 pb-4",
 } as const;
+
+/* Logos sit at 56 to 64px: the original can be thousands of pixels wide. */
+const PROVIDER_LOGO_WIDTHS = ["w92", "w154", "w185", "w300"] as const;
 
 const PROVIDER_LOGO = {
   hero: "size-16",
@@ -192,7 +195,10 @@ function ProviderTile({
         framed={false}
         image={{
           sizes: hero ? "64px" : "56px",
-          src: tmdbImageUrl("logo", provider.logoPath, "original"),
+          src: tmdbImageUrl("logo", provider.logoPath, "w300"),
+          srcSet:
+            tmdbImageSrcSet("logo", provider.logoPath, PROVIDER_LOGO_WIDTHS) ??
+            undefined,
         }}
         radius={hero ? RADIUS.card : RADIUS.tile}
       />

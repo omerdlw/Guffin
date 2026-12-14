@@ -11,7 +11,12 @@ import {
   useState,
 } from "react";
 import { DETAIL, TONE } from "@/design/tokens";
-import { type AwardRecipient, type Awards, tmdbImageUrl } from "@/lib/tmdb";
+import {
+  type AwardRecipient,
+  type Awards,
+  tmdbImageSrcSet,
+  tmdbImageUrl,
+} from "@/lib/tmdb";
 import { Part } from "@/motion/choreography/stage";
 import { pluralize } from "@/lib/format";
 import { movieHref, personHref } from "@/lib/site";
@@ -294,7 +299,7 @@ function PosterLink({
   path: string;
 }) {
   const thumb = (
-    <PosterThumb className={cn("w-10", className)} original posterPath={path} />
+    <PosterThumb className={cn("w-10", className)} posterPath={path} sharp />
   );
   if (!id) return thumb;
   return (
@@ -973,14 +978,17 @@ function Trace({ trace }: { trace: RefObject<HTMLSpanElement | null> }) {
   );
 }
 
+/* A sharp thumb picks the width the screen needs: the original is ~2000px. */
+const SHARP_THUMB_WIDTHS = ["w92", "w154", "w185", "w342"] as const;
+
 function PosterThumb({
   className,
-  original = false,
   posterPath,
+  sharp = false,
 }: {
   className: string;
-  original?: boolean;
   posterPath: string | null;
+  sharp?: boolean;
 }) {
   return (
     <div
@@ -997,7 +1005,13 @@ function PosterThumb({
           </div>
         }
         sizes="80px"
-        src={tmdbImageUrl("poster", posterPath, original ? "original" : "w92")}
+        src={tmdbImageUrl("poster", posterPath, sharp ? "w342" : "w92")}
+        srcSet={
+          sharp
+            ? (tmdbImageSrcSet("poster", posterPath, SHARP_THUMB_WIDTHS) ??
+              undefined)
+            : undefined
+        }
       />
     </div>
   );

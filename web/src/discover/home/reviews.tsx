@@ -5,7 +5,7 @@ import { DockLink, Icon, Image } from "@/design";
 import { RADIUS, TONE } from "@/design/tokens";
 import { RatingStars } from "@/social/reviews/rating";
 import { REVIEW_ROW, ReviewCard, ReviewMeta } from "@/social/reviews/card";
-import { tmdbImageUrl } from "@/lib/tmdb";
+import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { formatCompact, formatRelativeTime } from "@/lib/format";
 import { reviewHref, seriesHref, titleHref } from "@/lib/site";
 import { type HomeReview, TEXT_LINK_CLASS } from "./model";
@@ -51,9 +51,13 @@ function Likes({ count }: { count: number }): JSX.Element | null {
   );
 }
 
+/* The sizes below pick the still; without a set they had nothing to pick. */
+const LEAD_WIDTHS = ["w780", "w1280"] as const;
+
 function Lead({ review }: { review: HomeReview }): JSX.Element {
   const { subject } = review;
   const still = tmdbImageUrl("backdrop", subject.backdropPath, "w1280");
+  const stills = tmdbImageSrcSet("backdrop", subject.backdropPath, LEAD_WIDTHS);
 
   return (
     <article className="flex min-w-0 flex-col gap-8">
@@ -70,6 +74,7 @@ function Lead({ review }: { review: HomeReview }): JSX.Element {
               className="object-cover"
               sizes="(min-width: 1024px) 640px, 100vw"
               src={still}
+              srcSet={stills ?? undefined}
               wrapperClassName="absolute inset-0"
             />
             <span

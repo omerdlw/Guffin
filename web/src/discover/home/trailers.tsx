@@ -3,7 +3,7 @@
 import { type JSX, useState } from "react";
 import { useModal } from "@omerdlw/base-framework/modal";
 import { Button, Icon, Image, MediaCard } from "@/design";
-import { VideoModal } from "@/screen/detail/gallery";
+import { VideoModal } from "@/screen/detail/video.modal";
 import { HOME, RADIUS } from "@/design/tokens";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { formatReleaseDay } from "@/lib/format";
