@@ -12,7 +12,14 @@
  *    with each script in it, how long it ran and how much of that was spent
  *    forcing style and layout;
  *  - `scroll`: at the end of each scroll, how many frames it drew, how many
- *    came late and the worst one.
+ *    came late and the worst one;
+ *  - `layout`: a read of size or position (getBoundingClientRect, offsetWidth,
+ *    scrollTop…) that made the browser lay the page out first and took 3ms or
+ *    more, with the element and the code that asked;
+ *  - `page`: the tab was hidden or shown, so a quiet stretch reads as such.
+ *
+ * Lines are sent one batch at a time; a batch the collector does not take is
+ * kept and sent again, and the console says so once.
  */
 
 const SINK = process.env.NEXT_PUBLIC_FRAMES_URL;
@@ -26,6 +33,12 @@ const NAV_QUIET_MS = 1500;
 const NAV_MOST_MS = 8000;
 /** The largest paint is reported this long after load, or at the first move. */
 const LCP_WAIT_MS = 5000;
+/** A layout read this slow gets a line of its own. */
+const LAYOUT_LINE_MS = 3;
+/** A layout read this slow counts toward a move's forced layout. */
+const LAYOUT_COUNT_MS = 0.5;
+/** A batch stays under this, so a beacon on the way out is taken whole. */
+const MOST_BATCH = 48_000;
 
 interface ScriptTiming {
   duration: number;
@@ -50,6 +63,8 @@ interface Move {
   at: number;
   landedAt: number | null;
   frames: LongFrame[];
+  layoutMs: number;
+  layoutReads: number;
   quietSince: number;
 }
 
@@ -57,18 +72,57 @@ const round = (ms: number) => Math.round(ms);
 const here = () => location.pathname + location.search;
 
 let queue: string[] = [];
+let sending = false;
+let warned = false;
+
+/** Takes the oldest lines off the queue, up to one batch. */
+function batch(): string[] {
+  let size = 0;
+  let count = 0;
+  while (count < queue.length) {
+    size += queue[count]!.length + 1;
+    if (count && size > MOST_BATCH) break;
+    count += 1;
+  }
+  return queue.splice(0, count);
+}
 
 function flush(leaving = false) {
-  if (!queue.length || !SINK) return;
-  const body = queue.join("\n") + "\n";
-  queue = [];
-  if (leaving && navigator.sendBeacon(SINK, body)) return;
-  void fetch(SINK, {
-    body,
-    keepalive: true,
+  if (!SINK || !queue.length) return;
+  if (leaving) {
+    while (queue.length) {
+      const lines = batch();
+      if (!navigator.sendBeacon(SINK, lines.join("\n") + "\n")) {
+        queue.unshift(...lines);
+        return;
+      }
+    }
+    return;
+  }
+  if (sending) return;
+  sending = true;
+  const lines = batch();
+  fetch(SINK, {
+    body: lines.join("\n") + "\n",
     method: "POST",
     mode: "no-cors",
-  }).catch(() => {});
+  })
+    .then(() => {
+      if (warned) console.info("[frames] collector reached again");
+      warned = false;
+    })
+    .catch((error: unknown) => {
+      queue.unshift(...lines);
+      if (!warned)
+        console.warn(
+          `[frames] could not reach the collector at ${SINK}, keeping` +
+            ` ${queue.length} lines to send again (${String(error)})`,
+        );
+      warned = true;
+    })
+    .finally(() => {
+      sending = false;
+    });
 }
 
 function write(kind: string, text: string) {
@@ -127,7 +181,8 @@ function finishMove(now: number) {
         : `${round(move.landedAt - move.at)}ms`) +
       `, settled at ${round(Math.min(now, move.quietSince) - move.at)}ms,` +
       ` ${frames.length} long frames, longest ${round(longest)}ms,` +
-      ` blocking ${round(blocking)}ms in all`,
+      ` blocking ${round(blocking)}ms in all,` +
+      ` forced layout ${round(move.layoutMs)}ms in ${move.layoutReads} reads`,
   );
   move = null;
 }
@@ -158,6 +213,8 @@ export function noteMove(url: string, kind: string): void {
     frames: [],
     from: here(),
     kind,
+    layoutMs: 0,
+    layoutReads: 0,
     landedAt: null,
     quietSince: Infinity,
     to: to.pathname + to.search,
@@ -274,8 +331,115 @@ function watchScrolls() {
   );
 }
 
+/* ---- layout reads ---- */
+
+function named(target: unknown): string {
+  if (!(target instanceof Element))
+    return target instanceof Range ? "range" : "?";
+  const slot = target.getAttribute("data-slot");
+  const kind = target.classList[0];
+  return (
+    target.tagName.toLowerCase() +
+    (target.id ? `#${target.id}` : "") +
+    (kind ? `.${kind}` : "") +
+    (slot ? `[data-slot=${slot}]` : "")
+  );
+}
+
+/** The few calls that asked, as `function (file:line:column)`, outermost last. */
+function caller(): string {
+  const stack = new Error().stack?.split("\n").slice(1) ?? [];
+  return stack
+    .filter((line) => !line.includes("frame-watch"))
+    .slice(0, 4)
+    .map((line) => {
+      const call = line.trim().replace(/^at /, "");
+      const place = /\(?([^()\s]+):(\d+):(\d+)\)?$/.exec(call);
+      if (!place) return call;
+      const open = call.lastIndexOf("(");
+      const name = (open > 0 ? call.slice(0, open).trim() : "") || "anonymous";
+      const file = place[1]!.split("/").at(-1)!.split("?")[0];
+      return `${name} (${file}:${place[2]}:${place[3]})`;
+    })
+    .join(" < ");
+}
+
+function noteRead(api: string, target: unknown, ms: number) {
+  if (ms < LAYOUT_COUNT_MS) return;
+  if (move) {
+    move.layoutMs += ms;
+    move.layoutReads += 1;
+  }
+  if (ms >= LAYOUT_LINE_MS)
+    write("layout", `${round(ms)}ms ${api} on ${named(target)} | ${caller()}`);
+}
+
+/**
+ * Times every read that can make the browser lay the page out. Only the first
+ * read after a change pays; the rest are cheap and leave no line.
+ */
+function watchLayoutReads() {
+  const methods: [object, string][] = [
+    [Element.prototype, "getBoundingClientRect"],
+    [Element.prototype, "getClientRects"],
+    [Range.prototype, "getBoundingClientRect"],
+    [Range.prototype, "getClientRects"],
+  ];
+  for (const [owner, name] of methods) {
+    const original = (owner as Record<string, unknown>)[name];
+    if (typeof original !== "function") continue;
+    Object.defineProperty(owner, name, {
+      configurable: true,
+      value: function (this: unknown, ...args: unknown[]) {
+        const start = performance.now();
+        const result: unknown = original.apply(this, args);
+        noteRead(name, this, performance.now() - start);
+        return result;
+      },
+      writable: true,
+    });
+  }
+  const getters: [object, string[]][] = [
+    [
+      HTMLElement.prototype,
+      ["offsetWidth", "offsetHeight", "offsetTop", "offsetLeft"],
+    ],
+    [
+      Element.prototype,
+      [
+        "clientWidth",
+        "clientHeight",
+        "clientTop",
+        "clientLeft",
+        "scrollWidth",
+        "scrollHeight",
+        "scrollTop",
+        "scrollLeft",
+      ],
+    ],
+  ];
+  for (const [owner, names] of getters)
+    for (const name of names) {
+      const own = Object.getOwnPropertyDescriptor(owner, name);
+      const read = own?.get;
+      if (!own?.configurable || !read) continue;
+      Object.defineProperty(owner, name, {
+        ...own,
+        get(this: unknown) {
+          const start = performance.now();
+          const value: unknown = read.call(this);
+          noteRead(name, this, performance.now() - start);
+          return value;
+        },
+      });
+    }
+}
+
+let watching = false;
+
 export function watchFrames(): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || watching) return;
+  watching = true;
   console.info(
     SINK
       ? "[frames] recording to web/frames.log"
@@ -285,8 +449,12 @@ export function watchFrames(): void {
   watchLoad();
   watchLongFrames();
   watchScrolls();
+  watchLayoutReads();
+  addEventListener("visibilitychange", () =>
+    write("page", document.hidden ? "hidden" : "shown"),
+  );
   if (SINK) {
-    setInterval(flush, FLUSH_MS);
+    setInterval(() => flush(), FLUSH_MS);
     addEventListener("pagehide", () => {
       finishMove(performance.now());
       reportLcp();
