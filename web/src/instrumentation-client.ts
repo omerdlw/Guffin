@@ -8,7 +8,7 @@ import {
   withScope,
 } from "@sentry/nextjs";
 import { sentryOptions, withSentry } from "@/server/sentry";
-import { watchFrames } from "@/lib/frame-watch";
+import { noteMove, watchFrames } from "@/lib/frame-watch";
 import { watchStuckRoutes } from "@/lib/watchdog";
 
 if (process.env.NODE_ENV === "development") {
@@ -29,4 +29,9 @@ setReportSink(
   ),
 );
 
-export const onRouterTransitionStart = captureRouterTransitionStart;
+export function onRouterTransitionStart(
+  ...args: Parameters<typeof captureRouterTransitionStart>
+): void {
+  captureRouterTransitionStart(...args);
+  if (process.env.NODE_ENV === "development") noteMove(args[0], args[1]);
+}

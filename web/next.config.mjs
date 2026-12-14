@@ -24,6 +24,10 @@ const contentSecurityPolicy = Object.entries({
     "'self'",
     "https://image.tmdb.org",
     ...(sentryOrigin() ? [sentryOrigin()] : []),
+    /* The dev frame log's collector (scripts/frames-collector.mjs). */
+    ...(development && process.env.NEXT_PUBLIC_FRAMES_URL
+      ? [process.env.NEXT_PUBLIC_FRAMES_URL]
+      : []),
   ],
   "frame-src": ["https://www.youtube-nocookie.com", "https://www.youtube.com"],
   "media-src": ["'self'", "blob:"],

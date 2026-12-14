@@ -86,6 +86,10 @@ npm run db:migrate        # apply scripts/db/migrations
 npm run dev
 ```
 
+While `npm run dev` runs, every page load, move between pages, long frame and
+scroll is written to `web/frames.log` (the run before is kept as
+`frames.prev.log`). See `src/lib/frame-watch.ts`.
+
 ## Scripts
 
 | Script                            | What it does                       |
