@@ -3,9 +3,9 @@
  * when asked: open any page with `?frames` (remembered until `?frames=off`).
  *
  * Two reports land in the console:
- *  - every long animation frame (Chrome's Long Animation Frames API), with the
- *    scripts that ran in it, how long each took and how much of that was spent
- *    forcing style and layout;
+ *  - every long animation frame (Chrome's Long Animation Frames API), on one
+ *    line with its slowest scripts, how long each took and how much of that
+ *    was spent forcing style and layout;
  *  - at the end of each scroll, how many frames it drew, how many came late and
  *    the worst one.
  */
@@ -14,6 +14,8 @@ const KEY = "guffin:frames";
 const SCROLL_REST_MS = 250;
 /** A frame this much longer than the screen's own is late. */
 const LATE = 1.5;
+/** The slowest scripts named for each long frame. */
+const TOP_SCRIPTS = 4;
 
 interface ScriptTiming {
   duration: number;
@@ -59,21 +61,25 @@ function watchLongFrames() {
       const layout =
         entry.styleAndLayoutStart > 0 ? end - entry.styleAndLayoutStart : 0;
       const render = entry.renderStart > 0 ? end - entry.renderStart : 0;
-      console.groupCollapsed(
+      /* One plain line: forwarded dev logs keep text, not groups or tables. */
+      const scripts = entry.scripts
+        .toSorted((a, b) => b.duration - a.duration)
+        .slice(0, TOP_SCRIPTS)
+        .map((script) => {
+          const layoutMs = round(script.forcedStyleAndLayoutDuration);
+          return (
+            `${where(script)} ${round(script.duration)}ms` +
+            (layoutMs ? ` (forced layout ${layoutMs}ms)` : "") +
+            ` [${script.invoker}]`
+          );
+        });
+      console.info(
         `[frames] ${round(entry.duration)}ms frame at ${round(entry.startTime)}ms` +
-          ` (blocking ${round(entry.blockingDuration)}ms, render ${round(render)}ms, style+layout ${round(layout)}ms)`,
+          ` (blocking ${round(entry.blockingDuration)}ms, render ${round(render)}ms, style+layout ${round(layout)}ms)` +
+          (scripts.length
+            ? ` | ${scripts.join(" | ")}`
+            : " | no script over 5ms"),
       );
-      console.table(
-        entry.scripts
-          .toSorted((a, b) => b.duration - a.duration)
-          .map((script) => ({
-            invoker: script.invoker,
-            ms: round(script.duration),
-            "forced layout ms": round(script.forcedStyleAndLayoutDuration),
-            source: where(script),
-          })),
-      );
-      console.groupEnd();
     }
   }).observe({ buffered: true, type: "long-animation-frame" });
 }
