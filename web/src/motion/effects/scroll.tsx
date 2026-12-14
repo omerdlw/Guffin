@@ -144,7 +144,11 @@ export function SteadyScroll(): null {
       }
       event.preventDefault();
       const unit = UNITS[event.deltaMode] ?? 1;
-      inertia.push(event.deltaY * unit, frame ? inertia.y : window.scrollY, reach);
+      inertia.push(
+        event.deltaY * unit,
+        frame ? inertia.y : window.scrollY,
+        reach,
+      );
       glide();
     };
 

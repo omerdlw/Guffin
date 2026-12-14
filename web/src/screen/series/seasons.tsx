@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { Carousel, cn, MediaCard, SkeletonBlock } from "@/design";
-import { DEAL_ITEM, dealFit, RADIUS, TONE } from "@/design/tokens";
+import { DEAL_ITEM, RADIUS, TONE } from "@/design/tokens";
 import { Heading } from "@/screen/detail/layout";
 import { DetailSection } from "@/screen/detail/theme";
 import {
@@ -154,8 +154,8 @@ function SeasonCarousel({
     <Carousel
       arrowClassName={TONE.arrows}
       className={CENTERED}
-      deal="poster"
-      itemClassName={dealFit(seasons.length)}
+      deal="season"
+      itemClassName={DEAL_ITEM}
       label={title}
       part={part}
     >
@@ -203,10 +203,10 @@ export async function SeasonRail({
 
 export function SeasonRailSkeleton({ count }: { count: number }): JSX.Element {
   return (
-    <div aria-hidden="true" className="deal-poster w-full">
+    <div aria-hidden="true" className="deal-season w-full">
       <div className={cn("deal-row flex overflow-hidden", CENTERED)}>
         {Array.from({ length: Math.min(count, RAIL_LIMIT) }, (_, index) => (
-          <div className={dealFit(count)} key={index}>
+          <div className={DEAL_ITEM} key={index}>
             <SkeletonBlock className="aspect-video w-full rounded-card" />
           </div>
         ))}

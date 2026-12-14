@@ -89,6 +89,10 @@ export const nested = (outer: number, padding: number) =>
 
 export const Z_INDEX = Object.freeze({
   BACKGROUND: 0,
+  /** A film's letterbox while its titles play: over the page, under the grain. */
+  LETTERBOX: 70,
+  /** Film grain over a page: above its content, under its nav and the dock. */
+  GRAIN: 80,
   PAGE_NAV: 90,
   DOCK_BACKDROP: 100,
   DOCK: 110,

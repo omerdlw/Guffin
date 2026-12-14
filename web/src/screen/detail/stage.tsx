@@ -9,10 +9,16 @@ import {
   useState,
 } from "react";
 import { PageDim } from "@/screen/detail/house-lights";
-import { MAIN_COLUMN_CLASS, VIEW_CLASS } from "@/design/tokens";
+import { MAIN_COLUMN_CLASS, VIEW_CLASS, Z_INDEX } from "@/design/tokens";
+import { Grain } from "@/motion/effects/grain";
 import { useWall } from "@/motion/choreography/stage";
 import { REDUCED_MOTION_QUERY } from "@/motion/core/engine";
-import { BOARD_OPENING, DetailDeck, DetailStageRoot } from "./theme";
+import {
+  BOARD_OPENING,
+  DetailDeck,
+  DetailStageRoot,
+  detailPart,
+} from "./theme";
 import { Intermission } from "@/screen/detail/intermission";
 
 interface StageWallSet {
@@ -40,6 +46,28 @@ const WallSetContext = createContext<StageWallSet>({
 
 export const useWallSet = () => use(WallSetContext);
 
+/**
+ * The scope's two bars: the page opens letterboxed and the frame draws back
+ * to the whole screen once the title has landed (the stage's `letterbox`).
+ * A stage that does not open them leaves them at rest, off screen.
+ */
+function Letterbox() {
+  return (
+    <>
+      {(["top", "bottom"] as const).map((edge) => (
+        <div
+          aria-hidden="true"
+          className="cine-bar"
+          data-edge={edge}
+          key={edge}
+          style={{ zIndex: Z_INDEX.LETTERBOX }}
+          {...detailPart("letterbox")}
+        />
+      ))}
+    </>
+  );
+}
+
 export function DetailStage({
   board = false,
   children,
@@ -63,6 +91,8 @@ export function DetailStage({
       opening={board ? BOARD_OPENING : undefined}
     >
       <PageDim />
+      {board ? null : <Letterbox />}
+      <Grain dose="titles" layer={Z_INDEX.GRAIN} />
       <WallSetContext value={wall}>{children}</WallSetContext>
     </Root>
   );

@@ -3,6 +3,8 @@ import { fib, PHI, snap } from "./harmony";
 export const DEAL = {
   poster: { min: fib(12), least: 3 },
   still: { min: fib(13), least: 1 },
+  // seasons: a little larger than a still, so a short run of seasons still overflows
+  season: { min: 280, least: 1 },
 } as const;
 
 export type Deal = keyof typeof DEAL;
@@ -33,7 +35,7 @@ function dealSteps(kind: Deal, upTo = 1152) {
 
 export function dealCss() {
   const lines = [
-    ".deal-poster, .deal-still { container: deal / inline-size; }",
+    ".deal-poster, .deal-still, .deal-season { container: deal / inline-size; }",
     ".deal-row { gap: var(--deal-gap); }",
     ".deal-item { flex: none; width: calc((100cqw - (var(--deal-n) - 1) * var(--deal-gap)) / var(--deal-n)); }",
     ".deal-fit { --deal-k: min(var(--deal-n), var(--deal-fit)); width: calc((100cqw - (var(--deal-k) - 1) * var(--deal-gap)) / var(--deal-k)); }",

@@ -21,7 +21,12 @@ import {
   type MovieList,
   type TrendingWindow,
 } from "./discover";
-import { type LogoInk, TMDB_IMAGE_BASE_URL, tmdbImageUrl } from "@/lib/tmdb";
+import {
+  type LogoInk,
+  pickLogo,
+  TMDB_IMAGE_BASE_URL,
+  tmdbImageUrl,
+} from "@/lib/tmdb";
 import {
   createMoviesApi,
   type MovieDetailsOptions,
@@ -115,6 +120,23 @@ export async function getSeasonCounts(
       return result?.success && result.data.seasons > 0
         ? ([id, result.data.seasons] as const)
         : null;
+    }),
+  );
+  return Object.fromEntries(found.filter((entry) => entry !== null));
+}
+
+const FILM_LOGO_LIMIT = 40;
+
+/** The title logo of each film that has one, by film id. */
+export async function getFilmLogos(
+  ids: readonly number[],
+  limit = FILM_LOGO_LIMIT,
+): Promise<Record<number, NonNullable<ReturnType<typeof pickLogo>>>> {
+  const found = await Promise.all(
+    [...new Set(ids)].slice(0, limit).map(async (id) => {
+      const result = await getMovieImages(id).catch(() => null);
+      const logo = result?.success ? pickLogo(result.data.logos) : null;
+      return logo ? ([id, logo] as const) : null;
     }),
   );
   return Object.fromEntries(found.filter((entry) => entry !== null));

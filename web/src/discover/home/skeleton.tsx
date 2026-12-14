@@ -227,12 +227,6 @@ function Opening({ member }: { member: boolean }): JSX.Element {
           </div>
         </div>
         <div className={HOME.reelProgramme}>
-          <div className={HOME.reelBilling}>
-            <SkeletonText className={TONE.label} text="Now showing" />
-            <span className="flex h-11 items-center">
-              <Bar className="text-title" width="4rem" />
-            </span>
-          </div>
           <ol className="mt-3 flex flex-col gap-1">
             {range(FEATURE_LIMIT).map((index) => (
               <li className="flex min-h-11 items-center gap-3 p-2" key={index}>

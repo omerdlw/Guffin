@@ -216,7 +216,10 @@ export function ActivityCalendar({
       {heading}
 
       <div>
-        <div className="grid grid-cols-[auto_repeat(26,minmax(0,1fr))] gap-0.75 sm:grid-cols-[auto_repeat(53,minmax(0,1fr))]">
+        <div
+          className="grid grid-cols-[auto_repeat(26,minmax(0,1fr))] gap-0.75 sm:grid-cols-[auto_repeat(53,minmax(0,1fr))]"
+          data-part="week"
+        >
           <div
             aria-hidden="true"
             className="flex flex-col gap-0.75 pr-1 text-caption text-content-tertiary"
@@ -234,7 +237,6 @@ export function ActivityCalendar({
                 "flex min-w-0 flex-col gap-0.75",
                 index < narrowFrom && "max-sm:hidden",
               )}
-              data-part="week"
               key={index}
             >
               <span className="relative h-3">

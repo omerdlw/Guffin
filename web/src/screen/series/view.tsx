@@ -26,7 +26,13 @@ import { AwardsAction } from "@/screen/movie/chrome";
 import { MovieViewProvider, MovieViews } from "@/screen/movie/context";
 import { MovieRatings } from "@/screen/movie/ratings";
 import { getPeopleKnownFor } from "@/screen/movie/queries";
-import { DetailBloom, DetailText } from "@/screen/detail/theme";
+import {
+  DetailBloom,
+  DetailPart,
+  DetailSection,
+  DetailText,
+} from "@/screen/detail/theme";
+import { Read } from "@/motion/effects/read";
 import {
   type Fact,
   formatReleaseDate,
@@ -206,13 +212,15 @@ function SeriesHeader({
     <>
       <div className={MOVIE_HERO.head}>
         <div className={MOVIE_HERO.marquee}>
-          <DetailBloom
-            as="h1"
-            className={cn(titleClass(series.title), logo && "sr-only")}
-            part="title"
-            text={series.title}
-          />
-          {logo ? <DetailLogo logo={logo} title={series.title} /> : null}
+          <DetailPart className={MOVIE_HERO.masthead} name="masthead">
+            <DetailBloom
+              as="h1"
+              className={cn(titleClass(series.title), logo && "sr-only")}
+              part="title"
+              text={series.title}
+            />
+            {logo ? <DetailLogo logo={logo} title={series.title} /> : null}
+          </DetailPart>
           {series.tagline ? (
             <DetailText
               as="p"
@@ -239,15 +247,12 @@ function SeriesHeader({
         </SeriesLogActions>
       </div>
       {series.overview ? (
-        <DetailText
-          as="p"
-          className={MOVIE_HERO.synopsis}
-          part="overview"
-          text={series.overview}
-        />
+        <DetailPart as="p" className={MOVIE_HERO.synopsis} name="overview">
+          <Read text={series.overview} />
+        </DetailPart>
       ) : null}
       {series.seasons.length > 0 ? (
-        <div className="mt-14 w-full">
+        <DetailSection className="mt-14 w-full" cue="row">
           <Suspense
             fallback={<SeasonRailSkeleton count={series.seasons.length} />}
           >
@@ -257,7 +262,7 @@ function SeriesHeader({
               series={series}
             />
           </Suspense>
-        </div>
+        </DetailSection>
       ) : null}
       <DetailCredits facts={buildFacts(series)} />
     </>

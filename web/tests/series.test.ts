@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { onGrid } from "@/motion/choreography/beat";
+import { golden, pulse } from "@/motion/choreography/beat";
 import {
-  FEATURE_BEAT,
   SERIAL_MOTION,
-  SERIAL_OPTIONS,
-  SERIAL_BEAT,
 } from "@/screen/detail/feature";
 import { readOutsideRatings } from "@/lib/mdblist";
 import { getSeries } from "@/screen/person/credits";
@@ -214,11 +211,9 @@ describe("series ratings", () => {
 });
 
 describe("the series's composition", () => {
-  it("keeps every entrance on its own beat", () => {
-    expect(SERIAL_BEAT).toBeGreaterThan(0);
+  it("is written on the golden ladder of the one tempo", () => {
+    expect(golden(0)).toBe(pulse("feature"));
     expect(Object.keys(SERIAL_MOTION.parts ?? {}).length).toBeGreaterThan(20);
-    expect(onGrid(SERIAL_MOTION, SERIAL_BEAT)).toEqual([]);
-    expect(onGrid(SERIAL_OPTIONS, SERIAL_BEAT)).toEqual([]);
   });
 
   it("opens its synopsis line by line and its cast from the foot, as it did", () => {
@@ -227,7 +222,4 @@ describe("the series's composition", () => {
     expect(parts.person?.enter?.from).toMatchObject({ clip: expect.any(String) });
   });
 
-  it("does not keep the other's time", () => {
-    expect(FEATURE_BEAT).not.toBe(SERIAL_BEAT);
-  });
 });

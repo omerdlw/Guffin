@@ -223,8 +223,9 @@ local stacking.
 | Context menu backdrop / menu | 180 / 190 |
 | Tooltip                      | 200       |
 
-On the page: a UI element 10, a page's fixed section nav (the profile's
-tabs, `PAGE_NAV`) 90, over the hero and under the dock; the page-controls
+On the page: a UI element 10, a film's letterbox while its titles play
+(`LETTERBOX`) 70, the film grain over a page (`GRAIN`) 80, a page's fixed
+section nav (the profile's tabs, `PAGE_NAV`) 90, over the hero and under the dock; the page-controls
 rail sits at the dock's 110. Inside the dock and the modal: card background 0,
 content, stack, breadcrumbs and surface controls 10, badge 20, media 30,
 surface popover 30; modal frame 1, sticky header 10. Two recipes

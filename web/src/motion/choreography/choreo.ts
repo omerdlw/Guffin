@@ -82,7 +82,10 @@ export type Cue =
   | { after: string; gap?: number };
 
 interface Drift {
-  to: Look;
+  /** Where the scrubbed move ends; left out, it ends at rest. */
+  to?: Look;
+  /** Where it starts; left out, it starts at rest. */
+  from?: Look;
   range: readonly [string, string];
   on?: "page" | "view";
   ease?: Curve;
@@ -378,9 +381,7 @@ function enterTrack(
       ? `(${seconds(duration)} + var(--lines, 3) * ${seconds(enter.lines)})`
       : seconds(duration);
   const length =
-    cued || gone || span !== seconds(duration)
-      ? `calc(${paced(span)})`
-      : span;
+    cued || gone || span !== seconds(duration) ? `calc(${paced(span)})` : span;
   const to = reduced
     ? []
     : [
@@ -416,14 +417,18 @@ function driftTrack(
   reduced: boolean,
 ): Track | null {
   if (reduced) return null;
-  const to = declare(drift.to, false);
-  if (!to.length) return null;
+  const to = drift.to ? declare(drift.to, false) : [];
+  const from = drift.from ? declare(drift.from, false) : [];
+  if (!to.length && !from.length) return null;
+  const frames =
+    (from.length ? `from{${from.join(";")}}` : "") +
+    (to.length ? `to{${to.join(";")}}` : "");
   return {
-    keyframes: `@keyframes ${name}{to{${to.join(";")}}}`,
+    keyframes: `@keyframes ${name}{${frames}}`,
     shorthand: `${name} ${curve(drift.ease ?? [0, 0, 1, 1])} both`,
     timeline: drift.on === "view" ? "view(block)" : "scroll(root block)",
     range: `${drift.range[0]} ${drift.range[1]}`,
-    props: to.map(property),
+    props: [...new Set([...from, ...to].map(property))],
   };
 }
 
@@ -469,7 +474,8 @@ function trackRules(selector: string, tracks: (Track | null)[]): string {
         (line) => !later.includes(property(line)),
       );
       return rule(
-        t.held ?? `${selector}:not(${t.gate}, [data-leaving], [data-leaving] *)`,
+        t.held ??
+          `${selector}:not(${t.gate}, [data-leaving], [data-leaving] *)`,
         lines.map((line) => `${line} !important`),
       );
     })
@@ -557,10 +563,10 @@ function stateRules(
 
   /* A group still landing (`data-arriving`, `arrival.ts`) is not hovered yet. */
   if (moves.hover)
-    css += `@media (hover: hover){${rule(swap(":hover:not([data-arriving] *)"), [
-      ...declare(moves.hover, reduced),
-      ...timing(moves.hover, "in"),
-    ])}}`;
+    css += `@media (hover: hover){${rule(
+      swap(":hover:not([data-arriving] *)"),
+      [...declare(moves.hover, reduced), ...timing(moves.hover, "in")],
+    )}}`;
   /*
    * What only a pointer could uncover would be an invisible focus stop. Asked
    * as focus within under the keyboard, not `:has(:focus-visible)`: a `:has()`

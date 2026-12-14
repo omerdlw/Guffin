@@ -11,7 +11,7 @@ import * as pace from "@/motion/choreography/pace";
 import { createWrites } from "@/motion/choreography/writes";
 import { createInertia, INERTIA } from "@/motion/effects/inertia";
 import { arriving, type ArrivalAnimation } from "@/motion/choreography/arrival";
-import { beats, onGrid } from "@/motion/choreography/beat";
+import { beats, onGrid, PULSE, pulse, TEMPO } from "@/motion/choreography/beat";
 import { bezier, oscillate } from "@/motion/core/math";
 import { CRITICAL, period, ratioFor, tone } from "@/motion/core/lattice";
 
@@ -571,16 +571,39 @@ describe("beat", () => {
   });
 });
 
+describe("the tempo", () => {
+  test("is the one dial: every page's beat is its character times it", async () => {
+    const home = await import("@/discover/home/theme");
+    const person = await import("@/screen/person/theme");
+    const account = await import("@/social/account/theme");
+    expect(home.HOME_BEAT).toBe(pulse("home"));
+    expect(person.PERSON_BEAT).toBe(pulse("person"));
+    expect(account.ACCOUNT_BEAT).toBe(pulse("account"));
+    expect(pulse("home")).toBeCloseTo(PULSE.home * TEMPO, 3);
+  });
+
+  test("the account's blocks all come in the same way", async () => {
+    const { ACCOUNT_MOTION } = await import("@/social/account/theme");
+    const enters = Object.entries(ACCOUNT_MOTION.sections ?? {})
+      .map(([, moves]) => moves?.enter)
+      .filter(Boolean);
+    expect(enters.length).toBeGreaterThan(10);
+    expect(new Set(enters.map((e) => JSON.stringify(e))).size).toBe(1);
+  });
+
+  test("the pages keep different characters", () => {
+    expect(new Set(Object.values(PULSE)).size).toBe(Object.keys(PULSE).length);
+  });
+});
+
 describe("the person's composition", () => {
   test("keeps every entrance on its own beat, unlike the film's or the series'", async () => {
     const person = await import("@/screen/person/theme");
-    const feature = await import("@/screen/detail/feature");
     expect(person.PERSON_BEAT).toBeGreaterThan(0);
     expect(Object.keys(person.PERSON_MOTION.parts ?? {}).length).toBeGreaterThan(15);
     expect(onGrid(person.PERSON_MOTION, person.PERSON_BEAT)).toEqual([]);
     expect(onGrid(person.PERSON_OPTIONS, person.PERSON_BEAT)).toEqual([]);
-    expect(person.PERSON_BEAT).not.toBe(feature.FEATURE_BEAT);
-    expect(person.PERSON_BEAT).not.toBe(feature.SERIAL_BEAT);
+    expect(person.PERSON_BEAT).not.toBe(pulse("feature"));
   });
 });
 
@@ -590,9 +613,10 @@ describe("the account's composition", () => {
     const person = await import("@/screen/person/theme");
     const home = await import("@/discover/home/theme");
     expect(account.ACCOUNT_BEAT).toBeGreaterThan(0);
+    // a plain page: the card's parts and one entrance per block
     expect(
-      Object.keys(account.ACCOUNT_MOTION.parts ?? {}).length,
-    ).toBeGreaterThan(15);
+      Object.keys(account.ACCOUNT_MOTION.sections ?? {}).length,
+    ).toBeGreaterThan(10);
     expect(onGrid(account.ACCOUNT_MOTION, account.ACCOUNT_BEAT)).toEqual([]);
     expect(onGrid(account.ACCOUNT_OPTIONS, account.ACCOUNT_BEAT)).toEqual([]);
     expect(account.ACCOUNT_BEAT).not.toBe(person.PERSON_BEAT);

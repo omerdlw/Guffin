@@ -400,6 +400,8 @@ const DETAIL = defineStage({
   },
   parts: [
     "backdrop",
+    "letterbox",
+    "masthead",
     "kicker",
     "title",
     "logo",

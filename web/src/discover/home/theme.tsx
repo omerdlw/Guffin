@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, type ReactNode, use, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import type { AmbientPalette } from "@omerdlw/base-framework/ambient";
-import { beats } from "@/motion/choreography/beat";
+import { beats, pulse } from "@/motion/choreography/beat";
 import type { Choreography, Moves } from "@/motion/choreography/choreo";
 import { exit, pan, spring } from "@/motion/choreography/pace";
 import {
@@ -16,9 +16,12 @@ import {
   slide,
   veil,
 } from "@/motion/choreography/shapes";
+import { shelves } from "@/motion/choreography/shelf";
 import { defineStage } from "@/motion/choreography/stage";
 import { ambientImage } from "./model";
 import { Lean } from "@/motion/effects/lean";
+import { Grain } from "@/motion/effects/grain";
+import { Z_INDEX } from "@/design/tokens";
 
 /*
  * The home page: a cinema, then a programme, in a measure of its own.
@@ -75,7 +78,7 @@ import { Lean } from "@/motion/effects/lean";
  */
 
 /** A crotchet at 120. */
-export const HOME_BEAT = 0.5;
+export const HOME_BEAT = pulse("home");
 const beat = beats(HOME_BEAT);
 
 /**
@@ -124,11 +127,26 @@ const held: Moves = { leave: leaves };
 /** A soft edge passing down: the curve of a line being read. */
 const READ: readonly [number, number, number, number] = [0.3, 0.3, 0.3, 1];
 
-/* A carousel card past its row: in place before the row is swiped to. */
-const PAST_ROW = "var(--i, 0) + 1 - var(--deal-n, 99)";
+/*
+ * Every list on the page comes in the same way (motion/choreography/shelf.ts),
+ * only in this page's own beat: a card or a line takes a beat's two, the
+ * anchor a beat's three, neighbours an eighth of a beat apart, and whatever
+ * follows an anchor starts a beat after it.
+ */
+const S = shelves({
+  item: h(0),
+  anchor: h(1),
+  step: h(-6),
+  budget: h(0),
+  hand: h(-2),
+  cover: h(-2),
+  travel: 40,
+  lift: 20,
+});
 
 const PARTS = [
   "backdrop",
+  "iris",
   "eyebrow",
   "headline",
   "logo",
@@ -240,6 +258,10 @@ function opening(): Parts {
           },
         },
       },
+    },
+    // leaving the reel, the picture closes to an iris and the house goes dark
+    iris: {
+      scroll: { to: { opacity: 1 }, range: ["8vh", "92vh"] },
     },
     eyebrow: {
       enter: {
@@ -469,13 +491,21 @@ const OPENING_MARKS = {
  */
 function heads(): Parts {
   return {
+    // the number, large and a plane further back: it comes into focus out
+    // of the dark and drifts against the page while the chapter passes
     number: {
       enter: {
         on: "view",
-        from: rack(6, { y: 4 }),
-        duration: h(-1),
-        cover: h(-2),
+        from: { ...rack(14), scale: 0.94 },
+        duration: h(2),
+        cover: h(1),
         ease: CURVES.film,
+      },
+      scroll: {
+        on: "view",
+        from: { y: 56 },
+        to: { y: -56 },
+        range: ["cover 0%", "cover 100%"],
       },
     },
     title: {
@@ -554,36 +584,15 @@ function chapters(): Parts {
   return {
     // rows: posters run in from the side their row scrolls from; a card past
     // the row is in place before the row is swiped to
-    slide: {
-      enter: {
-        on: "view",
-        beyond: PAST_ROW,
-        from: slide("right", 48),
-        duration: h(1),
-        cover: h(-1),
-        ease: CURVES.glide,
-        stagger: h(-5),
-      },
-    },
+    slide: { enter: S.shelf() },
 
     // trailers: the picture comes up out of the dark, settling in its frame;
     // the next ones are dealt beside it
     projection: {
-      enter: {
-        on: "view",
-        from: { opacity: 0, ...dark(0.236, 0.4) },
-        duration: h(1),
-        cover: h(-1),
-        ease: CURVES.light,
-      },
+      enter: S.anchor({ from: { opacity: 0, ...dark(0.236, 0.4) } }),
       slots: {
         image: {
-          enter: {
-            on: "view",
-            from: { scale: 1.12 },
-            duration: h(2),
-            ease: CURVES.film,
-          },
+          enter: S.settle(),
           hover: { scale: 1.055, ...spring("smooth") },
           rest: { ...spring("smooth") },
         },
@@ -591,55 +600,25 @@ function chapters(): Parts {
     },
     entry: {
       ...nudge,
-      enter: {
-        on: "view",
+      enter: S.column({
         from: slide("right", 24),
-        duration: h(0),
-        cover: h(-2),
-        ease: CURVES.glide,
-        stagger: h(-4),
-        budget: h(0),
-        delay: h(-2),
-      },
+        delay: S.rhythm.hand,
+      }),
     },
 
     // what to watch: a board, every line turning over from its middle out
     card: {
       ...lift,
-      enter: {
-        on: "view",
-        from: { ...rise(24), scale: 0.96 },
-        duration: h(1),
-        cover: h(-2),
-        ease: CURVES.glide,
-      },
+      enter: S.column({ from: { ...rise(24), scale: 0.96 } }),
     },
 
     // the canon: the crown lands, the ranks settle under it one by one
     crown: {
-      enter: {
-        on: "view",
-        scene: "canon",
-        from: { ...rise(32), scale: 0.92 },
-        duration: h(2),
-        cover: h(-1),
-        ease: CURVES.glide,
-        delay: h(-1),
-      },
+      enter: S.anchor({ scene: "canon", from: { ...rise(32), scale: 0.92 } }),
     },
     rank: {
       ...nudge,
-      enter: {
-        on: "view",
-        scene: "canon",
-        from: rise(12),
-        duration: h(0),
-        cover: h(-2),
-        ease: CURVES.glide,
-        stagger: h(-3),
-        budget: h(1),
-        cue: { with: "crown", at: 1 / 2 },
-      },
+      enter: S.column({ scene: "canon", ...S.after("crown") }),
     },
     // a figure's digits roll to rest, one after the next
     figure: {
@@ -667,25 +646,13 @@ function chapters(): Parts {
     // reviews: the cover comes up and its picture settles; the lead is read
     // down, its byline after it; the briefs answer it in the other column
     cover: {
-      enter: {
-        on: "view",
-        scene: "reviews",
-        from: { opacity: 0, y: 24 },
-        duration: h(1),
-        cover: h(-1),
-        ease: CURVES.film,
-        delay: h(-1),
-      },
+      enter: S.anchor({ scene: "reviews", from: rise(24) }),
       slots: {
         image: {
-          enter: {
-            on: "view",
+          enter: S.settle({
             scene: "reviews",
             from: { scale: 1.2, bright: 0.5 },
-            duration: h(2),
-            ease: CURVES.film,
-            delay: h(-1),
-          },
+          }),
           hover: { scale: 1.055, ...spring("smooth") },
           rest: { ...spring("smooth") },
         },
@@ -696,9 +663,9 @@ function chapters(): Parts {
         on: "view",
         scene: "reviews",
         from: { ...veil("down"), y: 10 },
-        duration: h(1),
+        duration: S.rhythm.anchor,
         ease: READ,
-        cue: { with: "cover", gap: h(-1) },
+        ...S.after("cover"),
       },
     },
     byline: {
@@ -714,16 +681,7 @@ function chapters(): Parts {
     },
     review: {
       ...lift,
-      enter: {
-        on: "view",
-        scene: "reviews",
-        from: { ...veil("down"), y: 12 },
-        duration: h(0),
-        ease: READ,
-        stagger: h(-4),
-        budget: h(1),
-        cue: { with: "lead", gap: h(-2) },
-      },
+      enter: S.column({ scene: "reviews", ...S.after("cover") }),
     },
 
     // community: each list's stack fans open out of itself; faces gather
@@ -731,13 +689,7 @@ function chapters(): Parts {
       hover: { opacity: 0.8, ...spring("touch") },
       rest: { ...spring("smooth") },
       press,
-      enter: {
-        on: "view",
-        from: rise(14),
-        duration: h(1),
-        cover: h(-2),
-        ease: CURVES.glide,
-      },
+      enter: S.column({ from: rise(14) }),
       slots: {
         poster: {
           enter: {
@@ -746,30 +698,24 @@ function chapters(): Parts {
               x: "calc(var(--i, 0) * -62%)",
               rotate: "calc(var(--i, 0) * -2.5deg)",
             },
-            duration: h(1),
+            duration: S.rhythm.item,
             ease: CURVES.settle,
-            delay: h(-4),
+            delay: S.rhythm.hand / 2,
           },
         },
       },
     },
     member: {
       ...lift,
-      enter: {
-        on: "view",
-        from: rise(12),
-        duration: h(0),
-        cover: h(-2),
-        ease: CURVES.glide,
-      },
+      enter: S.column({ from: rise(12) }),
       slots: {
         avatar: {
           enter: {
             on: "view",
             from: { opacity: 0, scale: 0.6 },
-            duration: h(0),
+            duration: S.rhythm.item,
             ease: CURVES.settle,
-            delay: h(-4),
+            delay: S.rhythm.hand / 2,
           },
         },
       },
@@ -917,14 +863,7 @@ export const HOME_MOTION: HomeMotion = {
       },
     },
     arrow: {
-      enter: {
-        on: "view",
-        along: "section",
-        from: { opacity: 0 },
-        duration: h(-1),
-        ease: CURVES.glide,
-        delay: h(0),
-      },
+      enter: S.arrow(),
       hover: { opacity: 1, ...spring("touch") },
       rest: { ...spring("touch") },
       press,
@@ -965,16 +904,6 @@ export const HomeText = HOME.Text;
 export const HomeCount = HOME.Count;
 export const HomeSwap = HOME.Swap;
 
-interface Lighting {
-  lead: (src: string | null) => void;
-}
-
-const LightContext = createContext<Lighting>({
-  lead: () => {},
-});
-
-export const useHomeLead = () => use(LightContext).lead;
-
 export function HomeStage({
   backdrop,
   children,
@@ -984,18 +913,14 @@ export function HomeStage({
   children: ReactNode;
   palette?: AmbientPalette | null;
 }) {
-  const [lead, setLead] = useState<string | null>(null);
-  const lighting = useMemo(() => ({ lead: setLead }), []);
-
   return (
     <HomeStageRoot
-      light={lead ?? ambientImage(backdrop)}
+      light={ambientImage(backdrop)}
       lightPalette={palette}
     >
-      <LightContext value={lighting}>
-        <Lean />
-        {children}
-      </LightContext>
+      <Lean />
+      <Grain dose="projection" layer={Z_INDEX.GRAIN} />
+      {children}
     </HomeStageRoot>
   );
 }

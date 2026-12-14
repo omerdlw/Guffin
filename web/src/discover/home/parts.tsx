@@ -183,10 +183,18 @@ export function Arrow(): JSX.Element {
  */
 export type HeadForm = "rail" | "marquee";
 
-/** The chapter's place in the programme, counted by CSS (`HOME.chapters`). */
-function Numeral(): JSX.Element {
+/**
+ * The chapter's place in the programme, counted by CSS (`HOME.chapters`): set
+ * large behind the chapter's name, it comes into focus and drifts slower than
+ * the page, a plane further back.
+ */
+function Numeral({ form }: { form: HeadForm }): JSX.Element {
   return (
-    <HomePart as="span" className="flex shrink-0" name="number">
+    <HomePart
+      as="span"
+      className={form === "marquee" ? HOME.numberMarquee : HOME.numberRail}
+      name="number"
+    >
       <span aria-hidden="true" className={HOME.chapterNumber} />
     </HomePart>
   );
@@ -214,7 +222,7 @@ export function ChapterHead({
   if (form === "marquee") {
     return (
       <div className={HOME.marqueeHead}>
-        <Numeral />
+        <Numeral form="marquee" />
         <HomeText
           as="h2"
           className={`${HEADLINE_BOX} ${HOME.marqueeTitle}`}
@@ -233,9 +241,9 @@ export function ChapterHead({
   }
   return (
     <div className={HOME.railHead}>
+      <Numeral form="rail" />
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="flex min-w-0 items-baseline gap-4 sm:gap-5">
-          <Numeral />
           <HomeText
             as="h2"
             className={HOME.chapterTitle}

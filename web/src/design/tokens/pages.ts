@@ -21,13 +21,10 @@ export const HOME = {
     "lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem]",
   // the programme: what is on, beside the copy on a wide screen
   reelProgramme: "hidden min-w-0 flex-col lg:flex",
-  reelBilling:
-    "flex items-center justify-between gap-4 border-b border-border pb-3",
-  reelCount: "font-zuume text-title leading-none text-content tabular-nums",
-  reelPick:
+    reelPick:
     "relative flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-tile p-2 text-left hover:bg-fill data-active:bg-fill",
   reelPickTrack:
-    "absolute inset-x-2 bottom-0 block h-0.5 overflow-hidden rounded-full bg-border",
+    "absolute bottom-0 left-2 block h-0.5 w-20 overflow-hidden rounded-full bg-border",
   // on a phone the programme folds into one line of segments under the copy
   reelSegments: "flex items-center gap-3 lg:hidden",
   reelSegment:
@@ -47,8 +44,14 @@ export const HOME = {
   railHead: "relative z-10 mb-8 flex flex-col gap-4 sm:mb-10",
   marqueeHead:
     "relative z-10 mb-10 flex flex-col items-center gap-5 text-center sm:mb-14",
+  // the chapter's number, set large behind its name: lit from above and
+  // fading into the page, so the name reads over its foot
   chapterNumber:
-    "font-zuume text-figure leading-none text-content-quaternary tabular-nums [counter-increment:chapter] before:content-[counter(chapter,decimal-leading-zero)]",
+    "block bg-linear-to-b from-content/35 via-content/10 via-50% to-transparent to-90% bg-clip-text font-zuume text-display-xl leading-none text-transparent tabular-nums select-none [counter-increment:chapter] before:content-[counter(chapter,decimal-leading-zero)]",
+  numberRail:
+    "pointer-events-none absolute -top-14 -left-1 -z-10 flex sm:-top-20 sm:-left-2",
+  numberMarquee:
+    "pointer-events-none absolute inset-x-0 -top-16 -z-10 flex justify-center sm:-top-24",
   chapterTitle:
     "min-w-0 text-heading font-semibold text-balance text-content sm:text-figure sm:leading-[1.1]",
   marqueeTitle:
@@ -132,6 +135,7 @@ export const MOVIE_HERO = {
   // lines sit close, between groups there is air.
   head: "flex min-h-[calc(100svh-9rem)] w-full flex-col items-center justify-end gap-5 pt-24",
   marquee: "mb-4 flex flex-col items-center gap-5 sm:gap-6",
+  masthead: "flex flex-col items-center gap-5 sm:gap-6",
   kicker:
     "text-caption font-semibold tracking-label text-center text-content uppercase",
   facts:

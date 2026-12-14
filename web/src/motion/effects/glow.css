@@ -1,0 +1,58 @@
+/*
+ * The house light: the room takes the colour of what is on the screen.
+ *
+ * Two fixed layers under the page, each a pool of light cast from above and
+ * a spill from either side, each tinted by the matching part of one picture
+ * (`--glow` its top, `--glow-left`, `--glow-right`). A new picture is painted on the layer that is out
+ * and the two cross over: only opacity moves, on the compositor, so the light
+ * can change while the page scrolls without restyling a single node.
+ */
+
+.cine-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  contain: strict;
+}
+
+.cine-glow > i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(
+      ellipse 78% 62% at 50% -8%,
+      oklch(from var(--glow) 0.66 calc(min(c * 1.7, 0.18)) h / 0.55),
+      oklch(from var(--glow) 0.52 calc(min(c * 1.5, 0.15)) h / 0.22) 46%,
+      transparent 80%
+    ),
+    radial-gradient(
+      ellipse 46% 66% at -6% 44%,
+      oklch(
+        from var(--glow-left, var(--glow)) 0.58 calc(min(c * 1.6, 0.16)) h /
+          0.32
+      ),
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 46% 66% at 106% 60%,
+      oklch(
+        from var(--glow-right, var(--glow)) 0.54 calc(min(c * 1.6, 0.15)) h /
+          0.28
+      ),
+      transparent 74%
+    );
+  transition: opacity 2.4s cubic-bezier(0.382, 0, 0.146, 1);
+  will-change: opacity;
+}
+
+.cine-glow > i[data-on] {
+  opacity: var(--glow-presence, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cine-glow > i {
+    transition-duration: 0.3s;
+  }
+}

@@ -22,6 +22,7 @@ type SourceCredit = PersonCastCredit | PersonCrewCredit;
 
 type CreditLike = Pick<
   SourceCredit,
+  | "backdropPath"
   | "id"
   | "popularity"
   | "posterPath"
@@ -163,25 +164,61 @@ function signatureScore(credit: SourceCredit, kind: "cast" | "crew"): number {
   return Math.log10(Math.max(1, credit.voteCount)) * weight;
 }
 
+/** Whether a credit is the work this person is known for: acting for an
+ * actor (a real part, not a cameo or archive footage), directing for a
+ * director, the department itself for anyone else. */
+function primaryCast(person: PersonDetails, credit: PersonCastCredit) {
+  return (
+    person.knownForDepartment === "Acting" &&
+    !(credit.character && NOT_A_REAL_ROLE.test(credit.character))
+  );
+}
+
+function primaryCrew(person: PersonDetails, credit: PersonCrewCredit) {
+  if (person.knownForDepartment === "Directing") {
+    return credit.job !== null && DIRECTING.test(credit.job);
+  }
+  return (
+    person.knownForDepartment !== "Acting" &&
+    credit.department === person.knownForDepartment
+  );
+}
+
+/** Whether the page is about a director, and so shows a filmography. */
+export function isDirector(person: PersonDetails): boolean {
+  return person.knownForDepartment === "Directing";
+}
+
+/** The films a person is known for, in the one capacity they are known by. */
 export function getFilms(person: PersonDetails): PersonFilm[] {
   type Entry = {
     cast: PersonCastCredit[];
     crew: PersonCrewCredit[];
     title: CreditLike;
   };
-  const titles = new Map<number, Entry>();
-  const entry = (title: CreditLike) => {
-    let found = titles.get(title.id);
-    if (!found) {
-      found = { cast: [], crew: [], title };
-      titles.set(title.id, found);
-    }
-    return found;
+  const build = (all: boolean) => {
+    const titles = new Map<number, Entry>();
+    const entry = (title: CreditLike) => {
+      let found = titles.get(title.id);
+      if (!found) {
+        found = { cast: [], crew: [], title };
+        titles.set(title.id, found);
+      }
+      return found;
+    };
+    person.credits.cast
+      .filter((c) => all || primaryCast(person, c))
+      .forEach((c) => entry(c).cast.push(c));
+    person.credits.crew
+      .filter((c) => all || primaryCrew(person, c))
+      .forEach((c) => entry(c).crew.push(c));
+    return titles;
   };
-  person.credits.cast.forEach((c) => entry(c).cast.push(c));
-  person.credits.crew.forEach((c) => entry(c).crew.push(c));
+  let titles = build(false);
+  if (titles.size === 0) titles = build(true);
 
   return [...titles.values()].map(({ cast, crew, title }) => ({
+    backdropPath: title.backdropPath,
     date: title.releaseDate,
     detail: describeCredits(cast, crew),
     id: title.id,
@@ -291,13 +328,16 @@ export function getSignature(
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map(({ credit }) => ({
+      backdropPath: credit.backdropPath,
       date: credit.releaseDate,
       detail:
         "character" in credit
           ? credit.character && !NOT_A_REAL_ROLE.test(credit.character)
             ? `as ${credit.character}`
             : null
-          : credit.job,
+          : credit.job && !DIRECTING.test(credit.job)
+            ? credit.job
+            : null,
       id: credit.id,
       impact: credit.voteCount,
       key: String(credit.id),

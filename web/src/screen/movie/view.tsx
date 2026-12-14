@@ -1,4 +1,5 @@
 import { FeatureSection } from "@/screen/detail/feature";
+import { Read } from "@/motion/effects/read";
 import { JSX, type ReactNode, Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Carousel, cn, DockLink, Image, MoviePosterLink } from "@/design";
@@ -355,13 +356,15 @@ function MovieHeader({
               {premiere}
             </DetailPart>
           ) : null}
-          <DetailBloom
-            as="h1"
-            className={cn(titleClass(movie.title), logo && "sr-only")}
-            part="title"
-            text={movie.title}
-          />
-          {logo ? <DetailLogo logo={logo} title={movie.title} /> : null}
+          <DetailPart className={MOVIE_HERO.masthead} name="masthead">
+            <DetailBloom
+              as="h1"
+              className={cn(titleClass(movie.title), logo && "sr-only")}
+              part="title"
+              text={movie.title}
+            />
+            {logo ? <DetailLogo logo={logo} title={movie.title} /> : null}
+          </DetailPart>
           {movie.tagline ? (
             <DetailText
               as="p"
@@ -390,12 +393,9 @@ function MovieHeader({
         </div>
       </div>
       {movie.overview ? (
-        <DetailText
-          as="p"
-          className={MOVIE_HERO.synopsis}
-          part="overview"
-          text={movie.overview}
-        />
+        <DetailPart as="p" className={MOVIE_HERO.synopsis} name="overview">
+          <Read text={movie.overview} />
+        </DetailPart>
       ) : null}
       <DetailCredits facts={buildFacts(movie)} />
     </>

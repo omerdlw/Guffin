@@ -38,10 +38,7 @@ export function PersonSkeleton(): JSX.Element {
         <BackdropSkeleton size="tall" />
         <div className={pageBodyClass(true, true)}>
           {/* the face and the titles come up out of the dark: nothing stands in */}
-          <div
-            aria-hidden="true"
-            className={cn(PERSON_HERO.head, "invisible")}
-          >
+          <div aria-hidden="true" className={cn(PERSON_HERO.head, "invisible")}>
             <div className={PERSON_HERO.portrait}>
               <SkeletonBlock
                 className={cn(PERSON_HERO.portraitFrame, "w-full")}

@@ -64,7 +64,7 @@
   }
 
   :is([data-cinematic], .ui-motion, .ui-scene)
-    :is(.cine-card:hover, [data-active] .cine-card)
+    :is(.cine-card:hover:not([data-arriving] *), [data-active] .cine-card)
     .cine-lens {
     opacity: 1;
     transition-delay: 0s;
@@ -79,7 +79,7 @@
   .cine-card [data-slot="frame"] {
     transition: transform var(--spring-snappy-time) var(--spring-snappy);
   }
-  .cine-card:hover [data-slot="frame"] {
+  .cine-card:hover:not([data-arriving] *) [data-slot="frame"] {
     transform: perspective(900px) rotateX(calc(var(--tilt-y, 0) * -6deg))
       rotateY(calc(var(--tilt-x, 0) * 6deg));
   }
@@ -87,8 +87,41 @@
   .cine-card [data-slot="dim"] {
     transition: opacity var(--spring-snappy-time) var(--spring-snappy);
   }
-  .cine-card:hover [data-slot="dim"],
+  .cine-card:hover:not([data-arriving] *) [data-slot="dim"],
   [data-active] .cine-card [data-slot="dim"] {
     opacity: 0;
+  }
+}
+
+/*
+ * The letterbox: a film's page opens in scope (2.39:1), two bars of the
+ * dark the picture comes out of, and the frame opens to the whole screen
+ * once the title has landed. At rest the bars are off screen, so a page whose
+ * stage does not open them (or a reader who asked for less motion) never
+ * sees them; a tall or narrow screen has no letterbox at all.
+ */
+.cine-bar {
+  position: fixed;
+  inset-inline: 0;
+  display: none;
+  height: max(0px, calc((100svh - 100vw / 2.39) / 2));
+  pointer-events: none;
+  background: oklch(from var(--color-surface) calc(l * 0.3) calc(c * 0.6) h);
+  will-change: translate;
+}
+
+.cine-bar[data-edge="top"] {
+  top: 0;
+  translate: 0 -101%;
+}
+
+.cine-bar[data-edge="bottom"] {
+  bottom: 0;
+  translate: 0 101%;
+}
+
+@media (min-width: 1024px) and (min-aspect-ratio: 4 / 3) {
+  .cine-bar {
+    display: block;
   }
 }

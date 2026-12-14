@@ -414,7 +414,13 @@ export function DetailVideos({
   const [type, setType] = useState(types[0] ?? "");
   if (types.length === 0) return null;
 
-  const visible = videos.filter((v) => v.site === "YouTube" && v.type === type);
+  const visible = videos
+    .filter((v) => v.site === "YouTube" && v.type === type)
+    .sort(
+      (a, b) =>
+        Number(b.official) - Number(a.official) ||
+        (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""),
+    );
 
   return (
     <DetailSection className="flex w-full flex-col" cue="shelf">
@@ -434,7 +440,7 @@ export function DetailVideos({
         <Carousel
           arrowClassName={TONE.arrows}
           deal="still"
-          itemClassName={visible.length === 1 ? "w-full" : DEAL_ITEM}
+          itemClassName={DEAL_ITEM}
           label="Videos"
           part="still"
         >

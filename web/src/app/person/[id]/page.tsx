@@ -4,13 +4,17 @@ import { PersonPageChrome } from "@/screen/person/chrome";
 import { PersonView } from "@/screen/person/view";
 import {
   getBackdropPath,
+  getFilms,
+  getReleased,
   getSeries,
+  isDirector,
   personSwatch,
 } from "@/screen/person/credits";
 import { describePerson, parsePersonId } from "@/screen/person/model";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import {
   getAmbientPalette,
+  getFilmLogos,
   getPersonAwards,
   getSeasonCounts,
 } from "@/server/tmdb/client";
@@ -50,17 +54,25 @@ export default async function PersonPage({
   const awards = getPersonAwards(id).then((outcome) =>
     outcome.success ? outcome.data : null,
   );
-  const [palette, seasons] = await Promise.all([
+  const [palette, seasons, logos] = await Promise.all([
     getAmbientPalette(
       personSwatch(getBackdropPath(result.data), result.data.profilePath),
     ),
     getSeasonCounts(getSeries(result.data).map((show) => show.id)),
+    isDirector(result.data)
+      ? getFilmLogos(getReleased(getFilms(result.data)).map((film) => film.id))
+      : {},
   ]);
 
   return (
     <Fragment key={id}>
       <PersonPageChrome palette={palette} person={result.data} />
-      <PersonView awards={awards} person={result.data} seasons={seasons} />
+      <PersonView
+        awards={awards}
+        logos={logos}
+        person={result.data}
+        seasons={seasons}
+      />
     </Fragment>
   );
 }

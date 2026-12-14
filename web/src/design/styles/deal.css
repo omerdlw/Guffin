@@ -1,5 +1,6 @@
 .deal-poster,
-.deal-still {
+.deal-still,
+.deal-season {
   container: deal / inline-size;
 }
 .deal-row {
@@ -132,6 +133,58 @@
 @container deal (width >= 1034px) {
   .deal-still > * {
     --deal-n: 4;
+    --deal-gap: 24px;
+  }
+}
+.deal-season > * {
+  --deal-n: 1;
+  --deal-gap: 0px;
+}
+@container deal (width >= 94px) {
+  .deal-season > * {
+    --deal-n: 1;
+    --deal-gap: 4px;
+  }
+}
+@container deal (width >= 282px) {
+  .deal-season > * {
+    --deal-n: 1;
+    --deal-gap: 8px;
+  }
+}
+@container deal (width >= 470px) {
+  .deal-season > * {
+    --deal-n: 1;
+    --deal-gap: 12px;
+  }
+}
+@container deal (width >= 572px) {
+  .deal-season > * {
+    --deal-n: 2;
+    --deal-gap: 12px;
+  }
+}
+@container deal (width >= 658px) {
+  .deal-season > * {
+    --deal-n: 2;
+    --deal-gap: 16px;
+  }
+}
+@container deal (width >= 846px) {
+  .deal-season > * {
+    --deal-n: 2;
+    --deal-gap: 20px;
+  }
+}
+@container deal (width >= 880px) {
+  .deal-season > * {
+    --deal-n: 3;
+    --deal-gap: 20px;
+  }
+}
+@container deal (width >= 1034px) {
+  .deal-season > * {
+    --deal-n: 3;
     --deal-gap: 24px;
   }
 }

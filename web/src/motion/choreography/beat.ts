@@ -1,8 +1,35 @@
 /*
- * A page's pulse. Each page declares its own beat (seconds) and writes every
- * entrance in beats: `const b = beats(0.36)` and then `duration: b(3)`. The
- * helper holds no beat of its own: pages must not share a tempo.
+ * A page's pulse. Each page has its own beat and writes every entrance in
+ * beats: `const b = beats(HOME_BEAT)` and then `duration: b(3)`.
+ *
+ * The one dial is TEMPO. Every page's beat is its own character (PULSE) times
+ * it, so 1.25 slows every entrance on every page by a quarter and 0.8 quickens
+ * them, and the pages keep their proportions to one another. What a hand
+ * drives (hover, press, follow, the springs in `pace.ts`) does not move with
+ * it: a control answers at the same speed however slowly a page is told.
  */
+
+/** The one dial for the speed of every page's entrances: 1 is as written. */
+export const TEMPO = 1;
+
+/**
+ * Each page's character, in seconds a beat at TEMPO 1: the home page a
+ * crotchet at 120, a life a little slower than a hand along a shelf, the
+ * member's page the lightest. The film's page counts on the golden ladder
+ * (`golden`), whose unit second is `feature`.
+ */
+export const PULSE = {
+  home: 0.5,
+  person: 0.42,
+  account: 0.32,
+  feature: 1,
+} as const;
+
+export type Page = keyof typeof PULSE;
+
+/** A page's beat in seconds, with TEMPO applied, to the millisecond. */
+export const pulse = (page: Page): number =>
+  Math.round(PULSE[page] * TEMPO * 1000) / 1000;
 
 /** Seconds for `n` beats of `beat`, to the millisecond. */
 export const beats =
@@ -72,4 +99,4 @@ export const PHI = (1 + Math.sqrt(5)) / 2;
  * a sequence written on it adds up to its own steps.
  */
 export const golden = (n: number): number =>
-  Math.round(PHI ** n * 1000) / 1000;
+  Math.round(PHI ** n * pulse("feature") * 1000) / 1000;

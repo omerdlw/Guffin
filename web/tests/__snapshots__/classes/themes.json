@@ -79,7 +79,7 @@
       "titleWrap": "relative overflow-hidden",
       "description": "relative min-h-5 w-full overflow-hidden text-body",
       "descriptionText": "text-content-secondary data-[multiline=false]:truncate data-[multiline=true]:wrap-break-word data-[multiline=true]:whitespace-normal",
-      "icon": "relative size-12 shrink-0",
+      "icon": "dock-picture relative size-12 shrink-0",
       "iconMotion": "size-full",
       "iconImage": "size-12 shrink-0 rounded-card bg-cover bg-center bg-no-repeat",
       "iconGlyph": "center size-12 shrink-0 rounded-card text-content bg-fill ring-1 ring-border ring-inset hover:bg-fill-hover active:bg-fill-pressed",

@@ -24,7 +24,6 @@ import { tmdbImageUrl } from "@/lib/tmdb";
 import { formatCompact, formatRuntime } from "@/lib/format";
 import { accountHref, titleHref } from "@/lib/site";
 import {
-  ambientImage,
   type Feature,
   type HomeMode,
   REEL_BLEED,
@@ -41,7 +40,6 @@ import {
   REEL_DRIFT,
   REEL_HOLD,
   REEL_OPENING,
-  useHomeLead,
 } from "./theme";
 
 const BLEED = REEL_BLEED;
@@ -49,8 +47,6 @@ const BLEED = REEL_BLEED;
 const SCRIM_FADE = "mask-b-from-40%";
 
 const original = (path: string) => tmdbImageUrl("backdrop", path, "original")!;
-
-const pad = (number: number) => String(number).padStart(2, "0");
 
 /** Seconds a cut takes: long enough to read as a dissolve, not a flash. */
 const REEL_CUT = 2;
@@ -402,16 +398,12 @@ function Programme({
   features,
   onChoose,
   onHold,
-  onToggle,
-  stopped,
 }: {
   at: number;
   clocked: Clocked;
   features: Feature[];
   onChoose: (index: number) => void;
   onHold: (by: "focus" | "hand", held: boolean) => void;
-  onToggle: () => void;
-  stopped: boolean;
 }): JSX.Element {
   return (
     <nav
@@ -429,21 +421,6 @@ function Programme({
       onPointerEnter={() => onHold("hand", true)}
       onPointerLeave={() => onHold("hand", false)}
     >
-      <HomePart className={HOME.reelBilling} name="billing">
-        <span className={`${TONE.label} text-content-tertiary`}>
-          Now showing
-        </span>
-        <span className="flex items-center gap-1">
-          <span className={HOME.reelCount}>
-            {pad(at + 1)}
-            <span className="text-content-quaternary">
-              {" / "}
-              {pad(features.length)}
-            </span>
-          </span>
-          <PauseButton onToggle={onToggle} stopped={stopped} />
-        </span>
-      </HomePart>
       <ol className="mt-3 flex flex-col gap-1">
         {features.map((film, index) => {
           const active = index === at;
@@ -484,7 +461,7 @@ function Programme({
                     {film.title}
                   </span>
                   <span className="truncate text-footnote text-content-quaternary tabular-nums">
-                    {[pad(index + 1), film.year, film.genres[0]]
+                    {[film.year, film.genres[0]]
                       .filter(Boolean)
                       .join(" · ")}
                   </span>
@@ -624,7 +601,6 @@ export function HomeReel({
   mode: HomeMode;
   username: string | null;
 }): JSX.Element {
-  const setLead = useHomeLead();
   const { inView, root } = useInView();
   const reduced = Boolean(useReducedMotion());
   useWarmMarks(features);
@@ -668,11 +644,6 @@ export function HomeReel({
     take: `${at}:${round}`,
   });
   const drift = useDrift(reduced);
-
-  // the page's light follows the reel only while the reel is on screen
-  useEffect(() => {
-    if (inView) setLead(ambientImage(film?.backdropPath ?? null));
-  }, [film, inView, setLead]);
 
   // the page holds a moment for the picture, so the titles come out of it
   useEffect(() => {
@@ -775,8 +746,13 @@ export function HomeReel({
         aria-hidden="true"
         className={cn(
           BLEED,
-          "inset-y-0 hidden bg-linear-to-l from-surface/60 via-surface/15 via-25% to-transparent to-45% lg:block",
+          SCRIM_FADE,
+          "-bottom-24 hidden bg-linear-to-l from-surface/60 via-surface/15 via-25% to-transparent to-45% lg:block",
         )}
+      />
+      <HomePart
+        className={cn(BLEED, SCRIM_FADE, "-bottom-24 reel-iris")}
+        name="iris"
       />
 
       {greeting ? (
@@ -807,8 +783,6 @@ export function HomeReel({
             features={features}
             onChoose={choose}
             onHold={(by, value) => setHeld((was) => ({ ...was, [by]: value }))}
-            onToggle={toggle}
-            stopped={stopped}
           />
         ) : null}
       </div>

@@ -235,6 +235,9 @@ const CURSOR_STILL = 0.01;
 const CURSOR_REREAD_MS = 120;
 /* What lies under a still pointer is asked again once the page rests. */
 const CURSOR_SCROLL_REST_MS = 120;
+/* A glide can keep scrolling for seconds, so the pointer is asked again at
+   this pace while it moves, not only once it has stopped. */
+const CURSOR_SCROLL_POLL_MS = 64;
 
 const CURSOR_GUTTER = 14;
 
@@ -639,6 +642,7 @@ function Reticle() {
       wake();
     };
     let scrolledAt = -Infinity;
+    let askedAt = -Infinity;
     const scrolled = () => {
       scrolledAt = performance.now();
       mark();
@@ -694,8 +698,10 @@ function Reticle() {
       if (
         dirty &&
         pointer.present &&
-        performance.now() - scrolledAt >= CURSOR_SCROLL_REST_MS
+        (now - scrolledAt >= CURSOR_SCROLL_REST_MS ||
+          now - askedAt >= CURSOR_SCROLL_POLL_MS)
       ) {
+        askedAt = now;
         resolve(now, pointer.x, pointer.y);
       }
 

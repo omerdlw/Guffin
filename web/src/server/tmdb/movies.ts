@@ -80,6 +80,7 @@ export function createMoviesApi(transport: TmdbTransport): MoviesApi {
           language,
           append_to_response: APPENDED_RESOURCES,
           include_image_language: `${language.slice(0, 2)},null`,
+          include_video_language: `${language.slice(0, 2)},en,null`,
         },
         schema: movieDetailsSchema,
         revalidate: TMDB_REVALIDATE.movie,

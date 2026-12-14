@@ -99,3 +99,19 @@
       opacity var(--spring-touch-time) var(--spring-touch);
   }
 }
+
+/*
+ * The reel's iris: as the reel is left, the picture closes toward its middle
+ * and the house goes dark round it (the `iris` part scrubs its opacity with
+ * the scroll). At rest it is not there, so a browser without scroll timelines
+ * never sees it.
+ */
+[data-choreo="home"] .reel-iris {
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 58% 52% at 50% 44%,
+    transparent 0%,
+    color-mix(in oklab, var(--color-surface) 55%, transparent) 58%,
+    var(--color-surface) 100%
+  );
+}

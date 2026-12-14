@@ -35,6 +35,7 @@ function TabbedRow<K extends string>({
 }: {
   ariaLabel: string;
   children: (tab: K) => ReactNode;
+  /** The picture that lights the room while this row is looked at. */
   tabs: Tab<K>[];
   text?: string;
   title: string;

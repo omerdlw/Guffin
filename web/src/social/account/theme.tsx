@@ -1,36 +1,28 @@
 "use client";
 
-import { beats } from "@/motion/choreography/beat";
+import { beats, pulse } from "@/motion/choreography/beat";
 import type { Choreography, Moves } from "@/motion/choreography/choreo";
 import { exit, pan, spring } from "@/motion/choreography/pace";
-import {
-  bloom,
-  CURVES,
-  deal,
-  grow,
-  rack,
-  rise,
-  veil,
-} from "@/motion/choreography/shapes";
+import { CURVES } from "@/motion/choreography/shapes";
 import { defineStage } from "@/motion/choreography/stage";
 
 /*
- * A member's page: a card on the table, then their shelves, thumbed through.
+ * A member's page: a working page, so it keeps to the plainest motion on the
+ * site, and it is written on one rule: a block is the unit.
  *
- * I.   The card. The picture behind comes up quickly, a room with the lights
- *      already on, and the tabs are there with it: this is a page you work
- *      in. The face comes into focus in its circle, a breath too close; the
- *      name is set from its middle out, each letter coming sharp; the handle
- *      and the date they joined follow, then the bio is uncovered. The figures
- *      come up one after another, their digits running to themselves.
- * II.  The shelves. Every heading rises word by word and its rule grows from
- *      the left. The four favourites are pinned from the middle out, each
- *      turning into its place; posters come up in rows, the way a shelf is
- *      read; lists are set down like stacks.
- * III. What they wrote and did. Reviews come up at a reading pace and their
- *      stars follow; the rating chart grows from its foot, half a star to
- *      five; the diary's month comes up and its entries are written in from
- *      the left; a week of activity rises, its rows following.
+ * I.   The card (on load). The picture comes up quickly and the tabs are
+ *      there with it. Then, top down, each a half beat after the last: the
+ *      face, the name, the handle and the date they joined, the bio, the
+ *      figures. Every one is the same fade with a little lift.
+ * II.  The blocks (in view). Everything under the card is a section: the
+ *      favourites, the year, what was watched, the watchlist, the reviews,
+ *      the lists, and every tab's own page. A section comes in once, as a
+ *      whole, with the same fade and the same lift, when it is scrolled to;
+ *      blocks that arrive together follow one another a step apart. What is
+ *      inside a block (a poster, a row, a review, a week of the calendar,
+ *      the chart) does not move on its own: it arrives with its block, so
+ *      nothing in one block waits for, or races, anything in another, and
+ *      nothing is ever faded twice.
  *
  * Below the card only transform and opacity move, so scrolling stays on the
  * compositor (docs/design/06-motion.md, 6.15).
@@ -39,41 +31,35 @@ import { defineStage } from "@/motion/choreography/stage";
 const press = { scale: 0.96, ...spring("touch") };
 const leaves: Moves["leave"] = { to: { opacity: 0 }, ...exit("snappy") };
 
-/** A camera move that ends without being seen to end. */
-const READ: readonly [number, number, number, number] = [0.3, 0.3, 0.3, 1];
-
 /*
- * The member's pulse: lighter than a film's or a life's, the pace of a hand
- * going along a shelf. Every entrance is written in its beats.
+ * The member's pulse: the lightest of the pages, the pace of a hand going
+ * along a shelf. It is the page's character times the site's TEMPO.
  */
-export const ACCOUNT_BEAT = 0.32;
+export const ACCOUNT_BEAT = pulse("account");
 const a = beats(ACCOUNT_BEAT);
 
-/* Act I: one figure, then the next. */
-const COUNT = a(1 / 4);
-/* Act II: one poster in a row, then the next. */
-const SHELF = a(1 / 4);
-/* Act III: the rating chart grows in this long, half a star to five. */
-const SPREAD = a(5 / 2);
+/* One figure, then the next. */
+const STEP = a(1 / 4);
 
-/** A section whose pieces make its entrance only comes up quietly. */
-const quiet: Moves = {
-  enter: {
-    on: "view",
-    from: { opacity: 0 },
-    duration: a(2),
-    ease: CURVES.glide,
-  },
-  leave: leaves,
-};
-
-/** A control: its frame is there at once, full size from just under it. */
-const control = {
-  from: { opacity: 0, scale: 0.94 },
+/** The one entrance: a fade with a little lift. */
+const FADE = {
+  from: { opacity: 0, y: 12 },
   duration: a(2),
   cover: a(1),
   ease: CURVES.glide,
 } as const;
+
+/** What arrives with the card, as the opening goes. */
+const OPENING = { on: "load", ...FADE } as const;
+
+/** A block comes in once, whole, when it is scrolled to. */
+const block: Moves = {
+  enter: { on: "view", ...FADE },
+  leave: leaves,
+};
+
+/** A block inside a block rides its parent: it only leaves. */
+const held: Moves = { leave: leaves };
 
 const PARTS = [
   "avatar",
@@ -123,8 +109,7 @@ type AccountScene = (typeof SECTIONS)[number];
 
 export const ACCOUNT_MOTION: Choreography<AccountPartName, AccountScene> = {
   parts: {
-    /* ── Act I: the card ──────────────────────────────────────────── */
-    // the lights are already on: the picture comes up quickly
+    /* ── I. The card ──────────────────────────────────────────────── */
     backdrop: {
       scroll: { to: { y: "13%" }, range: ["0px", "100vh"] },
       slots: {
@@ -142,176 +127,25 @@ export const ACCOUNT_MOTION: Choreography<AccountPartName, AccountScene> = {
           enter: {
             on: "ready",
             from: { opacity: 0 },
-            duration: a(8),
+            duration: a(4),
             ease: CURVES.light,
             cue: { after: "backdrop.screen" },
           },
         },
       },
     },
-    // the tabs are controls, there as soon as the room is lit
-    tabs: {
-      enter: { on: "load", ...control, cue: { with: "light" } },
-    },
-    // the face comes into focus in its circle, a breath too close
-    avatar: {
-      enter: {
-        on: "load",
-        from: bloom(12, 1.08),
-        duration: a(4),
-        cover: a(2),
-        ease: CURVES.film,
-        cue: { with: "light" },
-      },
-    },
-    // the name is set from its middle out, each letter coming sharp
-    name: {
-      text: {
-        by: "char",
-        order: "center",
-        stagger: a(1 / 4),
-        budget: a(3 / 2),
-        enter: {
-          on: "load",
-          from: rack(10, { scale: 1.16 }),
-          duration: a(3),
-          cover: a(3 / 2),
-          ease: CURVES.film,
-          cue: { with: "seen" },
-        },
-      },
-    },
-    // the handle and the date they joined, once the name can be read
-    line: {
-      enter: {
-        on: "load",
-        from: rack(6, { x: -6 }),
-        duration: a(2),
-        cover: a(1),
-        ease: CURVES.film,
-        cue: { with: "named" },
-      },
-    },
-    // the bio is uncovered from the top, a note under the name
-    bio: {
-      enter: {
-        on: "load",
-        from: { ...veil("down"), y: 10 },
-        duration: a(4),
-        ease: READ,
-        cue: { with: "line", gap: a(1) },
-      },
-    },
-    // the figures come up one after another and count to themselves
+    tabs: { enter: { ...OPENING, cue: { with: "light" } } },
+    avatar: { enter: { ...OPENING, cue: { with: "light" } } },
+    name: { enter: { ...OPENING, cue: { with: "avatar", gap: a(1 / 2) } } },
+    line: { enter: { ...OPENING, cue: { with: "name", gap: a(1 / 2) } } },
+    bio: { enter: { ...OPENING, cue: { with: "line", gap: a(1 / 2) } } },
     stat: {
-      enter: {
-        on: "load",
-        from: rise(8),
-        duration: a(2),
-        cover: a(2 / 3),
-        ease: CURVES.glide,
-        stagger: COUNT,
-        budget: a(5 / 4),
-        cue: { with: "counted" },
-      },
-      slots: {
-        reel: {
-          enter: {
-            on: "load",
-            from: { y: "calc(100% - 1lh)" },
-            duration: a(4),
-            ease: CURVES.snap,
-            stagger: COUNT,
-            budget: a(5 / 4),
-            cue: { with: "stat", gap: a(1 / 4) },
-          },
-        },
-      },
+      enter: { ...OPENING, stagger: STEP, cue: { with: "bio", gap: a(1 / 2) } },
       press,
     },
 
-    /* ── Every heading ────────────────────────────────────────────── */
-    // a plain one only comes up; a spoken one rises word by word
-    header: {
-      enter: {
-        on: "view",
-        from: { opacity: 0 },
-        duration: a(2),
-        ease: CURVES.glide,
-      },
-      text: {
-        by: "word",
-        mask: true,
-        stagger: 0,
-        line: a(1 / 4),
-        enter: {
-          on: "view",
-          from: { y: "110%" },
-          duration: a(3),
-          ease: CURVES.glide,
-        },
-      },
-      slots: {
-        rule: {
-          enter: {
-            on: "view",
-            from: grow("left"),
-            duration: a(4),
-            ease: CURVES.film,
-            delay: a(1 / 2),
-          },
-        },
-        actions: {
-          enter: {
-            on: "view",
-            from: rise(6),
-            duration: a(2),
-            cover: a(1),
-            ease: CURVES.glide,
-            delay: a(1),
-          },
-        },
-        reel: {
-          enter: {
-            on: "view",
-            from: { y: "calc(100% - 1lh)" },
-            duration: a(4),
-            ease: CURVES.snap,
-            delay: a(1),
-          },
-        },
-      },
-    },
-    heading: {
-      enter: { on: "view", from: rise(8), duration: a(2), ease: CURVES.glide },
-    },
-    filters: {
-      enter: { on: "view", ...control },
-    },
-
-    /* ── Act II: the shelves ──────────────────────────────────────── */
-    // the four favourites are pinned from the middle out, turning into place
-    favorite: {
-      enter: {
-        on: "view",
-        from: { ...deal(0, 3), y: 28, scale: 0.96 },
-        duration: a(4),
-        cover: a(2),
-        ease: CURVES.film,
-        stagger: a(1 / 3),
-        delay: a(1 / 2),
-      },
-    },
-    // posters come up in rows, the way a shelf is read
+    /* ── II. The blocks: only what answers a hand moves inside them ── */
     tile: {
-      enter: {
-        on: "view",
-        from: { ...rise(16), scale: 0.98 },
-        duration: a(3),
-        cover: a(1),
-        ease: CURVES.glide,
-        stagger: SHELF,
-      },
       hover: { scale: 1.015, ...spring("touch") },
       rest: { ...spring("smooth") },
       slots: {
@@ -324,117 +158,23 @@ export const ACCOUNT_MOTION: Choreography<AccountPartName, AccountScene> = {
         },
       },
     },
-    // a list is set down like a stack
-    list: {
-      enter: {
-        on: "view",
-        from: { ...rise(20), scale: 0.97 },
-        duration: a(3),
-        cover: a(1),
-        ease: CURVES.film,
-        stagger: SHELF,
-      },
-    },
-    // a card past its row is already in place when the row is swiped to
-    slide: {
-      enter: {
-        on: "view",
-        beyond: "var(--i, 0) + 1 - var(--deal-n, 99)",
-        from: { opacity: 0, x: 48 },
-        duration: a(3),
-        cover: a(4 / 3),
-        ease: CURVES.glide,
-        stagger: SHELF,
-      },
-    },
-
-    /* ── Act III: what they wrote and did ─────────────────────────── */
-    // a review comes up at a reading pace
-    review: {
-      enter: {
-        on: "view",
-        from: { opacity: 0, y: 14 },
-        duration: a(4),
-        ease: READ,
-      },
-    },
-    // its stars follow, coming in from the first
-    star: {
-      enter: {
-        on: "view",
-        from: { opacity: 0, x: -8 },
-        duration: a(2),
-        cover: a(1),
-        ease: CURVES.glide,
-        delay: a(1),
-      },
-    },
-    spread: {
-      enter: { on: "view", from: rise(10), duration: a(3), ease: CURVES.glide },
-    },
-    // the rating chart grows from its foot, half a star to five
-    bar: {
-      enter: {
-        on: "view",
-        along: "section",
-        from: grow("bottom"),
-        duration: a(2),
-        ease: CURVES.glide,
-        stagger: a(1 / 4),
-        budget: SPREAD,
-        delay: a(1),
-      },
-    },
-    // the diary's month comes up, its entries written in from the left
-    calendar: {
-      enter: {
-        on: "view",
-        from: { ...rise(8), scale: 0.98 },
-        duration: a(3),
-        ease: CURVES.glide,
-      },
-    },
-    entry: {
-      enter: {
-        on: "view",
-        from: { opacity: 0, x: -12 },
-        duration: a(3),
-        cover: a(1),
-        ease: CURVES.glide,
-      },
-    },
-    // a week of activity rises; its rows follow one under the other
-    week: {
-      enter: { on: "view", from: rise(12), duration: a(3), ease: CURVES.glide },
-    },
-    row: {
-      enter: {
-        on: "view",
-        from: { opacity: 0, x: -8 },
-        duration: a(2),
-        cover: a(1),
-        ease: CURVES.glide,
-      },
-    },
-    section: {
-      enter: { on: "view", from: rise(12), duration: a(3), ease: CURVES.glide },
-    },
   },
   sections: {
-    stats: quiet,
-    activity: quiet,
-    favorites: quiet,
-    recent: quiet,
-    watchlist: quiet,
-    reviews: quiet,
-    lists: quiet,
-    diary: quiet,
-    watched: quiet,
-    likes: quiet,
-    series: quiet,
-    comments: quiet,
-    list: quiet,
-    ratings: quiet,
+    stats: block,
+    activity: block,
+    favorites: block,
+    recent: block,
+    watchlist: block,
+    reviews: block,
+    lists: block,
+    diary: block,
+    watched: block,
+    likes: block,
+    series: block,
+    ratings: block,
+    list: block,
+    // a list's comments are part of the list's own page
+    comments: held,
   },
   kinds: {
     media: {
@@ -448,14 +188,6 @@ export const ACCOUNT_MOTION: Choreography<AccountPartName, AccountScene> = {
       },
     },
     arrow: {
-      enter: {
-        on: "view",
-        along: "section",
-        from: { opacity: 0 },
-        duration: a(3 / 2),
-        ease: CURVES.glide,
-        delay: a(2),
-      },
       hover: { opacity: 1, ...spring("touch") },
       rest: { ...spring("touch") },
       press,
@@ -472,22 +204,10 @@ export const ACCOUNT_OPTIONS = {
   patience: a(2),
   glide: pan("smooth"),
 
-  /*
-   * The card reads from the face out:
-   *
-   *   light    the room is lit; the tabs and the face begin   (screen at ½)
-   *   seen     the face is near enough to name                (avatar + 1 beat)
-   *   named    the name can be read; the handle follows        (name + 2 beats)
-   *   counted  the handle is told; the figures begin           (line + 2 beats)
-   */
+  /* The room is lit, and the tabs and the face begin on it. */
   marks: {
     light: { with: "backdrop.screen", at: 1 / 2 },
-    seen: { with: "avatar", gap: a(1) },
-    named: { with: "name.text", gap: a(2) },
-    counted: { with: "line", gap: a(2) },
   },
-  // the favourites are pinned from the middle of their row out
-  fans: { favorite: "center" },
 } as const;
 
 const ACCOUNT = defineStage({

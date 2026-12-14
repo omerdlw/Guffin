@@ -14,6 +14,7 @@ import {
   veil,
   wipe,
 } from "@/motion/choreography/shapes";
+import { PAST_ROW, shelves } from "@/motion/choreography/shelf";
 import { defineStage } from "@/motion/choreography/stage";
 
 /*
@@ -66,23 +67,99 @@ const held: Moves = { leave: leaves };
 /** A camera move that ends without being seen to end. */
 const READ: readonly [number, number, number, number] = [0.3, 0.3, 0.3, 1];
 
-/* A carousel card past its row: in place before the row is swiped to. */
-const PAST_ROW = "var(--i, 0) + 1 - var(--deal-n, 99)";
+/*
+ * Every list on the page comes in the way every list on the site does
+ * (motion/choreography/shelf.ts), in this page's own measure: a card or a
+ * line takes one second, an anchor a golden second more, neighbours a g(-4)
+ * apart, and what follows an anchor starts g(-1) after it.
+ */
+const S = shelves({
+  item: g(0),
+  anchor: g(1),
+  step: g(-4),
+  budget: g(0),
+  hand: g(-1),
+  cover: g(-2),
+  travel: 40,
+  lift: 20,
+});
 
 const PARTS = [
-  "backdrop", "kicker", "title", "logo", "meta", "score", "rule", "tagline",
-  "role", "overview", "more", "poster", "stat", "action", "proof", "resume",
-  "row", "link", "label", "value", "line", "episode", "airing", "prose",
-  "header", "person", "cameo", "credit", "mark", "panel", "still", "name",
-  "slide", "film", "control", "review", "star", "list", "awards", "meter",
-  "laurel", "fold", "turn", "tile", "readout", "bar", "tick", "spine",
-  "trace", "stamp", "entry", "season",
+  "backdrop",
+  "letterbox",
+  "masthead",
+  "kicker",
+  "title",
+  "logo",
+  "meta",
+  "score",
+  "rule",
+  "tagline",
+  "role",
+  "overview",
+  "more",
+  "poster",
+  "stat",
+  "action",
+  "proof",
+  "resume",
+  "row",
+  "link",
+  "label",
+  "value",
+  "line",
+  "episode",
+  "airing",
+  "prose",
+  "header",
+  "person",
+  "cameo",
+  "credit",
+  "mark",
+  "panel",
+  "still",
+  "name",
+  "slide",
+  "film",
+  "control",
+  "review",
+  "star",
+  "list",
+  "awards",
+  "meter",
+  "laurel",
+  "fold",
+  "turn",
+  "tile",
+  "readout",
+  "bar",
+  "tick",
+  "spine",
+  "trace",
+  "stamp",
+  "entry",
+  "season",
 ] as const;
 
 const SECTIONS = [
-  "view", "shelf", "cast", "casting", "slides", "row", "saga", "digest",
-  "board", "reviews", "lists", "awards", "wall", "tiles", "career", "chart",
-  "timeline", "year",
+  "view",
+  "shelf",
+  "cast",
+  "casting",
+  "slides",
+  "row",
+  "saga",
+  "digest",
+  "board",
+  "reviews",
+  "lists",
+  "awards",
+  "wall",
+  "tiles",
+  "career",
+  "chart",
+  "timeline",
+  "year",
 ] as const;
 
 type FeaturePart = (typeof PARTS)[number];
@@ -131,6 +208,25 @@ function opening(): Parts {
             cue: { with: "backdrop.screen", at: 1 / PHI },
           },
         },
+      },
+    },
+    // the frame opens: the scope's bars draw back once the title has landed,
+    // slow to start and gone before the billing is read
+    letterbox: {
+      enter: {
+        on: "load",
+        from: { y: 0 },
+        duration: g(2),
+        ease: CURVES.snap,
+        cue: { with: "titled", gap: -g(-2) },
+      },
+    },
+    // leaving the opening, the titles stay behind in the picture: they
+    // sink against the page and go out, a plane further back
+    masthead: {
+      scroll: {
+        to: { y: 120, opacity: 0, scale: 0.96 },
+        range: ["6vh", "62vh"],
       },
     },
     // from its middle outwards, a little too close, coming into focus
@@ -288,10 +384,22 @@ function opening(): Parts {
     },
     // the other heroes' small lines (reviews board, …): a line, a step late
     role: {
-      enter: { on: "load", from: rise(10), duration: g(1), ease: CURVES.film, delay: g(-3) },
+      enter: {
+        on: "load",
+        from: rise(10),
+        duration: g(1),
+        ease: CURVES.film,
+        delay: g(-3),
+      },
     },
     link: {
-      enter: { on: "load", from: rise(10), duration: g(1), ease: CURVES.film, delay: g(-3) },
+      enter: {
+        on: "load",
+        from: rise(10),
+        duration: g(1),
+        ease: CURVES.film,
+        delay: g(-3),
+      },
       hover: { y: -3, ...spring("touch") },
       rest: { ...spring("touch") },
       press,
@@ -307,7 +415,13 @@ function opening(): Parts {
       },
     },
     more: {
-      enter: { on: "load", from: rise(10), duration: g(1), ease: CURVES.film, delay: g(-3) },
+      enter: {
+        on: "load",
+        from: rise(10),
+        duration: g(1),
+        ease: CURVES.film,
+        delay: g(-3),
+      },
     },
   };
 }
@@ -393,8 +507,6 @@ function reads(): Parts {
 function sections(): Parts {
   /* One face, then the next, each let land before the following. */
   const face = g(-2);
-  /* One review a step below the one before it. */
-  const step = g(-2);
   return {
     header: {
       text: {
@@ -402,7 +514,12 @@ function sections(): Parts {
         mask: true,
         stagger: 0,
         line: g(-4),
-        enter: { on: "view", from: { y: "110%" }, duration: g(1), ease: CURVES.glide },
+        enter: {
+          on: "view",
+          from: { y: "110%" },
+          duration: g(1),
+          ease: CURVES.glide,
+        },
       },
       slots: {
         rule: {
@@ -426,13 +543,23 @@ function sections(): Parts {
       },
     },
     rule: {
-      enter: { on: "view", from: grow("left"), duration: g(2), ease: CURVES.film },
+      enter: {
+        on: "view",
+        from: grow("left"),
+        duration: g(2),
+        ease: CURVES.film,
+      },
     },
     resume: {
       enter: { on: "view", from: rise(12), duration: g(1), ease: CURVES.film },
       slots: {
         rule: {
-          enter: { on: "view", from: grow("left"), duration: g(2), ease: CURVES.film },
+          enter: {
+            on: "view",
+            from: grow("left"),
+            duration: g(2),
+            ease: CURVES.film,
+          },
         },
       },
     },
@@ -530,68 +657,47 @@ function sections(): Parts {
         stagger: g(-3),
       },
     },
-    tile: {
-      enter: {
-        on: "view",
-        scene: "tiles",
-        from: deal(28, 2),
-        duration: g(1),
-        ease: CURVES.glide,
-        stagger: g(-3),
-      },
-    },
+    tile: { enter: S.column({ scene: "tiles", from: deal(28, 2) }) },
 
     // the stills: one after another, each picture settling in its frame
     still: {
-      enter: {
-        on: "view",
-        scene: "slides",
-        beyond: PAST_ROW,
-        from: { opacity: 0 },
-        duration: g(1),
-        ease: CURVES.film,
-        stagger: g(-3),
-      },
+      enter: S.shelf({ scene: "slides" }),
       slots: {
         image: {
-          enter: {
-            on: "view",
+          enter: S.settle({
             scene: "slides",
             beyond: PAST_ROW,
             from: { scale: 1.16 },
-            duration: g(2),
-            ease: CURVES.film,
-            stagger: g(-3),
-          },
+            stagger: S.rhythm.step,
+            budget: S.rhythm.budget,
+          }),
         },
       },
     },
     name: {
-      enter: { on: "view", from: rack(6), duration: g(0), cover: g(-1), ease: CURVES.film },
+      enter: {
+        on: "view",
+        from: rack(6),
+        duration: g(0),
+        cover: g(-1),
+        ease: CURVES.film,
+      },
     },
 
     // the reviews: a column comes down a step at a time; in each, the text,
     // then its face, then its stars, a rung apart
     review: {
-      enter: {
-        on: "view",
-        scene: "digest",
-        from: { ...veil("down"), y: 14 },
-        duration: g(1),
-        ease: READ,
-        stagger: step,
-        delay: g(-2),
-      },
+      enter: S.column({ scene: "digest" }),
       slots: {
         avatar: {
           enter: {
             on: "view",
             scene: "digest",
             from: { opacity: 0, x: -12, scale: 0.7 },
-            duration: g(0),
+            duration: S.rhythm.item,
             ease: CURVES.settle,
-            stagger: step,
-            delay: g(-1),
+            stagger: S.rhythm.step,
+            delay: S.rhythm.hand,
           },
         },
       },
@@ -601,10 +707,10 @@ function sections(): Parts {
         on: "view",
         scene: "digest",
         from: wipe("left"),
-        duration: g(1),
+        duration: S.rhythm.item,
         ease: CURVES.film,
-        stagger: step,
-        delay: g(0),
+        stagger: S.rhythm.step,
+        delay: S.rhythm.hand,
       },
     },
     control: {
@@ -621,7 +727,7 @@ function sections(): Parts {
     list: {
       rest: { ...spring("smooth") },
       press,
-      enter: { on: "view", from: rise(14), duration: g(1), ease: CURVES.glide },
+      enter: S.column({ from: rise(14) }),
       slots: {
         poster: {
           enter: {
@@ -630,9 +736,9 @@ function sections(): Parts {
               x: "calc(var(--i, 0) * -62%)",
               rotate: "calc(var(--i, 0) * -2.5deg)",
             },
-            duration: g(1),
+            duration: S.rhythm.item,
             ease: CURVES.glide,
-            delay: g(-3),
+            delay: S.rhythm.hand / 2,
           },
         },
       },
@@ -640,45 +746,26 @@ function sections(): Parts {
 
     // the saga: its panel, then its films in order, slowly
     panel: {
-      enter: {
-        on: "view",
-        scene: "saga",
-        from: { opacity: 0, scale: 0.96 },
-        duration: g(1),
-        ease: CURVES.film,
-      },
+      enter: S.anchor({ scene: "saga", from: { opacity: 0, scale: 0.96 } }),
     },
     film: {
-      enter: {
-        on: "view",
-        scene: "saga",
-        from: { ...rise(18), scale: 0.96 },
-        duration: g(1),
-        ease: CURVES.film,
-        stagger: g(-2),
-        cue: { with: "panel", gap: g(-1) },
-      },
+      enter: S.shelf({ scene: "saga", ...S.after("panel") }),
     },
 
     // the neighbours (and a series' seasons row): one sweep, dealt
-    slide: {
-      enter: {
-        on: "view",
-        scene: "row",
-        beyond: PAST_ROW,
-        from: deal(32, 1.5),
-        duration: g(1),
-        ease: CURVES.glide,
-        stagger: g(-3),
-      },
-    },
+    slide: { enter: S.shelf({ scene: "row" }) },
 
     // the awards view
     awards: {
       enter: { on: "view", from: rise(12), duration: g(1), ease: CURVES.glide },
     },
     meter: {
-      enter: { on: "view", from: grow("left"), duration: g(2), ease: CURVES.film },
+      enter: {
+        on: "view",
+        from: grow("left"),
+        duration: g(2),
+        ease: CURVES.film,
+      },
     },
     laurel: {
       enter: { on: "view", from: rise(10), duration: g(1), ease: CURVES.glide },
@@ -696,7 +783,12 @@ function sections(): Parts {
       enter: { on: "view", from: rise(8), duration: g(1), ease: CURVES.glide },
     },
     bar: {
-      enter: { on: "view", from: grow("left"), duration: g(2), ease: CURVES.film },
+      enter: {
+        on: "view",
+        from: grow("left"),
+        duration: g(2),
+        ease: CURVES.film,
+      },
     },
     spine: {
       enter: { on: "view", from: rise(10), duration: g(1), ease: CURVES.glide },
@@ -738,7 +830,13 @@ function sections(): Parts {
       },
     },
     airing: {
-      enter: { on: "view", from: rack(6), duration: g(0), ease: CURVES.film, delay: g(-3) },
+      enter: {
+        on: "view",
+        from: rack(6),
+        duration: g(0),
+        ease: CURVES.film,
+        delay: g(-3),
+      },
     },
   };
 }
@@ -748,7 +846,12 @@ function compose(own: Parts = {}): FeatureMotion {
     parts: { ...opening(), ...reads(), ...sections(), ...own },
     sections: {
       view: {
-        enter: { on: "view", from: rise(10), duration: g(1), ease: CURVES.glide },
+        enter: {
+          on: "view",
+          from: rise(10),
+          duration: g(1),
+          ease: CURVES.glide,
+        },
         leave: leaves,
       },
       shelf: held,
@@ -763,7 +866,12 @@ function compose(own: Parts = {}): FeatureMotion {
       awards: held,
       tiles: held,
       chart: {
-        enter: { on: "view", from: rise(12), duration: g(1), ease: CURVES.glide },
+        enter: {
+          on: "view",
+          from: rise(12),
+          duration: g(1),
+          ease: CURVES.glide,
+        },
         leave: leaves,
       },
     },
@@ -789,14 +897,7 @@ function compose(own: Parts = {}): FeatureMotion {
         },
       },
       arrow: {
-        enter: {
-          on: "view",
-          along: "section",
-          from: { opacity: 0 },
-          duration: g(0),
-          ease: CURVES.glide,
-          delay: g(0),
-        },
+        enter: S.arrow(),
         hover: { opacity: 1, ...spring("touch") },
         rest: { ...spring("touch") },
         press,
@@ -836,40 +937,10 @@ const FEATURE = defineStage({
 
 /*
  * A series' page: the same page in the same measure. What only a series has
- * is its seasons under the synopsis: they light up one after another, a
- * golden second behind the synopsis, and the credits follow them.
+ * is its seasons under the synopsis: each rises into place in turn.
  */
 export const SERIAL_MOTION: FeatureMotion = compose({
-  season: {
-    enter: {
-      on: "view",
-      from: { ...wipe("left"), x: 16 },
-      duration: g(1),
-      ease: CURVES.glide,
-      hold: { with: "overview", gap: g(0) },
-    },
-    slots: {
-      image: {
-        enter: {
-          on: "view",
-          from: { scale: 1.12, bright: 0.5 },
-          duration: g(2),
-          ease: CURVES.film,
-          hold: { with: "season" },
-        },
-      },
-    },
-  },
-  label: {
-    enter: {
-      on: "view",
-      from: rack(6, { y: 4 }),
-      duration: g(1),
-      cover: g(0),
-      ease: CURVES.film,
-      hold: { with: "season", gap: g(0) },
-    },
-  },
+  season: { enter: S.shelf() },
 });
 
 export const SERIAL_OPTIONS = { ...FEATURE_OPTIONS, scope: "serial" } as const;

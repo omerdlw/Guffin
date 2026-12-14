@@ -1,4 +1,5 @@
 import "server-only";
+import { Read } from "@/motion/effects/read";
 import { type JSX, Suspense } from "react";
 import { notFound } from "next/navigation";
 import { DockLink, MediaCard } from "@/design";
@@ -43,6 +44,7 @@ import { SeriesPageChrome } from "./chrome";
 import { SeriesBackdropHero, SeriesProjection } from "./hero";
 import { SeasonRail, SeasonRailSkeleton } from "./seasons";
 import { EpisodeMark } from "./episode-controls";
+import { EpisodeItem } from "./episode-item";
 import { SeasonLogButton } from "./log-actions";
 import { SeriesLogProvider } from "./log-state";
 import { backdropAttributes } from "@/lib/backdrop-store";
@@ -154,12 +156,9 @@ function SeasonHeader({
         ) : null}
       </div>
       {season.overview ? (
-        <DetailText
-          as="p"
-          className={MOVIE_HERO.synopsis}
-          part="overview"
-          text={season.overview}
-        />
+        <DetailPart as="p" className={MOVIE_HERO.synopsis} name="overview">
+          <Read text={season.overview} />
+        </DetailPart>
       ) : null}
       {others.length > 0 ? (
         <div className="mt-14 w-full">
@@ -195,7 +194,7 @@ function SeasonEpisodes({
             .filter(Boolean)
             .join(", ");
           return (
-            <li className={EPISODE_ROW} key={episode.id}>
+            <EpisodeItem className={EPISODE_ROW} key={episode.id}>
               {index > 0 ? (
                 <DetailPart className={EPISODE_RULE} name="rule" />
               ) : null}
@@ -243,7 +242,7 @@ function SeasonEpisodes({
                   {episode.overview}
                 </DetailPart>
               ) : null}
-            </li>
+            </EpisodeItem>
           );
         })}
       </ol>

@@ -132,7 +132,7 @@ It returns the stage's typed components:
 | `press`  | `Beat`               | On `:active`, not disabled                                                                                  |
 | `rest`   | `{ duration, ease }` | Return to rest; default: the hover's curve, 1.5× slower                                                     |
 | `origin` | string               | `transform-origin`                                                                                          |
-| `scroll` | `Drift`              | The one scrubbed motion: `{ to, range, on: "page" \| "view" }`                                              |
+| `scroll` | `Drift`              | The one scrubbed motion: `{ to, from?, range, on: "page" \| "view" }`                                       |
 | `follow` | `Follow`             | Glide properties something else sets: `{ of: [...], duration, ease }`                                       |
 | `text`   | `TextMoves`          | Split the text: `by` word/char, `mask`, `order` forward/center/random, `stagger`, `line`, `budget`, `enter` |
 | `slots`  | per slot             | The same moves for pieces inside, answering the role's own touch                                            |
@@ -344,6 +344,28 @@ Isolated from the page contract; they keep their own clocks:
   - single objects (`effects/tilt.tsx`): `Tilt` (a spring lean plus glare, the
     artwork). Use it for one object that should feel physical, never on a grid.
 - The page's light is the framework's ambient palette (`src/motion/choreography/stage.tsx`).
+- Film grain (`effects/grain.tsx`, `grain.css`): one fixed layer of
+  monochrome noise, jumped to ten places in steps (0.84s a turn), only its
+  transform moving. A page doses it: `projection` on the home page, `titles`
+  on a film or series, `fine` on a person. Still under reduced motion; off on
+  a coarse pointer or a narrow screen. It sits at `Z_INDEX.GRAIN`.
+- The house light (`effects/glow.tsx`, `glow.css`): a page wraps itself in
+  `Glow`, a chapter with a picture drops a `Lamp src={…}` in it. While the
+  chapter covers the middle of the screen (one observer for the page), the
+  room crosses over (2.4s, the film curve) to that picture's tone, taken from
+  its palette's regions (top, left, right; the vibrant role where a region is
+  weak). `src={null}` puts it out (the reel lights the room on its own). Two
+  fixed layers under the page, opacity only; no React while scrolling.
+- Reading light (`effects/read.tsx`, `read.css`): `Read text={…}` lights a
+  paragraph word by word as it crosses the screen (a view timeline per
+  paragraph, opacity only, from 0.2). Used for a film's, a series' and a
+  season's synopsis. Without scroll timelines or under reduced motion the
+  words are simply there.
+- The letterbox (`screen/detail/stage.tsx`, `.cine-bar` in `cinema.css`): two
+  bars that cut a wide desktop screen to 2.39:1 while a film's or series'
+  titles play, and pull out with the snap curve once the title is set
+  (`letterbox` part, cued off `titled`). Only on screens at least 1024px wide
+  and wider than 4:3.
 
 Curves for these come from `bezier()` in `src/motion/core/math.ts`.
 
@@ -525,8 +547,11 @@ so a chapter that is not drawn takes no number) and come in two forms
 (`ChapterHead form`): a **rail**, the number and the name on the left, the tabs
 on the right and a rule drawn under them from the left; and a **marquee**, for
 the canon alone, centred, its name spelled from the middle out and its seam
-drawn from the middle to both sides. The number racks in, the name rises behind
-its line, and the name speaks first: nothing else in view starts for half a
+drawn from the middle to both sides. The number is a ghost numeral in
+display type, fading from `content/35` to nothing, standing behind the head
+(`HOME.numberRail`, `HOME.numberMarquee`): it racks in on view and drifts
+against the scroll (`{ from: { y: 56 }, to: { y: -56 } }` across its cover).
+The name rises behind its line, and the name speaks first: nothing else in view starts for half a
 second (`leads`; a row leads when any piece in it is a lead).
 
 **Each chapter then plays its own scene:**

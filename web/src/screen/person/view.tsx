@@ -14,7 +14,6 @@ import { hasAwards } from "@/screen/detail/awards-data";
 import type { Awards, PersonDetails } from "@/lib/tmdb";
 import { pluralize } from "@/lib/format";
 import {
-  excerptBiography,
   getBackdropPath,
   getChapters,
   getFilms,
@@ -23,15 +22,17 @@ import {
   getSeries,
   getSignature,
   getSocialLinks,
-  signatureTitle,
+  isDirector,
 } from "./credits";
 import { departmentRole, getLifeFacts, SIGNATURE_COUNT } from "./model";
 import { PersonPart, PersonSection, PersonStage } from "./theme";
 import { PersonCover } from "./cover";
 import {
   PersonBackdrop,
+  type FilmLogos,
   PersonBiography,
   PersonChapters,
+  PersonFilmography,
   PersonHeading,
   PersonSeriesRow,
   PersonSheet,
@@ -45,10 +46,12 @@ const SHEET_MIN_PORTRAITS = 3;
 
 export function PersonView({
   awards,
+  logos = {},
   person,
   seasons = {},
 }: {
   awards: Promise<Awards | null>;
+  logos?: FilmLogos;
   person: PersonDetails;
   seasons?: Readonly<Record<number, number>>;
 }): JSX.Element {
@@ -58,7 +61,8 @@ export function PersonView({
   const signature = getSignature(person);
   const series = getSeries(person);
   const portraits = getGalleryImages(person);
-  const bio = person.biography ? excerptBiography(person.biography) : null;
+  const director = isDirector(person);
+  const upcoming = chapters.filter((chapter) => chapter.key === "next");
   const first = released[0]?.year ?? null;
   const died = person.deathday ? Number(person.deathday.slice(0, 4)) : null;
   const latest = released[released.length - 1]?.year ?? null;
@@ -97,21 +101,22 @@ export function PersonView({
 
               <div className={VIEW_CLASS}>
                 {signature.length === SIGNATURE_COUNT ? (
-                  <PersonSignature
-                    films={signature}
-                    title={signatureTitle(person)}
-                  />
+                  <PersonSignature films={signature} />
                 ) : null}
-                {bio && person.biography ? (
+                {person.biography?.trim() ? (
                   <PersonBiography
                     aliases={person.alsoKnownAs}
-                    excerpt={bio.text}
-                    full={person.biography}
-                    name={person.name}
-                    truncated={bio.truncated}
+                    biography={person.biography}
                   />
                 ) : null}
-                {chapters.length > 0 ? (
+                {director ? (
+                  <>
+                    {released.length > 0 ? (
+                      <PersonFilmography films={released} logos={logos} />
+                    ) : null}
+                    <PersonChapters chapters={upcoming} />
+                  </>
+                ) : chapters.length > 0 ? (
                   <PersonChapters chapters={chapters} />
                 ) : null}
                 {series.length > 0 ? (

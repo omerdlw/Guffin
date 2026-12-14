@@ -1,17 +1,14 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { beats } from "@/motion/choreography/beat";
+import { beats, pulse } from "@/motion/choreography/beat";
 import type { Choreography, Moves } from "@/motion/choreography/choreo";
 import { exit, pan, spring } from "@/motion/choreography/pace";
-import {
-  CURVES,
-  dark,
-  grow,
-  rack,
-  rise,
-} from "@/motion/choreography/shapes";
+import { CURVES, dark, grow, rack, rise, slide } from "@/motion/choreography/shapes";
+import { shelves } from "@/motion/choreography/shelf";
 import { defineStage } from "@/motion/choreography/stage";
+import { Grain } from "@/motion/effects/grain";
+import { Z_INDEX } from "@/design/tokens";
 
 /*
  * A person's page: a life, read in the order it was lived.
@@ -50,7 +47,7 @@ const READ: readonly [number, number, number, number] = [0.3, 0.3, 0.3, 1];
  * The person's pulse: calmer than a film's, a life told at the pace of a
  * sitting. Every entrance is written in its beats.
  */
-export const PERSON_BEAT = 0.42;
+export const PERSON_BEAT = pulse("person");
 const p = beats(PERSON_BEAT);
 
 /* Act I: one fact of a life, then the next, each given its moment. */
@@ -63,6 +60,23 @@ const CAREER = p(10 / 3);
 const KNOWN = p(1 / 3);
 /* Act V: the prints develop this far apart. */
 const PRINT = p(1 / 4);
+
+/*
+ * Every list on the page comes in the way every list on the site does
+ * (motion/choreography/shelf.ts), in this page's own beat: a card or a line
+ * takes two and a half, neighbours a quarter apart, and what follows a
+ * heading waits one beat for it to be said.
+ */
+const S = shelves({
+  item: p(5 / 2),
+  anchor: p(7 / 2),
+  step: p(1 / 4),
+  budget: p(5 / 2),
+  hand: p(1),
+  cover: p(1),
+  travel: 40,
+  lift: 20,
+});
 
 const PARTS = [
   "backdrop",
@@ -80,6 +94,7 @@ const PARTS = [
   "more",
   "alias",
   "slide",
+  "tile",
   "print",
   "tally",
   "awards",
@@ -328,31 +343,22 @@ export const PERSON_MOTION: Choreography<PersonPartName, PersonScene> = {
     // even places sit high and come up from below; odd ones sit low and come
     // down from above; they meet in the zigzag
     role: {
-      enter: {
-        on: "view",
+      enter: S.column({
         scene: "signature",
         from: {
           opacity: 0,
           y: "calc((mod(var(--i, 0), 2) * 2 - 1) * -44px)",
           scale: 0.96,
         },
-        duration: p(4),
-        cover: p(2),
-        ease: CURVES.film,
         stagger: KNOWN,
-        delay: p(2 / 3),
-      },
+      }),
       slots: {
         image: {
-          enter: {
-            on: "view",
+          enter: S.settle({
             scene: "signature",
             from: { scale: 1.18 },
-            duration: p(6),
-            ease: CURVES.film,
             stagger: KNOWN,
-            delay: p(2 / 3),
-          },
+          }),
         },
       },
     },
@@ -393,30 +399,16 @@ export const PERSON_MOTION: Choreography<PersonPartName, PersonScene> = {
 
     /* ── Act V: the archive ───────────────────────────────────────── */
     // the periods run in from the right, the way time goes
-    slide: {
-      enter: {
-        on: "view",
-        scene: "chapter",
-        // a card past the row is already in place when the row is swiped to
-        beyond: "var(--i, 0) + 1 - var(--deal-n, 99)",
-        from: { opacity: 0, x: 48 },
-        duration: p(3),
-        cover: p(4 / 3),
-        ease: CURVES.glide,
-        stagger: p(1 / 4),
-        delay: p(2 / 3),
-      },
-    },
+    slide: { enter: S.shelf({ scene: "chapter" }) },
+    // the decades and the filmography: a poster grid, each card comes up as
+    // it is scrolled to, a step after its neighbour
+    tile: { enter: S.column({ from: { ...rise(24), scale: 0.96 } }) },
     // the portraits develop as the first one did, from the sheet's middle
     print: {
-      enter: {
-        on: "view",
-        from: { opacity: 0, ...dark(0.12, 0), scale: 0.97 },
-        duration: p(4),
-        cover: p(5 / 3),
-        ease: CURVES.light,
-        delay: p(2 / 3),
-      },
+      enter: S.shelf({
+        scene: "sheet",
+        from: { ...slide("right", S.rhythm.travel), ...dark(0.12, 0) },
+      }),
     },
     tally: {
       enter: {
@@ -487,14 +479,7 @@ export const PERSON_MOTION: Choreography<PersonPartName, PersonScene> = {
       },
     },
     arrow: {
-      enter: {
-        on: "view",
-        along: "section",
-        from: { opacity: 0 },
-        duration: p(3 / 2),
-        ease: CURVES.glide,
-        delay: p(2),
-      },
+      enter: S.arrow(),
       hover: { opacity: 1, ...spring("touch") },
       rest: { ...spring("touch") },
       press,
@@ -509,6 +494,8 @@ export const PERSON_OPTIONS = {
   tempo: p(1 / 3),
   patience: p(2),
   glide: pan("smooth"),
+  // a heading says its name before the list under it comes in
+  leads: { header: p(1) },
 
   /*
    * The sitting reads from the top down, each line let land before the next:
@@ -547,5 +534,10 @@ export const PersonHeader = PERSON.Header;
 export const PersonText = PERSON.Text;
 
 export function PersonStage({ children }: { children: ReactNode }) {
-  return <PERSON.StageRoot lightLinger={0}>{children}</PERSON.StageRoot>;
+  return (
+    <PERSON.StageRoot lightLinger={0}>
+      {children}
+      <Grain dose="fine" layer={Z_INDEX.GRAIN} />
+    </PERSON.StageRoot>
+  );
 }

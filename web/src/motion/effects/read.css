@@ -1,0 +1,61 @@
+/*
+ * Reading by scroll: a paragraph is lit word by word as it is scrolled
+ * through, as if a light were passing along the line being read.
+ *
+ * The paragraph is its own view timeline (`--read`); each word takes its
+ * slot on it from its place in the text (`--r` of `--n`), so the light sweeps
+ * the words in reading order whatever lines they fall on. Only opacity moves.
+ * A browser without scroll timelines, or a reader who asked for less motion,
+ * sees the paragraph whole and still.
+ *
+ * A page tunes it on the host: where the light starts (`--read-from`), how
+ * much of the scroll it spends crossing the text (`--read-span`), how long a
+ * word takes to come up (`--read-tail`) and how dark it waits
+ * (`--read-dim`).
+ */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cine-read {
+      view-timeline: --read block;
+    }
+
+    .cine-read [data-r] {
+      animation: cine-read linear both;
+      animation-timeline: --read;
+      animation-range: cover
+        calc(
+          var(--read-from, 10%) + var(--r, 0) / var(--n, 1) *
+            var(--read-span, 44%)
+        )
+        cover
+        calc(
+          var(--read-from, 10%) + var(--read-tail, 10%) + var(--r, 0) /
+            var(--n, 1) * var(--read-span, 44%)
+        );
+    }
+  }
+}
+
+/*
+ * The flowing reading, for text of several paragraphs: no paragraph is its
+ * own timeline. Each word is lit by its own place in the window, rising
+ * through the lower part of the screen, so one light line crosses every
+ * paragraph in turn instead of each paragraph sweeping on its own.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cine-read-flow [data-r] {
+      animation: cine-read linear both;
+      animation-timeline: view();
+      animation-range: cover var(--read-from, 4%) cover
+        calc(var(--read-from, 4%) + var(--read-tail, 22%));
+    }
+  }
+}
+
+@keyframes cine-read {
+  from {
+    opacity: var(--read-dim, 0.2);
+  }
+}
