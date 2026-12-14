@@ -316,6 +316,7 @@ export function HomeCanon({
           </DockLink>
         }
         chapter="rate"
+        form="marquee"
       />
       <div
         className={`grid grid-cols-1 items-center gap-x-16 gap-y-10 ${HOME.canonGrid}`}

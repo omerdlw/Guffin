@@ -9,7 +9,7 @@ import {
   Icon,
   MoviePosterLink,
 } from "@/design";
-import { HOME, RADIUS } from "@/design/tokens";
+import { HEADLINE_BOX, HOME, RADIUS } from "@/design/tokens";
 import { useAuth } from "@/social/account/auth/provider";
 import { AvatarStack } from "@/social/follows/social-proof";
 import { accountHref, titleHref } from "@/lib/site";
@@ -176,24 +176,73 @@ export function Arrow(): JSX.Element {
   );
 }
 
+/**
+ * How a chapter is announced. A rail sets its number and name on the left and
+ * draws its rule under them; a marquee centres them and draws its seam from
+ * the middle out, for the one chapter that is a ceremony.
+ */
+export type HeadForm = "rail" | "marquee";
+
+/** The chapter's place in the programme, counted by CSS (`HOME.chapters`). */
+function Numeral(): JSX.Element {
+  return (
+    <HomePart as="span" className="flex shrink-0" name="number">
+      <span aria-hidden="true" className={HOME.chapterNumber} />
+    </HomePart>
+  );
+}
+
+function Blurb({ text }: { text?: string }): JSX.Element | null {
+  return text ? (
+    <GuestOnly>
+      <HomeText as="p" className={HOME.chapterBlurb} part="blurb" text={text} />
+    </GuestOnly>
+  ) : null;
+}
+
 export function ChapterHead({
   actions,
+  form = "rail",
   text,
   title,
 }: {
   actions?: ReactNode;
+  form?: HeadForm;
   text?: string;
   title: string;
 }): JSX.Element {
-  return (
-    <div className="relative z-10 mb-8 flex flex-col gap-4 sm:mb-10">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+  if (form === "marquee") {
+    return (
+      <div className={HOME.marqueeHead}>
+        <Numeral />
         <HomeText
           as="h2"
-          className={HOME.chapterTitle}
-          part="title"
+          className={`${HEADLINE_BOX} ${HOME.marqueeTitle}`}
+          part="marquee"
           text={title}
         />
+        <HomePart className={HOME.seam} name="seam" />
+        <Blurb text={text} />
+        {actions ? (
+          <HomePart className="max-w-full min-w-0" name="header">
+            {actions}
+          </HomePart>
+        ) : null}
+      </div>
+    );
+  }
+  return (
+    <div className={HOME.railHead}>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div className="flex min-w-0 items-baseline gap-4 sm:gap-5">
+          <Numeral />
+          <HomeText
+            as="h2"
+            className={HOME.chapterTitle}
+            part="title"
+            text={title}
+          />
+        </div>
         {actions ? (
           <HomePart className="max-w-full min-w-0" name="header">
             {actions}
@@ -201,16 +250,7 @@ export function ChapterHead({
         ) : null}
       </div>
       <HomePart className="h-px w-full origin-left bg-border" name="rule" />
-      {text ? (
-        <GuestOnly>
-          <HomeText
-            as="p"
-            className="max-w-measure-narrow text-callout text-pretty text-content-tertiary"
-            part="blurb"
-            text={text}
-          />
-        </GuestOnly>
-      ) : null}
+      <Blurb text={text} />
     </div>
   );
 }
@@ -218,16 +258,19 @@ export function ChapterHead({
 export function Chapter({
   actions,
   chapter,
+  form,
   title,
 }: {
   actions?: ReactNode;
   chapter: ChapterKey;
+  form?: HeadForm;
   title?: string;
 }): JSX.Element {
   const entry = CHAPTERS[chapter];
   return (
     <ChapterHead
       actions={actions}
+      form={form}
       text={entry.text}
       title={title ?? entry.title}
     />

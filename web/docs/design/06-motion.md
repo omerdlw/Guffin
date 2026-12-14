@@ -467,48 +467,85 @@ the materials in section 6.6.
 
 ## 6.13 The home page
 
-The home page (the `home` stage, `src/discover/home/`) opens with the same
-title sequence as a film's page and then reads as a few chapters, each with a
-scene of its own.
+The home page (the `home` stage, `src/discover/home/`) is a cinema, then a
+programme, and keeps a measure of its own. A film's page climbs the golden
+ladder; the home page keeps a beat (`HOME_BEAT`, a crotchet at 120, 0.5s) and
+climbs by a fifth and then a fourth, so two rungs make an octave:
+0.125, 0.188, 0.25, 0.375, 0.5, 0.75, 1, 1.5, 2, 3, 4 seconds. Every timing in
+`theme.tsx` is a rung, `h(n)`, and `tests/motion.test.ts` holds it to the beat.
 
 **The opening** fills the first screen (`HOME.reel`, `min-h-svh`) with the
-reel's picture; the copy sits bottom-left, a member's greeting and library
-figures are a quiet line at the top, and the picks are a rail of posters on the
-right (a row that scrolls on a phone). The picture is the projector's
-(`premiere`, as on a film's page) and the page holds a moment for it
-(`data-curtain`), so the titles come out of it. It plays on `TITLES`:
+reel's picture. Every height in it is set by the screen's height (`svh`
+clamps), and the reel clears the dock's height below it (`DockClear`), so the
+two buttons are on the first screen of a laptop or a phone. The copy sits
+bottom-left, a member's greeting is a quiet line at the top, and the
+programme of seven pictures is on the right: its billing (`Now showing`, the
+count, a pause button), then a line for each, a thumbnail, its title and
+year. On a phone the programme folds into a line of segments under the
+buttons. The picture is the projector's (`premiere`) and the page holds a
+moment for it (`data-curtain`). The score, on named marks:
 
-| At    | What                                                                    |
-| ----- | ----------------------------------------------------------------------- |
-| 0     | The projector lights the picture, brightest areas first (`premiere`)    |
-| 0.2s  | The eyebrow racks into focus                                            |
-| 0.45s | The logo emerges, or the title is set letter by letter                  |
-| 1.15s | The logline is uncovered                                                |
-| 1.5s  | The facts, 90ms apart                                                   |
-| 2.05s | The buttons: the frames come up, their labels rack in                   |
-| 2.3s  | The rail: each pick racks in and its line is drawn, one after the other |
+| At     | What                                                               |
+| ------ | ------------------------------------------------------------------ |
+| 0      | The picture comes up (1.5s)                                        |
+| 0.75s  | `light`: halfway up, the eyebrow racks in                          |
+| 1s     | `titled`: the logo blooms in, or the title is set letter by letter |
+| 1.375s | The programme's billing                                            |
+| 1.5s   | Its lines, dealt from the top, a dotted eighth apart, rules drawn  |
+| 1.75s  | `billed`: the facts, an eighth apart                               |
+| 2.125s | The logline is read down under a soft edge                         |
+| 2.5s   | The buttons: the frames come up, their labels rack in              |
+| 3s     | The reel's clock starts                                            |
+| 3.375s | The greeting, last                                                 |
 
-The rail's running line (`tick`) fills over the reel's hold; choosing a pick
-cuts to it. A cut does not replay the sequence: the incoming copy plays a short
-version (`cutLogo`, `cutRack`, about a second) while the outgoing copy leaves
-(`feature`). The page's light (`useHomeLead`) follows the reel only while the
-reel is in view, so reading further down never changes the page's colour.
+**The reel's clock** is its own (`useReelClock` in `reel.tsx`): a Web
+Animation with no target, which the stage never finishes or cancels, so a
+picture can no longer end early when the reel is scrolled past. It holds each
+picture for twenty beats (`REEL_HOLD`, 10s), counted from the moment its copy
+is on screen, and stops while the reel is out of view, the tab is hidden, the
+programme is pointed at or focused, or the reader pressed pause; a reader who
+asked for less motion is not moved on at all. The running lines are attached
+to it and follow it exactly. Choosing a line cuts to it: the picture
+dissolves for two seconds (`REEL_CUT`), the old copy leaves (`feature`) and
+the new copy is said again in order, short (`cutEyebrow`, `cutTitle` or
+`cutLogo`, `cutMeta`, `cutCopy`, `cutActions`). While it holds, the picture
+breathes: a slow push in and back over thirty-two seconds (`REEL_DRIFT`). The
+page's light (`useHomeLead`) follows the reel only while the reel is in view.
 
-**Chapters.** For you, This week on TV (series mode), Trailers, What to watch,
-The canon, Reviews, Community. Every chapter opens with `ChapterHead`: the title
-(`title`, line by line), the rule (`rule`, drawn) and the actions (`header`),
-with no label above it. A tab only exists with enough titles (`forYouTabs`,
-`tvTabs`); a chapter with no tab is not drawn. Keep watching is a plain grid up
-to three cards, and a carousel only when there is something to scroll.
+**The programme, in acts.** Below the opening the chapters are grouped
+(`HOME.act`): what is yours (the guest's manifesto or Keep watching, For you,
+This week on TV), what is showing (Trailers, What to watch), the canon on its
+own, and the house (Reviews, Community). Acts sit a fifth further apart than
+the chapters inside them (`HOME.chapters`), so the page breathes in phrases,
+not at an even step. An act with nothing in it is not drawn (`empty:hidden`).
 
-Below the opening the page is read, not watched: the chapter scenes use the same
-materials 1.5 times as slow (`calm` in `theme.tsx`, its stagger too).
+**Chapter heads** are numbered in order by a CSS counter (`HOME.chapterNumber`,
+so a chapter that is not drawn takes no number) and come in two forms
+(`ChapterHead form`): a **rail**, the number and the name on the left, the tabs
+on the right and a rule drawn under them from the left; and a **marquee**, for
+the canon alone, centred, its name spelled from the middle out and its seam
+drawn from the middle to both sides. The number racks in, the name rises behind
+its line, and the name speaks first: nothing else in view starts for half a
+second (`leads`; a row leads when any piece in it is a lead).
 
-Each chapter then plays its own scene: posters are dealt along the row (`slide`,
-`card`), the greeting is spoken word by word and its figures run, the trailer's
-feature opens from its middle (`aperture`, `recede`) and the list entries
-settle, the canon's crown lands and its ranks and scores follow, the lead
-review is uncovered, list stacks fan out and the members' faces gather.
+**Each chapter then plays its own scene:**
+
+- **Rows** (For you, Keep watching, TV): posters run in from the side their row
+  scrolls from, a tick apart; a card past the row is already in place.
+- **Trailers** (`screen`): the picture comes up out of the dark and settles in
+  its frame (`projection`); the next ones are dealt beside it. Choosing one
+  lets the old picture go and brings the new one up the same way.
+- **What to watch** (`watch`): a board. Each line turns over from its middle
+  outwards (`fans: card`), a line at a time.
+- **The canon** (`canon`): a ceremony. The crown lands, the ranks settle under
+  it a dotted step apart, the scores roll to rest.
+- **Reviews** (`reviews`): the cover comes up and its picture settles, the lead
+  is read down, its byline follows, and the briefs answer it in the other
+  column.
+- **Community**: each list's stack fans open out of itself; the faces gather
+  from the middle of the row (`fans: member`).
+- **The guest's pages**: the headline is said a line at a time (`finale`, a
+  lead), then the pitch is read down, then the button.
 
 **Tabs** change the set in the direction of the tab: `useSlideCue` picks
 `slidesNext` or `slidesBack`, which leave and enter from the matching side.

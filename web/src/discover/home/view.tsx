@@ -55,45 +55,56 @@ export function HomeView({
             username={circle?.username ?? null}
           />
 
+          {/*
+           * The programme, in acts: what is yours, what is showing, the
+           * canon on its own, and the house. Chapters inside an act sit
+           * closer than the acts do (`HOME.act`).
+           */}
           <div className={HOME.chapters}>
-            {circle ? (
-              series ? (
-                <HomeContinue shows={circle.continuing} />
-              ) : null
-            ) : (
-              <HomeManifesto
-                films={[
-                  ...feed.popular,
-                  ...feed.rated,
-                  ...feed.theatres,
-                  ...feed.trending,
-                  ...feed.top,
-                ]}
-                pulse={feed.pulse}
+            <div className={HOME.act}>
+              {circle ? (
+                series ? (
+                  <HomeContinue shows={circle.continuing} />
+                ) : null
+              ) : (
+                <HomeManifesto
+                  films={[
+                    ...feed.popular,
+                    ...feed.rated,
+                    ...feed.theatres,
+                    ...feed.trending,
+                    ...feed.top,
+                  ]}
+                  pulse={feed.pulse}
+                />
+              )}
+              <HomeForYou feed={feed} />
+              {series ? <HomeTv feed={feed} /> : null}
+            </div>
+            <div className={HOME.act}>
+              <HomeTrailers trailers={feed.trailers} />
+              <HomeWatch
+                popular={feed.popular}
+                rising={feed.rising}
+                soon={feed.soon}
+                theatres={feed.theatres}
+                top={feed.top}
+                trending={feed.trending}
               />
-            )}
-            <HomeForYou feed={feed} />
-            {series ? <HomeTv feed={feed} /> : null}
-            <HomeTrailers trailers={feed.trailers} />
-            <HomeWatch
-              popular={feed.popular}
-              rising={feed.rising}
-              soon={feed.soon}
-              theatres={feed.theatres}
-              top={feed.top}
-              trending={feed.trending}
-            />
+            </div>
             <HomeCanon films={feed.rated} />
-            <HomeReviews reviews={feed.reviews} />
-            <HomeCommunity
-              lists={feed.lists}
-              members={feed.members}
-              membersTitle={
-                circle && circle.following > 0
-                  ? "People you may know"
-                  : "Reviewers to follow"
-              }
-            />
+            <div className={HOME.act}>
+              <HomeReviews reviews={feed.reviews} />
+              <HomeCommunity
+                lists={feed.lists}
+                members={feed.members}
+                membersTitle={
+                  circle && circle.following > 0
+                    ? "People you may know"
+                    : "Reviewers to follow"
+                }
+              />
+            </div>
             <HomeJoin
               films={feed.rated.slice(CANON_LIMIT)}
               members={feed.pulse.members}

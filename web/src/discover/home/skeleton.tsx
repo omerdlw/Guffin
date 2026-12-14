@@ -95,33 +95,54 @@ function Circle({ size }: { size: number }): JSX.Element {
 function Heading({
   actions,
   chapter,
+  form = "rail",
   member,
   title,
 }: {
   actions?: ReactNode;
   chapter: ChapterKey;
+  form?: "rail" | "marquee";
   member: boolean;
   title?: string;
 }): JSX.Element {
   const entry = CHAPTERS[chapter];
-  return (
-    <div className="relative z-10 mb-8 flex flex-col gap-4 sm:mb-10">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+  const blurb = member ? null : (
+    <SkeletonText
+      as="p"
+      className="max-w-measure-narrow text-callout text-pretty"
+      text={entry.text}
+    />
+  );
+  if (form === "marquee") {
+    return (
+      <div className={HOME.marqueeHead}>
+        <span aria-hidden="true" className={HOME.chapterNumber} />
         <SkeletonText
           as="h2"
-          className={HOME.chapterTitle}
+          className={`${HEADLINE_BOX} ${HOME.marqueeTitle}`}
           text={title ?? entry.title}
         />
+        <span className={HOME.seam} />
+        {blurb}
+        {actions ? <div className="max-w-full min-w-0">{actions}</div> : null}
+      </div>
+    );
+  }
+  return (
+    <div className={HOME.railHead}>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div className="flex min-w-0 items-baseline gap-4 sm:gap-5">
+          <span aria-hidden="true" className={HOME.chapterNumber} />
+          <SkeletonText
+            as="h2"
+            className={HOME.chapterTitle}
+            text={title ?? entry.title}
+          />
+        </div>
         {actions ? <div className="max-w-full min-w-0">{actions}</div> : null}
       </div>
       <span className="block h-px w-full bg-border" />
-      {member ? null : (
-        <SkeletonText
-          as="p"
-          className="max-w-measure-narrow text-callout text-pretty"
-          text={entry.text}
-        />
-      )}
+      {blurb}
     </div>
   );
 }
@@ -162,16 +183,18 @@ function Opening({ member }: { member: boolean }): JSX.Element {
           style={REEL_MASK}
         />
       </div>
-      <div className="relative z-10 flex w-full flex-col gap-12 sm:gap-14">
+      <div
+        className={`relative z-10 grid w-full grid-cols-1 items-end gap-x-16 ${HOME.reelGrid}`}
+      >
         <div className="min-w-0">
           <div className={`flex ${HOME.reelCopy} flex-col`}>
             <div className={REEL_MARK_BOX}>
               <SkeletonText className={TONE.label} text="Trending · No. 1" />
               <SkeletonBlock
-                className={`mt-5 h-24 rounded-card sm:h-32 ${HOME.reelLogoGhost}`}
+                className={`mt-5 rounded-card ${HOME.reelLogoGhost}`}
               />
             </div>
-            <div className={cn(HOME.reelFacts, "mt-8")}>
+            <div className={cn(HOME.reelFacts, HOME.reelGap)}>
               <Bar width="2.5rem" />
               <Bar width="9rem" />
               <Bar width="3.5rem" />
@@ -181,27 +204,47 @@ function Opening({ member }: { member: boolean }): JSX.Element {
               phone={["100%", "100%", "70%"]}
               widths={["100%", "78%"]}
             />
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div
+              className={cn(HOME.reelGap, "flex flex-wrap items-center gap-3")}
+            >
               <SkeletonButton icon label="Open film" size="lg" />
               {member ? (
                 <SkeletonButton icon label="Your library" size="lg" />
               ) : (
-                <SkeletonButton label="Build your library · free" size="lg" />
+                <SkeletonButton label="Build your library" size="lg" />
               )}
             </div>
           </div>
+          <div className={cn(HOME.reelSegments, HOME.reelGap)}>
+            <span className="flex flex-1 gap-1.5">
+              {range(FEATURE_LIMIT).map((index) => (
+                <span className={HOME.reelSegment} key={index}>
+                  <SkeletonBlock className="block h-0.5 w-full rounded-full" />
+                </span>
+              ))}
+            </span>
+            <span className="size-11 shrink-0" />
+          </div>
         </div>
-        <ol className={HOME.reelStrip}>
-          {range(FEATURE_LIMIT).map((index) => (
-            <li className={HOME.reelStripItem} key={index}>
-              <span className="flex min-h-11 items-baseline gap-3">
-                <Bar className="text-caption" width="1rem" />
-                <Bar className="text-body" width="7rem" />
-              </span>
-              <SkeletonBlock className="mt-1 block h-0.5 rounded-full" />
-            </li>
-          ))}
-        </ol>
+        <div className={HOME.reelProgramme}>
+          <div className={HOME.reelBilling}>
+            <SkeletonText className={TONE.label} text="Now showing" />
+            <span className="flex h-11 items-center">
+              <Bar className="text-title" width="4rem" />
+            </span>
+          </div>
+          <ol className="mt-3 flex flex-col gap-1">
+            {range(FEATURE_LIMIT).map((index) => (
+              <li className="flex min-h-11 items-center gap-3 p-2" key={index}>
+                <SkeletonBlock className="aspect-video w-20 shrink-0 rounded-thumb" />
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <Bar className="text-callout" width="8rem" />
+                  <Bar className="text-footnote" width="5rem" />
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </div>
   );
@@ -446,6 +489,7 @@ function Canon({ member }: { member: boolean }): JSX.Element {
       <Heading
         actions={<SkeletonText className={TONE.label} text="The top 100" />}
         chapter="rate"
+        form="marquee"
         member={member}
       />
       <div
@@ -619,13 +663,19 @@ export function HomeSkeleton(): JSX.Element {
       <div className={CONTAINER_CLASS}>
         <Opening member={member} />
         <div className={HOME.chapters}>
-          {member ? null : <Manifesto />}
-          <ForYou member={member} />
-          <Trailers member={member} />
-          <Watch member={member} />
+          <div className={HOME.act}>
+            {member ? null : <Manifesto />}
+            <ForYou member={member} />
+          </div>
+          <div className={HOME.act}>
+            <Trailers member={member} />
+            <Watch member={member} />
+          </div>
           <Canon member={member} />
-          <Reviews member={member} />
-          <Lists member={member} />
+          <div className={HOME.act}>
+            <Reviews member={member} />
+            <Lists member={member} />
+          </div>
           {member ? null : <Join />}
         </div>
       </div>
