@@ -2,7 +2,12 @@ import type { RefObject } from "react";
 import { cancelFrame, frame } from "motion/react";
 import { hexRgb, PAGE_NEUTRAL } from "@/design/tokens/colour";
 import { tone } from "../core/lattice";
-import { pointerFromCentre, pointerSample, watchPointer } from "../core/engine";
+import {
+  afterPaint,
+  pointerFromCentre,
+  pointerSample,
+  watchPointer,
+} from "../core/engine";
 import { oscillate } from "../core/math";
 import {
   bindFullscreen,
@@ -773,12 +778,26 @@ export function project(
   let bounds: DOMRect | null = null;
   let boundsAt = Number.NaN;
   let settling = 0;
+  let recheck: (() => void) | null = null;
   const measure = () => {
     if (rack <= 0.001) return;
     const y = scrollY.get();
-    if (bounds && y === boundsAt && performance.now() > settling) return;
-    bounds = canvas.getBoundingClientRect();
-    boundsAt = y;
+    if (!bounds || y !== boundsAt) {
+      bounds = canvas.getBoundingClientRect();
+      boundsAt = y;
+      return;
+    }
+    /*
+     * While the page settles around the canvas it is looked at again, but
+     * just after a paint, where its place is already laid out: read here,
+     * in the frame, it lays the arriving page out again every frame.
+     */
+    if (performance.now() > settling || recheck) return;
+    recheck = afterPaint(() => {
+      recheck = null;
+      if (!running || !bounds || scrollY.get() !== boundsAt) return;
+      bounds = canvas.getBoundingClientRect();
+    });
   };
 
   const draw = () => {
@@ -995,6 +1014,8 @@ export function project(
     } else if (!should && running) {
       running = false;
       bounds = null;
+      recheck?.();
+      recheck = null;
       cancelFrame(measure);
       cancelFrame(step);
     }

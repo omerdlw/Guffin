@@ -506,10 +506,18 @@ function Swap({
     const element = box.current;
     if (id === shown || !element) return;
     element.setAttribute("data-leaving", "");
-    if (
-      element.getClientRects().length === 0 ||
-      !getComputedStyle(element).animationName.includes(LEAVING)
-    ) {
+    /*
+     * The leave runs only on a box that is drawn. Its own animations say so
+     * from the styles alone; asking for its boxes lays the page out first.
+     */
+    const leaving = element
+      .getAnimations()
+      .some(
+        (animation) =>
+          animation instanceof CSSAnimation &&
+          animation.animationName.includes(LEAVING),
+      );
+    if (!leaving) {
       element.removeAttribute("data-leaving");
       setShown(id);
       return;

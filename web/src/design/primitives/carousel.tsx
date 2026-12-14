@@ -13,6 +13,7 @@ import type { Deal } from "@/design/tokens/deal";
 import { TONE } from "@/design/tokens/tones";
 import { cn, recipe } from "@/design/tokens/recipe";
 import { Part, useGlide } from "@/motion/choreography/stage";
+import { afterPaint } from "@/motion/core/engine";
 import { useHydratedReducedMotion } from "@/motion/core/react";
 import { Button } from "@/design/primitives/button";
 import { Glyph } from "@/design/primitives/icon";
@@ -371,12 +372,25 @@ function useRovingSlides(ref: { current: HTMLElement | null }) {
       });
     };
 
-    const settle = () => {
+    const measure = () => {
       if (track.contains(document.activeElement)) return seat(current.current);
       const edges = slides().map(
         (slide) => slide.offsetLeft - track.offsetLeft,
       );
       seat(Math.max(0, firstInView(edges, track.scrollLeft)));
+    };
+    /*
+     * The tab stop only matters by the next key press: the slides are
+     * measured once, just after a paint, where their places are laid out
+     * already. Measured on mount, or as cards stream in, it lays the whole
+     * arriving page out in the middle of its commit.
+     */
+    let pending: (() => void) | null = null;
+    const settle = () => {
+      pending ??= afterPaint(() => {
+        pending = null;
+        if (track.isConnected) measure();
+      });
     };
 
     const onFocus = (event: FocusEvent) => {
@@ -411,6 +425,7 @@ function useRovingSlides(ref: { current: HTMLElement | null }) {
     track.addEventListener("keydown", onKey);
     settle();
     return () => {
+      pending?.();
       changes.disconnect();
       track.removeEventListener("scroll", settle);
       track.removeEventListener("focusin", onFocus);

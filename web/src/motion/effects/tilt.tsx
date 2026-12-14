@@ -131,7 +131,7 @@ export function CardTilt(): null {
     const fine = matchMedia(FINE_POINTER);
     let frame: HTMLElement | null = null;
     let raf = 0;
-    let at = { x: 0, y: 0 };
+    let tilt = { x: 0, y: 0 };
 
     const rest = (element: HTMLElement | null) => {
       element?.style.removeProperty("--tilt-x");
@@ -141,18 +141,8 @@ export function CardTilt(): null {
     const draw = () => {
       raf = 0;
       if (!frame) return;
-      const box = frame.getBoundingClientRect();
-      if (box.width === 0 || box.height === 0) return;
-      const x = Math.max(
-        -0.5,
-        Math.min(0.5, (at.x - box.left) / box.width - 0.5),
-      );
-      const y = Math.max(
-        -0.5,
-        Math.min(0.5, (at.y - box.top) / box.height - 0.5),
-      );
-      frame.style.setProperty("--tilt-x", x.toFixed(3));
-      frame.style.setProperty("--tilt-y", y.toFixed(3));
+      frame.style.setProperty("--tilt-x", tilt.x.toFixed(3));
+      frame.style.setProperty("--tilt-y", tilt.y.toFixed(3));
     };
 
     const onMove = (event: PointerEvent) => {
@@ -164,7 +154,23 @@ export function CardTilt(): null {
         frame = next;
       }
       if (!frame) return;
-      at = { x: event.clientX, y: event.clientY };
+      /*
+       * Measured as the pointer moves, where the last tilt is already laid
+       * out; measured in the frame, after other writers, the same read lays
+       * the page out again on every move.
+       */
+      const box = frame.getBoundingClientRect();
+      if (box.width === 0 || box.height === 0) return;
+      tilt = {
+        x: Math.max(
+          -0.5,
+          Math.min(0.5, (event.clientX - box.left) / box.width - 0.5),
+        ),
+        y: Math.max(
+          -0.5,
+          Math.min(0.5, (event.clientY - box.top) / box.height - 0.5),
+        ),
+      };
       if (!raf) raf = requestAnimationFrame(draw);
     };
 

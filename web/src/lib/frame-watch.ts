@@ -335,7 +335,11 @@ function watchScrolls() {
 
 function named(target: unknown): string {
   if (!(target instanceof Element))
-    return target instanceof Range ? "range" : "?";
+    return target instanceof Range
+      ? "range"
+      : target instanceof Document
+        ? "document"
+        : "?";
   const slot = target.getAttribute("data-slot");
   const kind = target.classList[0];
   return (
@@ -348,10 +352,14 @@ function named(target: unknown): string {
 
 /** The few calls that asked, as `function (file:line:column)`, outermost last. */
 function caller(): string {
-  const stack = new Error().stack?.split("\n").slice(1) ?? [];
+  /*
+   * The first three are this file's own (caller, noteRead, the wrapped
+   * read): bundled, they carry no "frame-watch" in their name to drop by.
+   */
+  const stack = new Error().stack?.split("\n").slice(4) ?? [];
   return stack
     .filter((line) => !line.includes("frame-watch"))
-    .slice(0, 4)
+    .slice(0, 5)
     .map((line) => {
       const call = line.trim().replace(/^at /, "");
       const place = /\(?([^()\s]+):(\d+):(\d+)\)?$/.exec(call);
@@ -384,6 +392,9 @@ function watchLayoutReads() {
     [Element.prototype, "getClientRects"],
     [Range.prototype, "getBoundingClientRect"],
     [Range.prototype, "getClientRects"],
+    /* What lies under the pointer is found on a laid-out page too. */
+    [Document.prototype, "elementFromPoint"],
+    [Document.prototype, "elementsFromPoint"],
   ];
   for (const [owner, name] of methods) {
     const original = (owner as Record<string, unknown>)[name];

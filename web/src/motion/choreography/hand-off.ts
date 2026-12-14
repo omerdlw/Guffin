@@ -2,6 +2,7 @@
 
 import { Z_INDEX } from "@/design/tokens";
 import { glare } from "@/design/tokens/colour";
+import { afterPaint } from "@/motion/core/engine";
 
 /*
  * The hand-off: a poster the hand picks up on one page becomes the screen of
@@ -553,6 +554,13 @@ function lift(from: Pickup): Flight {
   let hidden = "";
   let frame = 0;
   let timer = 0;
+  /* The dock's picture is measured just after each paint, never mid-frame. */
+  let calm = false;
+  let sampling: (() => void) | null = null;
+  const stopSampling = () => {
+    sampling?.();
+    sampling = null;
+  };
 
   const clear = () => {
     free();
@@ -575,6 +583,7 @@ function lift(from: Pickup): Flight {
   const free = () => dock()?.removeAttribute("data-hand");
   const halt = () => {
     cancelAnimationFrame(frame);
+    stopSampling();
     window.clearTimeout(timer);
   };
 
@@ -790,6 +799,8 @@ function lift(from: Pickup): Flight {
       lastRect = null;
       still = 0;
       decoded = false;
+      calm = false;
+      stopSampling();
     }
     if (!target) {
       target = dockPicture(file, before);
@@ -797,13 +808,25 @@ function lift(from: Pickup): Flight {
         hidden = target.style.opacity;
         target.style.opacity = "0";
         decode(target);
+        calm = false;
       }
     }
     const since = performance.now() - began;
     const held = since >= (LIFT + HOLD) * 1000;
     const lit = backdropReady() || since > LIGHT_MS;
-    const calm = target ? steady(target) : false;
+    /*
+     * Read in the frame, the picture's place would lay the arriving page out
+     * a second time each frame; read after the paint, it is already known.
+     */
+    if (target && !sampling) {
+      const node = target;
+      sampling = afterPaint(() => {
+        sampling = null;
+        if (node === target && node.isConnected) calm = steady(node);
+      });
+    }
     if (target && held && lit && calm && decoded) {
+      stopSampling();
       seat(target, move);
       return;
     }
@@ -830,6 +853,7 @@ function lift(from: Pickup): Flight {
         /* Let go, not dropped: a page mounted again may claim it back. */
         state = "waiting";
         cancelAnimationFrame(frame);
+        stopSampling();
         show();
         free();
         wait(GRACE_MS);

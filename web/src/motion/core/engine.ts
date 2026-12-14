@@ -244,3 +244,40 @@ export function pointerFromCentre(): [number, number] {
 export function pointerSample(): Readonly<MouseSample> {
   return pointer;
 }
+
+/*
+ * Just after a frame is drawn the page's layout is fresh, so a measurement
+ * taken there costs nothing; taken in the middle of a React commit or before
+ * other writers in a frame, the same read lays the whole page out again.
+ * One frame callback and one message carry every task queued for that paint.
+ */
+let paintQueue: (() => void)[] = [];
+let paintFrame = 0;
+let paintChannel: MessageChannel | null = null;
+
+const flushPaint = () => {
+  const tasks = paintQueue;
+  paintQueue = [];
+  for (const task of tasks) task();
+};
+
+/** Runs `task` once, right after the next frame is drawn. Returns a cancel. */
+export function afterPaint(task: () => void): () => void {
+  let live = true;
+  paintQueue.push(() => {
+    if (live) task();
+  });
+  if (!paintFrame) {
+    paintFrame = requestAnimationFrame(() => {
+      paintFrame = 0;
+      if (!paintChannel) {
+        paintChannel = new MessageChannel();
+        paintChannel.port1.onmessage = flushPaint;
+      }
+      paintChannel.port2.postMessage(null);
+    });
+  }
+  return () => {
+    live = false;
+  };
+}

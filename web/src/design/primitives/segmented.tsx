@@ -114,6 +114,13 @@ export function Segmented<K extends string>({
       let boxes: Box[] = [];
       let measured = false;
       let thumbHeight = 0;
+      /*
+       * Whether the row scrolls, and how wide it shows, as last measured: a
+       * row that fits has nothing to reveal, and is not asked again. Asking
+       * in the effect after a choice lays the whole new page out mid-commit.
+       */
+      let scrolls = false;
+      let view = 0;
       const x = spring();
       const w = spring();
       const amount = spring();
@@ -126,8 +133,7 @@ export function Segmented<K extends string>({
 
       const reveal = (smooth: boolean) => {
         const chosen = boxes[target];
-        if (!chosen || list.scrollWidth <= list.clientWidth) return;
-        const view = list.clientWidth;
+        if (!chosen || !scrolls) return;
         const left = list.scrollLeft;
         if (chosen.left >= left && chosen.left + chosen.width <= left + view) {
           return;
@@ -163,12 +169,16 @@ export function Segmented<K extends string>({
       };
 
       const measure = () => {
+        /* Every read first, then the writes: one layout, not one per write. */
         boxes = tabs().map((tab) => ({
           left: tab.offsetLeft,
           width: tab.offsetWidth,
         }));
         thumbHeight = chosenFill.offsetHeight;
-        setOverflow(list.scrollWidth > list.clientWidth + 1);
+        const scrollWidth = list.scrollWidth;
+        view = list.clientWidth;
+        scrolls = scrollWidth > view;
+        setOverflow(scrollWidth > view + 1);
         const chosen = boxes[target];
         if (!chosen) return;
         if (!held.dragging) {
@@ -180,8 +190,8 @@ export function Segmented<K extends string>({
           measured = true;
           setReady(true);
         }
-        draw();
         reveal(false);
+        draw();
         wake();
       };
 
