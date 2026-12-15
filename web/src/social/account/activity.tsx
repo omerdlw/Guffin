@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  type JSX,
-  type ReactNode,
-  useMemo,
-  useState,
-  useTransition,
-} from "react";
+import { type JSX, type ReactNode, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   accountTip,
@@ -209,7 +203,7 @@ export function ActivityCalendar({
   days: ActivityDays;
   heading?: ReactNode;
 }): JSX.Element {
-  const { current, longest, weeks } = useMemo(() => build(days), [days]);
+  const { current, longest, weeks } = build(days);
   const narrowFrom = weeks.length - NARROW_WEEKS;
   return (
     <section className="flex flex-col gap-5" data-section="activity">

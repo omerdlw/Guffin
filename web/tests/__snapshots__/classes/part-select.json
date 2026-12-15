@@ -15,10 +15,6 @@
     "{}": "px-3 py-2 text-center text-footnote text-content-tertiary",
     "placed": "text-center text-footnote m-2 w-auto rounded-full p-0 text-content"
   },
-  "highlight": {
-    "{}": "pointer-events-none absolute top-0 left-0 bg-fill-hover",
-    "placed": "pointer-events-none absolute top-0 left-0 bg-fill-hover m-2 w-auto rounded-full p-0 text-content"
-  },
   "icon": {
     "{}": "ui-glyph shrink-0 text-content-secondary size-4 text-[16px]",
     "placed": "ui-glyph shrink-0 size-4 text-[16px] m-2 w-auto rounded-full p-0 text-content"
@@ -28,40 +24,40 @@
     "placed": "truncate m-2 w-auto rounded-full p-0 text-content"
   },
   "menu": {
-    "{}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
-    "{\"size\":\"xs\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
-    "{\"size\":\"sm\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
-    "{\"size\":\"md\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
-    "{\"size\":\"lg\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
-    "{\"shape\":\"card\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
-    "{\"shape\":\"pill\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-panel",
-    "{\"size\":\"xs\",\"shape\":\"card\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
-    "{\"size\":\"xs\",\"shape\":\"pill\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
-    "{\"size\":\"sm\",\"shape\":\"card\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
-    "{\"size\":\"sm\",\"shape\":\"pill\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
-    "{\"size\":\"md\",\"shape\":\"card\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
-    "{\"size\":\"md\",\"shape\":\"pill\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-panel",
-    "{\"size\":\"lg\",\"shape\":\"card\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-card",
-    "{\"size\":\"lg\",\"shape\":\"pill\"}": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass rounded-panel",
-    "placed": "ui-motion fixed top-0 left-0 z-150 overflow-hidden [--glass-bezel:16] glass m-2 w-auto rounded-full p-0 text-content"
+    "{}": "ui-motion ui-pop overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"size\":\"xs\"}": "ui-motion ui-pop overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"size\":\"sm\"}": "ui-motion ui-pop overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"size\":\"md\"}": "ui-motion ui-pop overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"size\":\"lg\"}": "ui-motion ui-pop overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"shape\":\"card\"}": "ui-motion ui-pop overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"shape\":\"pill\"}": "ui-motion ui-pop overflow-hidden [--glass-bezel:16] glass rounded-panel",
+    "{\"size\":\"xs\",\"shape\":\"card\"}": "ui-motion ui-pop overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"size\":\"xs\",\"shape\":\"pill\"}": "ui-motion ui-pop overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"size\":\"sm\",\"shape\":\"card\"}": "ui-motion ui-pop overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"size\":\"sm\",\"shape\":\"pill\"}": "ui-motion ui-pop overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"size\":\"md\",\"shape\":\"card\"}": "ui-motion ui-pop overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"size\":\"md\",\"shape\":\"pill\"}": "ui-motion ui-pop overflow-hidden [--glass-bezel:16] glass rounded-panel",
+    "{\"size\":\"lg\",\"shape\":\"card\"}": "ui-motion ui-pop overflow-hidden [--glass-bezel:16] glass rounded-card",
+    "{\"size\":\"lg\",\"shape\":\"pill\"}": "ui-motion ui-pop overflow-hidden [--glass-bezel:16] glass rounded-panel",
+    "placed": "ui-motion ui-pop overflow-hidden [--glass-bezel:16] glass m-2 w-auto rounded-full p-0 text-content"
   },
   "option": {
-    "{}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2 pr-3 pl-8 text-body rounded-inset",
-    "{\"size\":\"xs\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-1 pr-2 pl-7 text-caption rounded-thumb",
-    "{\"size\":\"sm\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-1.5 pr-2.5 pl-7.5 text-footnote rounded-tile",
-    "{\"size\":\"md\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2 pr-3 pl-8 text-body rounded-inset",
-    "{\"size\":\"lg\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2.5 pr-3.5 pl-9 text-callout rounded-inset",
-    "{\"shape\":\"card\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2 pr-3 pl-8 text-body rounded-inset",
-    "{\"shape\":\"pill\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2 pr-3 pl-8 text-body rounded-full",
-    "{\"size\":\"xs\",\"shape\":\"card\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-1 pr-2 pl-7 text-caption rounded-thumb",
-    "{\"size\":\"xs\",\"shape\":\"pill\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-1 pr-2 pl-7 text-caption rounded-full",
-    "{\"size\":\"sm\",\"shape\":\"card\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-1.5 pr-2.5 pl-7.5 text-footnote rounded-tile",
-    "{\"size\":\"sm\",\"shape\":\"pill\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-1.5 pr-2.5 pl-7.5 text-footnote rounded-full",
-    "{\"size\":\"md\",\"shape\":\"card\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2 pr-3 pl-8 text-body rounded-inset",
-    "{\"size\":\"md\",\"shape\":\"pill\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2 pr-3 pl-8 text-body rounded-full",
-    "{\"size\":\"lg\",\"shape\":\"card\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2.5 pr-3.5 pl-9 text-callout rounded-inset",
-    "{\"size\":\"lg\",\"shape\":\"pill\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2.5 pr-3.5 pl-9 text-callout rounded-full",
-    "placed": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 select-none data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 text-body m-2 w-auto rounded-full p-0 text-content"
+    "{}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2 pr-3 pl-8 text-body rounded-inset",
+    "{\"size\":\"xs\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-1 pr-2 pl-7 text-caption rounded-thumb",
+    "{\"size\":\"sm\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-1.5 pr-2.5 pl-7.5 text-footnote rounded-tile",
+    "{\"size\":\"md\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2 pr-3 pl-8 text-body rounded-inset",
+    "{\"size\":\"lg\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2.5 pr-3.5 pl-9 text-callout rounded-inset",
+    "{\"shape\":\"card\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2 pr-3 pl-8 text-body rounded-inset",
+    "{\"shape\":\"pill\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2 pr-3 pl-8 text-body rounded-full",
+    "{\"size\":\"xs\",\"shape\":\"card\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-1 pr-2 pl-7 text-caption rounded-thumb",
+    "{\"size\":\"xs\",\"shape\":\"pill\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-1 pr-2 pl-7 text-caption rounded-full",
+    "{\"size\":\"sm\",\"shape\":\"card\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-1.5 pr-2.5 pl-7.5 text-footnote rounded-tile",
+    "{\"size\":\"sm\",\"shape\":\"pill\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-1.5 pr-2.5 pl-7.5 text-footnote rounded-full",
+    "{\"size\":\"md\",\"shape\":\"card\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2 pr-3 pl-8 text-body rounded-inset",
+    "{\"size\":\"md\",\"shape\":\"pill\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2 pr-3 pl-8 text-body rounded-full",
+    "{\"size\":\"lg\",\"shape\":\"card\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2.5 pr-3.5 pl-9 text-callout rounded-inset",
+    "{\"size\":\"lg\",\"shape\":\"pill\"}": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 py-2.5 pr-3.5 pl-9 text-callout rounded-full",
+    "placed": "relative isolate flex cursor-pointer items-center justify-between gap-2.5 select-none data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50 text-body m-2 w-auto rounded-full p-0 text-content"
   },
   "optionBody": {
     "{}": "relative z-10 flex min-w-0 items-center gap-2.5",
@@ -70,6 +66,10 @@
   "placeholder": {
     "{}": "truncate text-content-tertiary group-hover:text-content-secondary group-aria-expanded:text-content-secondary",
     "placed": "truncate group-hover:text-content-secondary group-aria-expanded:text-content-secondary m-2 w-auto rounded-full p-0 text-content"
+  },
+  "positioner": {
+    "{}": "z-150",
+    "placed": "z-150 m-2 w-auto rounded-full p-0 text-content"
   },
   "root": {
     "{}": "relative inline-flex w-full flex-col gap-1.5",

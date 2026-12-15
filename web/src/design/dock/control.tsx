@@ -1,11 +1,21 @@
 "use client";
 
-import { type JSX, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { type JSX, useEffect, useLayoutEffect, useRef } from "react";
+import { FINE_POINTER } from "@/motion";
 import {
   type DockActionDescriptor,
   useDockContextActions,
   useDockSelector,
 } from "@omerdlw/base-framework/dock";
+
+/*
+ * A page keeps its clearance at the dock's resting height. What opens on the
+ * dock (a search, a surface, the card stack) grows it far past what any
+ * resting card needs, and the page must not move for that: a height well above
+ * the last resting one is the dock opening, not a new resting height.
+ */
+const OPENING = 48;
+let resting = 0;
 
 export function DockClear({
   edge = "padding",
@@ -15,44 +25,33 @@ export function DockClear({
   extra: string;
 }): JSX.Element {
   const ref = useRef<HTMLSpanElement>(null);
-  const written = useRef(false);
   const height = useDockSelector((state) => state.dockHeight);
-  const surface = useDockSelector(
-    (state) =>
-      state.isSurfaceOpen ||
-      (state.surfaceLifecycle !== "" && state.surfaceLifecycle !== "idle"),
-  );
 
   useLayoutEffect(() => {
     const parent = ref.current?.parentElement;
     if (!parent || height <= 0) return;
-    if (surface && written.current) return;
-    written.current = true;
+    const opening = resting > 0 && height > resting + OPENING;
+    if (!opening) resting = height;
     parent.style.setProperty(
       edge === "padding" ? "padding-bottom" : "bottom",
-      `calc(${Math.round(height)}px + ${extra})`,
+      `calc(${Math.round(opening ? resting : height)}px + ${extra})`,
     );
-  }, [edge, extra, height, surface]);
+  }, [edge, extra, height]);
 
   return <span hidden ref={ref} />;
 }
 
 export function useDockCommands(actions: Partial<DockActionDescriptor>[]) {
-  const shown = useMemo(
-    () =>
-      actions.map((action) => ({
-        ...action,
-        visible: action.visible ?? true,
-      })),
-    [actions],
-  );
+  const shown = actions.map((action) => ({
+    ...action,
+    visible: action.visible ?? true,
+  }));
   useDockContextActions(shown);
 }
 
 const GROUP = ".dock-commands";
 const TARGET = ".dock-command";
 const OFF = ":disabled, [aria-disabled='true']";
-const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 
 const HOVER_CLASS = "pointer-events-none absolute left-0 top-0 rounded-full";
 

@@ -4,9 +4,8 @@ import {
   type Dispatch,
   type SetStateAction,
   type SyntheticEvent,
-  useCallback,
   useEffect,
-  useMemo,
+  useEffectEvent,
   useRef,
   useState,
 } from "react";
@@ -113,111 +112,105 @@ export function useSocialActions({
   const [pending, setPending] = useState<Record<string, SocialAction>>({});
   const { followers, following, requests } = collections;
 
-  const planAction = useCallback(
-    (action: SocialAction, id: string): SocialActionPlan => {
-      switch (action) {
-        case "accept":
-          return {
-            apply: () => requests.drop((user) => user.id === id),
-            failure: "Couldn't accept this request. Please try again",
-            request: async () => {
-              await acceptFollowRequest(id);
-              globalEvents.emit(SOCIAL_EVENTS.FOLLOW_CHANGE, {
-                followingId: viewerId,
-                status: "accepted",
-              });
-              globalEvents.emit(SOCIAL_EVENTS.INBOX_CHANGE);
-            },
-          };
-        case "reject":
-          return {
-            apply: () => requests.drop((user) => user.id === id),
-            failure: "Couldn't decline this request. Please try again",
-            request: async () => {
-              await rejectFollowRequest(id);
-              globalEvents.emit(SOCIAL_EVENTS.INBOX_CHANGE);
-            },
-          };
-        case "remove":
-          return {
-            apply: () => followers.drop((user) => user.id === id),
-            failure: "Couldn't remove this follower. Please try again",
-            request: async () => {
-              await removeFollower(id);
-              globalEvents.emit(SOCIAL_EVENTS.FOLLOW_CHANGE, {
-                followingId: viewerId,
-                status: null,
-              });
-            },
-          };
-        case "unfollow":
-          return {
-            apply: () => {
-              const revertStatus = snapshotState(
-                setFollowStatus,
-                ({ [id]: _, ...rest }) => rest,
-              );
-              const revertList = ownAccount
-                ? following.drop((user) => user.id === id)
-                : () => {};
-              return () => {
-                revertStatus();
-                revertList();
-              };
-            },
-            failure: "Couldn't unfollow this account. Please try again",
-            request: async () => {
-              const result = await unfollowUserAction(id);
-              if (!result.success) throw new UserError(result.error);
-              globalEvents.emit(SOCIAL_EVENTS.FOLLOW_CHANGE, {
-                followingId: id,
-                status: null,
-              });
-            },
-          };
-        case "follow":
-          return {
-            apply: () =>
-              snapshotState(setFollowStatus, (statuses) => ({
-                ...statuses,
-                [id]: "accepted",
-              })),
-            failure: "Couldn't follow this account. Please try again",
-            request: async () => {
-              const result = await followUserAction(id);
-              if (!result.success) throw new UserError(result.error);
-              setFollowStatus((statuses) => ({
-                ...statuses,
-                [id]: result.status,
-              }));
-              globalEvents.emit(SOCIAL_EVENTS.FOLLOW_CHANGE, {
-                followingId: id,
-                status: result.status,
-              });
-            },
-          };
-      }
-    },
-    [followers, following, ownAccount, requests, setFollowStatus, viewerId],
-  );
+  const planAction = (action: SocialAction, id: string): SocialActionPlan => {
+    switch (action) {
+      case "accept":
+        return {
+          apply: () => requests.drop((user) => user.id === id),
+          failure: "Couldn't accept this request. Please try again",
+          request: async () => {
+            await acceptFollowRequest(id);
+            globalEvents.emit(SOCIAL_EVENTS.FOLLOW_CHANGE, {
+              followingId: viewerId,
+              status: "accepted",
+            });
+            globalEvents.emit(SOCIAL_EVENTS.INBOX_CHANGE);
+          },
+        };
+      case "reject":
+        return {
+          apply: () => requests.drop((user) => user.id === id),
+          failure: "Couldn't decline this request. Please try again",
+          request: async () => {
+            await rejectFollowRequest(id);
+            globalEvents.emit(SOCIAL_EVENTS.INBOX_CHANGE);
+          },
+        };
+      case "remove":
+        return {
+          apply: () => followers.drop((user) => user.id === id),
+          failure: "Couldn't remove this follower. Please try again",
+          request: async () => {
+            await removeFollower(id);
+            globalEvents.emit(SOCIAL_EVENTS.FOLLOW_CHANGE, {
+              followingId: viewerId,
+              status: null,
+            });
+          },
+        };
+      case "unfollow":
+        return {
+          apply: () => {
+            const revertStatus = snapshotState(
+              setFollowStatus,
+              ({ [id]: _, ...rest }) => rest,
+            );
+            const revertList = ownAccount
+              ? following.drop((user) => user.id === id)
+              : () => {};
+            return () => {
+              revertStatus();
+              revertList();
+            };
+          },
+          failure: "Couldn't unfollow this account. Please try again",
+          request: async () => {
+            const result = await unfollowUserAction(id);
+            if (!result.success) throw new UserError(result.error);
+            globalEvents.emit(SOCIAL_EVENTS.FOLLOW_CHANGE, {
+              followingId: id,
+              status: null,
+            });
+          },
+        };
+      case "follow":
+        return {
+          apply: () =>
+            snapshotState(setFollowStatus, (statuses) => ({
+              ...statuses,
+              [id]: "accepted",
+            })),
+          failure: "Couldn't follow this account. Please try again",
+          request: async () => {
+            const result = await followUserAction(id);
+            if (!result.success) throw new UserError(result.error);
+            setFollowStatus((statuses) => ({
+              ...statuses,
+              [id]: result.status,
+            }));
+            globalEvents.emit(SOCIAL_EVENTS.FOLLOW_CHANGE, {
+              followingId: id,
+              status: result.status,
+            });
+          },
+        };
+    }
+  };
 
-  const runAction = useCallback(
-    async (action: SocialAction, id: string) => {
-      if (!viewerId || pending[id]) return;
-      const { apply, failure, request } = planAction(action, id);
-      setPending((current) => ({ ...current, [id]: action }));
-      const revert = apply();
-      try {
-        await request();
-      } catch (error) {
-        revert();
-        toast(toUserMessage(error, { fallback: failure }));
-      } finally {
-        setPending(({ [id]: _, ...rest }) => rest);
-      }
-    },
-    [pending, planAction, toast, viewerId],
-  );
+  const runAction = async (action: SocialAction, id: string) => {
+    if (!viewerId || pending[id]) return;
+    const { apply, failure, request } = planAction(action, id);
+    setPending((current) => ({ ...current, [id]: action }));
+    const revert = apply();
+    try {
+      await request();
+    } catch (error) {
+      revert();
+      toast(toUserMessage(error, { fallback: failure }));
+    } finally {
+      setPending(({ [id]: _, ...rest }) => rest);
+    }
+  };
 
   return { pending, runAction };
 }
@@ -231,14 +224,14 @@ const PENDING_POLL_MS = 15_000;
 const asStatus = (value: string | null | undefined): FollowStatus =>
   value === "accepted" || value === "pending" ? value : null;
 
+/*
+ * The button shows the new state the moment it is pressed (`toggle` sets it
+ * before the request): a spinner over it would hide that answer.
+ */
 function buttonOf(
   status: FollowStatus,
-  busy: boolean,
   username: string,
 ): { icon: string; tooltip: string } {
-  if (busy) {
-    return { icon: "svg-spinners:90-ring-with-bg", tooltip: "Updating..." };
-  }
   if (status === "accepted") {
     return { icon: "solar:user-minus-bold", tooltip: `Unfollow @${username}` };
   }
@@ -269,15 +262,11 @@ export function useFollow({
     status: null,
   });
   const status = active && owned.id === id ? owned.status : null;
-  const setStatus = useCallback(
-    (next: FollowStatus) => setOwned({ id, status: next }),
-    [id],
-  );
-  const [busy, setBusy] = useState(false);
+  const setStatus = (next: FollowStatus) => setOwned({ id, status: next });
   const ticket = useRef(0);
   const writing = useRef(false);
 
-  const read = useCallback(() => {
+  const read = () => {
     if (!active || writing.current) return;
     const mine = ++ticket.current;
     void getFollowState(id).then(
@@ -286,33 +275,36 @@ export function useFollow({
       },
       () => null,
     );
-  }, [active, id, setStatus]);
+  };
+
+  const reread = useEffectEvent(read);
 
   useEffect(() => {
     ticket.current += 1;
-    read();
-  }, [read]);
+    reread();
+  }, [active, id]);
 
   useEffect(() => {
     if (!active) return;
+    const onFocus = () => reread();
     const onVisible = () => {
-      if (document.visibilityState === "visible") read();
+      if (document.visibilityState === "visible") reread();
     };
-    window.addEventListener("focus", read);
+    window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onVisible);
     return () => {
-      window.removeEventListener("focus", read);
+      window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [active, read]);
+  }, [active]);
 
   useEffect(() => {
     if (!active || status !== "pending") return;
     const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") read();
+      if (document.visibilityState === "visible") reread();
     }, PENDING_POLL_MS);
     return () => window.clearInterval(timer);
-  }, [active, read, status]);
+  }, [active, status]);
 
   useGlobalEvent(active ? SOCIAL_EVENTS.NOTIFICATION_CHANGE : null, read, {
     debounceMs: 150,
@@ -324,65 +316,56 @@ export function useFollow({
     setStatus(asStatus(payload.status));
   });
 
-  const toggle = useCallback(
-    async (event?: SyntheticEvent) => {
-      event?.preventDefault();
-      event?.stopPropagation();
-      if (!signedIn) {
-        openSignIn();
-        return;
-      }
-      if (writing.current) return;
+  const toggle = async (event?: SyntheticEvent) => {
+    event?.preventDefault();
+    event?.stopPropagation();
+    if (!signedIn) {
+      openSignIn();
+      return;
+    }
+    if (writing.current) return;
 
-      const previous = status;
-      const following = previous !== null;
-      const mine = ++ticket.current;
-      writing.current = true;
-      setBusy(true);
-      setStatus(following ? null : isPrivate ? "pending" : "accepted");
+    const previous = status;
+    const following = previous !== null;
+    const mine = ++ticket.current;
+    writing.current = true;
+    setStatus(following ? null : isPrivate ? "pending" : "accepted");
 
-      let settled: FollowStatus = previous;
-      try {
-        const result = following
-          ? await unfollowUserAction(id, username)
-          : await followUserAction(id, username);
-        if (!result.success) throw new UserError(result.error);
-        settled = asStatus(result.status);
-      } catch (error) {
-        report("Social follow status", error);
-        toast(
-          toUserMessage(error, {
-            fallback: "Couldn't update this follow. Please try again",
-          }),
-        );
-      } finally {
-        writing.current = false;
-        setBusy(false);
-        if (mine === ticket.current) setStatus(settled);
-      }
-      if (settled !== previous) {
-        globalEvents.emit(SOCIAL_EVENTS.FOLLOW_CHANGE, {
-          followingId: id,
-          status: settled,
-        });
-      }
+    let settled: FollowStatus = previous;
+    try {
+      const result = following
+        ? await unfollowUserAction(id, username)
+        : await followUserAction(id, username);
+      if (!result.success) throw new UserError(result.error);
+      settled = asStatus(result.status);
+    } catch (error) {
+      report("Social follow status", error);
+      toast(
+        toUserMessage(error, {
+          fallback: "Couldn't update this follow. Please try again",
+        }),
+      );
+    } finally {
+      writing.current = false;
+      if (mine === ticket.current) setStatus(settled);
+    }
+    if (settled !== previous) {
+      globalEvents.emit(SOCIAL_EVENTS.FOLLOW_CHANGE, {
+        followingId: id,
+        status: settled,
+      });
+    }
+  };
+
+  const commands = [
+    {
+      ...buttonOf(status, username),
+      key: "social.follow",
+      onClick: (event?: SyntheticEvent) => void toggle(event),
+      order: FOLLOW_ORDER,
+      visible: enabled,
     },
-    [id, isPrivate, openSignIn, setStatus, signedIn, status, toast, username],
-  );
-
-  const commands = useMemo(
-    () => [
-      {
-        ...buttonOf(status, busy, username),
-        disabled: busy,
-        key: "social.follow",
-        onClick: (event?: SyntheticEvent) => void toggle(event),
-        order: FOLLOW_ORDER,
-        visible: enabled,
-      },
-    ],
-    [busy, enabled, status, toggle, username],
-  );
+  ];
 
   useDockCommands(commands);
 }

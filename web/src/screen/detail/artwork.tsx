@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   type ContextMenuContextValue,
   useContextMenu,
@@ -56,43 +56,40 @@ export function useBackdropContextMenu({
   id,
   kind,
 }: BackdropContextMenuOptions): void {
-  const config = useMemo(
-    () => ({
-      id: `backdrop:${kind}:${id}`,
-      items: ({ payload }: ContextMenuContextValue) => {
-        if (typeof payload !== "string") return [];
-        const entries = backdropEntries.get();
-        const showing = resolveBackdrop(entries, kind, id, fallback);
+  const config = {
+    id: `backdrop:${kind}:${id}`,
+    items: ({ payload }: ContextMenuContextValue) => {
+      if (typeof payload !== "string") return [];
+      const entries = backdropEntries.get();
+      const showing = resolveBackdrop(entries, kind, id, fallback);
 
-        return [
-          {
-            hidden: payload === showing,
-            icon: "solar:gallery-edit-bold",
-            key: "set-backdrop",
-            label: "Set as background",
-            onSelect: () => setBackdrop(kind, id, payload),
-          },
-          {
-            hidden: entries[backdropKey(kind, id)] === undefined,
-            icon: "solar:restart-bold",
-            key: "restore-backdrop",
-            label: "Restore default background",
-            onSelect: () => clearBackdrop(kind, id),
-          },
-        ];
-      },
-      priority: 10,
-      resolvePayload: (event: MouseEvent): string | null => {
-        const element = (event.target as Element | null)?.closest<HTMLElement>(
-          TARGET_SELECTOR,
-        );
-        const path = element?.dataset.backdropPath;
-        return isTmdbImagePath(path) ? path : null;
-      },
-      target: TARGET_SELECTOR,
-    }),
-    [fallback, id, kind],
-  );
+      return [
+        {
+          hidden: payload === showing,
+          icon: "solar:gallery-edit-bold",
+          key: "set-backdrop",
+          label: "Set as background",
+          onSelect: () => setBackdrop(kind, id, payload),
+        },
+        {
+          hidden: entries[backdropKey(kind, id)] === undefined,
+          icon: "solar:restart-bold",
+          key: "restore-backdrop",
+          label: "Restore default background",
+          onSelect: () => clearBackdrop(kind, id),
+        },
+      ];
+    },
+    priority: 10,
+    resolvePayload: (event: MouseEvent): string | null => {
+      const element = (event.target as Element | null)?.closest<HTMLElement>(
+        TARGET_SELECTOR,
+      );
+      const path = element?.dataset.backdropPath;
+      return isTmdbImagePath(path) ? path : null;
+    },
+    target: TARGET_SELECTOR,
+  };
 
   useContextMenu(config);
 }

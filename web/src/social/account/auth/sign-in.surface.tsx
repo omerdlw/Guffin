@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { DOCK_EVENTS, useDockActions } from "@omerdlw/base-framework/dock";
 import { globalEvents } from "@omerdlw/base-framework/events";
@@ -84,11 +84,9 @@ function clearSigningIn() {
 function usePostAuthRedirect(next?: string | null): string {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  return useMemo(() => {
-    const query = searchParams.toString();
-    const current = `${pathname || "/"}${query ? `?${query}` : ""}`;
-    return sanitizeNextPath(next || current, "/");
-  }, [next, pathname, searchParams]);
+  const query = searchParams.toString();
+  const current = `${pathname || "/"}${query ? `?${query}` : ""}`;
+  return sanitizeNextPath(next || current, "/");
 }
 
 function MethodButton({

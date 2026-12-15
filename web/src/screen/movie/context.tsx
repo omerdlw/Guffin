@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  type ReactNode,
-  use,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { createContext, type ReactNode, use, useEffect, useState } from "react";
 import { DetailViews } from "@/screen/detail/stage";
 
 interface ReelState {
@@ -33,11 +25,11 @@ export const useReel = () => use(ReelContext);
 
 export function ReelProvider({ children }: { children: ReactNode }) {
   const [reel, setReel] = useState<string | null>(null);
-  const project = useCallback((path: string | null) => {
+  const project = (path: string | null) => {
     setReel(path);
     if (!path) return;
     window.scrollTo({ behavior: "smooth", top: 0 });
-  }, []);
+  };
 
   useEffect(() => {
     if (!reel) return;
@@ -48,7 +40,7 @@ export function ReelProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [reel]);
 
-  const value = useMemo(() => ({ project, reel }), [project, reel]);
+  const value = { project, reel };
   return <ReelContext value={value}>{children}</ReelContext>;
 }
 
@@ -62,15 +54,9 @@ export function MovieViewProvider({
   initialView?: MovieViewKey;
 }) {
   const [view, setView] = useState<MovieViewKey>(initialView);
-  const toggle = useCallback(
-    (next: MovieViewKey) =>
-      setView((current) => (current === next ? "overview" : next)),
-    [],
-  );
-  const value = useMemo(
-    () => ({ show: setView, toggle, view }),
-    [toggle, view],
-  );
+  const toggle = (next: MovieViewKey) =>
+    setView((current) => (current === next ? "overview" : next));
+  const value = { show: setView, toggle, view };
   return <MovieViewContext value={value}>{children}</MovieViewContext>;
 }
 

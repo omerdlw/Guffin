@@ -5,16 +5,16 @@ import {
   Fragment,
   type ReactNode,
   useEffect,
-  useMemo,
+  useEffectEvent,
   useRef,
   useState,
 } from "react";
 import type { Deal } from "@/design/tokens/deal";
 import { TONE } from "@/design/tokens/tones";
 import { cn, recipe } from "@/design/tokens/recipe";
-import { Part, useGlide } from "@/motion/choreography/stage";
+import { Part } from "@/motion/choreography/stage";
 import { afterPaint } from "@/motion/core/engine";
-import { useHydratedReducedMotion } from "@/motion/core/react";
+import { useReducedMotion } from "@/motion";
 import { Button } from "@/design/primitives/button";
 import { Glyph } from "@/design/primitives/icon";
 
@@ -22,9 +22,9 @@ export const CAROUSEL = {
   root: recipe({ base: "relative w-full" }),
   track: recipe({
     // the 4px round the track is room for a card's focus outline
-    base: "relative -m-1 flex p-1 cursor-grab touch-pan-y gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain select-none data-[dragging=true]:cursor-grabbing",
+    base: "relative -m-1 flex p-1 scroll-px-1 snap-x snap-mandatory cursor-grab touch-pan-y gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain select-none data-[dragging=true]:cursor-grabbing data-[dragging=true]:snap-none",
   }),
-  slide: recipe({ base: "shrink-0" }),
+  slide: recipe({ base: "shrink-0 snap-start" }),
   arrow: recipe({
     base: [
       "liquid-touch center absolute top-(--arrow-y,50%) z-10 size-control-md -translate-y-1/2 cursor-pointer",
@@ -42,39 +42,8 @@ export const CAROUSEL = {
   icon: recipe({ base: "center size-4.5 text-[18px]" }),
 } as const;
 
-type CarouselGlide = (
-  track: HTMLElement,
-  target: number,
-) => (() => void) | void;
-
 const TRACK = { "data-cursor": "drag" } as const;
 const FRAME = "[data-cursor-frame]";
-
-const jump: CarouselGlide = (track, target) => {
-  track.scrollLeft = target;
-};
-
-function usePan(): CarouselGlide {
-  const spec = useGlide();
-  const reduced = useHydratedReducedMotion();
-  return useMemo(() => {
-    if (!spec || reduced) return jump;
-    const { ease } = spec;
-    const span = spec.duration * 1000;
-    return (track, target) => {
-      const from = track.scrollLeft;
-      const start = performance.now();
-      let frame = 0;
-      const step = (now: number) => {
-        const t = Math.min(1, (now - start) / span);
-        track.scrollLeft = from + (target - from) * ease(t);
-        if (t < 1) frame = requestAnimationFrame(step);
-      };
-      frame = requestAnimationFrame(step);
-      return () => cancelAnimationFrame(frame);
-    };
-  }, [spec, reduced]);
-}
 
 function useArrowLine(box: { current: HTMLElement | null }) {
   useEffect(() => {
@@ -82,7 +51,7 @@ function useArrowLine(box: { current: HTMLElement | null }) {
     const root = holder?.querySelector<HTMLElement>(
       '[aria-roledescription="carousel"]',
     );
-    if (!holder || !root || typeof ResizeObserver === "undefined") return;
+    if (!holder || !root) return;
     let frame: HTMLElement | null = null;
     const place = () => {
       frame = root.querySelector<HTMLElement>(FRAME);
@@ -110,12 +79,11 @@ function useArrowLine(box: { current: HTMLElement | null }) {
   }, [box]);
 }
 
-const NEAR_END_VIEWPORTS = 2;
 const SIDES = ["left", "right"] as const;
 const EDGE_TOLERANCE = 4;
 const DRAG_THRESHOLD = 5;
+/** How much of the row an arrow moves by; snapping lands it on a slide. */
 const SCROLL_STEP = 0.8;
-const END_SNAP_RATIO = 0.25;
 
 const ARROW = {
   left: {
@@ -133,45 +101,6 @@ const ARROW = {
 interface ScrollState {
   left: boolean;
   right: boolean;
-}
-
-function readScroll(track: HTMLElement): ScrollState {
-  return {
-    left: track.scrollLeft > EDGE_TOLERANCE,
-    right:
-      track.scrollLeft + track.clientWidth < track.scrollWidth - EDGE_TOLERANCE,
-  };
-}
-
-function glideTarget(track: HTMLElement, direction: -1 | 1): number {
-  const max = track.scrollWidth - track.clientWidth;
-  const wanted = track.scrollLeft + track.clientWidth * SCROLL_STEP * direction;
-  const edges = Array.from(
-    track.children,
-    (child) => (child as HTMLElement).offsetLeft - track.offsetLeft,
-  ).filter((edge) => edge <= max);
-  if (edges.length === 0) return Math.min(max, Math.max(0, wanted));
-
-  let target = edges.reduce((best, edge) =>
-    Math.abs(edge - wanted) < Math.abs(best - wanted) ? edge : best,
-  );
-  const snapDistance = track.clientWidth * END_SNAP_RATIO;
-  if (direction === 1) {
-    if (target <= track.scrollLeft + EDGE_TOLERANCE) {
-      target =
-        edges.find((edge) => edge > track.scrollLeft + EDGE_TOLERANCE) ?? max;
-    }
-    if (max - target < snapDistance) target = max;
-  } else {
-    if (target >= track.scrollLeft - EDGE_TOLERANCE) {
-      target =
-        [...edges]
-          .reverse()
-          .find((edge) => edge < track.scrollLeft - EDGE_TOLERANCE) ?? 0;
-    }
-    if (target < snapDistance) target = 0;
-  }
-  return target;
 }
 
 function offsetTopWithin(frame: HTMLElement, track: HTMLElement): number {
@@ -224,24 +153,6 @@ function rackClip(track: HTMLElement, selector: string): string | null {
   if (!(r > 0) || width === 0) return null;
   const inset = Number.parseFloat(getComputedStyle(track).paddingLeft) || 0;
   return clipPathFor(width, height, inset, top, bottom, r);
-}
-
-function syncScroll(
-  el: HTMLDivElement | null,
-  onNearEnd: (() => void) | undefined,
-  setScroll: (next: (previous: ScrollState) => ScrollState) => void,
-): void {
-  if (!el) return;
-  const isNearEnd =
-    el.clientWidth > 0 &&
-    el.scrollLeft + el.clientWidth * NEAR_END_VIEWPORTS >= el.scrollWidth;
-  if (isNearEnd) onNearEnd?.();
-  const next = readScroll(el);
-  setScroll((previous) =>
-    previous.left === next.left && previous.right === next.right
-      ? previous
-      : next,
-  );
 }
 
 function useDragScroll(ref: { current: HTMLElement | null }): void {
@@ -438,7 +349,6 @@ interface RackProps {
   children: ReactNode;
   className?: string;
   classNames: { arrow?: string; root?: string; slide?: string; track?: string };
-  glide: CarouselGlide;
   label?: string;
   onNearEnd?: () => void;
   part: string;
@@ -448,56 +358,72 @@ function Rack({
   children,
   className,
   classNames,
-  glide,
   label,
   onNearEnd,
   part,
 }: RackProps) {
   const track = useRef<HTMLDivElement>(null);
-  const stopGlide = useRef<(() => void) | null>(null);
+  const reduced = useReducedMotion();
   const [scroll, setScroll] = useState<ScrollState>({
     left: false,
     right: false,
   });
-  const nearEnd = useRef(onNearEnd);
+  const nearEnd = useEffectEvent(() => onNearEnd?.());
   useDragScroll(track);
   useRovingSlides(track);
 
-  useEffect(() => {
-    nearEnd.current = onNearEnd;
-  });
-
+  /*
+   * The browser says when the first or last slide leaves or enters the row:
+   * that is where the arrows show, and the last slide coming within a row's
+   * width of the edge asks for more.
+   */
   useEffect(() => {
     const el = track.current;
-    if (!el) return;
-    const sync = () => syncScroll(el, nearEnd.current, setScroll);
-    const clip = () => {
+    const first = el?.firstElementChild;
+    const last = el?.lastElementChild;
+    if (!el || !first || !last) return;
+    const edges = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const hidden = entry.intersectionRatio < 1;
+          const side = entry.target === first ? "left" : "right";
+          setScroll((previous) =>
+            previous[side] === hidden
+              ? previous
+              : { ...previous, [side]: hidden },
+          );
+        }
+      },
+      { root: el, rootMargin: `100% ${EDGE_TOLERANCE}px`, threshold: 1 },
+    );
+    edges.observe(first);
+    if (last !== first) edges.observe(last);
+    else setScroll((previous) => ({ ...previous, right: false }));
+    const end = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) nearEnd();
+      },
+      { root: el, rootMargin: "0px 100% 0px 0px" },
+    );
+    end.observe(last);
+    const clip = new ResizeObserver(() => {
       el.style.clipPath = rackClip(el, FRAME) ?? "";
-    };
-    if (typeof ResizeObserver === "undefined") {
-      sync();
-      clip();
-      return;
-    }
-    const observer = new ResizeObserver(() => {
-      sync();
-      clip();
     });
-    observer.observe(el);
-    return () => observer.disconnect();
+    clip.observe(el);
+    return () => {
+      edges.disconnect();
+      end.disconnect();
+      clip.disconnect();
+    };
   }, [children]);
-
-  const stop = () => {
-    stopGlide.current?.();
-    stopGlide.current = null;
-  };
 
   const scrollBy = (direction: -1 | 1) => {
     const el = track.current;
     if (!el) return;
-    const target = glideTarget(el, direction);
-    stop();
-    stopGlide.current = glide(el, target) ?? null;
+    el.scrollBy({
+      left: el.clientWidth * SCROLL_STEP * direction,
+      behavior: reduced ? "instant" : "smooth",
+    });
   };
 
   const slideClass = CAROUSEL.slide({ className: classNames.slide });
@@ -513,10 +439,6 @@ function Rack({
         {...TRACK}
         className={CAROUSEL.track({ className: [classNames.track, className] })}
         onDragStart={(event) => event.preventDefault()}
-        onPointerDown={stop}
-        onScroll={() => syncScroll(track.current, nearEnd.current, setScroll)}
-        onTouchStart={stop}
-        onWheel={stop}
         ref={track}
       >
         {Children.toArray(children).map((child, index) => (
@@ -572,7 +494,6 @@ export function Carousel({
   itemClassName,
   ...props
 }: CarouselProps) {
-  const glide = usePan();
   const box = useRef<HTMLDivElement>(null);
   useArrowLine(box);
   return (
@@ -586,7 +507,6 @@ export function Carousel({
           track: deal && "deal-row",
           slide: cn("ui-slide", itemClassName),
         }}
-        glide={glide}
         part={part}
       />
     </div>

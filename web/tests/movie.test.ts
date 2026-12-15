@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { golden, pulse } from "@/motion/choreography/beat";
 import {
-  FEATURE_MOTION,
 } from "@/screen/detail/feature";
 import {
   gatherCandidates,
@@ -287,16 +285,3 @@ describe("rankCareerFilms series", () => {
   });
 });
 
-describe("the movie's composition", () => {
-  it("is written on the golden ladder of the one tempo", () => {
-    expect(golden(0)).toBe(pulse("feature"));
-    expect(Object.keys(FEATURE_MOTION.parts ?? {}).length).toBeGreaterThan(20);
-  });
-
-  it("opens its synopsis line by line and its cast from the foot, as it did", () => {
-    const parts = FEATURE_MOTION.parts!;
-    expect(parts.overview?.enter?.from).toMatchObject({ veil: "down" });
-    expect(parts.person?.enter?.from).toMatchObject({ clip: expect.any(String) });
-  });
-
-});

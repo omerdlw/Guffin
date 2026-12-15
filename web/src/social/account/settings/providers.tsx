@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useToast } from "@omerdlw/base-framework/notification";
 import {
   Button,
@@ -111,19 +111,13 @@ export function ProvidersPanel({
     () => new Set(),
   );
 
-  const active = useMemo(
-    () => identities.filter((identity) => !unlinkedIds.has(identity.id)),
-    [identities, unlinkedIds],
-  );
+  const active = identities.filter((identity) => !unlinkedIds.has(identity.id));
 
-  const connected = useMemo(() => {
-    const linked = new Map<OAuthProvider, LinkedIdentity>();
-    for (const identity of active) {
-      const provider = providerOf(identity);
-      if (provider) linked.set(provider, identity);
-    }
-    return linked;
-  }, [active]);
+  const connected = new Map<OAuthProvider, LinkedIdentity>();
+  for (const identity of active) {
+    const provider = providerOf(identity);
+    if (provider) connected.set(provider, identity);
+  }
 
   async function unlink(provider: OAuthProvider, identity: LinkedIdentity) {
     if (task.pending) return;

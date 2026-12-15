@@ -100,4 +100,31 @@
   .ui-iris:is(:hover, :active)::before {
     transition-duration: var(--soft-in);
   }
+
+  /*
+   * A Base UI popup (the select's menu): Base UI marks its first and last
+   * frame, and it scales from where it opened.
+   */
+  .ui-pop {
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--spring-touch-time) var(--spring-touch),
+      scale var(--spring-touch-time) var(--spring-touch);
+  }
+  .ui-pop:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    scale: 0.95;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-pop:is([data-starting-style], [data-ending-style]) {
+      scale: 1;
+    }
+  }
+
+  /* A thumb that moves between places on the compositor: a knob, a pill. */
+  .ui-thumb {
+    transition-duration: var(--spring-snappy-time);
+    transition-property: translate, scale, width, opacity, background-color;
+    transition-timing-function: var(--spring-snappy);
+  }
 }

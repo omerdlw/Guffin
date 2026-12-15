@@ -2,12 +2,12 @@
 
 import { WELL, WELL_HOVER } from "@/design/tokens/tones";
 import { cn, recipe } from "@/design/tokens/recipe";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Button } from "@/design/primitives/button";
 import { Loader } from "@/design/primitives/loader";
 import { useAheadOfOpen } from "@/design/dock/define";
-import type { Enter, Followed, Look } from "@/motion/choreography/choreo";
-import { exit, spring, STAGGER } from "@/motion/choreography/pace";
+import type { Followed } from "@/motion/choreography/choreo";
+import { spring } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 import { Icon } from "@/design/primitives/icon";
 import { Input } from "@/design/primitives/input";
@@ -90,38 +90,26 @@ export function SurfaceProse({ text }: { text: string }) {
   );
 }
 
-/* A surface answers at once; its rows follow one another. */
-const rise = (from: Look, more: Partial<Enter> = {}): Enter => ({
-  on: "load",
-  from,
-  ...spring("snappy"),
-  stagger: STAGGER,
-  ...more,
-});
-
 const glow = (of: Followed[]) => ({
   follow: { of, ...spring("touch") },
   hover: { ...spring("touch") },
 });
 
-const lift = { to: { opacity: 0, y: -5 }, ...exit("snappy") };
-
 const REST = spring("smooth");
-const lifted = (y: number, scale = 1) => ({
-  hover: { y, scale, ...spring("smooth") },
+const grown = (scale: number) => ({
+  hover: { scale, ...spring("smooth") },
   rest: REST,
 });
 const fan = {
   hover: {
     x: "calc(var(--fan, 0) * 78%)",
-    y: "calc(var(--fan-lift, 0) * -4%)",
     rotate: "calc(var(--fan, 0) * 11deg)",
     ...spring("smooth"),
   },
   rest: REST,
 };
 const nudge = {
-  hover: { x: 2, y: -2, opacity: 1, ...spring("smooth") },
+  hover: { x: 2, opacity: 1, ...spring("smooth") },
   rest: REST,
 };
 
@@ -129,31 +117,15 @@ const SURFACE = defineStage({
   scope: "surface",
   motion: {
     parts: {
-      item: { enter: rise({ opacity: 0, y: 8 }) },
-      row: {
-        enter: rise({ opacity: 0, y: 8 }, { wrap: 8 }),
-        slots: { leaf: fan },
-      },
+      row: { slots: { leaf: fan } },
       tile: {
-        enter: rise({ opacity: 0, y: 8, scale: 0.96 }, { wrap: 9 }),
         ...glow(["background-color"]),
         slots: {
           caption: glow(["color"]),
           icon: nudge,
-          frame: lifted(-3, 1.04),
+          frame: grown(1.04),
         },
       },
-      note: { enter: rise({ opacity: 0, y: 5 }) },
-      meter: {
-        enter: rise(
-          { clip: "inset(0 100% 0 0 round 999px)" },
-          { ...spring("smooth"), stagger: STAGGER },
-        ),
-      },
-    },
-    sections: {
-      items: { leave: lift },
-      rows: { leave: lift },
     },
   },
   parts: ["item", "row", "tile", "note", "meter"],
@@ -255,14 +227,13 @@ export function useSurfaceSearch<T>(
   const words = enabled ? fold(query).split(/\s+/).filter(Boolean) : [];
   const key = words.join(" ");
 
-  const matches = useMemo(() => {
-    if (!key) return items;
-    const terms = key.split(" ");
-    return items.filter((item) => {
-      const text = fold(textOf(item));
-      return terms.every((term) => text.includes(term));
-    });
-  }, [items, key, textOf]);
+  const terms = key.split(" ");
+  const matches = key
+    ? items.filter((item) => {
+        const text = fold(textOf(item));
+        return terms.every((term) => text.includes(term));
+      })
+    : items;
 
   return {
     enabled,

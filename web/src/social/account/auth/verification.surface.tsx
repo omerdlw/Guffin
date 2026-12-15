@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   DockSurfaceAction,
   DockSurfaceHeaderButton,
@@ -76,10 +76,10 @@ function useResendCooldown(cooldownSeconds: number) {
 
   const remainingSeconds = Math.max(0, Math.ceil((availableAt - now) / 1000));
 
-  const restart = useCallback(() => {
+  const restart = () => {
     setAvailableAt(Date.now() + cooldownSeconds * 1000);
     setNow(Date.now());
-  }, [cooldownSeconds]);
+  };
 
   return { canResend: remainingSeconds === 0, remainingSeconds, restart };
 }

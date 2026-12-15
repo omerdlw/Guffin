@@ -4,9 +4,8 @@ import {
   createContext,
   type ReactNode,
   use,
-  useCallback,
   useEffect,
-  useMemo,
+  useEffectEvent,
   useRef,
   useState,
 } from "react";
@@ -87,7 +86,7 @@ export function AccountProvider({ children }: { children?: ReactNode }) {
   const userId = auth.isAuthenticated ? (auth.user?.id ?? null) : null;
   const [state, setState] = useState<AccountState>(INITIAL_ACCOUNT_STATE);
 
-  const refresh = useCallback(async () => {
+  const refresh = async () => {
     if (!userId) {
       setState(INITIAL_ACCOUNT_STATE);
       return;
@@ -100,13 +99,14 @@ export function AccountProvider({ children }: { children?: ReactNode }) {
       setState((current) => ({ ...current, error, isLoading: false }));
       throw error;
     }
-  }, [userId]);
+  };
 
+  const refreshNow = useEffectEvent(refresh);
   useEffect(() => {
-    if (auth.isReady) void refresh().catch(() => null);
-  }, [auth.isReady, refresh]);
+    if (auth.isReady) void refreshNow().catch(() => null);
+  }, [auth.isReady, userId]);
 
-  const value = useMemo(() => ({ ...state, refresh }), [refresh, state]);
+  const value = { ...state, refresh };
 
   return <AccountContext value={value}>{children}</AccountContext>;
 }
@@ -126,9 +126,9 @@ function useRemoteCount(
 ): number {
   const [count, setCount] = useState(0);
 
-  const load = useCallback(() => {
+  const load = () => {
     if (enabled) void fetchCount().then(setCount, () => null);
-  }, [enabled, fetchCount]);
+  };
 
   useEffect(load, [load]);
   useGlobalEvent(event, load, { debounceMs: 150 });
@@ -147,11 +147,7 @@ function useSignInPrompt({
   const router = useRouter();
   const { openSurface } = useDockActions();
   const prompted = useRef<string | null>(null);
-  const signedInRef = useRef(signedIn);
-
-  useEffect(() => {
-    signedInRef.current = signedIn;
-  }, [signedIn]);
+  const stillSignedOut = useEffectEvent(() => !signedIn);
 
   useEffect(() => {
     if (signedIn || pathname !== ACCOUNT_ENTRY_PATH) {
@@ -170,7 +166,7 @@ function useSignInPrompt({
           if (cancelled) return;
           if (
             !succeeded(result) &&
-            !signedInRef.current &&
+            stillSignedOut() &&
             window.location.pathname === ACCOUNT_ENTRY_PATH
           ) {
             router.replace("/");
@@ -212,7 +208,7 @@ export function useInbox(): Inbox | null {
     signedIn && Boolean(account?.isPrivate),
   );
 
-  const open = useCallback(() => {
+  const open = () => {
     if (!account) return;
     void followsSurface.open(openSurface, {
       data: {
@@ -223,12 +219,9 @@ export function useInbox(): Inbox | null {
         username: account.username,
       },
     });
-  }, [account, openSurface]);
+  };
 
-  return useMemo(
-    () => (signedIn && count > 0 ? { count, open } : null),
-    [count, open, signedIn],
-  );
+  return signedIn && count > 0 ? { count, open } : null;
 }
 
 function AccountDockRegistration(): null {
@@ -242,23 +235,20 @@ function AccountDockRegistration(): null {
     ? accountHref(account.username)
     : ACCOUNT_ENTRY_PATH;
 
-  const dockConfig = useMemo(
-    () => ({
-      description:
-        (signedIn && account?.username && accountMeta(account)) ||
-        "Manage your account",
-      icon: (signedIn && account?.avatarUrl) || DEFAULT_ACCOUNT_ICON,
-      keepWhenDescendant: (activePath?: unknown) =>
-        typeof activePath === "string" &&
-        activePath.startsWith(ACCOUNT_ENTRY_PATH) &&
-        !sameAccountPath(activePath, ACCOUNT_ENTRY_PATH) &&
-        !sameAccountPath(activePath, ownPath),
-      path: ACCOUNT_ENTRY_PATH,
-      targetPath: ownPath,
-      title: (signedIn && account?.displayName) || "Account",
-    }),
-    [account, ownPath, signedIn],
-  );
+  const dockConfig = {
+    description:
+      (signedIn && account?.username && accountMeta(account)) ||
+      "Manage your account",
+    icon: (signedIn && account?.avatarUrl) || DEFAULT_ACCOUNT_ICON,
+    keepWhenDescendant: (activePath?: unknown) =>
+      typeof activePath === "string" &&
+      activePath.startsWith(ACCOUNT_ENTRY_PATH) &&
+      !sameAccountPath(activePath, ACCOUNT_ENTRY_PATH) &&
+      !sameAccountPath(activePath, ownPath),
+    path: ACCOUNT_ENTRY_PATH,
+    targetPath: ownPath,
+    title: (signedIn && account?.displayName) || "Account",
+  };
 
   const onOwnAccount = sameAccountPath(pathname, ownPath);
   useDockRegistration(onOwnAccount ? null : dockConfig, {
@@ -326,46 +316,43 @@ function AccountDockActions(): null {
     auth.isAuthenticated,
   );
 
-  const toggleNotifications = useCallback(
-    (event?: { preventDefault(): void; stopPropagation(): void }) => {
-      event?.preventDefault();
-      event?.stopPropagation();
-      if (notificationsOpen) {
-        closeSurface();
-        return;
-      }
-      void accountNotificationsSurface.open(openSurface);
-    },
-    [closeSurface, notificationsOpen, openSurface],
-  );
+  const toggleNotifications = (event?: {
+    preventDefault(): void;
+    stopPropagation(): void;
+  }) => {
+    event?.preventDefault();
+    event?.stopPropagation();
+    if (notificationsOpen) {
+      closeSurface();
+      return;
+    }
+    void accountNotificationsSurface.open(openSurface);
+  };
 
-  const signOut = useCallback(async () => {
+  const signOut = async () => {
     await auth.signOut("local");
     window.setTimeout(() => router.replace("/"), SIGN_OUT_REDIRECT_DELAY_MS);
-  }, [auth, router]);
+  };
 
-  const actions = useMemo(
-    () => [
-      {
-        badge: formatBadgeCount(unreadCount),
-        icon: NOTIFICATIONS_ICON,
-        key: NOTIFICATIONS_ACTION_KEY,
-        onClick: toggleNotifications,
-        order: NOTIFICATIONS_ACTION_ORDER,
-        tooltip: NOTIFICATIONS_TITLE,
-        visible: signedIn,
-      },
-      {
-        icon: "solar:logout-3-bold",
-        key: SIGN_OUT_ACTION_KEY,
-        onClick: () => void signOut(),
-        order: SIGN_OUT_ACTION_ORDER,
-        tooltip: "Exit",
-        visible: signedIn,
-      },
-    ],
-    [signOut, signedIn, toggleNotifications, unreadCount],
-  );
+  const actions = [
+    {
+      badge: formatBadgeCount(unreadCount),
+      icon: NOTIFICATIONS_ICON,
+      key: NOTIFICATIONS_ACTION_KEY,
+      onClick: toggleNotifications,
+      order: NOTIFICATIONS_ACTION_ORDER,
+      tooltip: NOTIFICATIONS_TITLE,
+      visible: signedIn,
+    },
+    {
+      icon: "solar:logout-3-bold",
+      key: SIGN_OUT_ACTION_KEY,
+      onClick: () => void signOut(),
+      order: SIGN_OUT_ACTION_ORDER,
+      tooltip: "Exit",
+      visible: signedIn,
+    },
+  ];
 
   useDockCommands(actions);
 

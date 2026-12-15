@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useEffect, useMemo, useRef, useState } from "react";
+import { type JSX, useEffect, useState } from "react";
 import {
   useDockActions,
   useDockRegistration,
@@ -58,10 +58,6 @@ export function HomeDock({
   shown: boolean;
 }): null {
   const { navigate } = useDockActions();
-  const navigateRef = useRef(navigate);
-  useEffect(() => {
-    navigateRef.current = navigate;
-  }, [navigate]);
   const settled = useSettled(shown);
 
   const lead = settled ? film : null;
@@ -71,31 +67,28 @@ export function HomeDock({
     ? [lead.year, ...lead.genres].filter(Boolean).join(" · ")
     : "";
 
-  const config = useMemo(
-    () => ({
-      action: (
-        <DockAction>
-          <Segmented
-            ariaLabel="Movies or series"
-            className="h-control-md"
-            items={MODES}
-            onChange={(next: HomeMode) => {
-              if (next === mode) return;
-              remember(next);
-              void navigateRef.current(`/?m=${next}`);
-            }}
-            value={mode}
-            width="fill"
-          />
-        </DockAction>
-      ),
-      description: title ? facts || undefined : BLURB[mode],
-      icon: (title && tmdbImageUrl("poster", poster, "w185")) || FALLBACK_ICON,
-      path: "/",
-      title: title ?? (mode === "series" ? "Series" : "Movies"),
-    }),
-    [facts, mode, poster, title],
-  );
+  const config = {
+    action: (
+      <DockAction>
+        <Segmented
+          ariaLabel="Movies or series"
+          className="h-control-md"
+          items={MODES}
+          onChange={(next: HomeMode) => {
+            if (next === mode) return;
+            remember(next);
+            void navigate(`/?m=${next}`);
+          }}
+          value={mode}
+          width="fill"
+        />
+      </DockAction>
+    ),
+    description: title ? facts || undefined : BLURB[mode],
+    icon: (title && tmdbImageUrl("poster", poster, "w185")) || FALLBACK_ICON,
+    path: "/",
+    title: title ?? (mode === "series" ? "Series" : "Movies"),
+  };
 
   useDockRegistration(config);
   return null;

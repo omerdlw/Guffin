@@ -104,7 +104,6 @@ function ListFan({ list }: { list: MovieListSummary }): JSX.Element {
           style={
             {
               "--fan": fan[slot],
-              "--fan-lift": fan[slot] === 0 ? 1 : 0,
             } as CSSProperties
           }
         >
@@ -435,7 +434,7 @@ function ListPickerSurface({ data }: { data: ListPickerData }): JSX.Element {
         </SurfacePart>
 
         <div className={cn(SURFACE_SCROLL, "flex max-h-scroll-sm flex-col")}>
-          <SurfaceSwap cue="rows" id={shelfKeyOf(library)} now>
+          <SurfaceSwap cue="rows" id={shelfKeyOf(library)}>
             <ListShelf
               kind={kind}
               library={library}

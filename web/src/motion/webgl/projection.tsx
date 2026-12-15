@@ -1,6 +1,12 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import {
   motion,
   type MotionValue,
@@ -99,8 +105,8 @@ export function Projection({
   const image = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const focusRef = useRef(defocusAt);
-  const readyRef = useRef(onReady);
-  const cutRef = useRef(onCut);
+  const ready = useEffectEvent(() => onReady?.());
+  const cutTo = useEffectEvent((name: string) => onCut?.(name));
   const shown = useRef(false);
   const projector = useRef<Projector | null>(null);
   const [live, setLive] = useState(false);
@@ -115,11 +121,10 @@ export function Projection({
       : `saturate(${(1 - amount * 0.35).toFixed(3)})`;
   });
 
+  // The projector reads the defocus on every scroll frame, outside React.
   useEffect(() => {
     focusRef.current = defocusAt;
-    readyRef.current = onReady;
-    cutRef.current = onCut;
-  }, [defocusAt, onCut, onReady]);
+  }, [defocusAt]);
 
   useEffect(() => {
     const wait = setTimeout(() => {
@@ -133,7 +138,7 @@ export function Projection({
   useEffect(() => {
     if (!live && !(late && loaded)) return;
     shown.current = true;
-    readyRef.current?.();
+    ready();
   }, [late, live, loaded]);
 
   useEffect(() => {
@@ -154,7 +159,7 @@ export function Projection({
           foot: [foot[0], foot[1]],
           halation,
           scrim: [scrim[0], scrim[1]],
-          onCut: (name) => cutRef.current?.(name),
+          onCut: (name) => cutTo(name),
           onFail: () => setPlain(true),
           onLive: setLive,
           onRestore: () => setAttempt((count) => count + 1),
@@ -194,7 +199,7 @@ export function Projection({
 
   useEffect(() => {
     if (live) projector.current?.show(reel ?? filmOf(src, portrait));
-    else if (plain) cutRef.current?.(reel ?? src);
+    else if (plain) cutTo(reel ?? src);
   }, [live, plain, portrait, reel, src]);
 
   useEffect(() => {

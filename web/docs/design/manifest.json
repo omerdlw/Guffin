@@ -71,7 +71,7 @@
     "@theme inline": {
       "--font-sans": "var(--font-geist), ui-sans-serif, system-ui, sans-serif",
       "--font-serif": "var(--font-newsreader), ui-serif, Georgia, serif",
-      "--spacing-menu": "min(20rem, var(--select-room))"
+      "--spacing-menu": "min(20rem, var(--available-height, 20rem))"
     },
     "@media (width >= 40rem) { :root }": {
       "--text-reading": "1.0625rem",
@@ -296,7 +296,6 @@
         "bounce": 0.1
       }
     },
-    "opening": 0.35,
     "stagger": 0.04,
     "curves": {
       "light": [
@@ -316,224 +315,44 @@
       "account": {
         "file": "src/social/account/theme.tsx",
         "parts": [
-          "avatar",
-          "backdrop",
-          "bio",
-          "line",
-          "name",
-          "stat",
-          "tabs",
-          "tile"
-        ],
-        "sections": [
-          "activity",
-          "comments",
-          "diary",
-          "favorites",
-          "likes",
-          "list",
-          "lists",
-          "ratings",
-          "recent",
-          "reviews",
-          "series",
-          "stats",
-          "watched",
-          "watchlist"
+          "backdrop"
         ]
       },
       "detail": {
         "file": "src/screen/detail/theme.tsx",
         "parts": [
-          "action",
-          "airing",
-          "awards",
-          "backdrop",
-          "bar",
-          "cameo",
-          "control",
-          "credit",
-          "entry",
-          "episode",
-          "fold",
-          "header",
-          "kicker",
-          "label",
-          "laurel",
-          "line",
-          "link",
-          "list",
-          "logo",
-          "mark",
-          "meta",
-          "meter",
-          "more",
-          "overview",
-          "panel",
-          "person",
-          "poster",
-          "proof",
-          "prose",
-          "readout",
-          "resume",
-          "review",
-          "role",
-          "row",
-          "rule",
-          "score",
-          "slide",
-          "spine",
-          "stamp",
-          "star",
-          "stat",
-          "still",
-          "tagline",
-          "tick",
-          "tile",
-          "title",
-          "trace",
-          "turn",
-          "value"
-        ],
-        "sections": [
-          "awards",
-          "board",
-          "cast",
-          "chart",
-          "lists",
-          "reviews",
-          "row",
-          "shelf",
-          "slides",
-          "tiles",
-          "view"
+          "backdrop"
         ]
       },
       "home": {
         "file": "src/discover/home/theme.tsx",
         "parts": [
-          "actions",
           "backdrop",
-          "billing",
-          "blurb",
-          "byline",
-          "card",
-          "copy",
-          "cover",
-          "crown",
-          "cta",
-          "cutActions",
-          "cutCopy",
-          "cutEyebrow",
-          "cutLogo",
-          "cutMeta",
-          "cutTitle",
-          "entry",
-          "eyebrow",
-          "fan",
-          "figure",
-          "finale",
-          "greet",
-          "header",
-          "headline",
-          "heart",
-          "iris",
-          "lead",
-          "list",
-          "logo",
-          "marquee",
-          "member",
-          "meta",
-          "number",
-          "pick",
-          "pitch",
-          "projection",
-          "rank",
-          "review",
-          "rule",
-          "seam",
-          "slice",
-          "slide",
-          "stripLine",
-          "tag",
-          "title"
-        ],
-        "sections": [
-          "canon",
-          "community",
-          "feature",
-          "join",
-          "manifesto",
-          "opening",
-          "reviews",
-          "row",
-          "screen",
-          "slides",
-          "slidesBack",
-          "slidesNext",
-          "watch"
+          "iris"
         ]
+      },
+      "legal": {
+        "file": "src/app/(legal)/_content/theme.tsx",
+        "parts": []
       },
       "person": {
         "file": "src/screen/person/theme.tsx",
         "parts": [
-          "alias",
-          "awards",
-          "backdrop",
-          "fold",
-          "header",
-          "laurel",
-          "legend",
-          "life",
-          "link",
-          "meter",
-          "more",
-          "name",
-          "portrait",
-          "print",
-          "prose",
-          "readout",
-          "role",
-          "slide",
-          "stat",
-          "strip",
-          "tally",
-          "tile",
-          "trace",
-          "turn"
-        ],
-        "sections": [
-          "biography",
-          "chapter",
-          "honours",
-          "sheet",
-          "signature",
-          "strip"
+          "backdrop"
         ]
       },
       "salon": {
         "file": "src/discover/top-100/shell.tsx",
-        "parts": [
-          "chrome"
-        ],
-        "sections": []
+        "parts": []
       },
       "search": {
         "file": "src/discover/search/theme.tsx",
         "parts": [
-          "count",
           "drawer",
-          "footer",
-          "label",
-          "note",
           "results",
           "row",
           "scopes",
-          "sheet",
-          "tile"
-        ],
-        "sections": [
-          "rows"
+          "sheet"
         ]
       }
     }
@@ -620,16 +439,12 @@
     "src/app/_route/boundary.tsx",
     "src/app/_route/handoff.ts",
     "src/design/dock/control.tsx",
-    "src/design/primitives/carousel.tsx",
-    "src/design/primitives/select.tsx",
     "src/design/primitives/tooltip.tsx",
     "src/lib/frame-watch.ts",
     "src/motion/choreography/hand-off.ts",
-    "src/motion/choreography/stage.tsx",
     "src/motion/core/engine.ts",
     "src/motion/effects/cursor.tsx",
     "src/motion/effects/lean.tsx",
-    "src/motion/effects/scroll.tsx",
     "src/motion/effects/tilt.tsx",
     "src/motion/webgl/projector.ts",
     "src/social/account/settings/panel.tsx"

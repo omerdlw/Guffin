@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, type ReactNode, useMemo, useState } from "react";
+import { type JSX, type ReactNode, useState } from "react";
 import {
   type AmbientPalette,
   useAmbientTheme,
@@ -90,34 +90,23 @@ export function MoviePageChrome({
   useSurfacePreload(watchProvidersSurface);
   const pager = useReviewsPager();
   const board = reviews ? pager : null;
-  const action = useMemo(
-    () => (
-      <MovieAction
-        hasProviders={hasProviders}
-        reviews={reviews}
-        pager={board}
-        movieId={movie.id}
-        releaseDate={releaseDate}
-        onOpenProviders={() =>
-          void watchProvidersSurface.open(openSurface, {
-            data: {
-              movieId: movie.id,
-              title: movie.title,
-            },
-          })
-        }
-        title={movie.title}
-      />
-    ),
-    [
-      board,
-      hasProviders,
-      reviews,
-      movie.id,
-      movie.title,
-      openSurface,
-      releaseDate,
-    ],
+  const action = (
+    <MovieAction
+      hasProviders={hasProviders}
+      reviews={reviews}
+      pager={board}
+      movieId={movie.id}
+      releaseDate={releaseDate}
+      onOpenProviders={() =>
+        void watchProvidersSurface.open(openSurface, {
+          data: {
+            movieId: movie.id,
+            title: movie.title,
+          },
+        })
+      }
+      title={movie.title}
+    />
   );
 
   const departure = useDeparture()?.href;

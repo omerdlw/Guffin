@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useTransition } from "react";
+import { useTransition } from "react";
 import {
   DOCK_HUD_PRIORITY,
   useDockActions,
@@ -91,41 +91,38 @@ let pending: { cancel: () => void } | null = null;
 
 export function useConfirm() {
   const { clearHud, setHud } = useDockActions();
-  return useCallback(
-    (options: ConfirmOptions): Promise<boolean> =>
-      new Promise((resolve) => {
-        pending?.cancel();
-        const id = `confirm:${++sequence}`;
-        let settled = false;
-        const settle = (yes: boolean) => {
-          if (settled) return;
-          settled = true;
-          if (pending === entry) pending = null;
-          resolve(yes);
-        };
-        const entry = {
-          cancel: () => {
-            settle(false);
-            clearHud(id);
-          },
-        };
-        pending = entry;
-        const onAnswer = (yes: boolean) => {
-          settle(yes);
+  return (options: ConfirmOptions): Promise<boolean> =>
+    new Promise((resolve) => {
+      pending?.cancel();
+      const id = `confirm:${++sequence}`;
+      let settled = false;
+      const settle = (yes: boolean) => {
+        if (settled) return;
+        settled = true;
+        if (pending === entry) pending = null;
+        resolve(yes);
+      };
+      const entry = {
+        cancel: () => {
+          settle(false);
           clearHud(id);
-        };
-        setHud({
-          component: ConfirmHud,
-          dismissOnEscape: true,
-          dismissOnNavigate: true,
-          id,
-          onDismiss: () => settle(false),
-          priority: DOCK_HUD_PRIORITY.CRITICAL,
-          props: { ...options, onAnswer },
-        });
-      }),
-    [clearHud, setHud],
-  );
+        },
+      };
+      pending = entry;
+      const onAnswer = (yes: boolean) => {
+        settle(yes);
+        clearHud(id);
+      };
+      setHud({
+        component: ConfirmHud,
+        dismissOnEscape: true,
+        dismissOnNavigate: true,
+        id,
+        onDismiss: () => settle(false),
+        priority: DOCK_HUD_PRIORITY.CRITICAL,
+        props: { ...options, onAnswer },
+      });
+    });
 }
 
 export function useConfirmedAction({

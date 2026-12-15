@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { cn, Icon, SURFACE_PANEL, SURFACE_TILE_INNER } from "@/design";
 import {
   getUserIdentities,
@@ -84,7 +84,7 @@ export function useSecurity(enabled: boolean) {
   const [identities, setIdentities] = useState<LinkedIdentity[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const reload = useCallback(async () => {
+  const reload = async () => {
     if (!auth.isAuthenticated) return;
     setLoading(true);
     try {
@@ -101,13 +101,14 @@ export function useSecurity(enabled: boolean) {
     } finally {
       setLoading(false);
     }
-  }, [auth.isAuthenticated]);
+  };
 
+  const reloadNow = useEffectEvent(reload);
   useEffect(() => {
     if (!enabled) return;
-    const frame = requestAnimationFrame(() => void reload());
+    const frame = requestAnimationFrame(() => void reloadNow());
     return () => cancelAnimationFrame(frame);
-  }, [enabled, reload]);
+  }, [enabled, auth.isAuthenticated]);
 
   return { identities, loading, passkeys, reload, sessions };
 }

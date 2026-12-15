@@ -102,7 +102,6 @@ Sayfa sözleşmesinin dışında; her biri izole.
 | [`cursor.tsx`](../src/motion/effects/cursor.tsx) / `.css` | İmleç ve reticle, cam şekle uyar |
 | [`tilt.tsx`](../src/motion/effects/tilt.tsx) | Kartlarda tek dinleyiciyle eğilme (`.cine-card`); `Tilt` tek nesne için |
 | [`lean.tsx`](../src/motion/effects/lean.tsx) | Home posterlerinde imleç konumu (`--tx/--ty`) |
-| [`scroll.tsx`](../src/motion/effects/scroll.tsx), [`inertia.ts`](../src/motion/effects/inertia.ts) | Tekerlek ataleti / kaydırma |
 | [`glow.tsx`](../src/motion/effects/glow.tsx) | Evin ışığı: `Glow` + `Lamp src` |
 | [`grain.tsx`](../src/motion/effects/grain.tsx) | Film greni (`projection` / `titles` / `fine`) |
 | [`read.tsx`](../src/motion/effects/read.tsx) | `Read`: paragrafı kaydırırken kelime kelime aydınlatır |

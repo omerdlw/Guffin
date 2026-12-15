@@ -635,7 +635,6 @@ async function decodeAside(
   width: number,
   height: number,
 ): Promise<ImageBitmap | null> {
-  if (typeof createImageBitmap !== "function") return null;
   try {
     const response = await fetch(src, { mode: "cors" });
     if (!response.ok) return null;
@@ -650,7 +649,6 @@ async function decodeAside(
 }
 
 async function decodeWhole(src: string): Promise<ImageBitmap | null> {
-  if (typeof createImageBitmap !== "function") return null;
   try {
     const response = await fetch(src, { mode: "cors" });
     if (!response.ok) return null;

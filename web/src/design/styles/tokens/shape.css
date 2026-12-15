@@ -25,7 +25,7 @@
 }
 
 @theme inline {
-  --spacing-menu: min(20rem, var(--select-room));
+  --spacing-menu: min(20rem, var(--available-height, 20rem));
 }
 
 @theme static {

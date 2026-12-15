@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useMemo, useState } from "react";
+import { type JSX, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   useDockActions,
@@ -109,22 +109,19 @@ function AccountSwitch({
 function useOwnerSettings(isOwner: boolean): void {
   const { openSurface } = useDockActions();
   useSurfacePreload(accountSettingsSurface);
-  const commands = useMemo(
-    () => [
-      {
-        icon: "solar:settings-bold",
-        key: "account.settings",
-        onClick: () =>
-          void accountSettingsSurface.open(openSurface, {
-            section: "overview",
-          }),
-        order: SETTINGS_ORDER,
-        tooltip: "Account settings",
-        visible: isOwner,
-      },
-    ],
-    [isOwner, openSurface],
-  );
+  const commands = [
+    {
+      icon: "solar:settings-bold",
+      key: "account.settings",
+      onClick: () =>
+        void accountSettingsSurface.open(openSurface, {
+          section: "overview",
+        }),
+      order: SETTINGS_ORDER,
+      tooltip: "Account settings",
+      visible: isOwner,
+    },
+  ];
   useDockCommands(commands);
 }
 
@@ -142,13 +139,9 @@ export function AccountDock({
   );
   const [kept, setKept] = useState<Inbox | null>(null);
   if (ownInbox && ownInbox !== kept) setKept(ownInbox);
-  const inbox = useMemo(
-    () =>
-      !isOwner
-        ? null
-        : (ownInbox ?? (inboxOpen && kept ? { ...kept, count: 0 } : null)),
-    [inboxOpen, isOwner, kept, ownInbox],
-  );
+  const inbox = !isOwner
+    ? null
+    : (ownInbox ?? (inboxOpen && kept ? { ...kept, count: 0 } : null));
   useFollow({ account: served, enabled: !isOwner });
   useOwnerSettings(isOwner);
   const { avatarUrl, displayName, username } = account;
@@ -163,42 +156,38 @@ export function AccountDock({
   const page = section.length === 1 ? `${root}/${section[0]}` : null;
   const media = search.get("media") === "series" ? "series" : "movies";
   const show = search.get("show") === "completed" ? "completed" : "watching";
-  const switcher = useMemo<Switcher | null>(() => {
-    if (!page) return null;
-    if (MEDIA_PAGES.has(first))
-      return {
-        href: (key) => (key === "series" ? `${page}?media=series` : page),
-        items: MEDIA_ITEMS,
-        label: "Movies or series",
-        value: media,
-      };
-    if (first === "series")
-      return {
-        href: (key) => (key === "watching" ? page : `${page}?show=${key}`),
-        items: SHOW_ITEMS,
-        label: "Series in progress or completed",
-        value: show,
-      };
-    return null;
-  }, [first, media, page, show]);
+  const switcher: Switcher | null = !page
+    ? null
+    : MEDIA_PAGES.has(first)
+      ? {
+          href: (key) => (key === "series" ? `${page}?media=series` : page),
+          items: MEDIA_ITEMS,
+          label: "Movies or series",
+          value: media,
+        }
+      : first === "series"
+        ? {
+            href: (key) => (key === "watching" ? page : `${page}?show=${key}`),
+            items: SHOW_ITEMS,
+            label: "Series in progress or completed",
+            value: show,
+          }
+        : null;
 
-  const config = useMemo(
-    () => ({
-      action:
-        inbox || switcher ? (
-          <AccountSwitch
-            inbox={inbox}
-            inboxOpen={inboxOpen}
-            switcher={switcher}
-          />
-        ) : null,
-      description,
-      icon: avatarUrl || DEFAULT_ACCOUNT_ICON,
-      path: accountHref(username),
-      title: displayName || username,
-    }),
-    [avatarUrl, description, displayName, inbox, inboxOpen, switcher, username],
-  );
+  const config = {
+    action:
+      inbox || switcher ? (
+        <AccountSwitch
+          inbox={inbox}
+          inboxOpen={inboxOpen}
+          switcher={switcher}
+        />
+      ) : null,
+    description,
+    icon: avatarUrl || DEFAULT_ACCOUNT_ICON,
+    path: accountHref(username),
+    title: displayName || username,
+  };
 
   useDockRegistration(config, {
     priority: 260,

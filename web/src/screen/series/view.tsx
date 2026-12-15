@@ -341,7 +341,6 @@ function SeriesView({
                     </Suspense>
                     <DetailGallery
                       backdrops={gallery.backdrops}
-                      now
                       posters={gallery.posters}
                       title={series.title}
                     />

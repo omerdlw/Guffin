@@ -1,5 +1,4 @@
 import {
-  clamp,
   defineMaterials,
   type GlassOptions,
   type Material,
@@ -46,140 +45,13 @@ export function materialOf(element: Element): MaterialName | null {
   return list.contains("glass") ? "regular" : null;
 }
 
-export const FEEL = {
-  press: tone(8, 9),
-  hover: tone(8),
-  slide: tone(7, 7),
-  drag: tone(15),
-  glassOn: tone(11, 8),
-  glassOff: tone(7, 13),
-  jelly: tone(7, 4),
-  open: tone(7, 9),
-  close: tone(9, 13),
-} as const;
-
+/** How a touched control swells: springs on the lattice, growth in pixels. */
+export const FEEL = { press: tone(8, 9), hover: tone(8) } as const;
 const HOVER_GROW_PX = 1;
 const PRESS_GROW_PX = 2;
-export const LENS_SCALE = 1.55;
 
-const grown = (px: number, width: number, height: number) => ({
-  sx: 1 + (2 * px) / Math.max(width, 1),
-  sy: 1 + (2 * px) / Math.max(height, 1),
-});
-
-export function hoverScale(width: number, height: number) {
-  return grown(HOVER_GROW_PX, width, height);
-}
-
-export function pressScale(width: number, height: number) {
-  return grown(PRESS_GROW_PX, width, height);
-}
-
-const HANDOFF = {
-  outFrom: 0.02,
-  outTo: 0.3,
-  inFrom: 0.4,
-  inTo: 0.9,
-  staggerMost: 8,
-} as const;
-
-const ROW_DELAY = (1 - HANDOFF.inTo) / HANDOFF.staggerMost;
-
-const smooth = (from: number, to: number, x: number) => {
-  const t = clamp((x - from) / (to - from), 0, 1);
-  return t * t * (3 - 2 * t);
-};
-
-export function handoffOut(progress: number) {
-  const t = smooth(HANDOFF.outFrom, HANDOFF.outTo, progress);
-  return { opacity: 1 - t };
-}
-
-export function handoffIn(progress: number, index = 0) {
-  const delay = ROW_DELAY * clamp(index, 0, HANDOFF.staggerMost);
-  const t = smooth(HANDOFF.inFrom + delay, HANDOFF.inTo + delay, progress);
-  return { opacity: t };
-}
-
-export function handoffRow(
-  progress: number,
-  index: number,
-  firstShown: number,
-) {
-  const offset = index - firstShown;
-  if (offset >= 0 && offset <= HANDOFF.staggerMost) {
-    return handoffIn(progress, offset);
-  }
-  return { opacity: progress >= 1 ? 1 : 0 };
-}
-
-const MOTION_TINT_MOST = 0.3;
-
-export function motionTint(speed: number, reference: number) {
-  return clamp(Math.abs(speed) / reference, 0, 1) * MOTION_TINT_MOST;
-}
-
-export function tintFor(amount: number) {
-  if (amount < 0.005) return "";
-  const percent = Math.round(amount * 100);
-  return `color-mix(in oklab, var(--glass-tint), var(--color-surface-raised) ${percent}%)`;
-}
-
-export {
-  drive,
-  type Feel,
-  feel,
-  type Goal,
-  reducedMotion,
-  type Spring,
-  spring,
-} from "@omerdlw/liquid-glass";
-
-export const DRAG_SLOP = 3;
-
-export const SWELL_MAX = 10;
-
-export const SWELL_REACH = SWELL_MAX / 2;
-
-export function thumbTransform(x: number, sx: number, sy: number) {
-  const moved = `translateX(${x.toFixed(2)}px)`;
-  return Math.abs(sx - 1) < 0.004 && Math.abs(sy - 1) < 0.004
-    ? moved
-    : `${moved} scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
-}
-
-export function glassDepth(g: number) {
-  const f = (n: number, digits = 2) => n.toFixed(digits);
-  return [
-    `0 ${f(1 + 5 * g)}px ${f(3 + 13 * g)}px ${f(-4 * g)}px rgb(0 0 0 / ${f(0.2 + 0.14 * g, 3)})`,
-    `inset 0 1px 0.5px rgb(255 255 255 / ${f(0.6 * g, 3)})`,
-    `inset 0 0 0 0.5px rgb(255 255 255 / ${f(0.3 * g, 3)})`,
-    `inset 0 -3px 6px -2px rgb(0 0 0 / ${f(0.14 * g, 3)})`,
-  ].join(", ");
-}
-
-export function swellBox(
-  element: HTMLElement,
-  x: number,
-  width: number,
-  height: number,
-  sx: number,
-  sy: number,
-) {
-  const still = Math.abs(sx - 1) < 0.004 && Math.abs(sy - 1) < 0.004;
-  const w = still ? width : width * sx;
-  const h = still ? height : height * sy;
-  const f = (n: number) => n.toFixed(2);
-  element.style.width = `${f(w)}px`;
-  element.style.height = `${f(h)}px`;
-  element.style.transform = `translate(${f(x - (w - width) / 2)}px, ${f(-(h - height) / 2)}px)`;
-}
-
-export function showGlass(glass: HTMLElement, g: number) {
-  glass.style.visibility = g > 0.004 ? "visible" : "hidden";
-  glass.style.opacity = clamp(g * 1.6, 0, 1).toFixed(3);
-  glass.style.setProperty("--glass-shadow", glassDepth(g));
-}
+/** How far, in pixels, a dock surface swells toward the hand. */
+export const SWELL_REACH = 5;
 
 export const GLASS: GlassOptions = {
   selector: ".glass, .glass-sheer, .glass-lens",

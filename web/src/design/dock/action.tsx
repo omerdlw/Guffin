@@ -36,12 +36,12 @@ function pieces(text: string): Piece[] {
 
 const IN = spring("snappy");
 const OUT = leave("touch");
-const LINE = "100%";
 
+/* A label changes as one: it crosses over, it does not travel. */
 const roll = {
-  initial: { opacity: 0, y: LINE },
-  animate: { opacity: 1, transition: IN, y: 0 },
-  exit: { opacity: 0, transition: OUT, y: `-${LINE}` },
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: IN },
+  exit: { opacity: 0, transition: OUT },
 };
 
 const swap = {
@@ -84,7 +84,6 @@ export function ActionLabel({
   return (
     <span
       className={cn("relative overflow-hidden", className)}
-      data-part="action-label"
     >
       <AnimatePresence initial={false} mode="wait">
         <motion.span

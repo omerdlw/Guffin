@@ -7,7 +7,6 @@ async function loadBitmap(
   src: string,
   options: { height?: number; signal?: AbortSignal; width?: number } = {},
 ): Promise<ImageBitmap | null> {
-  if (typeof createImageBitmap !== "function") return null;
   try {
     const response = await fetch(readable(src), {
       mode: "cors",

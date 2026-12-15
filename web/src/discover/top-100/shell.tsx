@@ -1,8 +1,7 @@
 "use client";
 
-import { type JSX, type ReactNode, useEffect, useMemo } from "react";
+import { type JSX, type ReactNode, useEffect } from "react";
 import { useDockRegistration } from "@omerdlw/base-framework/dock";
-import { settle } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 import type { Engine } from "@/motion/core/engine";
 import { mountScene } from "@/motion/core/scene";
@@ -14,13 +13,6 @@ const URL_SYNC_DELAY_MS = 500;
 const SALON = defineStage({
   scope: "salon",
   parts: ["scene", "chrome"],
-  motion: {
-    parts: {
-      chrome: {
-        enter: settle({ on: "load" }),
-      },
-    },
-  },
 });
 
 const SalonStageRoot = SALON.StageRoot;
@@ -113,10 +105,7 @@ export function SpotlightDock({
   path: string;
   title: string;
 }): null {
-  const config = useMemo(
-    () => ({ action: control, description, icon, path, title }),
-    [control, description, icon, path, title],
-  );
+  const config = { action: control, description, icon, path, title };
   useDockRegistration(config);
   return null;
 }

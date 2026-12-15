@@ -32,25 +32,6 @@
       transition-duration: var(--soft-in);
     }
 
-    @keyframes dock-action-arrive {
-      from {
-        opacity: 0;
-        translate: 0 13px;
-        scale: 0.96;
-      }
-    }
-
-    .dock-root .dock-action {
-      animation: dock-action-arrive var(--spring-smooth-time)
-        var(--spring-smooth) calc(2 * var(--stagger)) backwards;
-    }
-    .dock-root .dock-action:nth-child(2) {
-      animation-delay: calc(calc(2 * var(--stagger)) + var(--stagger));
-    }
-    .dock-root .dock-action:nth-child(n + 3) {
-      animation-delay: calc(calc(2 * var(--stagger)) + 2 * var(--stagger));
-    }
-
     .dock-surface [data-part="item"]:nth-child(2 of [data-part="item"]) {
       --i: 1;
     }

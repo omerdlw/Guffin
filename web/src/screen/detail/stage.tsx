@@ -1,24 +1,12 @@
 "use client";
 
-import {
-  createContext,
-  type ReactNode,
-  use,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { createContext, type ReactNode, use, useRef, useState } from "react";
 import { PageDim } from "@/screen/detail/house-lights";
 import { MAIN_COLUMN_CLASS, VIEW_CLASS, Z_INDEX } from "@/design/tokens";
 import { Grain } from "@/motion/effects/grain";
 import { useWall } from "@/motion/choreography/stage";
 import { REDUCED_MOTION_QUERY } from "@/motion/core/engine";
-import {
-  BOARD_OPENING,
-  DetailDeck,
-  DetailStageRoot,
-  detailPart,
-} from "./theme";
+import { DetailDeck, DetailStageRoot, detailPart } from "./theme";
 import { Intermission } from "@/screen/detail/intermission";
 
 interface StageWallSet {
@@ -82,14 +70,10 @@ export function DetailStage({
   light?: string | null;
 }) {
   const [set, choose] = useState<string | null>(null);
-  const wall = useMemo(() => ({ choose, set }), [set]);
+  const wall = { choose, set };
 
   return (
-    <Root
-      light={light ?? undefined}
-      lightLinger={0}
-      opening={board ? BOARD_OPENING : undefined}
-    >
+    <Root light={light ?? undefined} lightLinger={0}>
       <PageDim />
       {board ? null : <Letterbox />}
       <Grain dose="titles" layer={Z_INDEX.GRAIN} />

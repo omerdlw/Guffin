@@ -125,6 +125,9 @@ export function Button({
         aria-busy={loading ? true : undefined}
         className={classes}
         ref={ref}
+        // The glass engine lights the element (`style`) as soon as it is on the
+        // page, which can be before React has hydrated it.
+        suppressHydrationWarning
       >
         {content}
       </NextLink>
@@ -148,6 +151,7 @@ export function Button({
       disabled={loading ? false : disabled}
       onClick={loading ? (event) => event.preventDefault() : button.onClick}
       ref={ref}
+      suppressHydrationWarning
       type={type}
     >
       {content}

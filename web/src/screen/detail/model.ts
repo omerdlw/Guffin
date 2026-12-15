@@ -125,7 +125,7 @@ export const CAST = {
   seat: "cast-seat relative min-w-0 px-[0.5cqi] first:ps-0 last:pe-0",
   holder: "relative size-full",
   foot: "cast-foot",
-  roll: "col-start-2 flex min-w-0 flex-wrap items-baseline justify-center gap-x-2.5 gap-y-1 text-center uppercase",
+  roll: "flex min-w-0 flex-wrap items-baseline justify-center gap-x-2.5 gap-y-1 text-center uppercase",
 } as const;
 
 export interface WallPicture {

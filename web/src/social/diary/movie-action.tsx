@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useCallback, useState } from "react";
+import { type JSX, useState } from "react";
 import {
   useDockActionClass,
   useDockActions,
@@ -52,11 +52,11 @@ export function MovieAction({
     isReleased(releaseDate ?? null, localDiaryDate()),
   );
 
-  const openEditor = useCallback(() => {
+  const openEditor = () => {
     void movieLogSurface.open(openSurface, {
       data: { log, movieId, releaseDate, title },
     });
-  }, [log, movieId, openSurface, releaseDate, title]);
+  };
 
   if (!auth.isReady) return null;
 

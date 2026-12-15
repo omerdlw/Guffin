@@ -205,7 +205,7 @@ export function DetailLayout({
     >
       <DockClear extra="2rem" />
       {intermission}
-      <DetailWallStage cue="wall" wall={wall}>
+      <DetailWallStage wall={wall}>
         <div className={FILM_CONTAINER_CLASS}>
           {backdrop}
 
@@ -325,7 +325,7 @@ export function DetailReviewsLayout({
     >
       <DockClear extra="2rem" />
       {intermission}
-      <DetailWallStage cue="wall" wall={null}>
+      <DetailWallStage wall={null}>
         <div className={FILM_CONTAINER_CLASS}>
           {backdrop}
           <div

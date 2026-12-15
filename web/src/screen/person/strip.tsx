@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useMemo, useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { cn, DockLink } from "@/design";
 import { PERSON_HERO, TONE } from "@/design/tokens";
 import { useSeen } from "@/social/diary/hooks";
@@ -50,7 +50,7 @@ function layout(films: readonly PersonFilm[]) {
 
 export function PersonStrip({ films }: { films: readonly PersonFilm[] }) {
   const { known, watched } = useSeen();
-  const { bars, best } = useMemo(() => layout(films), [films]);
+  const { bars, best } = layout(films);
   const [active, setActive] = useState<number | null>(null);
 
   if (bars.length === 0) return null;

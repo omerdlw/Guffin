@@ -3,9 +3,13 @@
 import { useEffect, useRef } from "react";
 import { Z_INDEX } from "@/design/tokens/shape";
 import { tone } from "@/motion/core/lattice";
-import { pointerSample, watchPointer } from "@/motion/core/engine";
+import {
+  FINE_POINTER,
+  pointerSample,
+  watchPointer,
+} from "@/motion/core/engine";
 import { oscillate } from "@/motion/core/math";
-import { useHydratedReducedMotion } from "@/motion/core/react";
+import { useReducedMotion } from "@/motion/core/react";
 import "./cursor.css";
 
 interface CursorSpring {
@@ -32,6 +36,8 @@ interface CursorReading {
   label: string;
   link?: boolean;
   mode: CursorMode;
+  /** The answer depends on where in its target the pointer is, not only which. */
+  positional?: boolean;
   shape?: HTMLElement;
   target: HTMLElement | null;
 }
@@ -426,7 +432,9 @@ function read(x: number, y: number): CursorReading {
         x <= box.right + CURSOR_FRAMING &&
         y >= box.top - CURSOR_FRAMING &&
         y <= box.bottom + CURSOR_FRAMING;
-      if (inside) return { label: "", mode: "wrap", target: own };
+      return inside
+        ? { label: "", mode: "wrap", positional: true, target: own }
+        : { ...readOwner(own), positional: true };
     } else if (named && Object.hasOwn(CURSOR_SHAPES, named)) {
       let corner = Number.parseFloat(own.dataset.cursorCorner ?? "");
       if (!Number.isFinite(corner) && named === "card") {
@@ -442,30 +450,35 @@ function read(x: number, y: number): CursorReading {
         target: own,
       };
     }
-    if (own.matches(CURSOR_TEXT_INPUT))
-      return { label: "", mode: "text", target: own };
-    if (own.matches(":disabled, [aria-disabled='true']")) {
-      return { label: "", mode: "blocked", target: null };
-    }
-    const link = own.matches(CURSOR_LINK);
-    const box = own.getBoundingClientRect();
-    const fits = (limit: readonly [number, number]) =>
-      box.width <= limit[0] && box.height <= limit[1];
-    if (fits(CURSOR_SNAP_MAX) || fits(CURSOR_ROW_MAX)) {
-      const shape = shapeOf(own);
-      return {
-        corner: shape.radius,
-        label: "",
-        link,
-        mode: "action",
-        shape: shape.node as HTMLElement,
-        target: own,
-      };
-    }
-    return { label: "", link, mode: "inside", target: own };
+    return readOwner(own);
   }
 
   return { label: "", mode: "idle", target: null };
+}
+
+/** What a plain owner (a link, a button, a field) asks of the cursor. */
+function readOwner(own: HTMLElement): CursorReading {
+  if (own.matches(CURSOR_TEXT_INPUT))
+    return { label: "", mode: "text", target: own };
+  if (own.matches(":disabled, [aria-disabled='true']")) {
+    return { label: "", mode: "blocked", target: null };
+  }
+  const link = own.matches(CURSOR_LINK);
+  const box = own.getBoundingClientRect();
+  const fits = (limit: readonly [number, number]) =>
+    box.width <= limit[0] && box.height <= limit[1];
+  if (fits(CURSOR_SNAP_MAX) || fits(CURSOR_ROW_MAX)) {
+    const shape = shapeOf(own);
+    return {
+      corner: shape.radius,
+      label: "",
+      link,
+      mode: "action",
+      shape: shape.node as HTMLElement,
+      target: own,
+    };
+  }
+  return { label: "", link, mode: "inside", target: own };
 }
 
 /** The space between two cards of a rack, still within reach of the held one. */
@@ -618,7 +631,15 @@ function Reticle() {
     };
     let held: { at: number; box: CursorBox; target: HTMLElement } | null = null;
     let steady = false;
-    let touched = true;
+    /*
+     * Which element is under the pointer is asked again only when that can
+     * have changed: the pointer crossed into another element, the page
+     * scrolled or the cursor's attributes changed. A reading that depends on
+     * where in its target the pointer is (`positional`) is asked on every move.
+     */
+    let positional = false;
+    /* The target's box is kept until a scroll, a resize or a new target. */
+    let boundsStale = true;
     const written = new Map<string, string>();
     const put = (
       element: HTMLElement | SVGElement,
@@ -638,7 +659,15 @@ function Reticle() {
     };
     const mark = () => {
       dirty = true;
-      touched = true;
+      boundsStale = true;
+      wake();
+    };
+    const moved = () => {
+      if (positional) dirty = true;
+      wake();
+    };
+    const resized = () => {
+      boundsStale = true;
       wake();
     };
     let scrolledAt = -Infinity;
@@ -661,6 +690,7 @@ function Reticle() {
       if (inGutter(reading, next, x, y)) {
         leaving = 0;
         dirty = false;
+        positional = true;
         return;
       }
       const holding =
@@ -679,6 +709,7 @@ function Reticle() {
         awaitFrame(next.mode === "card" ? next.target : null);
       }
       reading = next;
+      positional = Boolean(next.positional) || next.mode === "card";
       if (next.mode === "card") slating = next.label;
       else if (next.label !== shown) {
         shown = next.label;
@@ -693,8 +724,6 @@ function Reticle() {
       if (elapsed <= 0) return;
 
       const pointer = pointerSample();
-      const moved = touched;
-      touched = false;
       if (
         dirty &&
         pointer.present &&
@@ -735,7 +764,7 @@ function Reticle() {
         const stale =
           !held ||
           held.target !== target ||
-          moved ||
+          boundsStale ||
           now - held.at >= CURSOR_REREAD_MS;
         if (stale) {
           const box = boxOf(target, reading.shape);
@@ -747,6 +776,7 @@ function Reticle() {
             Math.abs(before.right - box.right) < 0.5 &&
             Math.abs(before.bottom - box.bottom) < 0.5;
           held = { at: now, box, target };
+          boundsStale = false;
         }
         const box = held!.box;
         const fitted = mode === "card";
@@ -962,7 +992,7 @@ function Reticle() {
       }
     };
 
-    const env = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const env = window.matchMedia(FINE_POINTER);
     const sync = () => {
       html.classList.toggle("reticle", env.matches);
       wake();
@@ -978,11 +1008,13 @@ function Reticle() {
 
     const watch = new MutationObserver(mark);
     watch.observe(document.body, {
-      attributeFilter: ["data-cursor", "data-cursor-label"],
+      attributeFilter: ["data-cursor", "data-cursor-label", "data-dragging"],
       attributes: true,
       subtree: true,
     });
-    window.addEventListener("pointermove", mark, { passive: true });
+    window.addEventListener("pointerover", mark, { passive: true });
+    window.addEventListener("pointermove", moved, { passive: true });
+    window.addEventListener("resize", resized, { passive: true });
     window.addEventListener("scroll", scrolled, {
       capture: true,
       passive: true,
@@ -997,7 +1029,9 @@ function Reticle() {
       watch.disconnect();
       sizing.disconnect();
       env.removeEventListener("change", sync);
-      window.removeEventListener("pointermove", mark);
+      window.removeEventListener("pointerover", mark);
+      window.removeEventListener("pointermove", moved);
+      window.removeEventListener("resize", resized);
       window.removeEventListener("scroll", scrolled, { capture: true });
       window.removeEventListener("pointerdown", down);
       window.removeEventListener("pointerup", up);
@@ -1121,7 +1155,7 @@ function Reticle() {
 }
 
 export function Cursor() {
-  const reduced = useHydratedReducedMotion();
+  const reduced = useReducedMotion();
   return reduced ? null : <Reticle />;
 }
 

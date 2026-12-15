@@ -219,7 +219,7 @@ function ReviewSurface({ target }: { target: ReviewTarget }): JSX.Element {
 
   return (
     <SurfaceStage>
-      <SurfaceSwap className={SURFACE_STACK} cue="items" id={status} now>
+      <SurfaceSwap className={SURFACE_STACK} cue="items" id={status}>
         {source.status === "error" ? (
           <Note>
             <p className="text-body text-content-secondary">{source.error}</p>

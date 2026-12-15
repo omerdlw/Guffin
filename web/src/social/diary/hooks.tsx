@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  type ReactNode,
-  use,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { createContext, type ReactNode, use, useEffect, useState } from "react";
 import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
 import { report } from "@omerdlw/base-framework/utils";
 import { useAuth } from "@/social/account/auth/provider";
@@ -54,12 +46,9 @@ export function useMovieLogState(movieId: number): MovieLogState {
   );
   const [version, setVersion] = useState(0);
 
-  const setLog = useCallback(
-    (log: MovieLog) => {
-      if (key) keep(key, log);
-    },
-    [key],
-  );
+  const setLog = (log: MovieLog) => {
+    if (key) keep(key, log);
+  };
 
   useGlobalEvent<LogChange>(key ? REVIEW_EVENTS.CHANGE : null, (change) => {
     if (change?.reason === "like") return;
@@ -75,14 +64,14 @@ export function useMovieLogState(movieId: number): MovieLogState {
     getMovieLogAction(movieId)
       .then((result) => {
         if (cancelled) return;
-        if (result.success) setLog(result.log);
+        if (result.success) keep(key, result.log);
         else report("MovieLog load", result.error);
       })
       .catch((error) => report("MovieLog load", error));
     return () => {
       cancelled = true;
     };
-  }, [key, movieId, setLog, version]);
+  }, [key, movieId, version]);
 
   return {
     isLoaded: key === null || stored !== undefined,
@@ -95,20 +84,17 @@ export function useMovieLogState(movieId: number): MovieLogState {
 const pillGone = createStore<number | null>(null);
 
 export function useLogPillRef(movieId: number) {
-  return useCallback(
-    (node: HTMLElement | null) => {
-      if (!node) return;
-      const observer = new IntersectionObserver(([entry]) =>
-        pillGone.set(entry && !entry.isIntersecting ? movieId : null),
-      );
-      observer.observe(node);
-      return () => {
-        observer.disconnect();
-        if (pillGone.get() === movieId) pillGone.set(null);
-      };
-    },
-    [movieId],
-  );
+  return (node: HTMLElement | null) => {
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      pillGone.set(entry && !entry.isIntersecting ? movieId : null),
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      if (pillGone.get() === movieId) pillGone.set(null);
+    };
+  };
 }
 
 export function useLogPillSeen(movieId: number): boolean {
@@ -168,10 +154,7 @@ export function SeenProvider({
       ? marks.data.watched
       : null;
 
-  const value = useMemo<Seen>(
-    () => (watched ? { known: true, watched } : NOTHING),
-    [watched],
-  );
+  const value: Seen = watched ? { known: true, watched } : NOTHING;
 
   return <SeenContext value={value}>{children}</SeenContext>;
 }

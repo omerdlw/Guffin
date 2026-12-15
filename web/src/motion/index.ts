@@ -7,6 +7,7 @@ export {
   type TargetAndTransition,
   useDragControls,
   useMotionValue,
-  useReducedMotion,
   useTransform,
 } from "motion/react";
+export { useReducedMotion } from "./core/react";
+export { FINE_POINTER, REDUCED_MOTION_QUERY } from "./core/engine";

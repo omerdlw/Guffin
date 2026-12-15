@@ -2,7 +2,7 @@
 
 import { Z_INDEX } from "@/design/tokens";
 import { glare } from "@/design/tokens/colour";
-import { afterPaint } from "@/motion/core/engine";
+import { afterPaint, REDUCED_MOTION_QUERY } from "@/motion/core/engine";
 
 /*
  * The hand-off: a poster the hand picks up on one page becomes the screen of
@@ -130,7 +130,6 @@ interface Flight {
 let flight: Flight | null = null;
 let listening = false;
 
-
 /** The picture's own file, whatever size it was asked for in. */
 const fileOf = (src: string) => {
   const clean = src.replace(/^url\(["']?/, "").replace(/["']?\)$/, "");
@@ -159,7 +158,7 @@ function remember(event: MouseEvent) {
   const rect = image.getBoundingClientRect();
   if (rect.width < 24 || rect.height < 24) return;
   if (!HAND_ROUTES.test(url.pathname)) return;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (matchMedia(REDUCED_MOTION_QUERY).matches) return;
   flight?.drop();
   /* Lifted at once: the page it opens may take a while to arrive. */
   flight = lift({
@@ -247,7 +246,8 @@ function findPicture(
   return null;
 }
 
-const curve = (points: readonly number[]) => `cubic-bezier(${points.join(", ")})`;
+const curve = (points: readonly number[]) =>
+  `cubic-bezier(${points.join(", ")})`;
 
 const backdropReady = () =>
   document.querySelector('[data-ready] > [data-part="backdrop"]') !== null;
@@ -369,11 +369,7 @@ function lift(from: Pickup): Flight {
       : round
     : Math.min(vh * STAGE_SHARE, STAGE_MAX);
   const width = from.portrait && aspect < 1 ? round : height * aspect;
-  const { across, down, card, sheen, wash, light } = build(
-    from,
-    width,
-    height,
-  );
+  const { across, down, card, sheen, wash, light } = build(from, width, height);
 
   const start: Spot = {
     x: from.rect.left,
@@ -415,13 +411,19 @@ function lift(from: Pickup): Flight {
   const go = (a: Spot, b: Spot, seconds: number, x: string, y: string) => {
     run(
       across,
-      [{ transform: `translateX(${a.x}px)` }, { transform: `translateX(${b.x}px)` }],
+      [
+        { transform: `translateX(${a.x}px)` },
+        { transform: `translateX(${b.x}px)` },
+      ],
       seconds,
       x,
     );
     run(
       down,
-      [{ transform: `translateY(${a.y}px)` }, { transform: `translateY(${b.y}px)` }],
+      [
+        { transform: `translateY(${a.y}px)` },
+        { transform: `translateY(${b.y}px)` },
+      ],
       seconds,
       y,
     );
@@ -472,7 +474,11 @@ function lift(from: Pickup): Flight {
     const animation = card.animate(
       [
         { transform: rest, easing: "cubic-bezier(0.3, 0, 0.3, 1)" },
-        { transform: full, offset: peak, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
+        {
+          transform: full,
+          offset: peak,
+          easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+        },
         { transform: rest },
       ],
       { duration: seconds * 1000, fill: "forwards", composite: "add" },
@@ -601,7 +607,8 @@ function lift(from: Pickup): Flight {
 
   /** Where the card sits to cover `to` exactly, cut to its shape. */
   const spotOf = (to: HTMLElement): Spot => {
-    const landing = (to.closest(".rounded-card, .rounded-tile") ?? to) as HTMLElement;
+    const landing = (to.closest(".rounded-card, .rounded-tile") ??
+      to) as HTMLElement;
     const rect = to.getBoundingClientRect();
     const radius = parseFloat(getComputedStyle(landing).borderRadius) || 0;
     /*
@@ -671,7 +678,7 @@ function lift(from: Pickup): Flight {
         height: `${size}px`,
         borderRadius: "50%",
         background: fill,
-            opacity: "0",
+        opacity: "0",
         willChange: "transform, opacity",
       });
       frame.append(node);
@@ -688,7 +695,12 @@ function lift(from: Pickup): Flight {
     );
     document.body.append(frame);
     /* The scale runs on one curve, the light on another: up quick, down slow. */
-    const play = (node: HTMLElement, from: number, seconds: number, peak: number) => {
+    const play = (
+      node: HTMLElement,
+      from: number,
+      seconds: number,
+      peak: number,
+    ) => {
       node.animate(
         [{ transform: `scale(${from})` }, { transform: "scale(1)" }],
         { duration: seconds * 1000, easing: CATCH_OUT, fill: "forwards" },
@@ -761,7 +773,9 @@ function lift(from: Pickup): Flight {
     const src =
       node instanceof HTMLImageElement
         ? node.currentSrc || node.src
-        : node.style.backgroundImage.replace(/^url\(["']?/, "").replace(/["']?\)$/, "");
+        : node.style.backgroundImage
+            .replace(/^url\(["']?/, "")
+            .replace(/["']?\)$/, "");
     const image = new Image();
     image.src = src;
     void image.decode().then(

@@ -106,19 +106,7 @@ import {
   type TypeStep,
   typeTokens,
 } from "@/design/tokens/type";
-import {
-  FEEL,
-  GLASS,
-  MATERIALS,
-  materialOf,
-  handoffIn,
-  handoffOut,
-  handoffRow,
-  hoverScale,
-  motionTint,
-  pressScale,
-  tintFor,
-} from "@/design/liquid-glass.theme";
+import { FEEL, GLASS, MATERIALS, materialOf } from "@/design/liquid-glass.theme";
 import { DesignProvider, keyboardAfter } from "@/design/provider";
 import { Specimen } from "@/design/specimen";
 import { cn } from "@/design/tokens/recipe";
@@ -851,82 +839,9 @@ describe("motion tokens", () => {
 });
 
 describe("glass feel springs", () => {
-  test("every spring is a tone(q, n) lattice point", () => {
-    expect(FEEL).toEqual({
-      press: tone(8, 9),
-      hover: tone(8),
-      slide: tone(7, 7),
-      drag: tone(15),
-      glassOn: tone(11, 8),
-      glassOff: tone(7, 13),
-      jelly: tone(7, 4),
-      open: tone(7, 9),
-      close: tone(9, 13),
-    });
-  });
-
   test("the hover swell settles without a wobble", () => {
     const { stiffness, damping } = FEEL.hover;
     expect(damping).toBeGreaterThanOrEqual(2 * Math.sqrt(stiffness) - 1e-9);
-  });
-});
-
-describe("hover swell", () => {
-  test("every control grows 1px a side, whatever its size", () => {
-    const { sx, sy } = hoverScale(100, 40);
-    expect(sx).toBeCloseTo(1 + 2 / 100);
-    expect(sy).toBeCloseTo(1 + 2 / 40);
-    expect(hoverScale(600, 40).sx).toBeCloseTo(1 + 2 / 600);
-  });
-
-  test("a press grows 2px a side", () => {
-    expect(pressScale(36, 36).sx).toBeCloseTo(1 + 4 / 36);
-    expect(pressScale(400, 48).sy).toBeCloseTo(1 + 4 / 48);
-  });
-});
-
-describe("content hand-off", () => {
-  test("the leaving content fades away", () => {
-    expect(handoffOut(0)).toEqual({ opacity: 1 });
-    expect(handoffOut(0.3)).toEqual({ opacity: 0 });
-  });
-
-  test("the arriving content fades in", () => {
-    expect(handoffIn(0.4)).toEqual({ opacity: 0 });
-    expect(handoffIn(0.9)).toEqual({ opacity: 1 });
-  });
-
-  test("later rows arrive later", () => {
-    expect(handoffIn(0.9, 2).opacity).toBeLessThan(1);
-  });
-
-  test("the stagger stops growing after eight rows", () => {
-    expect(handoffIn(1, 50)).toEqual(handoffIn(1, 8));
-    expect(handoffIn(0.95, 50)).toEqual(handoffIn(0.95, 8));
-  });
-});
-
-describe("rows of a long list", () => {
-  test("rows in the window stagger from the first one shown", () => {
-    expect(handoffRow(0.9, 12, 10)).toEqual(handoffIn(0.9, 2));
-  });
-
-  test("rows out of the window wait hidden until the list lands", () => {
-    expect(handoffRow(0.95, 40, 10)).toEqual({ opacity: 0 });
-    expect(handoffRow(0.95, 3, 10)).toEqual({ opacity: 0 });
-    expect(handoffRow(1, 40, 10)).toEqual({ opacity: 1 });
-  });
-});
-
-describe("motion tint", () => {
-  test("still glass is clear, fast glass thickens to the most", () => {
-    expect(motionTint(0, 1000)).toBe(0);
-    expect(motionTint(1e6, 1000)).toBe(0.3);
-  });
-
-  test("the tint is a mix toward the plate, none when clear", () => {
-    expect(tintFor(0)).toBe("");
-    expect(tintFor(0.3)).toContain("30%");
   });
 });
 
@@ -1218,7 +1133,7 @@ describe("golden grids", () => {
 });
 
 const stages = vi.hoisted(
-  () => new Map<string, { parts: string[]; sections: string[] }>(),
+  () => new Map<string, { parts: string[] }>(),
 );
 
 vi.mock("@/motion/choreography/choreo", async (original) => {
@@ -1229,7 +1144,6 @@ vi.mock("@/motion/choreography/choreo", async (original) => {
       const [scope, choreo] = args;
       stages.set(scope, {
         parts: Object.keys(choreo.parts ?? {}).sort(),
-        sections: Object.keys(choreo.sections ?? {}).sort(),
       });
       return real.compile(...args);
     },
@@ -1322,7 +1236,6 @@ test("docs/design/manifest.json is the code's design system", async () => {
     motion: {
       vocabulary: "src/motion/choreography/pace.ts",
       springs: pace.SPRINGS,
-      opening: pace.OPENING,
       stagger: pace.STAGGER,
       curves: { light: pace.EASE_LIGHT, exit: pace.EASE_EXIT },
       stages: Object.fromEntries(

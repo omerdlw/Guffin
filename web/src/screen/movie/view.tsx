@@ -524,7 +524,6 @@ function MovieView({
                       </Suspense>
                       <DetailGallery
                         backdrops={gallery.backdrops}
-                        now
                         posters={gallery.posters}
                         title={movie.title}
                       />

@@ -4,7 +4,6 @@ import type { BaseUIEvent } from "@base-ui/react/types";
 import {
   type FormEvent,
   type KeyboardEvent,
-  useCallback,
   useEffect,
   useId,
   useRef,
@@ -239,10 +238,7 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
     inputRef.current?.focus({ preventScroll: true });
   }, []);
 
-  const optionId = useCallback(
-    (index: number) => `${listId}-${viewKey}-${index}`,
-    [listId, viewKey],
-  );
+  const optionId = (index: number) => `${listId}-${viewKey}-${index}`;
   const options = Array.from({ length: hitCount }, (_, index) =>
     optionId(index),
   );
@@ -260,10 +256,10 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
     setPage(0);
   };
 
-  const handleClear = useCallback(() => {
+  const handleClear = () => {
     clear();
     setPage(0);
-  }, [clear]);
+  };
 
   const open = (index: number) => {
     const href = hrefs[Math.max(index, 0)];
@@ -435,7 +431,6 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
             className="flex flex-col gap-2.5 pt-2.5 empty:hidden"
             cue="rows"
             id={swapId}
-            now
           >
             {failure ? (
               <SearchPart

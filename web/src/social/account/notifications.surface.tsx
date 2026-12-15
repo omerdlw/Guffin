@@ -5,9 +5,8 @@ import {
   memo,
   type MouseEvent,
   type ReactNode,
-  useCallback,
   useEffect,
-  useMemo,
+  useEffectEvent,
   useRef,
   useState,
 } from "react";
@@ -349,13 +348,11 @@ function useNotificationFeed(signedIn: boolean, ready: boolean) {
     read: new Set<string>(),
   });
 
-  const updateItems = useCallback(
-    (update: (items: NotificationItem[]) => NotificationItem[]) =>
-      setFeed((current) => ({ ...current, items: update(current.items) })),
-    [],
-  );
+  const updateItems = (
+    update: (items: NotificationItem[]) => NotificationItem[],
+  ) => setFeed((current) => ({ ...current, items: update(current.items) }));
 
-  const load = useCallback(async () => {
+  const load = async () => {
     try {
       const { deleted, read } = optimisticIds.current;
       const items = (await fetchNotifications())
@@ -365,11 +362,12 @@ function useNotificationFeed(signedIn: boolean, ready: boolean) {
     } catch {
       setFeed((current) => ({ ...current, status: "failed" }));
     }
-  }, []);
+  };
 
+  const loadOnSignIn = useEffectEvent(load);
   useEffect(() => {
-    if (signedIn) void load();
-  }, [load, signedIn]);
+    if (signedIn) void loadOnSignIn();
+  }, [signedIn]);
 
   useGlobalEvent(
     SOCIAL_EVENTS.NOTIFICATION_CHANGE,
@@ -379,66 +377,62 @@ function useNotificationFeed(signedIn: boolean, ready: boolean) {
     { debounceMs: 150 },
   );
 
-  const applyOptimistically = useCallback(
-    async ({ apply, failure, request, revert }: OptimisticChange) => {
-      apply();
+  const applyOptimistically = async ({
+    apply,
+    failure,
+    request,
+    revert,
+  }: OptimisticChange) => {
+    apply();
+    announceNotificationChange();
+    try {
+      await request();
+    } catch (error) {
+      revert();
       announceNotificationChange();
-      try {
-        await request();
-      } catch (error) {
-        revert();
-        announceNotificationChange();
-        toast(toUserMessage(error, { fallback: failure }));
-      }
-    },
-    [toast],
-  );
+      toast(toUserMessage(error, { fallback: failure }));
+    }
+  };
 
-  const markRead = useCallback<NotificationRowAction>(
-    (id, event) => {
-      swallowClick(event);
-      const setRead = (read: boolean) =>
+  const markRead: NotificationRowAction = (id, event) => {
+    swallowClick(event);
+    const setRead = (read: boolean) =>
+      updateItems((items) =>
+        items.map((item) => (item.id === id ? { ...item, read } : item)),
+      );
+    void applyOptimistically({
+      apply: () => {
+        optimisticIds.current.read.add(id);
+        setRead(true);
+      },
+      failure: "Couldn't update this notification. Please try again",
+      request: () => markAsRead(id),
+      revert: () => {
+        optimisticIds.current.read.delete(id);
+        setRead(false);
+      },
+    });
+  };
+
+  const remove: NotificationRowAction = (id, event) => {
+    swallowClick(event);
+    const removed = feed.items.find((item) => item.id === id);
+    void applyOptimistically({
+      apply: () => {
+        optimisticIds.current.deleted.add(id);
+        updateItems((items) => items.filter((item) => item.id !== id));
+      },
+      failure: "Couldn't delete this notification. Please try again",
+      request: () => deleteNotification(id),
+      revert: () => {
+        optimisticIds.current.deleted.delete(id);
+        if (!removed) return;
         updateItems((items) =>
-          items.map((item) => (item.id === id ? { ...item, read } : item)),
+          items.some((item) => item.id === id) ? items : [...items, removed],
         );
-      void applyOptimistically({
-        apply: () => {
-          optimisticIds.current.read.add(id);
-          setRead(true);
-        },
-        failure: "Couldn't update this notification. Please try again",
-        request: () => markAsRead(id),
-        revert: () => {
-          optimisticIds.current.read.delete(id);
-          setRead(false);
-        },
-      });
-    },
-    [applyOptimistically, updateItems],
-  );
-
-  const remove = useCallback<NotificationRowAction>(
-    (id, event) => {
-      swallowClick(event);
-      const removed = feed.items.find((item) => item.id === id);
-      void applyOptimistically({
-        apply: () => {
-          optimisticIds.current.deleted.add(id);
-          updateItems((items) => items.filter((item) => item.id !== id));
-        },
-        failure: "Couldn't delete this notification. Please try again",
-        request: () => deleteNotification(id),
-        revert: () => {
-          optimisticIds.current.deleted.delete(id);
-          if (!removed) return;
-          updateItems((items) =>
-            items.some((item) => item.id === id) ? items : [...items, removed],
-          );
-        },
-      });
-    },
-    [applyOptimistically, feed.items, updateItems],
-  );
+      },
+    });
+  };
 
   const markAllRead = () => {
     const previous = feed.items;
@@ -594,13 +588,8 @@ function AccountNotificationsSurface({ close }: { close?: () => void }) {
     useNotificationFeed(signedIn, auth.isReady);
 
   const unreadCount = feed.items.filter((item) => !item.read).length;
-  const visible = useMemo(
-    () =>
-      filter === "unread"
-        ? feed.items.filter((item) => !item.read)
-        : feed.items,
-    [feed.items, filter],
-  );
+  const visible =
+    filter === "unread" ? feed.items.filter((item) => !item.read) : feed.items;
 
   const search = useSurfaceSearch(visible, notificationText, feed.items.length);
   const query = search.searching ? search.query.trim() : "";

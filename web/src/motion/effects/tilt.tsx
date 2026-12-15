@@ -17,6 +17,7 @@ import {
 import { glare } from "@/design/tokens/colour";
 import { cn } from "@/design/tokens/recipe";
 import { tone } from "@/motion/core/lattice";
+import { FINE_POINTER } from "@/motion/core/engine";
 
 interface TiltLight {
   glow: MotionValue<number>;
@@ -124,7 +125,6 @@ export function Tilt({
 
 const CARD = ".cine-card";
 const FRAME = "[data-slot='frame']";
-const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 
 export function CardTilt(): null {
   useEffect(() => {

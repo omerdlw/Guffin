@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, type ReactNode, useMemo, useState } from "react";
+import { type JSX, type ReactNode, useState } from "react";
 import {
   cn,
   defineSurface,
@@ -126,23 +126,19 @@ function RegionSelect({
   onChange: (code: string) => void;
   value: string;
 }): JSX.Element {
-  const options = useMemo(
-    () =>
-      codes.map((code) => ({
-        label: (
-          <span className="flex min-w-0 items-center gap-2">
-            <span aria-hidden="true">{flagOf(code)}</span>
-            <span className="truncate" data-name="">
-              {regionName(code)}
-            </span>
-            <span data-code="">{code}</span>
-          </span>
-        ),
-        text: regionName(code),
-        value: code,
-      })),
-    [codes],
-  );
+  const options = codes.map((code) => ({
+    label: (
+      <span className="flex min-w-0 items-center gap-2">
+        <span aria-hidden="true">{flagOf(code)}</span>
+        <span className="truncate" data-name="">
+          {regionName(code)}
+        </span>
+        <span data-code="">{code}</span>
+      </span>
+    ),
+    text: regionName(code),
+    value: code,
+  }));
   return (
     <Select
       ariaLabel="Region"
@@ -294,12 +290,8 @@ function WatchProvidersSurface({
     null,
   );
 
-  const codes = useMemo(
-    () =>
-      Object.keys(regions ?? {}).sort((a, b) =>
-        regionName(a).localeCompare(regionName(b)),
-      ),
-    [regions],
+  const codes = Object.keys(regions ?? {}).sort((a, b) =>
+    regionName(a).localeCompare(regionName(b)),
   );
   const selectedRegion = useWatchRegion(codes);
   const region = regions?.[selectedRegion] ?? null;
@@ -338,7 +330,7 @@ function WatchProvidersSurface({
         value={activeCategory}
       />
 
-      <SurfaceSwap className={SURFACE_STACK} cue="items" id={status} now>
+      <SurfaceSwap className={SURFACE_STACK} cue="items" id={status}>
         {source.status === "error" ? (
           <WatchProvidersNote>
             <p className="text-body text-content-secondary">{source.error}</p>
@@ -369,7 +361,6 @@ function WatchProvidersSurface({
                     )}
                     cue="rows"
                     id={`${selectedRegion}-${activeCategory}`}
-                    now
                   >
                     {activeProviders.map((provider, index) => (
                       <SurfacePart

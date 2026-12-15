@@ -188,7 +188,7 @@ function ListPreviewSurface({
             </p>
           ) : null}
 
-          <SurfaceSwap cue="rows" id={entries.status} now>
+          <SurfaceSwap cue="rows" id={entries.status}>
             <Posters entries={entries} kind={data.kind} onNavigate={close} />
           </SurfaceSwap>
 

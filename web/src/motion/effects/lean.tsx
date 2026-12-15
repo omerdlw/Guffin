@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect } from "react";
+import { FINE_POINTER, REDUCED_MOTION_QUERY } from "@/motion/core/engine";
 
 const CARD = '[data-choreo="home"] [data-kind="media"]';
 
 /** Writes where the pointer is on a poster (-1..1) for the tilt and the sheen (home.css reads it). */
 export function Lean(): null {
   useEffect(() => {
-    const fine = matchMedia("(hover: hover) and (pointer: fine)");
-    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const fine = matchMedia(FINE_POINTER);
+    const calm = matchMedia(REDUCED_MOTION_QUERY);
     if (!fine.matches || calm.matches) return;
 
     let card: HTMLElement | null = null;

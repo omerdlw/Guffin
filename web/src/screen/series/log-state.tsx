@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  type JSX,
-  type ReactNode,
-  use,
-  useCallback,
-  useEffect,
-  useMemo,
-} from "react";
+import { createContext, type JSX, type ReactNode, use, useEffect } from "react";
 import { useDockActions } from "@omerdlw/base-framework/dock";
 import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
 import { useToast } from "@omerdlw/base-framework/notification";
@@ -112,12 +104,9 @@ export function SeriesLogProvider({
     name: "SeriesLog update",
   });
 
-  const setLog = useCallback(
-    (log: SeriesLog) => {
-      if (key) keep(key, log);
-    },
-    [key],
-  );
+  const setLog = (log: SeriesLog) => {
+    if (key) keep(key, log);
+  };
 
   useGlobalEvent<SeriesLogChange>(key ? SERIES_LOG_CHANGE : null, (change) => {
     if (change?.seriesId === series.id) setLog(change.log);
@@ -131,92 +120,80 @@ export function SeriesLogProvider({
     getSeriesLogAction(series.id)
       .then((result) => {
         if (cancelled) return;
-        if (result.success) setLog(result.log);
+        if (result.success) keep(key, result.log);
         else report("SeriesLog load", result.error);
       })
       .catch((error) => report("SeriesLog load", error));
     return () => {
       cancelled = true;
     };
-  }, [key, series.id, setLog]);
+  }, [key, series.id]);
 
   const log = stored?.log ?? EMPTY_SERIES_LOG;
   const isLoaded = key === null || stored !== undefined;
 
-  const gate = useCallback(() => {
+  const gate = () => {
     if (!auth.isReady) return false;
     if (!key) {
       openSignIn();
       return false;
     }
     return true;
-  }, [auth.isReady, key, openSignIn]);
+  };
 
-  const undo = useCallback(
-    async (cursor: SeriesLog["cursor"], diaryId: string | null) => {
-      const result = await run(
-        () => undoSeriesProgressAction(series.id, cursor, diaryId),
-        { key: "undo" },
-      );
-      if (result) setLog(result.log);
-    },
-    [run, series.id, setLog],
-  );
+  const undo = async (cursor: SeriesLog["cursor"], diaryId: string | null) => {
+    const result = await run(
+      () => undoSeriesProgressAction(series.id, cursor, diaryId),
+      { key: "undo" },
+    );
+    if (result) setLog(result.log);
+  };
 
-  const mark = useCallback(
-    async (request: ProgressRequest) => {
-      if (!gate()) return;
-      const before = log;
-      const result = await run(
-        () => setSeriesProgressAction(series.id, request, null),
-        { key: "mark" },
-      );
-      if (!result) return;
-      setLog(result.log);
-      if (result.log.cursor === before.cursor) return;
-      toast(
-        <span className="flex items-center gap-3">
-          {result.marked ?? "Unmarked"}
-          <Button
-            className="font-semibold underline underline-offset-2"
-            onClick={() => void undo(before.cursor, result.diaryId)}
-          >
-            Undo
-          </Button>
-        </span>,
-        { duration: 6000 },
-      );
-    },
-    [gate, log, run, series.id, setLog, toast, undo],
-  );
+  const mark = async (request: ProgressRequest) => {
+    if (!gate()) return;
+    const before = log;
+    const result = await run(
+      () => setSeriesProgressAction(series.id, request, null),
+      { key: "mark" },
+    );
+    if (!result) return;
+    setLog(result.log);
+    if (result.log.cursor === before.cursor) return;
+    toast(
+      <span className="flex items-center gap-3">
+        {result.marked ?? "Unmarked"}
+        <Button
+          className="font-semibold underline underline-offset-2"
+          onClick={() => void undo(before.cursor, result.diaryId)}
+        >
+          Undo
+        </Button>
+      </span>,
+      { duration: 6000 },
+    );
+  };
 
-  const rate = useCallback(
-    async (scope: RatingScope, rating: number | null) => {
-      if (!gate()) return;
-      const result = await run(
-        () => setSeriesRatingAction(series.id, scope, rating),
-        { key: "rate" },
-      );
-      if (result) setLog(result.log);
-    },
-    [gate, run, series.id, setLog],
-  );
+  const rate = async (scope: RatingScope, rating: number | null) => {
+    if (!gate()) return;
+    const result = await run(
+      () => setSeriesRatingAction(series.id, scope, rating),
+      { key: "rate" },
+    );
+    if (result) setLog(result.log);
+  };
 
-  const setWatchlist = useCallback(
-    async (active: boolean) => {
-      if (!gate() || busy) return;
-      const before = log;
-      setLog({ ...before, watchlist: active });
-      const result = await run(
-        () => setSeriesLibraryAction(series.id, "watchlist", active),
-        { key: "watchlist" },
-      );
-      setLog(result ? result.log : before);
-    },
-    [busy, gate, log, run, series.id, setLog],
-  );
+  const setWatchlist = async (active: boolean) => {
+    if (!gate() || busy) return;
+    const before = log;
+    setLog({ ...before, watchlist: active });
+    const result = await run(
+      () => setSeriesLibraryAction(series.id, "watchlist", active),
+      { key: "watchlist" },
+    );
+    setLog(result ? result.log : before);
+  };
 
-  const openLog = useCallback(() => {
+  const openLog = () => {
     if (!gate()) return;
     void seriesLogSurface.open(openSurface, {
       data: {
@@ -227,35 +204,20 @@ export function SeriesLogProvider({
         title: series.title,
       },
     });
-  }, [gate, isLoaded, log, openSurface, series]);
+  };
 
-  const value = useMemo<SeriesLogApi>(
-    () => ({
-      busy,
-      hasAired: series.hasAired,
-      isLoaded,
-      log,
-      mark,
-      openLog,
-      rate,
-      ready: auth.isReady,
-      seriesId: series.id,
-      setWatchlist,
-      signedIn: key !== null,
-    }),
-    [
-      auth.isReady,
-      busy,
-      isLoaded,
-      key,
-      log,
-      mark,
-      openLog,
-      rate,
-      series.hasAired,
-      series.id,
-      setWatchlist,
-    ],
-  );
+  const value: SeriesLogApi = {
+    busy,
+    hasAired: series.hasAired,
+    isLoaded,
+    log,
+    mark,
+    openLog,
+    rate,
+    ready: auth.isReady,
+    seriesId: series.id,
+    setWatchlist,
+    signedIn: key !== null,
+  };
   return <SeriesLogContext value={value}>{children}</SeriesLogContext>;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   type AmbientPalette,
   useAmbientTheme,
@@ -82,44 +82,34 @@ export function SeriesPageChrome({
   const actionClass = useDockActionClass();
   const { slots } = useDockTheme();
   useSurfacePreload(watchProvidersSurface);
-  const action = useMemo(
-    () =>
-      hasProviders ? (
-        <DockAction>
-          <Button
-            className={actionClass({ className: "w-full" })}
-            onClick={() =>
-              void watchProvidersSurface.open(openSurface, {
-                data: {
-                  kind: "series",
-                  movieId: series.id,
-                  title: series.title,
-                },
-              })
-            }
-            type="button"
-          >
-            <ActionIcon icon="solar:tv-bold" />
-            <ActionLabel className={slots.actionLabel}>
-              Where to watch?
-            </ActionLabel>
-          </Button>
-        </DockAction>
-      ) : undefined,
-    [actionClass, hasProviders, openSurface, series.id, series.title, slots],
-  );
+  const action = hasProviders ? (
+    <DockAction>
+      <Button
+        className={actionClass({ className: "w-full" })}
+        onClick={() =>
+          void watchProvidersSurface.open(openSurface, {
+            data: {
+              kind: "series",
+              movieId: series.id,
+              title: series.title,
+            },
+          })
+        }
+        type="button"
+      >
+        <ActionIcon icon="solar:tv-bold" />
+        <ActionLabel className={slots.actionLabel}>Where to watch?</ActionLabel>
+      </Button>
+    </DockAction>
+  ) : undefined;
   const departure = useDeparture()?.href;
   const arrival = useArrival();
 
   const posterUrl = tmdbImageUrl("poster", poster ?? series.posterPath, "w500");
-  const icon = useMemo(
-    () =>
-      posterUrl ? (
-        <SeriesDockIcon aired={aired} poster={posterUrl} seriesId={series.id} />
-      ) : (
-        SERIES_FALLBACK_ICON
-      ),
-    [aired, posterUrl, series.id],
+  const icon = posterUrl ? (
+    <SeriesDockIcon aired={aired} poster={posterUrl} seriesId={series.id} />
+  ) : (
+    SERIES_FALLBACK_ICON
   );
 
   usePage({

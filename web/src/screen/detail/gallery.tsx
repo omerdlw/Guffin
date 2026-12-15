@@ -262,12 +262,10 @@ const pluralizeVideoType = (type: string) =>
 
 export function DetailGallery({
   backdrops,
-  now = false,
   posters,
   title,
 }: {
   backdrops: readonly string[];
-  now?: boolean;
   posters: readonly string[];
   title: string;
 }) {
@@ -303,7 +301,7 @@ export function DetailGallery({
   };
 
   return (
-    <DetailSection className="flex w-full flex-col" cue="shelf" now={now}>
+    <DetailSection className="flex w-full flex-col" cue="shelf">
       <Heading
         actions={
           <div className="flex items-center gap-2">
@@ -324,7 +322,7 @@ export function DetailGallery({
         }
         title="Gallery"
       />
-      <DetailSwap cue="slides" id={key} now={now}>
+      <DetailSwap cue="slides" id={key}>
         <div>
           <Carousel
             arrowClassName={TONE.arrows}

@@ -193,7 +193,6 @@ Entrances are timed CSS animations, paused on their first frame until a trigger:
 
 | `enter.on` | Waits for                                                        | Set when                                                                                             |
 | ---------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `"load"`   | `data-play` on the stage root                                    | After hydration and two painted frames, once no curtain is down                                      |
 | `"view"`   | `data-seen` on the role (or its section with `along: "section"`) | One IntersectionObserver, the first time it is `inset` (default 16%) into the viewport from the foot |
 | `"ready"`  | the nearest `data-ready`                                         | The backdrop's picture has loaded (2.5s fallback)                                                    |
 
@@ -203,12 +202,8 @@ Entrances are timed CSS animations, paused on their first frame until a trigger:
 - `cover`: the seconds opacity takes beside a move (default 0.12).
 - A `load` delay counts from the opening, not from mounting: what streams in
   later (ratings, friends) gets `--late` from the stage and waits only the rest.
-- Every `view` and `ready` gate also waits for `data-play`: nothing in view
-  plays behind the opening or a curtain.
-- **Curtain**: an element with `data-curtain` holds `data-play` until the
-  attribute goes (12s cap). A `held` `Backdrop` is one: it holds the page
-  until its picture has loaded (2.5s fallback); a `premiere` one holds it at
-  most 0.9s.
+- Nothing holds the page: its content is shown as soon as it is drawn. Only
+  the picture waits, on its own `data-ready`.
 - **`opening`**: roles already in view on arrival wait this many seconds, so the
   page reads top-down.
 - **A sequenced opening** is written as delays on the `load` entrances (detail's
@@ -505,8 +500,8 @@ bottom-left, a member's greeting is a quiet line at the top, and the
 programme of seven pictures is on the right: its billing (`Now showing`, the
 count, a pause button), then a line for each, a thumbnail, its title and
 year. On a phone the programme folds into a line of segments under the
-buttons. The picture is the projector's (`premiere`) and the page holds a
-moment for it (`data-curtain`). The score, on named marks:
+buttons. The picture is the projector's (`premiere`); the page does not wait
+for it. The score, on named marks:
 
 | At     | What                                                               |
 | ------ | ------------------------------------------------------------------ |
@@ -644,25 +639,7 @@ beyond recording a number waits for an observer callback, one rAF or rest.
 - A carousel card past its row (`--i` ≥ `--deal-n`) is in place at once
   (`Enter.beyond`): it is clipped anyway, and would only open a layer.
 
-**The wheel** (`effects/scroll.tsx`, `SteadyScroll`, mounted once in
-`providers.tsx`) takes over only a notched mouse wheel over the page: not a
-trackpad or touch, not reduced motion, not a modal, an inner scroller, ctrl/⌘
-or a sideways turn. Notches move a target; one rAF loop, alive only while the
-page is on its way, writes the position of a critically damped spring
-(`effects/inertia.ts`) with `behavior: "instant"`. The page's own scroll
-position stays the truth, so scroll timelines, sticky and observers see an
-ordinary scroll. Three constants, `INERTIA`:
-
-| Constant | Value | Meaning                                                    |
-| -------- | ----- | ---------------------------------------------------------- |
-| `weight` | 0.7   | Of the browser's distance a notch asks for                 |
-| `notch`  | 220   | The most one notch may ask for, px                         |
-| `settle` | 0.6   | Seconds a full notch takes to rest (within 0.5 px, 1 px/s) |
-
-Notches in the same direction add to the target; a turn the other way starts
-from where the page is and leaves the old momentum behind. Any scroll the loop
-did not write (keys, the scrollbar, an anchor, find-in-page, focus, code)
-ends the glide where the page stands; so do a key, a pointer or a touch.
+**The wheel** is the browser's own: no script takes over scrolling.
 
 **A page's beat.** Each page that is watched keeps its own pulse and writes
 every entrance in it: `const b = beats(0.36)`, then `duration: b(3)`,

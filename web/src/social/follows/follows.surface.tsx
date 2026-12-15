@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  memo,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { memo, type ReactNode, useEffect, useRef, useState } from "react";
 import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
 import { USER_MESSAGES } from "@omerdlw/base-framework/utils";
 import {
@@ -351,14 +343,10 @@ function AccountSocialSurface({
 
   const [tab, setTab] = useState<SocialTab>(data.tab);
 
-  const loadFollowers = useCallback<SocialPageLoader>(
-    (cursor) => fetchFollowPage("followers", userId, cursor),
-    [userId],
-  );
-  const loadFollowing = useCallback<SocialPageLoader>(
-    (cursor) => fetchFollowPage("following", userId, cursor),
-    [userId],
-  );
+  const loadFollowers: SocialPageLoader = (cursor) =>
+    fetchFollowPage("followers", userId, cursor);
+  const loadFollowing: SocialPageLoader = (cursor) =>
+    fetchFollowPage("following", userId, cursor);
   const followers = useCollection(loadFollowers, Boolean(userId));
   const following = useCollection(loadFollowing, Boolean(userId));
   const requests = useCollection(loadRequests, canManageRequests && signedIn);
@@ -394,30 +382,27 @@ function AccountSocialSurface({
     canManageRequests &&
     (requests.loading || requests.items.length > 0 || Boolean(requests.error));
 
-  const tabs = useMemo(
-    () => [
-      {
-        count: following.total ?? following.items.length,
-        key: "following" as const,
-        label: "Following",
-      },
-      {
-        count: followers.total ?? followers.items.length,
-        key: "followers" as const,
-        label: "Followers",
-      },
-      ...(showInbox
-        ? [
-            {
-              count: requests.items.length,
-              key: "inbox" as const,
-              label: "Inbox",
-            },
-          ]
-        : []),
-    ],
-    [followers, following, requests.items.length, showInbox],
-  );
+  const tabs = [
+    {
+      count: following.total ?? following.items.length,
+      key: "following" as const,
+      label: "Following",
+    },
+    {
+      count: followers.total ?? followers.items.length,
+      key: "followers" as const,
+      label: "Followers",
+    },
+    ...(showInbox
+      ? [
+          {
+            count: requests.items.length,
+            key: "inbox" as const,
+            label: "Inbox",
+          },
+        ]
+      : []),
+  ];
 
   const controllers = { followers, following, inbox: requests };
   const active = controllers[tab];
@@ -443,13 +428,10 @@ function AccountSocialSurface({
   }, [active.pending, active.next, loadMore, searching]);
 
   const { setQuery } = search;
-  const changeTab = useCallback(
-    (next: SocialTab) => {
-      setQuery("");
-      setTab(next);
-    },
-    [setQuery],
-  );
+  const changeTab = (next: SocialTab) => {
+    setQuery("");
+    setTab(next);
+  };
 
   let view: string;
   let body: ReactNode;

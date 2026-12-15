@@ -6,7 +6,6 @@ import {
   type ReactNode,
   type RefObject,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
@@ -618,7 +617,7 @@ function AwardBoard({
   showRecipients: boolean;
   showTitles: boolean;
 }) {
-  const rows = useMemo(() => boardRows(items, byTitle), [items, byTitle]);
+  const rows = boardRows(items, byTitle);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [list, setList] = useState<HTMLUListElement | null>(null);
   const { trace, props } = useTrace(list);
@@ -793,20 +792,13 @@ export function AwardsView({
     observer.observe(node);
     return () => observer.disconnect();
   }, [hold]);
-  const items = useMemo(() => (awards ? flattenAwards(awards) : []), [awards]);
-  const shown = useMemo(
-    () =>
-      filterAwards(items, {
-        organizationId:
-          organizationId === ALL_ORGANIZATIONS ? null : organizationId,
-        winsOnly,
-      }),
-    [items, organizationId, winsOnly],
-  );
-  const groups = useMemo(
-    () => (grouping === "board" ? [] : groupAwards(shown, grouping)),
-    [grouping, shown],
-  );
+  const items = awards ? flattenAwards(awards) : [];
+  const shown = filterAwards(items, {
+    organizationId:
+      organizationId === ALL_ORGANIZATIONS ? null : organizationId,
+    winsOnly,
+  });
+  const groups = grouping === "board" ? [] : groupAwards(shown, grouping);
 
   if (!awards) {
     return (

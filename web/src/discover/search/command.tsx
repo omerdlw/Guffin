@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  type ComponentType,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { type ComponentType, type ReactNode, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   useDockRegistration,
@@ -74,7 +67,7 @@ export function SearchDockCommand(): ReactNode {
     [],
   );
 
-  const toggle = useCallback(() => {
+  const toggle = () => {
     if (openPath === pathname) {
       setOpenPath(null);
       return;
@@ -86,34 +79,28 @@ export function SearchDockCommand(): ReactNode {
       },
       (error: unknown) => report("SearchDockCommand", error),
     );
-  }, [openPath, pathname]);
+  };
 
-  const close = useCallback(() => setOpenPath(null), []);
+  const close = () => setOpenPath(null);
 
-  const dock = useMemo(
-    () =>
-      open && SearchAction
-        ? {
-            action: <SearchAction onClose={close} />,
-            ...(frontPath ? { path: frontPath } : {}),
-          }
-        : null,
-    [SearchAction, close, frontPath, open],
-  );
+  const dock =
+    open && SearchAction
+      ? {
+          action: <SearchAction onClose={close} />,
+          ...(frontPath ? { path: frontPath } : {}),
+        }
+      : null;
   useDockRegistration(dock, SEARCH_REGISTRATION);
 
-  const actions = useMemo(
-    () => [
-      {
-        icon: open ? SEARCH_CLOSE_ICON : SEARCH_ICON,
-        key: SEARCH_ACTION_KEY,
-        onClick: toggle,
-        order: SEARCH_ACTION_ORDER,
-        tooltip: open ? "Close search" : "Search",
-      },
-    ],
-    [open, toggle],
-  );
+  const actions = [
+    {
+      icon: open ? SEARCH_CLOSE_ICON : SEARCH_ICON,
+      key: SEARCH_ACTION_KEY,
+      onClick: toggle,
+      order: SEARCH_ACTION_ORDER,
+      tooltip: open ? "Close search" : "Search",
+    },
+  ];
 
   useDockCommands(actions);
   const SearchStyle = ahead ? loaded?.SearchStyle : null;

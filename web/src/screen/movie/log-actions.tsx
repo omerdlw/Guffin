@@ -6,8 +6,6 @@ import {
   type MouseEvent,
   type ReactNode,
   use,
-  useCallback,
-  useMemo,
   useState,
 } from "react";
 import { useContextMenuActions } from "@omerdlw/base-framework/context-menu";
@@ -81,7 +79,7 @@ export function MovieLogProvider({
     isReleased(movie.releaseDate, localDiaryDate()),
   );
 
-  const openLog = useCallback(() => {
+  const openLog = () => {
     if (!auth.isReady) return;
     if (!key) {
       openSignIn();
@@ -95,52 +93,36 @@ export function MovieLogProvider({
         title: movie.title,
       },
     });
-  }, [auth.isReady, isLoaded, key, log, movie, openSignIn, openSurface]);
+  };
 
-  const setWatchlist = useCallback(
-    async (active: boolean) => {
-      if (!auth.isReady || busy) return;
-      if (!key) {
-        openSignIn();
-        return;
-      }
-      const before = log;
-      setLog({
-        ...before,
-        library: applyMovieLibraryChange(before.library, "watchlist", active),
-      });
-      const result = await run(() =>
-        setMovieLibraryAction(movie.id, "watchlist", active),
-      );
-      setLog(result ? { ...before, library: result.state } : before);
-    },
-    [auth.isReady, busy, key, log, movie.id, openSignIn, run, setLog],
-  );
+  const setWatchlist = async (active: boolean) => {
+    if (!auth.isReady || busy) return;
+    if (!key) {
+      openSignIn();
+      return;
+    }
+    const before = log;
+    setLog({
+      ...before,
+      library: applyMovieLibraryChange(before.library, "watchlist", active),
+    });
+    const result = await run(() =>
+      setMovieLibraryAction(movie.id, "watchlist", active),
+    );
+    setLog(result ? { ...before, library: result.state } : before);
+  };
 
-  const value = useMemo(
-    () => ({
-      busy,
-      isLoaded,
-      log,
-      movieId: movie.id,
-      openLog,
-      ready: auth.isReady,
-      released,
-      setWatchlist,
-      signedIn: key !== null,
-    }),
-    [
-      auth.isReady,
-      busy,
-      isLoaded,
-      key,
-      log,
-      movie.id,
-      openLog,
-      released,
-      setWatchlist,
-    ],
-  );
+  const value = {
+    busy,
+    isLoaded,
+    log,
+    movieId: movie.id,
+    openLog,
+    ready: auth.isReady,
+    released,
+    setWatchlist,
+    signedIn: key !== null,
+  };
   return <MovieLogContext value={value}>{children}</MovieLogContext>;
 }
 

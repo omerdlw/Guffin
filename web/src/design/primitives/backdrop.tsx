@@ -212,12 +212,8 @@ export function BackdropProjection({
   );
 }
 
-/** How long a premiere holds the page for its picture. */
-const HOLD_MS = 900;
-
 export function Backdrop({
   children,
-  held = false,
   portrait = null,
   premiere = false,
   size = "default",
@@ -225,28 +221,18 @@ export function Backdrop({
   still = null,
 }: {
   children?: ReactNode;
-  held?: boolean;
   portrait?: string | null;
-  /** The picture opens the page: it comes up slowly and the titles wait. */
+  /** The picture opens the page: it comes up slowly. */
   premiere?: boolean;
   size?: Exclude<BackdropSize, "fill">;
   src: string;
   still?: string | null;
 }) {
   const [ready, setReady] = useState(false);
-  const [waited, setWaited] = useState(false);
-  const down = !ready && (held || (premiere && !waited));
-
-  useEffect(() => {
-    if (!premiere) return;
-    const limit = setTimeout(() => setWaited(true), HOLD_MS);
-    return () => clearTimeout(limit);
-  }, [premiere]);
 
   return (
     <div
       className="relative"
-      data-curtain={down ? "" : undefined}
       data-ready={ready ? "" : undefined}
     >
       <div data-part="backdrop">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { err, ok, type Result } from "@omerdlw/base-framework/result";
 import { createStore } from "@/lib/store";
 import { useStore } from "@/lib/use-store";
@@ -227,12 +227,12 @@ export function useSearch(scope: SearchScope): SearchState {
     return () => controller.abort();
   }, [ready, scope, attempt]);
 
-  const clear = useCallback(() => setInput(""), []);
-  const retry = useCallback(() => {
+  const clear = () => setInput("");
+  const retry = () => {
     setFailed(null);
     setHoles(new Set());
     setAttempt((value) => value + 1);
-  }, []);
+  };
 
   const stale =
     shown && shown.scope === scope

@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useMemo, useTransition } from "react";
+import { type JSX, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { cn, DockLink, Icon, MediaCard, Tooltip, Button } from "@/design";
 import { useConfirmedAction } from "@/social/confirm";
@@ -421,7 +421,7 @@ export function DiaryMonthView({
   previous: string | null;
   username: string;
 }): JSX.Element {
-  const byDate = useMemo(() => groupByDate(entries), [entries]);
+  const byDate = groupByDate(entries);
 
   const pick = (date: string) => {
     const target = document.getElementById(dayId(date));

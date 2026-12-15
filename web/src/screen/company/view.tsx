@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  type JSX,
-  type ReactNode,
-  useCallback,
-  useMemo,
-  useState,
-} from "react";
+import { type JSX, type ReactNode, useState } from "react";
 import { useDockActionClass } from "@omerdlw/base-framework/dock";
 import { usePage } from "@omerdlw/base-framework/kernel";
 import { useDeparture } from "@omerdlw/base-framework/navigation";
@@ -332,7 +326,7 @@ function useCatalogue(
   const [sort, setSort] = useState<CompanySort>(COMPANY_DEFAULT_SORT);
   const [scope, setScope] = useState<CompanyScope>(first);
   const [shelf, setShelf] = useState(initial);
-  const films = useMemo(() => unique(shelf.films), [shelf.films]);
+  const films = unique(shelf.films);
   const {
     busy,
     pending: loading,
@@ -342,41 +336,42 @@ function useCatalogue(
     name: "Company films",
   });
 
-  const load = useCallback(
-    async (page: number, nextSort: CompanySort, nextScope: CompanyScope) => {
-      const more = page > 1;
-      const result = await run(
-        () => getCompanyFilmsAction(company, page, nextSort, nextScope),
-        { key: more ? "more" : "sort" },
-      );
-      if (!result) return;
-      setShelf((current) =>
-        more
-          ? {
-              ...result.films,
-              films: [...current.films, ...result.films.films],
-            }
-          : result.films,
-      );
-    },
-    [company, run],
-  );
+  const load = async (
+    page: number,
+    nextSort: CompanySort,
+    nextScope: CompanyScope,
+  ) => {
+    const more = page > 1;
+    const result = await run(
+      () => getCompanyFilmsAction(company, page, nextSort, nextScope),
+      { key: more ? "more" : "sort" },
+    );
+    if (!result) return;
+    setShelf((current) =>
+      more
+        ? {
+            ...result.films,
+            films: [...current.films, ...result.films.films],
+          }
+        : result.films,
+    );
+  };
 
   const [inView, setInView] = useState(false);
-  const watch = useCallback((node: HTMLElement | null) => {
+  const watch = (node: HTMLElement | null) => {
     if (!node) return;
     const observer = new IntersectionObserver(([entry]) =>
       setInView(Boolean(entry?.isIntersecting)),
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  };
 
   const hasMore = shelf.page < shelf.totalPages;
-  const loadMore = useCallback(() => {
+  const loadMore = () => {
     if (loading || !hasMore) return;
     void load(shelf.page + 1, sort, scope);
-  }, [hasMore, load, loading, scope, shelf.page, sort]);
+  };
 
   const chooseSort = (next: CompanySort) => {
     if (loading || next === sort) return;
@@ -516,24 +511,18 @@ export function CompanyView({
   const filmTotal = first === "films" ? initial.totalResults : 0;
   const catalogue = useCatalogue(company.id, initial, first);
   const { films, hasMore, inView, loadingMore, loadMore, scope } = catalogue;
-  const ids = useMemo(
-    () => [
-      ...new Set(
-        [...shelves.flatMap((row) => row.films), ...films]
-          .filter(isFilm)
-          .map((film) => film.id),
-      ),
-    ],
-    [films, shelves],
-  );
+  const ids = [
+    ...new Set(
+      [...shelves.flatMap((row) => row.films), ...films]
+        .filter(isFilm)
+        .map((film) => film.id),
+    ),
+  ];
   const noun = SCOPE_NOUNS[scope].many.toLowerCase();
-  const action = useMemo(
-    () =>
-      hasMore && inView ? (
-        <MoreFilmsAction loading={loadingMore} noun={noun} onClick={loadMore} />
-      ) : undefined,
-    [hasMore, inView, loadMore, loadingMore, noun],
-  );
+  const action =
+    hasMore && inView ? (
+      <MoreFilmsAction loading={loadingMore} noun={noun} onClick={loadMore} />
+    ) : undefined;
   const still = tmdbImageUrl("backdrop", backdrop, "original");
 
   usePage({

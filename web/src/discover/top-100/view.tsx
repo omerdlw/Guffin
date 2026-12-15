@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  type JSX,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, useEffect, useEffectEvent, useRef, useState } from "react";
 import type { AmbientPalette } from "@omerdlw/base-framework/ambient";
 import { useDockActions } from "@omerdlw/base-framework/dock";
 import { Link, useStageLight } from "@/design";
@@ -168,13 +161,11 @@ function Canon({
 
   useSyncedSearchParam("rank", film ? String(film.rank) : null);
 
-  const openAt = useCallback(
-    (index: number) => {
-      const target = films[index];
-      if (target) void navigate(movieHref(target.id));
-    },
-    [films, navigate],
-  );
+  const openAt = (index: number) => {
+    const target = films[index];
+    if (target) void navigate(movieHref(target.id));
+  };
+  const openSelected = useEffectEvent(openAt);
 
   useEffect(() => {
     const element = canvas.current;
@@ -244,27 +235,23 @@ function Canon({
         scene.jump("last");
       } else if (event.key === "Enter") {
         event.preventDefault();
-        if (scene.selected >= 0) openAt(scene.selected);
+        if (scene.selected >= 0) openSelected(scene.selected);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [openAt]);
+  }, []);
 
-  const control = useMemo(
-    () =>
-      film ? (
-        <WallAction
-          disabled={!ready || pending || (account !== null && !known)}
-          listed={listed.has(film.id)}
-          onOpen={() => void navigate(movieHref(film.id))}
-          onToggle={(kind) => void toggle(film, kind)}
-          seen={watched.has(film.id)}
-          title={film.title}
-        />
-      ) : null,
-    [account, film, known, listed, navigate, pending, ready, toggle, watched],
-  );
+  const control = film ? (
+    <WallAction
+      disabled={!ready || pending || (account !== null && !known)}
+      listed={listed.has(film.id)}
+      onOpen={() => void navigate(movieHref(film.id))}
+      onToggle={(kind) => void toggle(film, kind)}
+      seen={watched.has(film.id)}
+      title={film.title}
+    />
+  ) : null;
 
   return (
     <>

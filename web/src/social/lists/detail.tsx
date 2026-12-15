@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, useMemo } from "react";
+import { type JSX } from "react";
 import { useRouter } from "next/navigation";
 import {
   useDockActionClass,
@@ -124,31 +124,27 @@ export function ListDock({
   signedIn: boolean;
   username: string;
 }): null {
-  const config = useMemo(
-    () => ({
-      action: (
-        <ListAction
-          comment={comment}
-          isOwner={isOwner}
-          list={list}
-          signedIn={signedIn}
-          username={username}
-        />
-      ),
-      description: [
-        countTitles(list.itemsCount, list.kind),
-        list.isRanked ? "Ranked" : null,
-        `Updated ${formatShortDate(list.updatedAt)}`,
-      ]
-        .filter(Boolean)
-        .join(" · "),
-      icon:
-        tmdbImageUrl("poster", list.posterPath, "w185") ?? "solar:list-bold",
-      path: listHref(username, list.slug),
-      title: list.title,
-    }),
-    [comment, isOwner, list, signedIn, username],
-  );
+  const config = {
+    action: (
+      <ListAction
+        comment={comment}
+        isOwner={isOwner}
+        list={list}
+        signedIn={signedIn}
+        username={username}
+      />
+    ),
+    description: [
+      countTitles(list.itemsCount, list.kind),
+      list.isRanked ? "Ranked" : null,
+      `Updated ${formatShortDate(list.updatedAt)}`,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    icon: tmdbImageUrl("poster", list.posterPath, "w185") ?? "solar:list-bold",
+    path: listHref(username, list.slug),
+    title: list.title,
+  };
   useDockRegistration(config, {
     priority: 270,
     source: REGISTRY_SOURCES.DYNAMIC,

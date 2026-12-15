@@ -9,6 +9,7 @@ import {
   type Ref,
   useEffect,
 } from "react";
+import { FINE_POINTER } from "@/motion";
 import { Tooltip as Base } from "@base-ui/react/tooltip";
 import {
   tipProps,
@@ -150,7 +151,6 @@ export function Tooltip({
 
 const TRIGGER = "[data-tip], [data-tip-account], .dock-command[aria-label]";
 const OFF = ":disabled, [aria-disabled='true']";
-const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 
 const DELAY = 300;
 const SKIP = 150;

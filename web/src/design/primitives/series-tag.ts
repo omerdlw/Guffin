@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import type { SeriesFacts } from "@/lib/tmdb";
 
 const SERIES_PAGE = /^\/series\/(\d+)$/;
@@ -43,11 +43,11 @@ function readTag(id: string): Promise<string | null> {
 export function useSeriesTag(href: string | undefined) {
   const id = href?.match(SERIES_PAGE)?.[1];
   const [found, setFound] = useState<{ id: string; tag: string } | null>(null);
-  const load = useCallback(() => {
+  const load = () => {
     if (!id) return;
     void readTag(id).then((tag) => {
       if (tag) setFound({ id, tag });
     });
-  }, [id]);
+  };
   return id ? { load, tag: found?.id === id ? found.tag : null } : null;
 }

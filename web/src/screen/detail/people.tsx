@@ -4,7 +4,6 @@ import { type CSSProperties, Suspense, use } from "react";
 import { useModal } from "@omerdlw/base-framework/modal";
 import { cn, DockLink, Icon, Image, tipProps, Tooltip, Button } from "@/design";
 import { nested, RADIUS } from "@/design/tokens";
-import { useArrival } from "@/motion/choreography/arrival";
 import {
   DetailExpose,
   detailPart,
@@ -27,7 +26,6 @@ interface MoviePeopleProps {
   cast: PersonEntry[];
   crew: PersonEntry[];
   knownFor?: Promise<KnownForMap>;
-  now?: boolean;
 }
 
 const MOVIE_COMPACT_PEOPLE = 3;
@@ -305,11 +303,8 @@ export function DetailPeople({
   cast,
   crew,
   knownFor,
-  now = true,
 }: MoviePeopleProps) {
   const [openModal] = useModal(PeopleModal);
-  /* A card is only hovered once the cast has landed. */
-  const stack = useArrival();
   const tab: PeopleTab = cast.length > 0 ? "cast" : "crew";
   const people = tab === "cast" ? cast : crew;
   if (people.length === 0) return null;
@@ -320,22 +315,20 @@ export function DetailPeople({
     FEATURED_PEOPLE + MOVIE_COMPACT_PEOPLE,
   );
   const more = people.length - featured.length - compact.length;
-  const showCrew = tab === "cast" && crew.length > 0;
 
   const open = (initialTab: PeopleTab) => {
     void openModal({ cast, crew, initialTab });
   };
 
   return (
-    <DetailSection className={CAST.section} cue="shelf" now={now}>
+    <DetailSection className={CAST.section} cue="shelf">
       <DetailSwap
         className="flex flex-col gap-3"
         cue="cast"
         id={tab}
-        intro="casting"
-        now={now}
+       
       >
-        <ul className={CAST.stack} ref={stack} style={STACK}>
+        <ul className={CAST.stack} style={STACK}>
           {featured.map((person, index) => (
             <CastCard
               index={index}
@@ -347,7 +340,7 @@ export function DetailPeople({
           ))}
         </ul>
 
-        {compact.length > 0 || more > 0 || showCrew ? (
+        {compact.length > 0 || more > 0 ? (
           <div className={CAST.foot}>
             <CreditRoll
               compact={compact}
@@ -355,25 +348,6 @@ export function DetailPeople({
               more={more}
               onMore={() => open(tab)}
             />
-            {showCrew ? (
-              <Button
-                {...detailPart("cameo")}
-                aria-label="Show the crew"
-                className={
-                  "relative col-start-3 inline-flex items-center gap-1 justify-self-end text-content-tertiary uppercase"
-                }
-                data-cursor-fit="ink"
-                onClick={() => open("crew")}
-                style={
-                  {
-                    "--i": featured.length + compact.length + 1,
-                  } as CSSProperties
-                }
-              >
-                Crew
-                <Icon icon="solar:alt-arrow-right-linear" size={14} />
-              </Button>
-            ) : null}
           </div>
         ) : null}
       </DetailSwap>

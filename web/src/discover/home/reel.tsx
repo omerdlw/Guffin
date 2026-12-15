@@ -3,8 +3,8 @@
 import {
   type JSX,
   type ReactNode,
-  useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
 } from "react";
@@ -317,11 +317,7 @@ function useReelClock({
 }): Clocked {
   const clock = useRef<Animation | null>(null);
   const lines = useRef(new Set<Animation>());
-  const done = useRef(onDone);
-
-  useEffect(() => {
-    done.current = onDone;
-  });
+  const finish = useEffectEvent(onDone);
 
   useEffect(() => {
     const master = new Animation(
@@ -332,7 +328,7 @@ function useReelClock({
       document.timeline,
     );
     master.pause();
-    master.onfinish = () => done.current();
+    master.onfinish = () => finish();
     clock.current = master;
     follow(lines.current, 0, false);
     return () => {
@@ -350,24 +346,21 @@ function useReelClock({
     follow(lines.current, master.currentTime, playing);
   }, [playing, take]);
 
-  return useCallback(
-    (element: HTMLElement | null) => {
-      if (!element) return;
-      const line = element.animate(
-        [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
-        { duration: duration * 1000, easing: "linear", fill: "both" },
-      );
-      const master = clock.current;
-      line.currentTime = master?.currentTime ?? 0;
-      if (master?.playState !== "running") line.pause();
-      lines.current.add(line);
-      return () => {
-        lines.current.delete(line);
-        line.cancel();
-      };
-    },
-    [duration],
-  );
+  return (element: HTMLElement | null) => {
+    if (!element) return;
+    const line = element.animate(
+      [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+      { duration: duration * 1000, easing: "linear", fill: "both" },
+    );
+    const master = clock.current;
+    line.currentTime = master?.currentTime ?? 0;
+    if (master?.playState !== "running") line.pause();
+    lines.current.add(line);
+    return () => {
+      lines.current.delete(line);
+      line.cancel();
+    };
+  };
 }
 
 const FILL = "absolute inset-0 block origin-left rounded-full bg-content";
@@ -461,9 +454,7 @@ function Programme({
                     {film.title}
                   </span>
                   <span className="truncate text-footnote text-content-quaternary tabular-nums">
-                    {[film.year, film.genres[0]]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    {[film.year, film.genres[0]].filter(Boolean).join(" · ")}
                   </span>
                 </span>
               </Button>
@@ -561,7 +552,6 @@ function Welcome({ mode }: { mode: HomeMode }): JSX.Element {
       as="div"
       className={cn(REEL_CLASS, "relative flex flex-col justify-end")}
       cue="opening"
-      now
     >
       <HomeText
         as="p"
@@ -698,7 +688,6 @@ export function HomeReel({
   return (
     <div
       className={cn(REEL_CLASS, "relative flex flex-col justify-end")}
-      data-curtain={!ready && !waited ? "" : undefined}
       data-ready={ready ? "" : undefined}
       ref={root}
     >
@@ -761,7 +750,7 @@ export function HomeReel({
       <div
         className={`relative z-10 grid w-full grid-cols-1 items-end gap-x-16 ${HOME.reelGrid}`}
       >
-        <HomeSection as="div" className="min-w-0" cue="opening" now>
+        <HomeSection as="div" className="min-w-0" cue="opening">
           <HomeSwap cue="feature" id={featureKey(film)}>
             <Copy cut={cut} film={film} username={username} />
           </HomeSwap>

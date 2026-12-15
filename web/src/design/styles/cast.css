@@ -46,10 +46,8 @@
   }
 
   .cast-foot {
-    display: grid;
-    grid-template-columns: 5rem minmax(0, 1fr) 5rem;
-    align-items: baseline;
-    column-gap: 0.625rem;
+    display: flex;
+    justify-content: center;
     padding-top: 1rem;
     font-size: var(--text-footnote);
     line-height: var(--text-footnote--line-height);
@@ -88,18 +86,17 @@
       translate: 0 0;
     }
   }
-  /* Hover waits for the cast to land: `data-arriving` (`useArrival`). */
   @media (hover: hover) {
-    .cast-stack:is(:not(:hover), [data-arriving]):not(:focus-within)
+    .cast-stack:not(:hover):not(:focus-within)
       > .cast-seat[data-lead],
-    .cast-stack:not([data-arriving]) > .cast-seat:hover {
+    .cast-stack > .cast-seat:hover {
       flex-grow: var(--grow);
       z-index: 2;
     }
     :is(
-      .cast-stack:is(:not(:hover), [data-arriving]):not(:focus-within)
+      .cast-stack:not(:hover):not(:focus-within)
         > .cast-seat[data-lead],
-      .cast-stack:not([data-arriving]) > .cast-seat:hover
+      .cast-stack > .cast-seat:hover
     ) {
       & .cast-photo {
         scale: 1;
@@ -114,7 +111,7 @@
         translate: 0 0;
       }
     }
-    .cast-stack:hover:not([data-arriving]) > .cast-seat[data-lead]:not(:hover) {
+    .cast-stack:hover > .cast-seat[data-lead]:not(:hover) {
       flex-grow: 1;
       z-index: auto;
 
@@ -161,13 +158,13 @@
   }
 
   @media (hover: hover) {
-    .cast-stack:not([data-arriving]) > .cast-seat:hover .cast-frame {
+    .cast-stack > .cast-seat:hover .cast-frame {
       visibility: visible;
       width: calc(100% + 2 * var(--pad));
       height: calc(100% + 3 * var(--pad) + var(--poster) * 1.5);
       translate: -50% calc(-1 * var(--pad));
     }
-    .cast-stack:not([data-arriving]) > .cast-seat:hover .cast-shelf {
+    .cast-stack > .cast-seat:hover .cast-shelf {
       pointer-events: auto;
     }
   }

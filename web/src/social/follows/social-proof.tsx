@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type JSX, useMemo, useState } from "react";
+import { type CSSProperties, type JSX, useState } from "react";
 import { useDockActions } from "@omerdlw/base-framework/dock";
 import {
   Avatar,
@@ -376,31 +376,25 @@ function SocialProofSurface({
   const { counts, friends } = data.proof;
   const [tab, setTab] = useState<ProofTab>("all");
 
-  const tabs = useMemo(
-    () =>
-      [
-        { count: friends.length, key: "all", label: "All" },
-        { count: counts.watched, key: "watched", label: "Watched" },
-        { count: counts.liked, key: "liked", label: "Liked" },
-        { count: counts.watchlist, key: "watchlist", label: "To watch" },
-        { count: counts.reviews, key: "reviews", label: "Reviews" },
-      ].filter((item) => item.key === "all" || item.count > 0) as {
-        count: number;
-        key: ProofTab;
-        label: string;
-      }[],
-    [counts, friends.length],
-  );
+  const tabs = [
+    { count: friends.length, key: "all", label: "All" },
+    { count: counts.watched, key: "watched", label: "Watched" },
+    { count: counts.liked, key: "liked", label: "Liked" },
+    { count: counts.watchlist, key: "watchlist", label: "To watch" },
+    { count: counts.reviews, key: "reviews", label: "Reviews" },
+  ].filter((item) => item.key === "all" || item.count > 0) as {
+    count: number;
+    key: ProofTab;
+    label: string;
+  }[];
 
-  const groups = useMemo(() => {
-    const visible = friends.filter((friend) => matchesTab(friend, tab));
-    return VERDICTS.map((verdict) => ({
-      ...verdict,
-      people: visible
-        .filter(verdict.take)
-        .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)),
-    })).filter((group) => group.people.length > 0);
-  }, [friends, tab]);
+  const visible = friends.filter((friend) => matchesTab(friend, tab));
+  const groups = VERDICTS.map((verdict) => ({
+    ...verdict,
+    people: visible
+      .filter(verdict.take)
+      .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)),
+  })).filter((group) => group.people.length > 0);
 
   return (
     <SurfaceStage className={SURFACE_STACK}>

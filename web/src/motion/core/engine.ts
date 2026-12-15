@@ -34,7 +34,6 @@ export interface Engine {
   viewport: Source<Viewport>;
   pointer: Source<Pointer>;
   reduced: Source<boolean>;
-  extent: Source<number>;
 }
 
 interface MouseSample {
@@ -51,6 +50,8 @@ const ENGINE_MAX_DELTA = 1 / 20;
 const ENGINE_FIRST_DELTA = 1 / 60;
 
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+/** A mouse or trackpad: a pointer that can hover and aim finely. */
+export const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 
 const ENGINE_REST: Pointer = { x: 0, y: 0, active: false };
 
@@ -156,9 +157,6 @@ function createEngine(): Engine {
   const reduced = createStore(
     browser ? matchMedia(REDUCED_MOTION_QUERY).matches : false,
   );
-  const extent = createStore(
-    browser ? document.documentElement.scrollHeight : 0,
-  );
   if (browser) {
     const listen = <K extends keyof WindowEventMap>(
       type: K,
@@ -190,13 +188,9 @@ function createEngine(): Engine {
 
     const media = matchMedia(REDUCED_MOTION_QUERY);
     media.addEventListener("change", () => reduced.set(media.matches));
-
-    new ResizeObserver(() =>
-      extent.set(document.documentElement.scrollHeight),
-    ).observe(document.documentElement);
   }
 
-  return { clock, scroll, viewport, pointer, reduced, extent };
+  return { clock, scroll, viewport, pointer, reduced };
 }
 
 let shared: Engine | null = null;
