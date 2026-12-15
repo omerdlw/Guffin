@@ -13,19 +13,7 @@ import {
   useDockActionClass,
   useDockActions,
 } from "@omerdlw/base-framework/dock";
-import {
-  Button,
-  cn,
-  Icon,
-  INPUT,
-  Input,
-  Segmented,
-  SURFACE_SCROLL,
-  Combobox,
-  ComboboxInput,
-  ComboboxList,
-} from "@/design";
-import { ACTION_TONE } from "@/design/tokens";
+import { ACTION_TONE, cn } from "@/design/tokens";
 import {
   accountHref,
   listHref,
@@ -51,6 +39,16 @@ import {
 import { ResultSheet } from "./results";
 import { PagerButton, ResultsSkeleton, Section } from "./sections";
 import { useSearch } from "./use-search";
+import { Button } from "@/design/primitives/button";
+import { Icon } from "@/design/primitives/icon";
+import { INPUT, Input } from "@/design/primitives/input";
+import { Segmented } from "@/design/primitives/segmented";
+import { SURFACE_SCROLL } from "@/design/dock/surface";
+import {
+  Combobox,
+  ComboboxInput,
+  ComboboxList,
+} from "@/design/primitives/combobox";
 
 interface SearchView {
   page: number;

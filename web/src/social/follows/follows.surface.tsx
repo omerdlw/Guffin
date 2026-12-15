@@ -3,37 +3,9 @@
 import { memo, type ReactNode, useEffect, useRef, useState } from "react";
 import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
 import { USER_MESSAGES } from "@omerdlw/base-framework/utils";
-import {
-  ActionLabel,
-  Button,
-  cn,
-  defineSurface,
-  GROUP_HIGHLIGHT,
-  groupRowVariants,
-  HighlightGroup,
-  Link,
-  SKELETON,
-  SURFACE_GROUP,
-  SURFACE_META,
-  SURFACE_SCROLL,
-  SURFACE_TEXT,
-  SURFACE_TILE_INNER,
-  SURFACE_TITLE,
-  SurfaceLoading,
-  SurfacePart,
-  SurfaceSearch,
-  SurfaceSegmented,
-  SurfaceStage,
-  SurfaceSwap,
-  useHighlight,
-  useSurfaceSearch,
-} from "@/design";
 import { useConfirm } from "@/social/confirm";
-import {
-  FOLLOW_BUTTON,
-  FOLLOW_BUTTON_GHOST,
-  SWELL_CLIP,
-} from "@/design/tokens";
+import { cn, SWELL_CLIP } from "@/design/tokens";
+import { FOLLOW_BUTTON, FOLLOW_BUTTON_GHOST } from "@/social/follows/classes";
 import { useAuth } from "@/social/account/auth/provider";
 import { accountHref } from "@/lib/site";
 import { fetchFollowPage } from "./api";
@@ -51,6 +23,28 @@ import {
   type SocialCollection,
   type SocialPageLoader,
 } from "./model";
+import { ActionLabel } from "@/design/dock/action";
+import { Button, Link } from "@/design/primitives/button";
+import { defineSurface } from "@/design/dock/define";
+import {
+  GROUP_HIGHLIGHT,
+  groupRowVariants,
+  SURFACE_GROUP,
+  SURFACE_META,
+  SURFACE_SCROLL,
+  SURFACE_TEXT,
+  SURFACE_TILE_INNER,
+  SURFACE_TITLE,
+  SurfaceLoading,
+  SurfacePart,
+  SurfaceSearch,
+  SurfaceStage,
+  SurfaceSwap,
+  useSurfaceSearch,
+} from "@/design/dock/surface";
+import { HighlightGroup, useHighlight } from "@/design/primitives/highlight";
+import { SKELETON } from "@/design/primitives/skeleton";
+import { SurfaceSegmented } from "@/design/primitives/segmented";
 
 type SocialTab = "followers" | "following" | "inbox";
 

@@ -2,7 +2,6 @@
 
 import { createContext, type ReactNode, use } from "react";
 import { useDockActions } from "@omerdlw/base-framework/dock";
-import { useSurfacePreload } from "@/design";
 import {
   authClient,
   signOut as signOutClient,
@@ -10,6 +9,7 @@ import {
 } from "./api";
 import type { SignOutScope } from "./model";
 import { signInSurface } from "@/social/surfaces";
+import { useSurfacePreload } from "@/design/dock/define";
 export interface AuthUser {
   email: string;
   id: string;

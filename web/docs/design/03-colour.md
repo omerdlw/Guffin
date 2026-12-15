@@ -108,6 +108,8 @@ page can take, as a WCAG 2 ratio (APCA stays as a second check on order and
 spacing). `tests/contrast.test.ts` proves the numbers; the table below is read
 from the same constants (`CONTENT`, `CONTENT_ON_GLASS`) by a test.
 
+<!-- tokens:ranks -->
+
 | Rank                 | Needs on the page | Needs on glass | Page L | Glass L |
 | -------------------- | ----------------- | -------------- | -----: | ------: |
 | `content`            | 7:1               | 7:1            |      1 |       1 |
@@ -115,12 +117,16 @@ from the same constants (`CONTENT`, `CONTENT_ON_GLASS`) by a test.
 | `content-tertiary`   | 4.5:1             | 4.5:1          |   0.72 |    0.80 |
 | `content-quaternary` | 3:1               | 3:1            |   0.58 |    0.68 |
 
+<!-- /tokens:ranks -->
+
 "On the page" is the surface and a resting `fill`. "On glass" is the glass over
 a white picture, and a filled row inside it. On a hovered fill (10%) tertiary
-falls under 4.5:1 on some pages, so text on a hovered or pressed fill, or on a
-row a `HighlightGroup` lights under the pointer, rises one rank (`hover:text-…`, or
-`group-hover:text-content-secondary` for a caption inside a hovered row). A
-test holds both halves: tertiary misses 4.5:1 there, secondary reaches it.
+falls under 4.5:1 on some pages, so tertiary rises one rank wherever a row
+lights up: inside a hovered `.group`, an open one (`aria-expanded`), or the row
+a `HighlightGroup` lights (`data-highlighted`), `--color-content-tertiary`
+takes secondary's value (content.css). Nothing writes
+`group-hover:text-content-secondary` by hand. A test holds both halves:
+tertiary misses 4.5:1 there, secondary reaches it.
 
 Text and surfaces name their role and nothing else (the legal page's eyebrow,
 `src/app/(legal)/_content/view.tsx`, and a surface at rest):
@@ -175,20 +181,26 @@ on one element the later rule wins.
   `[data-page-scope]` inside it. It needs no further class.
 - **`on-media`** is text and controls on a picture: home's reel and its
   covers. It takes the page's values with tertiary raised and fills a step up.
-- **`prefers-contrast: more`** wins over all of them: tertiary takes
-  secondary's value, and the edges of rows, tiles and cards (`border`,
-  `border-strong`, `border-control`) go to 35 / 35 / 50%. A page control (`glass-control`) draws the rim in place of its ring, so a page
-  field or button does not get a stronger edge yet. The text-bearing glass
-  tints turn solid (`surface-overlay`); see section 9.3.
+- **`prefers-contrast: more`** wins over all of them: every rank rises one,
+  each in its own context (on glass, secondary keeps glass's 0.88, so text on
+  glass that keeps its own tint, such as a thumb or a chosen pill, never reads
+  darker than it does without the setting), and the edges of rows, tiles and
+  cards (`border`, `border-strong`, `border-control`) go to 35 / 35 / 50%. A
+  page control (`glass-control`) adds the `border-control` edge to its rim. The
+  text-bearing glass tints turn solid (`surface-overlay`); see section 9.3.
+
+The ranks are one formula, written once on every scope by `npm run tokens`
+(`styles/themes/content.css`); a context only turns its lightness knobs
+(`--_l2`, `--_l3`, `--_l4`), from `CONTENT` and `CONTENT_ON_GLASS`.
 
 | Role                              | Page         | Glass                           | `on-media`            | `prefers-contrast: more` |
 | --------------------------------- | ------------ | ------------------------------- | --------------------- | ------------------------ |
-| `content-secondary` L             | 0.842        | 0.88                            | page's                | page's                   |
+| `content-secondary` L             | 0.842        | 0.88                            | page's                | its context's            |
 | `content-tertiary` L              | 0.72         | 0.80                            | = `content-secondary` | = `content-secondary`    |
-| `content-quaternary` L            | 0.58         | 0.68                            | = page's tertiary     | = page's tertiary        |
+| `content-quaternary` L            | 0.58         | 0.68                            | = page's tertiary     | = its context's tertiary |
 | `fill` / `-hover` / `-pressed`    | 5 / 10 / 15% | 6 / 10 / 14% of `--glass-light` | 10 / 15 / 20%         | page's                   |
 | `border` / `-strong` / `-control` | 6 / 11 / 35% | 8 / 12 / 35%                    | page's                | 35 / 35 / 50%            |
-| `--_content-ground` chroma        | × 1          | × 0.382                         | × 1                   | × 1                      |
+| `--_content-ground` chroma        | × 1          | × 0.382                         | × 1                   | its context's            |
 
 Glass is glass over the picture, so its content carries less of the picture's
 colour (`--_content-ground` at φ^−2 of the page's chroma) and its edges are the
@@ -204,7 +216,7 @@ own: it takes the context's fills.
 | `bg-action`            | accent 14% mixed into content | The one action a surface exists for                                 |
 | `bg-action-hover`      | action 90%                    |                                                                     |
 | `text-content-inverse` | `--color-surface`             | Text on the action, or on a solid accent or danger fill             |
-| `ring-focus`           | accent 35% in white           | Reserved for keyboard focus; nothing draws it yet                   |
+| `--color-focus`        | accent 35% in white           | Keyboard focus: the 2px outline in `base.css` (chapter 7)           |
 
 Floating chrome is not `bg-surface-overlay`; it is the glass material (chapter 9), valued
 by the `--glass-*` tokens.
@@ -218,7 +230,8 @@ by the `--glass-*` tokens.
   still names roles, not them.
 - **Colours in TypeScript** come from `tokens/colour.ts`, for the places a
   class cannot reach: masks, canvas gradients, SVG data URIs and the web
-  manifest. `PAGE_GROUND` (#0a0a0a) is the page before a picture lights it;
+  manifest. `PAGE_NEUTRAL` (#000000) is the page before a picture lights it (the
+  web manifest's colours too); `ICON_PLATE` (#0a0a0a) the app icon's tile;
   `AVATAR_PLATE` / `AVATAR_INK` the initial avatar; `MASK_KEEP` (black) a mask's
   opaque stop; `shade(a)` black at an alpha (a mask's fade, a vignette);
   `glare(a)` white at an alpha; `channels(rgb, a)` a colour sampled at
@@ -261,6 +274,8 @@ never per frame.
 
 ### Semantic colours: the signals
 
+<!-- tokens:signals -->
+
 | Token     | Value                  | Role                                                                                                         |
 | --------- | ---------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `watched` | oklch(0.74 0.17 147)   | Watched                                                                                                      |
@@ -269,11 +284,13 @@ never per frame.
 | `rated`   | oklch(0.761 0.156 84)  | A lit star (`fill-pressed` for an unlit one; `RatingStars` takes an `offClassName` for stars over a picture) |
 | `danger`  | oklch(0.773 0.133 22)  | An error, a destructive action                                                                               |
 
+<!-- /tokens:signals -->
+
 The signals are one chord in five hues, solved to one contrast
 (`signal()` in `src/design/tokens/colour.ts`): each takes its hue, the
 system's vivid chroma (`VIVID`, 0.17, or the sRGB gamut's edge where a hue
-holds less) and the lightness at which it reaches **Lc 60** on the page, a
-fifth under fluent reading (`FLUENT / INTERVAL.fifth`). So a lit heart, a lit
+holds less) and the lightness at which it reaches **Lc 60** on the page
+(`SIGNAL_LC`), comfortably under fluent reading (90). So a lit heart, a lit
 eye and a lit star weigh the same, and none outshouts the accent, which sits at
 the same chroma. Across every page a picture can give each stays within 6 Lc of
 60; an unlit star is about 1.5:1 on purpose, and sits beside a lit one or a

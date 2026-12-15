@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { cn } from "@/design";
+import { cn } from "@/design/tokens";
 
 interface Shade {
   ink: string;

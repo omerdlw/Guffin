@@ -8,15 +8,8 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  BackdropProjection,
-  Button,
-  cn,
-  DockClear,
-  Icon,
-  Image,
-} from "@/design";
-import { DETAIL, HOME, MOVIE_HERO, TONE } from "@/design/tokens";
+import { cn, DETAIL, MOVIE_HERO, TONE } from "@/design/tokens";
+import { HOME } from "@/discover/home/classes";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
 import { AvatarStack } from "@/social/follows/social-proof";
 import { useReducedMotion } from "@/motion";
@@ -41,6 +34,11 @@ import {
   REEL_HOLD,
   REEL_OPENING,
 } from "./theme";
+import { BackdropProjection } from "@/design/primitives/backdrop";
+import { Button } from "@/design/primitives/button";
+import { DockClear } from "@/design/dock/control";
+import { Icon } from "@/design/primitives/icon";
+import { Image } from "@/design/primitives/image";
 
 const BLEED = REEL_BLEED;
 

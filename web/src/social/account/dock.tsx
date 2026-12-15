@@ -9,12 +9,6 @@ import {
 } from "@omerdlw/base-framework/dock";
 import { REGISTRY_SOURCES } from "@omerdlw/base-framework/kernel";
 import {
-  DockAction,
-  Segmented,
-  useDockCommands,
-  useSurfacePreload,
-} from "@/design";
-import {
   accountMeta,
   DEFAULT_ACCOUNT_ICON,
   type Media,
@@ -24,6 +18,10 @@ import { type Inbox, useAccount, useInbox } from "./provider";
 import { accountSettingsSurface, followsSurface } from "@/social/surfaces";
 import { accountHref } from "@/lib/site";
 import { useFollow } from "@/social/follows/hooks";
+import { DockAction } from "@/design/dock/surface";
+import { Segmented } from "@/design/primitives/segmented";
+import { useDockCommands } from "@/design/dock/control";
+import { useSurfacePreload } from "@/design/dock/define";
 type AccountTab = "films" | "inbox";
 
 /** Pages whose content comes in a movie and a series half. */

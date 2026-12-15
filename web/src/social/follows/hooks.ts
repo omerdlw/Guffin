@@ -33,9 +33,9 @@ import {
   type SocialPageLoader,
 } from "@/social/follows/model";
 import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
-import { useDockCommands } from "@/design";
 import type { PublicAccount } from "@/social/account/model";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
+import { useDockCommands } from "@/design/dock/control";
 
 interface SocialActionPlan {
   apply: () => () => void;

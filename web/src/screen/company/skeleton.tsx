@@ -1,20 +1,20 @@
 import type { JSX } from "react";
 import {
-  BackdropSkeleton,
   cn,
-  DockClear,
-  SkeletonBlock,
-  SkeletonText,
-} from "@/design";
-import {
-  COMPANY_HERO,
   FILM_CONTAINER_CLASS,
   PAGE_CLASS,
   pageBodyClass,
   POSTER_FRAME,
   VIEW_CLASS,
 } from "@/design/tokens";
-import { range } from "@/design";
+import { COMPANY_HERO } from "@/screen/company/classes";
+import { BackdropSkeleton } from "@/design/primitives/backdrop";
+import { DockClear } from "@/design/dock/control";
+import {
+  range,
+  SkeletonBlock,
+  SkeletonText,
+} from "@/design/primitives/skeleton";
 
 const STATS = ["Films", "Since"];
 

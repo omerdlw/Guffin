@@ -3,21 +3,14 @@
 import type { JSX, ReactNode } from "react";
 import {
   cn,
-  DockClear,
-  SKELETON,
-  SkeletonBlock,
-  SkeletonButton,
-  SkeletonText,
-} from "@/design";
-import {
   CONTAINER_CLASS,
   HEADLINE_BOX,
-  HOME,
   MOVIE_HERO,
   PAGE_CLASS,
   REVIEW_POSTER,
   TONE,
 } from "@/design/tokens";
+import { HOME } from "@/discover/home/classes";
 import { useAuth } from "@/social/account/auth/provider";
 import { REVIEW_ROW } from "@/social/reviews/card";
 import {
@@ -38,6 +31,13 @@ import {
   WALL_COLUMNS,
   WALL_LIMIT,
 } from "./model";
+import { DockClear } from "@/design/dock/control";
+import {
+  SKELETON,
+  SkeletonBlock,
+  SkeletonText,
+} from "@/design/primitives/skeleton";
+import { SkeletonButton } from "@/design/primitives/button";
 
 const range = (count: number) => Array.from({ length: count }, (_, i) => i);
 

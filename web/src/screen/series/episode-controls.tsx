@@ -1,13 +1,14 @@
 "use client";
 
 import type { JSX } from "react";
-import { cn, Icon, Toggle } from "@/design";
-import { TONE } from "@/design/tokens";
+import { cn, TONE } from "@/design/tokens";
 import { DetailPart } from "@/screen/detail/theme";
 import { COLLECTION_ICONS } from "@/screen/movie/model";
 import { RatingStars } from "@/social/reviews/rating";
 import { useSeriesLog } from "./log-state";
 import { isWatched } from "./progress";
+import { Icon } from "@/design/primitives/icon";
+import { Toggle } from "@/design/primitives/toggle";
 
 /** Read-only mark for a season card: watched check and the season's score. */
 export function SeasonBadge({

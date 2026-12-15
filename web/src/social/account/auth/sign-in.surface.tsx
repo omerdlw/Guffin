@@ -6,18 +6,6 @@ import { DOCK_EVENTS, useDockActions } from "@omerdlw/base-framework/dock";
 import { globalEvents } from "@omerdlw/base-framework/events";
 import { useToast } from "@omerdlw/base-framework/notification";
 import {
-  Button,
-  defineSurface,
-  Icon,
-  Input,
-  Link,
-  Spinner,
-  SurfacePart,
-  SurfaceStage,
-  useSurfacePreload,
-  Field,
-} from "@/design";
-import {
   requestEmailCode,
   signInSeedAccount,
   signInWithOAuth,
@@ -34,6 +22,13 @@ import {
   sanitizeNextPath,
 } from "./model";
 import { verificationSurface } from "@/social/surfaces";
+import { Button, Link } from "@/design/primitives/button";
+import { defineSurface, useSurfacePreload } from "@/design/dock/define";
+import { Icon } from "@/design/primitives/icon";
+import { Input } from "@/design/primitives/input";
+import { Spinner } from "@/design/primitives/loader";
+import { SurfacePart, SurfaceStage } from "@/design/dock/surface";
+import { Field } from "@/design/primitives/field";
 type SignInMethod = OAuthProvider | "email" | "passkey";
 
 interface SignInData {

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { expose } from "@/motion/choreography/pace";
+import { backdrop, expose } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 
 const COMPANY_STAGE = defineStage({
@@ -21,19 +21,7 @@ const COMPANY_STAGE = defineStage({
   /* Only the picture has motion of its own (`motion.ts`). */
   motion: {
     parts: {
-      backdrop: {
-        scroll: { to: { y: "13%" }, range: ["0px", "100vh"] },
-        slots: {
-          screen: {
-            origin: "center 38%",
-            enter: expose().screen,
-            scroll: { to: { scale: 1.055 }, range: ["0px", "100vh"] },
-          },
-          picture: {
-            enter: expose().picture,
-          },
-        },
-      },
+      backdrop: backdrop(expose()),
     },
   },
 });

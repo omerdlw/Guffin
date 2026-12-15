@@ -10,6 +10,7 @@ import { splitVariants } from "@omerdlw/base-framework/recipes";
 import { cn, recipe, type RecipeProps } from "@/design/tokens/recipe";
 import { Icon } from "@/design/primitives/icon";
 import { CONTROL_BOX, type ControlSize } from "@/design/tokens/shape";
+import { cursorProps } from "@/motion/effects/cursor-props";
 
 const box = (size: ControlSize) => {
   const { height, px, gap, text } = CONTROL_BOX[size];
@@ -22,8 +23,8 @@ export const INPUT = {
     variants: {
       appearance: {
         field: [
-          "ui-fade glass-control liquid-touch liquid-field relative flex w-full cursor-text items-center bg-fill text-content ring-1 ring-border ring-inset",
-          "hover:bg-fill-hover hover:ring-border-strong focus-within:bg-fill-hover focus-within:ring-border-control",
+          "ui-fade glass-control liquid-touch liquid-field relative flex w-full cursor-text items-center bg-fill text-content",
+          "hover:bg-fill-hover focus-within:bg-fill-hover",
           "aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
         ],
         bare: "w-full placeholder:text-content-tertiary disabled:opacity-50",
@@ -107,7 +108,7 @@ export function Input({
         ...variants,
         className: ["group/input", className],
       })}
-      data-cursor="text"
+      {...cursorProps({ mode: "text" })}
       style={style}
     >
       {start ??
@@ -166,7 +167,7 @@ export function Textarea({
         ...variants,
         className: [INPUT.area(), className],
       })}
-      data-cursor="text"
+      {...cursorProps({ mode: "text" })}
       style={style}
     >
       <Field.Control

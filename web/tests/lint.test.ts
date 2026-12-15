@@ -58,22 +58,15 @@ tester.run(
       },
       { code: "const a = `${MASK_KEEP} ${shade(0.5)}`;" },
       {
+        code: `const a = "min-h-[calc(100svh-9rem)]";`,
+        filename: "src/discover/home/classes.ts",
+      },
+      {
         code: `const MASK_KEEP = "#000";`,
         filename: "src/design/tokens/colour.ts",
       },
     ],
     invalid: [
-      ...[
-        "liquid-lens",
-        "[--liquid-tint:transparent]",
-        "[--rim-key:red]",
-        "shadow-(--lift)",
-        "bg-(--glass-control)",
-      ].map((name) => ({
-        code: `const a = "${name}";`,
-        filename: "src/design/tokens/tones.ts",
-        errors: 1,
-      })),
       raw(`const a = "bg-fill/[0.3]";`),
       raw(`const a = "shadow-lg";`),
       raw(`const a = "text-red-500";`),
@@ -82,11 +75,6 @@ tester.run(
       raw(`const a = "tracking-wide";`),
       raw(`const a = "bg-white";`),
       raw(`const a = "hover:underline";`),
-      raw(`const a = "text-ink-body hover:text-ink";`),
-      raw(`const a = "ring-edge bg-page";`),
-      raw(`const a = "text-role-meta";`),
-      raw(`const a = "type-meta";`),
-      raw(`const a = "p-fib-3 max-w-prose tracking-tagline";`),
       raw(`const a = "max-w-[40ch]";`),
       raw("const a = `grid ${x} lg:grid-cols-[minmax(0,28rem)_1fr]`;"),
       raw(`const a = "[transition:opacity_1s]";`),

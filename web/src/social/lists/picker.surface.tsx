@@ -11,25 +11,6 @@ import {
 } from "react";
 import { useToast } from "@omerdlw/base-framework/notification";
 import { report } from "@omerdlw/base-framework/utils";
-import {
-  ActionIcon,
-  Button,
-  cn,
-  defineSurface,
-  Icon,
-  Image,
-  Input,
-  Spinner,
-  SURFACE_META,
-  SURFACE_SCROLL,
-  SURFACE_STACK,
-  SURFACE_TITLE,
-  SurfaceLoading,
-  SurfacePart,
-  SurfaceStage,
-  SurfaceSwap,
-  Toggle,
-} from "@/design";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { useTask } from "@/lib/hooks";
 import {
@@ -48,6 +29,25 @@ import {
   type MovieListSummary,
   previewPosters,
 } from "./model";
+import { ActionIcon } from "@/design/dock/action";
+import { Button } from "@/design/primitives/button";
+import { defineSurface } from "@/design/dock/define";
+import { Icon } from "@/design/primitives/icon";
+import { Image } from "@/design/primitives/image";
+import { Input } from "@/design/primitives/input";
+import { Spinner } from "@/design/primitives/loader";
+import {
+  SURFACE_META,
+  SURFACE_SCROLL,
+  SURFACE_STACK,
+  SURFACE_TITLE,
+  SurfaceLoading,
+  SurfacePart,
+  SurfaceStage,
+  SurfaceSwap,
+} from "@/design/dock/surface";
+import { Toggle } from "@/design/primitives/toggle";
+import { cn } from "@/design/tokens";
 
 interface ListPickerLibrary {
   lists: MovieListSummary[];
@@ -164,10 +164,7 @@ const ListRow = memo(function ListRow({
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={SURFACE_TITLE}>{list.title}</span>
         <span
-          className={cn(
-            SURFACE_META,
-            "flex items-center gap-1.5 font-medium group-hover:text-content-secondary",
-          )}
+          className={cn(SURFACE_META, "flex items-center gap-1.5 font-medium")}
         >
           {list.isPrivate ? <Icon icon="solar:lock-bold" size={12} /> : null}
           {countTitles(list.itemsCount, kind)}

@@ -2,7 +2,6 @@ import "server-only";
 import { Read } from "@/motion/effects/read";
 import { type JSX, Suspense } from "react";
 import { notFound } from "next/navigation";
-import { DockLink, MediaCard } from "@/design";
 import { MOVIE_HERO, RADIUS } from "@/design/tokens";
 import { DetailStage, DetailViews } from "@/screen/detail/stage";
 import {
@@ -48,6 +47,8 @@ import { EpisodeItem } from "./episode-item";
 import { SeasonLogButton } from "./log-actions";
 import { SeriesLogProvider } from "./log-state";
 import { backdropAttributes } from "@/lib/backdrop-store";
+import { DockLink } from "@/design/dock/link";
+import { MediaCard } from "@/design/primitives/media-card";
 
 const COVER_SIZES = "(min-width: 768px) 48rem, 100vw";
 

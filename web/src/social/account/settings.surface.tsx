@@ -1,14 +1,18 @@
 "use client";
 
 import { useDockActions } from "@omerdlw/base-framework/dock";
+import { cn, TONE } from "@/design/tokens";
+import { MediaForm, AccountForm } from "./settings/identity";
+import { Mark, useSecurity } from "./settings/panel";
+import { PasskeysPanel } from "./settings/passkeys";
+import { ProvidersPanel } from "./settings/providers";
+import { DeletePanel, EmailForm } from "./settings/security";
+import { SessionsPanel } from "./settings/sessions";
+import { Button } from "@/design/primitives/button";
+import { defineSurface } from "@/design/dock/define";
 import {
-  Button,
-  cn,
-  defineSurface,
   GROUP_HIGHLIGHT,
   groupRowVariants,
-  HighlightGroup,
-  Icon,
   SURFACE_GROUP,
   SURFACE_META,
   SURFACE_STACK,
@@ -16,15 +20,9 @@ import {
   SURFACE_TITLE,
   SurfacePart,
   SurfaceStage,
-  useHighlight,
-} from "@/design";
-import { TONE } from "@/design/tokens";
-import { MediaForm, AccountForm } from "./settings/identity";
-import { Mark, useSecurity } from "./settings/panel";
-import { PasskeysPanel } from "./settings/passkeys";
-import { ProvidersPanel } from "./settings/providers";
-import { DeletePanel, EmailForm } from "./settings/security";
-import { SessionsPanel } from "./settings/sessions";
+} from "@/design/dock/surface";
+import { HighlightGroup, useHighlight } from "@/design/primitives/highlight";
+import { Icon } from "@/design/primitives/icon";
 
 type SettingsSection = keyof typeof SETTINGS_SECTIONS;
 
@@ -116,14 +114,7 @@ function OverviewRow({
         <span className={cn(SURFACE_TITLE, danger && "text-danger")}>
           {title}
         </span>
-        <span
-          className={cn(
-            SURFACE_META,
-            "font-medium group-hover:text-content-secondary",
-          )}
-        >
-          {description}
-        </span>
+        <span className={cn(SURFACE_META, "font-medium")}>{description}</span>
       </span>
       <Icon
         className="center shrink-0 text-content-tertiary group-hover:translate-x-0.5 group-hover:text-content"

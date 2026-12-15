@@ -1,4 +1,4 @@
-import { fixed, INTERVAL, PHI } from "@/design/tokens/harmony";
+import { fixed, PHI } from "@/design/tokens/harmony";
 
 export type Rgb = readonly [number, number, number];
 
@@ -112,8 +112,6 @@ export function contrast(text: Rgb, ground: Rgb): number {
   return sapc < 0.1 ? 0 : (sapc - 0.027) * 100;
 }
 
-const FLUENT = 90;
-
 export const AMBER = { hue: 102, shift: 24, sharpness: 16 } as const;
 
 export function warmed(hue: number): number {
@@ -224,7 +222,8 @@ export const VIVID = PAGE_DOMAIN.chroma[1];
 
 export const GRADE_L = 0.8;
 
-export const SIGNAL_LC = FLUENT / INTERVAL.fifth;
+/** The contrast every signal is solved to: Lc 60, under fluent reading (90). */
+export const SIGNAL_LC = 60;
 
 export const SIGNAL_HUES = {
   watched: 147,
@@ -250,7 +249,11 @@ export function signal(name: Signal): readonly [number, number, number] {
   return [fixed(high, 3), fixed(chromaAt(high) - 0.0005, 3), hue];
 }
 
-export const PAGE_GROUND = "#0a0a0a";
+/**
+ * The app icon's tile (app/icon.svg, public/icons, the intermission's
+ * favicon). Not the page: the page with no picture is PAGE_NEUTRAL.
+ */
+export const ICON_PLATE = "#0a0a0a";
 
 export const AVATAR_PLATE = "#0d0d0d";
 export const AVATAR_INK = "#fcfcfb";

@@ -85,8 +85,7 @@ const contextMenuThemeConfig = defineTheme(contextMenuTheme, {
     headerDescription: "text-footnote text-content-secondary",
     separator: "mx-3 my-1.5 h-px bg-border",
     item: "group flex h-control-md w-full items-center gap-2.5 rounded-card px-3 text-left text-body font-medium text-content-secondary hover:bg-fill-hover hover:text-content data-[active=true]:bg-fill-hover data-[active=true]:text-content disabled:pointer-events-none disabled:opacity-50",
-    itemIcon:
-      "ui-glyph shrink-0 text-content-tertiary group-hover:text-content-secondary",
+    itemIcon: "ui-glyph shrink-0 text-content-tertiary",
     itemLabel: "grow truncate",
     itemShortcut:
       "ml-2 shrink-0 rounded-full bg-fill px-2 py-0.5 text-caption text-content-tertiary uppercase ring-1 ring-border ring-inset",
@@ -189,7 +188,7 @@ const modalThemeConfig = defineTheme(modalTheme, {
     rowEnd: "flex min-w-0 items-center justify-end gap-2.5",
     rowStart: "min-w-0",
     title: "truncate text-callout font-semibold text-content",
-    closeButton: `liquid-touch ui-iris center relative inline-flex size-control-sm cursor-pointer rounded-full text-content-secondary hover:text-content ${FILL}`,
+    closeButton: `liquid-touch center relative inline-flex size-control-sm cursor-pointer rounded-full text-content-secondary hover:text-content ${FILL}`,
 
     switcher: "center shrink-0 gap-2 border-t border-border bg-fill p-3",
     switcherButton: `liquid-touch flex h-control-sm cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-footnote font-medium text-content-secondary *:shrink-0 hover:text-content ${FILL}`,

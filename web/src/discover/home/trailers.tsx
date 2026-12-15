@@ -2,15 +2,19 @@
 
 import { type JSX, useState } from "react";
 import { useModal } from "@omerdlw/base-framework/modal";
-import { Button, Icon, Image, MediaCard } from "@/design";
 import { VideoModal } from "@/screen/detail/video.modal";
-import { HOME, RADIUS } from "@/design/tokens";
+import { RADIUS } from "@/design/tokens";
+import { HOME } from "@/discover/home/classes";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { formatReleaseDay } from "@/lib/format";
 import { type Trailer, WIDE_SIZES } from "./model";
 import { ChapterHead } from "./parts";
 import { HomePart, HomeSection, HomeSwap } from "./theme";
 import { PosterScrim } from "./scrim";
+import { Button } from "@/design/primitives/button";
+import { Icon } from "@/design/primitives/icon";
+import { Image } from "@/design/primitives/image";
+import { MediaCard } from "@/design/primitives/media-card";
 
 function TrailerCard({ trailer }: { trailer: Trailer }): JSX.Element {
   const [openVideo] = useModal(VideoModal);

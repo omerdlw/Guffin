@@ -1,6 +1,5 @@
 import "server-only";
 import { type JSX, Suspense } from "react";
-import { Icon, Image, LOGO } from "@/design";
 import { MOVIE_HERO } from "@/design/tokens";
 import { Figure } from "@/motion/choreography/stage";
 import { DetailPart } from "@/screen/detail/theme";
@@ -10,6 +9,8 @@ import {
   type TomatoTier,
 } from "@/lib/mdblist";
 import { getOutsideRatings } from "@/server/mdblist";
+import { Icon, LOGO } from "@/design/primitives/icon";
+import { Image } from "@/design/primitives/image";
 
 interface Mark {
   src: string;

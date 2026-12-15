@@ -1,6 +1,6 @@
 # 4. Type
 
-Three faces, twelve steps. Text is sized only through `text-*` steps; each step
+Four faces, twelve steps. Text is sized only through `text-*` steps; each step
 carries its own size, line height, tracking and weight, so one class sets all
 four. Sizes are in rem, so the browser's text size setting works.
 
@@ -29,6 +29,8 @@ beside a colour (`text-body text-content`) is two different things; `cn` knows
 the twelve steps, so a later step replaces an earlier one. `npm test`
 (`tests/design.test.ts`) holds `styles/tokens/` and this table to `type.ts`.
 
+<!-- tokens:type -->
+
 | Utility           | Size / line                 | Tracking | Weight | For                                       |
 | ----------------- | --------------------------- | -------: | -----: | ----------------------------------------- |
 | `text-caption`    | 11 / 16                     | +0.013em |    500 | Labels, badges, calendar digits           |
@@ -43,6 +45,8 @@ the twelve steps, so a later step replaces an earlier one. `npm test`
 | `text-display-md` | 48 to 72 / 1                |        — |    700 |                                           |
 | `text-display-lg` | 60 to 96 / 1                |        — |    700 |                                           |
 | `text-display-xl` | 72 to 128 / 1               |        — |    700 | The shortest titles                       |
+
+<!-- /tokens:type -->
 
 The display steps are fluid: each runs from its smaller size at 640px to its
 larger at 1024px (`clamp()` on the viewport width) and holds outside that.

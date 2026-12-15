@@ -10,13 +10,6 @@ import {
 } from "react";
 import { useContextMenuActions } from "@omerdlw/base-framework/context-menu";
 import { useDockActions } from "@omerdlw/base-framework/dock";
-import {
-  ActionIcon,
-  ActionLabel,
-  Button,
-  Icon,
-  useSurfacePreload,
-} from "@/design";
 import { MOVIE_HERO } from "@/design/tokens";
 import { setMovieLibraryAction } from "@/social/diary/actions";
 import {
@@ -33,6 +26,10 @@ import { REVIEW_ICON } from "@/social/reviews/model";
 import { isReleased, localDiaryDate } from "@/lib/format";
 import { useTask } from "@/lib/hooks";
 import { COLLECTION_ICONS } from "./model";
+import { ActionIcon, ActionLabel } from "@/design/dock/action";
+import { Button } from "@/design/primitives/button";
+import { Icon } from "@/design/primitives/icon";
+import { useSurfacePreload } from "@/design/dock/define";
 interface MovieLogApi {
   busy: boolean;
   isLoaded: boolean;

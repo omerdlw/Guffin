@@ -177,9 +177,10 @@ its own content.
 - `className` is for placement (margins, widths, grid positions), not for
   restyling a component. If a call site needs a different look, the component
   needs a variant.
-- Features and the app import components from `@/design` and tokens from
-  `@/design/tokens`, never from a file inside `@/design` or the framework's `/ui` (ESLint
-  blocks both).
+- Features and the app import a component from its own file
+  (`@/design/primitives/<name>`, `@/design/dock/<name>`) and tokens from
+  `@/design/tokens`, never another file inside `@/design` or the framework's
+  `/ui` (ESLint blocks both).
 
 ## 8.5 Where a style lives
 
@@ -215,14 +216,14 @@ them with `defineTheme(moduleTheme, { slots, styles, motion })`, and `src/design
   `data-anchored`, `data-ghost`, `data-active`), styled with `data-[…]:`
   variants in the slot string.
 
-| Module       | File                                                                   | Notes                                                                                                                                                                                                      |
-| ------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dock         | `dock/theme.ts`, `dock/motion.ts`, `styles/dock.css`, `styles/tip.css` | Width 520px, card padding 12px, cards `rounded-shell` `glass-sheer` (`--glass-bend: 1.25`); an anchored ghost card holds 96px (`6rem` in `dock.css`); header icon 48px; commands 36px clear with `ui-iris` |
-| Modal        | `framework.theme.ts`                                                   | `SHELL` frame, `BACKDROP` veil, `DIM` under the top one; positions center/top/right/bottom/left                                                                                                            |
-| Context menu | `framework.theme.ts`                                                   | `SHELL` at `rounded-sheet`, 8px padding, items 40px `rounded-card`, `TONE.label` eyebrow                                                                                                                   |
-| Toast        | `framework.theme.ts`                                                   | A 40px `SHELL` pill, `text-footnote`, max 380px, docked 6px under the dock                                                                                                                                 |
-| Controls     | `framework.theme.ts`                                                   | The side rail for page controls (lg and up)                                                                                                                                                                |
-| Error        | `framework.theme.ts`                                                   | The crash screen; retry is `BUTTON.root({ intent: "primary" })`                                                                                                                                            |
+| Module       | File                                                                   | Notes                                                                                                                                                                                                                                                        |
+| ------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dock         | `dock/theme.ts`, `dock/motion.ts`, `styles/dock.css`, `styles/tip.css` | Width 520px, card padding 12px, cards `rounded-shell` `glass-sheer` (`--glass-bend: 1.25`); an anchored ghost card holds 96px (`6rem` in `dock.css`); header icon 48px; commands 36px clear, `fill-pressed` on press (the sliding hover mark is their hover) |
+| Modal        | `framework.theme.ts`                                                   | `SHELL` frame, `BACKDROP` veil, `DIM` under the top one; positions center/top/right/bottom/left                                                                                                                                                              |
+| Context menu | `framework.theme.ts`                                                   | `SHELL` at `rounded-sheet`, 8px padding, items 40px `rounded-card`, `TONE.label` eyebrow                                                                                                                                                                     |
+| Toast        | `framework.theme.ts`                                                   | A 40px `SHELL` pill, `text-footnote`, max 380px, docked 6px under the dock                                                                                                                                                                                   |
+| Controls     | `framework.theme.ts`                                                   | The side rail for page controls (lg and up)                                                                                                                                                                                                                  |
+| Error        | `framework.theme.ts`                                                   | The crash screen; retry is `BUTTON.root({ intent: "primary" })`                                                                                                                                                                                              |
 
 A page puts its own actions in the dock with `useDockCommands`
 (`src/design/dock/control.tsx`); `DockHover` slides one fill between the
@@ -231,64 +232,58 @@ commands.
 ## 8.7 Making a dock surface
 
 A surface is a sheet the dock opens. It is defined once, loaded lazily, and
-opened from a component with the dock's `openSurface`. The biography sheet on
-the person page is the whole pattern:
+opened from a component with the dock's `openSurface`. The bio sheet on a
+member's profile is the whole pattern:
 
 ```tsx
-// src/screen/person/bio.surface.tsx
+// src/social/account/bio.surface.tsx
 "use client";
 
-import type { JSX } from "react";
-import {
-  defineSurface,
-  SurfacePart,
-  SurfaceProse,
-  SurfaceStage,
-} from "@/design";
+import { defineSurface } from "@/design/dock/define";
+import { SurfacePart, SurfaceProse, SurfaceStage } from "@/design/dock/surface";
 
-interface PersonBioData {
-  biography: string;
-  name: string;
+interface AccountBioData {
+  bio?: string | null;
+  displayName?: string;
+  username?: string;
 }
 
-export const personBioSurface = defineSurface<{ data: PersonBioData }>({
-  component: PersonBioSurface,
-  description: ({ data }) => data.name,
-  icon: "solar:document-text-bold",
-  title: "Biography",
-  width: 560,
-});
-
-function PersonBioSurface({ data }: { data: PersonBioData }): JSX.Element {
+function AccountBioSurface({ bio }: { bio?: string | null }) {
   return (
-    <SurfaceStage className="flex flex-col">
+    <SurfaceStage>
       <SurfacePart name="item">
-        <SurfaceProse text={data.biography} />
+        <SurfaceProse text={bio || "No bio provided"} />
       </SurfacePart>
     </SurfaceStage>
   );
 }
+
+export const accountBioSurface = defineSurface<AccountBioData>({
+  component: AccountBioSurface,
+  title: ({ displayName, username }) =>
+    `${displayName?.trim() || username || "Account"} Bio`,
+});
 ```
 
 ```tsx
-// src/screen/surfaces.ts: the only import the page makes
-import { lazySurface } from "@/design";
+// src/social/surfaces.ts: the only import the page makes
+import { lazySurface } from "@/design/dock/define";
 
-export const personBioSurface = lazySurface(() =>
-  import("./person/bio.surface").then((m) => m.personBioSurface),
+export const accountBioSurface = lazySurface(() =>
+  import("./account/bio.surface").then((m) => m.accountBioSurface),
 );
 ```
 
 ```tsx
-// src/screen/person/sections.tsx: opening it
+// src/social/account/bio.tsx: opening it
 import { useDockActions } from "@omerdlw/base-framework/dock";
-import { useSurfacePreload } from "@/design";
-import { personBioSurface } from "../surfaces";
+import { useSurfacePreload } from "@/design/dock/define";
+import { accountBioSurface } from "@/social/surfaces";
 
 const { openSurface } = useDockActions();
-useSurfacePreload(personBioSurface);
+useSurfacePreload(accountBioSurface);
 const openFull = () =>
-  void personBioSurface.open(openSurface, { data: { biography, name } });
+  void accountBioSurface.open(openSurface, { bio, displayName, username });
 ```
 
 - **`defineSurface<Props>`** (`@/design/dock/define`) takes the `component`,

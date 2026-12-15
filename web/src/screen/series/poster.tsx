@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { MediaCard } from "@/design";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { seriesHref } from "@/lib/site";
 import { countLabel, SERIES_FALLBACK_ICON } from "./model";
+import { MediaCard } from "@/design/primitives/media-card";
 
 const POSTER_WIDTHS = ["w185", "w342", "w500", "w780", "original"] as const;
 

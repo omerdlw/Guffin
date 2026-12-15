@@ -1,10 +1,11 @@
 "use client";
 
+import { requestJson } from "@/lib/http";
+import { Mark, PanelNotice, useSecurityTask } from "./panel";
+import { Button } from "@/design/primitives/button";
+import { HighlightGroup, useHighlight } from "@/design/primitives/highlight";
+import { Icon } from "@/design/primitives/icon";
 import {
-  Button,
-  cn,
-  HighlightGroup,
-  Icon,
   SURFACE_META,
   SURFACE_STACK,
   SURFACE_TEXT,
@@ -12,10 +13,8 @@ import {
   SURFACE_TITLE,
   SurfaceLoading,
   tileVariants,
-  useHighlight,
-} from "@/design";
-import { requestJson } from "@/lib/http";
-import { Mark, PanelNotice, useSecurityTask } from "./panel";
+} from "@/design/dock/surface";
+import { cn } from "@/design/tokens";
 
 export interface AuthSession {
   created_at: string | null;
@@ -133,14 +132,10 @@ function SessionRow({
       <Mark icon={device.icon} />
       <span className={SURFACE_TEXT}>
         <span className={SURFACE_TITLE}>{device.title}</span>
-        <span
-          className={cn(SURFACE_META, "group-hover:text-content-secondary")}
-        >
-          {describeSession(session)}
-        </span>
+        <span className={SURFACE_META}>{describeSession(session)}</span>
       </span>
       {session.is_current ? (
-        <span className="flex shrink-0 items-center gap-2 px-3 text-footnote font-medium text-content-tertiary group-hover:text-content-secondary">
+        <span className="flex shrink-0 items-center gap-2 px-3 text-footnote font-medium text-content-tertiary">
           <span
             aria-hidden="true"
             className="size-1.5 rounded-full bg-content-secondary"

@@ -4,14 +4,6 @@ import { type JSX, useEffect, useRef, useState } from "react";
 import { useDockActions } from "@omerdlw/base-framework/dock";
 import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
 import { report } from "@omerdlw/base-framework/utils";
-import {
-  accountTip,
-  Avatar,
-  DockLink,
-  Icon,
-  Select,
-  useSurfacePreload,
-} from "@/design";
 import { TONE } from "@/design/tokens";
 import { Heading } from "@/screen/detail/layout";
 import { DetailPart, DetailSection, DetailSwap } from "@/screen/detail/theme";
@@ -37,6 +29,12 @@ import {
 import { movieLogSurface } from "@/social/surfaces";
 import { useLoad } from "@/lib/hooks";
 import { accountHref, movieReviewsHref } from "@/lib/site";
+import { accountTip } from "@/design/primitives/tip";
+import { Avatar } from "@/design/primitives/avatar";
+import { DockLink } from "@/design/dock/link";
+import { Icon } from "@/design/primitives/icon";
+import { Select } from "@/design/primitives/select";
+import { useSurfacePreload } from "@/design/dock/define";
 interface ReviewDigest {
   mine: MovieReview | null;
   popular: MovieReview[];

@@ -20,9 +20,9 @@ const CHROME = { size: "size-9", text: "data-[text=true]:h-9" } as const;
 
 const WELL = `${WELL_FILL} ${WELL_HOVER}`;
 
-const CONTROL_BUTTON = `liquid-touch ui-iris center relative ${CHROME.size} shrink-0 cursor-pointer text-content-secondary hover:text-content ${FLOAT}`;
+const CONTROL_BUTTON = `liquid-touch center relative ${CHROME.size} shrink-0 cursor-pointer text-content-secondary hover:text-content ${FLOAT}`;
 
-const MEDIA_ICON_BUTTON = `liquid-touch ui-iris center relative size-control-sm cursor-pointer rounded-full text-content-secondary hover:text-content ${WELL}`;
+const MEDIA_ICON_BUTTON = `liquid-touch center relative size-control-sm cursor-pointer rounded-full text-content-secondary hover:text-content ${WELL}`;
 
 const TONE_MUTED = `text-content-secondary hover:text-content ${WELL}`;
 const TIP_SHAPE = "rounded-full px-3 py-1.5 text-footnote font-medium";
@@ -88,7 +88,8 @@ export const dockThemeConfig = defineTheme(dockTheme, {
 
     commandBar: "dock-commands relative flex shrink-0 items-center",
     commandTooltip: "hidden",
-    command: `dock-command liquid-touch ui-iris center relative ${CHROME.size} cursor-pointer rounded-full bg-transparent text-content-secondary hover:text-content select-none data-[banner=true]:[--iris:var(--color-fill-hover)]`,
+    // The dock's sliding hover mark (DockHover) is the hover; a press fills.
+    command: `dock-command liquid-touch center relative ${CHROME.size} cursor-pointer rounded-full bg-transparent text-content-secondary hover:text-content active:bg-fill-pressed select-none`,
     commandBadge:
       "center bg-accent absolute -right-0.5 -top-0.5 h-4 min-w-4 px-1 rounded-full text-caption leading-none font-semibold tabular-nums text-content-inverse",
 

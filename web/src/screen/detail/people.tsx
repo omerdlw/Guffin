@@ -2,8 +2,7 @@
 
 import { type CSSProperties, Suspense, use } from "react";
 import { useModal } from "@omerdlw/base-framework/modal";
-import { cn, DockLink, Icon, Image, tipProps, Tooltip, Button } from "@/design";
-import { nested, RADIUS } from "@/design/tokens";
+import { cn, nested, RADIUS } from "@/design/tokens";
 import {
   DetailExpose,
   detailPart,
@@ -21,6 +20,13 @@ import {
   type PersonEntry,
 } from "./model";
 import { PeopleModal } from "./people.modal";
+import { DockLink } from "@/design/dock/link";
+import { Icon } from "@/design/primitives/icon";
+import { Image } from "@/design/primitives/image";
+import { tipProps } from "@/design/primitives/tip";
+import { Tooltip } from "@/design/primitives/tooltip";
+import { Button } from "@/design/primitives/button";
+import { cursorProps } from "@/motion/effects/cursor-props";
 
 interface MoviePeopleProps {
   cast: PersonEntry[];
@@ -51,7 +57,7 @@ function KnownForLeaves({
   const titles = use(knownFor)[tab][personId] ?? [];
   return titles.map((title, index) => (
     <Tooltip
-      data-cursor-owned=""
+      {...cursorProps({ owned: true })}
       key={title.id}
       position="bottom"
       text={title.title}
@@ -62,8 +68,7 @@ function KnownForLeaves({
         className={
           "block aspect-poster w-(--poster) origin-top -translate-y-4 scale-[0.82] overflow-hidden rounded-thumb bg-fill opacity-0 ring-1 ring-border outline-none *:size-full"
         }
-        data-cursor="card"
-        data-cursor-label=""
+        {...cursorProps({ mode: "card", label: "" })}
         data-slot="leaf"
         href={
           title.kind === "series" ? seriesHref(title.id) : movieHref(title.id)
@@ -266,7 +271,7 @@ function CreditRoll({
             "relative inline-flex items-center gap-1 text-content-tertiary lowercase outline-offset-4"
           }
           style={{ "--i": first + compact.length } as CSSProperties}
-          data-cursor-fit="ink"
+          {...cursorProps({ fit: "ink" })}
           onClick={onMore}
         >
           {compact.length > 0 ? "and " : ""}
@@ -286,7 +291,7 @@ function CreditName({ index, person }: { index: number; person: PersonEntry }) {
       className={
         "relative inline-flex items-center gap-1 text-content outline-offset-4 before:absolute before:-inset-x-1 before:-top-1 before:-bottom-2.5 before:content-[''] hover:z-2"
       }
-      data-cursor-fit="ink"
+      {...cursorProps({ fit: "ink" })}
       href={personHref(person.id)}
       style={{ "--i": index } as CSSProperties}
       {...tipProps(person.name, {
@@ -299,11 +304,7 @@ function CreditName({ index, person }: { index: number; person: PersonEntry }) {
   );
 }
 
-export function DetailPeople({
-  cast,
-  crew,
-  knownFor,
-}: MoviePeopleProps) {
+export function DetailPeople({ cast, crew, knownFor }: MoviePeopleProps) {
   const [openModal] = useModal(PeopleModal);
   const tab: PeopleTab = cast.length > 0 ? "cast" : "crew";
   const people = tab === "cast" ? cast : crew;
@@ -322,12 +323,7 @@ export function DetailPeople({
 
   return (
     <DetailSection className={CAST.section} cue="shelf">
-      <DetailSwap
-        className="flex flex-col gap-3"
-        cue="cast"
-        id={tab}
-       
-      >
+      <DetailSwap className="flex flex-col gap-3" cue="cast" id={tab}>
         <ul className={CAST.stack} style={STACK}>
           {featured.map((person, index) => (
             <CastCard

@@ -3,32 +3,8 @@
 import { type FormEvent, type JSX, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useDockActions } from "@omerdlw/base-framework/dock";
-import {
-  Button,
-  cn,
-  defineSurface,
-  HighlightGroup,
-  Icon,
-  Input,
-  SURFACE_META,
-  SURFACE_PANEL,
-  SURFACE_STACK,
-  SURFACE_TEXT,
-  SURFACE_TILE_END,
-  SURFACE_TILE_INNER,
-  SURFACE_TITLE,
-  SurfacePart,
-  SurfaceSegmented,
-  SurfaceStage,
-  Switch,
-  Textarea,
-  tileVariants,
-  useHighlight,
-  useHighlightReset,
-  useSurfacePreload,
-} from "@/design";
 import { useConfirm } from "@/social/confirm";
-import { WELL, WELL_HOVER } from "@/design/tokens";
+import { cn, WELL, WELL_HOVER } from "@/design/tokens";
 import { accountHref, listHref } from "@/lib/site";
 import { useTask } from "@/lib/hooks";
 import { deleteListAction, saveListAction } from "./actions";
@@ -41,6 +17,29 @@ import {
   type ListKind,
 } from "./model";
 import { listOrderSurface } from "@/social/surfaces";
+import { Button } from "@/design/primitives/button";
+import { defineSurface, useSurfacePreload } from "@/design/dock/define";
+import {
+  HighlightGroup,
+  useHighlight,
+  useHighlightReset,
+} from "@/design/primitives/highlight";
+import { Icon } from "@/design/primitives/icon";
+import { Input, Textarea } from "@/design/primitives/input";
+import {
+  SURFACE_META,
+  SURFACE_PANEL,
+  SURFACE_STACK,
+  SURFACE_TEXT,
+  SURFACE_TILE_END,
+  SURFACE_TILE_INNER,
+  SURFACE_TITLE,
+  SurfacePart,
+  SurfaceStage,
+  tileVariants,
+} from "@/design/dock/surface";
+import { SurfaceSegmented } from "@/design/primitives/segmented";
+import { Switch } from "@/design/primitives/switch";
 const LIST_TILE_CLASS = cn(
   tileVariants(),
   SURFACE_TILE_END,
@@ -78,9 +77,7 @@ function TileText({
   return (
     <span className={cn(SURFACE_TEXT, "relative z-10")}>
       <span className={SURFACE_TITLE}>{label}</span>
-      <span className={cn(SURFACE_META, "group-hover:text-content-secondary")}>
-        {description}
-      </span>
+      <span className={SURFACE_META}>{description}</span>
     </span>
   );
 }
@@ -135,7 +132,7 @@ function Option({
       </span>
       <span className="flex min-w-0 flex-col px-0.5">
         <span className={SURFACE_TITLE}>{label}</span>
-        <span className="text-footnote text-content-tertiary group-hover:text-content-secondary">
+        <span className="text-footnote text-content-tertiary">
           {description}
         </span>
       </span>
@@ -195,7 +192,7 @@ function OrderLink({
         label={kind === "series" ? "Series order" : "Film order"}
       />
       <Icon
-        className="center relative z-10 shrink-0 text-content-tertiary group-hover:translate-x-0.5 group-hover:text-content-secondary"
+        className="center relative z-10 shrink-0 text-content-tertiary group-hover:translate-x-0.5"
         icon="solar:alt-arrow-right-linear"
         size={16}
       />

@@ -1,11 +1,12 @@
 "use client";
 
 import { type JSX, type ReactNode, useEffect, useRef, useState } from "react";
-import { cn, DockLink, Button } from "@/design";
-import { REVIEW_POSTER } from "@/design/tokens";
+import { cn, REVIEW_POSTER } from "@/design/tokens";
 import { formatShortDate } from "@/lib/format";
 import { isRated } from "./model";
 import { RatingStars } from "./rating";
+import { DockLink } from "@/design/dock/link";
+import { Button } from "@/design/primitives/button";
 
 export const REVIEW_ROW =
   "border-t border-border py-5 first:border-t-0 first:pt-0";

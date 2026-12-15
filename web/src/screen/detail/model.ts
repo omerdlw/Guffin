@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import type { ModalContainerProps } from "@omerdlw/base-framework/modal";
-import type { MediaCardAspect } from "@/design";
 import { headlineClass } from "@/design/tokens";
 import type { KnownTitle } from "@/screen/person/credits";
 import {
@@ -11,6 +10,7 @@ import {
 } from "@/lib/tmdb";
 import { personHref } from "@/lib/site";
 import { readable } from "@/motion/webgl/gl";
+import { type MediaCardAspect } from "@/design/primitives/media-card";
 export interface PersonEntry {
   id: number;
   name: string;

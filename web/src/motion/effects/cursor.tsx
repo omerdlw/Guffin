@@ -1,16 +1,21 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import {
+  CONTROL_ROLES,
+  CONTROL_TAGS,
+  roles,
+} from "@/design/tokens/interaction";
 import { Z_INDEX } from "@/design/tokens/shape";
-import { tone } from "@/motion/core/lattice";
 import {
   FINE_POINTER,
   pointerSample,
   watchPointer,
 } from "@/motion/core/engine";
-import { oscillate } from "@/motion/core/math";
+import { feel, oscillate } from "@/motion/core/math";
 import { useReducedMotion } from "@/motion/core/react";
 import "./cursor.css";
+import type { CursorMode } from "./cursor-props";
 
 interface CursorSpring {
   v: number;
@@ -18,18 +23,6 @@ interface CursorSpring {
 }
 
 const spring = (x = 0): CursorSpring => ({ v: 0, x });
-
-type CursorMode =
-  | "action"
-  | "blocked"
-  | "card"
-  | "drag"
-  | "idle"
-  | "inside"
-  | "none"
-  | "point"
-  | "text"
-  | "wrap";
 
 interface CursorReading {
   corner?: number;
@@ -204,7 +197,21 @@ const CURSOR_LABELS: Partial<Record<CursorMode, string>> = {
 const CURSOR_TEXT_INPUT =
   "input:not([type=button],[type=checkbox],[type=file],[type=image],[type=radio],[type=range],[type=reset],[type=submit]), textarea, [contenteditable=''], [contenteditable='true']";
 
-const CURSOR_OWNER = `[data-cursor], [data-dragging], ${CURSOR_TEXT_INPUT}, a[href], button, summary, select, label, [role='button'], [role='link'], [role='tab'], [role='switch'], [role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'], [role='option'], [role='checkbox'], [role='radio'], [role='combobox'], [role='slider'], [aria-haspopup]:not([aria-haspopup='false'])`;
+/** Whatever the cursor answers: every control, and the text it types into. */
+const CURSOR_OWNER = [
+  "[data-cursor]",
+  "[data-dragging]",
+  CURSOR_TEXT_INPUT,
+  ...CONTROL_TAGS,
+  ...roles([
+    ...CONTROL_ROLES,
+    "menuitemradio",
+    "menuitemcheckbox",
+    "combobox",
+    "slider",
+  ]),
+  "[aria-haspopup]:not([aria-haspopup='false'])",
+].join(", ");
 
 const CURSOR_LINK = "a[href], [role='link']";
 
@@ -292,13 +299,13 @@ function layerOf(from: Element): HTMLElement | null {
   return null;
 }
 
-const FOLLOW = tone(10, 9);
-const GRIP = tone(9);
-const FADE = tone(6);
-const GLYPH = tone(11, 6);
-const PRESS = tone(9, 3);
-const JELLY = tone(8, 4);
-const ABSORB = tone(11);
+const FOLLOW = feel({ duration: 0.3, bounce: 0.191 });
+const GRIP = feel({ duration: 0.339, bounce: 0 });
+const FADE = feel({ duration: 0.486, bounce: 0 });
+const GLYPH = feel({ duration: 0.266, bounce: 0.323 });
+const PRESS = feel({ duration: 0.339, bounce: 0.582 });
+const JELLY = feel({ duration: 0.382, bounce: 0.478 });
+const ABSORB = feel({ duration: 0.266, bounce: 0 });
 const LANDING_KICK = 1.4;
 const CURSOR_GIVE = 40;
 

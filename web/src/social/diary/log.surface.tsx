@@ -5,22 +5,6 @@ import { useDockActions } from "@omerdlw/base-framework/dock";
 import { globalEvents } from "@omerdlw/base-framework/events";
 import { useToast } from "@omerdlw/base-framework/notification";
 import { report } from "@omerdlw/base-framework/utils";
-import {
-  Button,
-  cn,
-  defineSurface,
-  Icon,
-  Input,
-  Select,
-  SURFACE_ROW,
-  SURFACE_ROW_LABEL,
-  SURFACE_ROWS,
-  SurfacePart,
-  SurfaceStage,
-  Switch,
-  Textarea,
-  Rating,
-} from "@/design";
 import { useConfirm } from "@/social/confirm";
 import {
   getReviewValidationError,
@@ -41,6 +25,21 @@ import {
   type WatchedDay,
   watchedOnFor,
 } from "./model";
+import { Button } from "@/design/primitives/button";
+import { defineSurface } from "@/design/dock/define";
+import { Icon } from "@/design/primitives/icon";
+import { Input, Textarea } from "@/design/primitives/input";
+import { Select } from "@/design/primitives/select";
+import {
+  SURFACE_ROW,
+  SURFACE_ROW_LABEL,
+  SURFACE_ROWS,
+  SurfacePart,
+  SurfaceStage,
+} from "@/design/dock/surface";
+import { Switch } from "@/design/primitives/switch";
+import { Rating } from "@/design/primitives/rating";
+import { cn } from "@/design/tokens";
 
 export interface MovieLogData {
   log?: MovieLog | null;

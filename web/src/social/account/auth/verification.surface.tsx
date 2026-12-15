@@ -7,14 +7,6 @@ import {
 } from "@omerdlw/base-framework/dock";
 import { globalEvents } from "@omerdlw/base-framework/events";
 import { useToast } from "@omerdlw/base-framework/notification";
-import {
-  defineSurface,
-  OtpField,
-  Loader,
-  SurfacePart,
-  SurfaceStage,
-  useSurfacePart,
-} from "@/design";
 import { motion, useReducedMotion } from "@/motion";
 import {
   confirmEmailChange,
@@ -24,6 +16,14 @@ import {
   verifyEmailCode,
 } from "./api";
 import { AUTH_EVENTS, getAuthErrorMessage, sanitizeNextPath } from "./model";
+import { defineSurface } from "@/design/dock/define";
+import { OtpField } from "@/design/primitives/otp-field";
+import { Loader } from "@/design/primitives/loader";
+import {
+  SurfacePart,
+  SurfaceStage,
+  useSurfacePart,
+} from "@/design/dock/surface";
 
 interface VerificationData {
   email: string;

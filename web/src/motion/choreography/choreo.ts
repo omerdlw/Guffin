@@ -1,3 +1,5 @@
+import { SOFT_PROPERTIES } from "@/design/tokens/interaction";
+
 export type Bezier = readonly [number, number, number, number];
 type Curve = Bezier | `linear(${string})`;
 
@@ -279,18 +281,6 @@ function trackRules(selector: string, tracks: (Track | null)[]): string {
   return `${css}@supports (animation-timeline: view()){${emit(true)}}`;
 }
 
-const SOFT = [
-  "color",
-  "background-color",
-  "border-color",
-  "outline-color",
-  "outline-offset",
-  "text-decoration-color",
-  "fill",
-  "stroke",
-  "box-shadow",
-];
-
 function stateRules(
   host: string,
   target: string,
@@ -308,18 +298,15 @@ function stateRules(
   const lead = moves.hover ?? moves.press;
   const rest = moves.rest ??
     moves.follow ?? { duration: lead!.duration * 1.5, ease: lead!.ease };
-  const soft = SOFT.filter((p) => !props.includes(p));
+  const soft = SOFT_PROPERTIES.filter((p) => !props.includes(p));
   const delayed =
     !reduced && [rest, moves.hover, moves.press].some((beat) => beat?.delay);
-  const timing = (
-    beat: { duration: number; ease?: Curve; delay?: number },
-    pace: "in" | "out",
-  ) => [
+  const timing = (beat: { duration: number; ease?: Curve; delay?: number }) => [
     `transition-duration: ${[
       ...props.map(() =>
         seconds(reduced ? Math.min(beat.duration, 0.2) : beat.duration),
       ),
-      ...soft.map(() => `var(--soft-${pace})`),
+      ...soft.map(() => "var(--soft-time)"),
     ].join(", ")}`,
     `transition-timing-function: ${[
       ...props.map(() => curve(beat.ease)),
@@ -337,7 +324,7 @@ function stateRules(
 
   let css = rule(target, [
     `transition-property: ${[...props, ...soft].join(", ")}`,
-    ...timing(rest, "out"),
+    ...timing(rest),
     ...(moves.origin ? [`transform-origin: ${moves.origin}`] : []),
   ]);
 
@@ -350,7 +337,7 @@ function stateRules(
   if (moves.hover)
     css += `@media (hover: hover){${rule(swap(":hover"), [
       ...declare(moves.hover, reduced),
-      ...timing(moves.hover, "in"),
+      ...timing(moves.hover),
     ])}}`;
   /*
    * What only a pointer could uncover would be an invisible focus stop. Asked
@@ -360,12 +347,12 @@ function stateRules(
   if (moves.hover?.opacity !== undefined)
     css += rule(`html[data-keyboard] ${swap(":focus-within")}`, [
       ...declare(moves.hover, reduced),
-      ...timing(moves.hover, "in"),
+      ...timing(moves.hover),
     ]);
   if (moves.press)
     css += rule(swap(":not(:disabled, [aria-disabled='true']):active"), [
       ...declare(moves.press, reduced),
-      ...timing(moves.press, "in"),
+      ...timing(moves.press),
     ]);
   return css;
 }

@@ -1,6 +1,5 @@
 import type { JSX } from "react";
 import { desc, eq } from "drizzle-orm";
-import { MediaCard } from "@/design";
 import { RADIUS } from "@/design/tokens";
 import { type Session } from "@/server/db/client";
 import { accountSeriesDiary, accountSeriesReviews } from "@/server/db/schema";
@@ -10,6 +9,7 @@ import { seriesHref } from "@/lib/site";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { RatingStars } from "@/social/reviews/rating";
 import type { Media } from "./model";
+import { MediaCard } from "@/design/primitives/media-card";
 
 const LIMIT = 100;
 

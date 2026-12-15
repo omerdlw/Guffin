@@ -1,11 +1,13 @@
 "use client";
 
 import { type JSX, useState } from "react";
-import { Button, cn, Icon, MediaCard } from "@/design";
-import { RADIUS } from "@/design/tokens";
+import { cn, RADIUS } from "@/design/tokens";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import type { ProgressRequest, SeasonCard } from "./log-model";
 import { type Cursor, isWatched } from "./progress";
+import { Button } from "@/design/primitives/button";
+import { Icon } from "@/design/primitives/icon";
+import { MediaCard } from "@/design/primitives/media-card";
 
 const GRID = "grid grid-cols-3 gap-2";
 const VIEWPORT = "max-h-80 overflow-y-auto scrollbar-none";

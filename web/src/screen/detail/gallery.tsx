@@ -5,16 +5,13 @@ import { VideoModal } from "./video.modal";
 import { useEffect, useRef, useState } from "react";
 import { useModal } from "@omerdlw/base-framework/modal";
 import {
-  Button,
-  Carousel,
   cn,
-  Icon,
-  MediaCard,
-  type MediaCardAspect,
-  Segmented,
-  Tooltip,
-} from "@/design";
-import { type Deal, DEAL_ITEM, DETAIL, RADIUS, TONE } from "@/design/tokens";
+  DEAL_ITEM,
+  DETAIL,
+  RADIUS,
+  TONE,
+  type Deal,
+} from "@/design/tokens";
 import { useWall } from "@/motion/choreography/stage";
 import {
   WALL_SIZES,
@@ -26,6 +23,15 @@ import { Heading } from "@/screen/detail/layout";
 import { useWallSet } from "@/screen/detail/stage";
 import { type MovieVideo, tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { backdropAttributes } from "@/lib/backdrop-store";
+import { Button } from "@/design/primitives/button";
+import { Carousel } from "@/design/primitives/carousel";
+import { Icon } from "@/design/primitives/icon";
+import {
+  MediaCard,
+  type MediaCardAspect,
+} from "@/design/primitives/media-card";
+import { Segmented } from "@/design/primitives/segmented";
+import { Tooltip } from "@/design/primitives/tooltip";
 
 const WALL_REACH_STEP = 30;
 

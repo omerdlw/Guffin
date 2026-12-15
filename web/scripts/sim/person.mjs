@@ -14,14 +14,24 @@ import { seriesLibrary } from "./series.mjs";
 
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-export function createEngine({ random, clock, world, people, follows, volume = 1, social = 1 }) {
+export function createEngine({
+  random,
+  clock,
+  world,
+  people,
+  follows,
+  volume = 1,
+  social = 1,
+}) {
   const now = clock.now;
   const iso = (time) => new Date(Math.min(time, now)).toISOString();
   const day = (time) => iso(time).slice(0, 10);
   const spread = (median, sigma) => median * Math.exp(random.normal(0, sigma));
   const soon = (mean) => -Math.log(1 - random.next()) * mean;
   const later = (from, gap, until) =>
-    from + gap <= until ? from + gap : from + random.next() * Math.max(0, until - from);
+    from + gap <= until
+      ? from + gap
+      : from + random.next() * Math.max(0, until - from);
 
   const filmStats = new Map();
   const bump = (id, slot, by = 1) => {
@@ -29,7 +39,14 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
     if (!row) filmStats.set(id, (row = new Int32Array(15)));
     row[slot] += by;
   };
-  const STAT = { listed: 2, liked: 1, ratings: 5, reviews: 4, watched: 0, watchlist: 3 };
+  const STAT = {
+    listed: 2,
+    liked: 1,
+    ratings: 5,
+    reviews: 4,
+    watched: 0,
+    watchlist: 3,
+  };
 
   const snapshot = (film) => ({
     backdrop_path: film.backdrop,
@@ -39,7 +56,10 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
   });
   const withPayload = (film) => ({
     ...snapshot(film),
-    payload: { genre_ids: film.rawGenres ?? film.genres, vote_average: film.voteAverage },
+    payload: {
+      genre_ids: film.rawGenres ?? film.genres,
+      vote_average: film.voteAverage,
+    },
   });
 
   const slugify = (title) =>
@@ -53,8 +73,28 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
       .replace(/^-+|-+$/g, "") || "list";
 
   const ctx = {
-    DAY, STAT, bump, clamp, clock, day, filmStats, follows, iso, later, now, people, random,
-    slugify, snapshot, soon, spread, text, volume, social, withPayload, world,
+    DAY,
+    STAT,
+    bump,
+    clamp,
+    clock,
+    day,
+    filmStats,
+    follows,
+    iso,
+    later,
+    now,
+    people,
+    random,
+    slugify,
+    snapshot,
+    soon,
+    spread,
+    text,
+    volume,
+    social,
+    withPayload,
+    world,
   };
 
   function scoreTitle(p, title, base) {
@@ -66,7 +106,11 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
     return score;
   }
   ctx.rate = (p, title, base = 6.4) =>
-    clamp(Math.round((scoreTitle(p, title, base) + random.normal(0, 0.6)) * 2) / 2, 0.5, 5);
+    clamp(
+      Math.round((scoreTitle(p, title, base) + random.normal(0, 0.6)) * 2) / 2,
+      0.5,
+      5,
+    );
 
   /** When an account first sees a title: near release for new ones, anytime for old. */
   ctx.watchMoment = (p, rhythm, title, until) => {
@@ -80,9 +124,14 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
   };
 
   // ---- reactions -------------------------------------------------------------------
-  const reactivity = people.map((person) => person.archetype.react * Math.sqrt(person.mass) + 0.01);
+  const reactivity = people.map(
+    (person) => person.archetype.react * Math.sqrt(person.mass) + 0.01,
+  );
   let reactTotal = 0;
-  const reactCdf = Float64Array.from(reactivity, (value) => (reactTotal += value));
+  const reactCdf = Float64Array.from(
+    reactivity,
+    (value) => (reactTotal += value),
+  );
   const drawStranger = () => {
     const target = random.next() * reactTotal;
     let low = 0;
@@ -96,17 +145,30 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
   };
 
   /** Accounts that react to something an author made at `createdAt`. */
-  ctx.reactors = (author, createdAt, expected, { cap = 2500, meanDelay = 1.4 } = {}) => {
+  ctx.reactors = (
+    author,
+    createdAt,
+    expected,
+    { cap = 2500, meanDelay = 1.4 } = {},
+  ) => {
     const age = (now - createdAt) / DAY;
     const matured = 0.18 + 0.82 * (1 - Math.exp(-age / 40));
     // A bigger community has more people to like the same review.
     const crowd = Math.pow(people.length / 10000, 0.7);
-    let count = Math.round(expected * social * crowd * matured * Math.exp(random.normal(0, 0.55)));
+    let count = Math.round(
+      expected * social * crowd * matured * Math.exp(random.normal(0, 0.55)),
+    );
     count = clamp(count, 0, Math.min(cap, people.length - 1));
     if (count === 0) return [];
-    const fans = follows.inbound[author.index].filter((edge) => edge.status === "accepted");
+    const fans = follows.inbound[author.index].filter(
+      (edge) => edge.status === "accepted",
+    );
     const chosen = new Map();
-    for (let tries = 0; chosen.size < count && tries < count * 4 + 8; tries += 1) {
+    for (
+      let tries = 0;
+      chosen.size < count && tries < count * 4 + 8;
+      tries += 1
+    ) {
       let who;
       if (fans.length > 0 && (author.isPrivate || random.chance(0.55))) {
         who = fans[Math.floor(random.next() * fans.length)].from;
@@ -154,16 +216,38 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
         type,
       });
     const notes = [];
-    const stats = { diary: 0, likes: 0, lists: 0, reviews: 0, watched: 0, watchlist: 0 };
-    const scope = { activity, arch, emit, notes, out, p, rhythm, scale, stats, until };
+    const stats = {
+      diary: 0,
+      likes: 0,
+      lists: 0,
+      reviews: 0,
+      watched: 0,
+      watchlist: 0,
+    };
+    const scope = {
+      activity,
+      arch,
+      emit,
+      notes,
+      out,
+      p,
+      rhythm,
+      scale,
+      stats,
+      until,
+    };
 
     movieLibrary(scope);
     seriesLibrary(ctx, scope);
     listsFor(ctx, scope);
     notifications(scope);
 
-    const inbound = follows.inbound[p.index].filter((edge) => edge.status === "accepted").length;
-    const outbound = follows.outbound[p.index].filter((edge) => edge.status === "accepted").length;
+    const inbound = follows.inbound[p.index].filter(
+      (edge) => edge.status === "accepted",
+    ).length;
+    const outbound = follows.outbound[p.index].filter(
+      (edge) => edge.status === "accepted",
+    ).length;
     emit("account_stats", {
       account_id: p.id,
       diary_count: stats.diary,
@@ -181,7 +265,8 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
 
   // ---- films -----------------------------------------------------------------------
   function movieLibrary(scope) {
-    const { activity, arch, emit, notes, p, rhythm, scale, stats, until } = scope;
+    const { activity, arch, emit, notes, p, rhythm, scale, stats, until } =
+      scope;
     const { movies, moviesById } = world;
 
     const weights = new Float64Array(movies.length);
@@ -198,7 +283,11 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
       6,
       Math.floor(movies.length * 0.4),
     );
-    const watched = random.weighted(movies, (film) => weights[film.idx], wanted);
+    const watched = random.weighted(
+      movies,
+      (film) => weights[film.idx],
+      wanted,
+    );
     const seen = new Set(watched.map((film) => film.id));
     for (const fav of p.favourites) {
       const film = moviesById.get(fav.tmdb_id);
@@ -211,7 +300,11 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
 
     // A fresh account backfills what it has already seen at once; a dated diary
     // entry is something it actually did that day.
-    const diaryShare = clamp(arch.diary * (0.7 + random.next() * 0.6), 0.04, 0.97);
+    const diaryShare = clamp(
+      arch.diary * (0.7 + random.next() * 0.6),
+      0.04,
+      0.97,
+    );
     const entries = [];
     const firstWatch = new Map();
     for (const film of watched) {
@@ -231,7 +324,8 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
     }
 
     // Diary rows (a watch date is never earlier than the previous one for a film)
-    const logLag = () => (random.chance(0.07) ? soon(18) * DAY : soon(0.3) * DAY);
+    const logLag = () =>
+      random.chance(0.07) ? soon(18) * DAY : soon(0.3) * DAY;
     const diaryRows = [];
     const addDiary = (entry, at, rewatch) => {
       const created = later(at, logLag(), until);
@@ -249,21 +343,28 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
       };
       diaryRows.push(row);
       entry.last = Math.max(entry.last, at);
-      activity(rewatch ? "WATCH_DIARY_REWATCHED" : "WATCH_DIARY_LOGGED", `diary:${id}`, created, {
-        payload: {
-          is_rewatch: rewatch,
-          poster_path: entry.film.poster,
-          release_date: entry.film.release,
-          title: entry.film.title,
-          watched_on: row.watched_on,
+      activity(
+        rewatch ? "WATCH_DIARY_REWATCHED" : "WATCH_DIARY_LOGGED",
+        `diary:${id}`,
+        created,
+        {
+          payload: {
+            is_rewatch: rewatch,
+            poster_path: entry.film.poster,
+            release_date: entry.film.release,
+            title: entry.film.title,
+            watched_on: row.watched_on,
+          },
+          tmdb: entry.film.id,
         },
-        tmdb: entry.film.id,
-      });
+      );
       emit("account_diary", row);
     };
     const dated = entries.filter((entry) => entry.dated);
     for (const entry of dated) addDiary(entry, entry.at, false);
-    const rewatches = dated.length ? Math.round(dated.length * p.rewatchShare) : 0;
+    const rewatches = dated.length
+      ? Math.round(dated.length * p.rewatchShare)
+      : 0;
     for (let i = 0; i < rewatches; i += 1) {
       const entry = random.pick(dated);
       if (entry.last >= until - DAY) continue;
@@ -272,7 +373,8 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
     stats.diary = diaryRows.length;
 
     // Ratings and reviews
-    const writeFor = (film, rating, other) => text.reviewText(random, film, rating, p.style, p.voice, other);
+    const writeFor = (film, rating, other) =>
+      text.reviewText(random, film, rating, p.style, p.voice, other);
     const byGenre = new Map();
     for (const film of watched) {
       const genre = film.genres[0];
@@ -299,7 +401,9 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
       if (!rated && !writes) continue;
       const felt = ctx.rate(p, film);
       const rating = rated ? felt : null;
-      const body = writes ? writeFor(film, felt, otherFor(film)) : { content: "", spoiler: false };
+      const body = writes
+        ? writeFor(film, felt, otherFor(film))
+        : { content: "", spoiler: false };
       const createdAt = later(firstWatch.get(film.id), soon(0.6) * DAY, until);
       const id = randomUUID();
       const edited = random.chance(0.1);
@@ -317,7 +421,9 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
           likes_count: 0,
           rating,
           tmdb_id: film.id,
-          updated_at: iso(edited ? later(createdAt, soon(20) * DAY, until) : createdAt),
+          updated_at: iso(
+            edited ? later(createdAt, soon(20) * DAY, until) : createdAt,
+          ),
           ...snapshot(film),
         },
       };
@@ -334,15 +440,26 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
     for (const film of loved) {
       const rating = ratingOf.get(film.id);
       if (random.chance(p.likeShare * (rating >= 4.5 ? 1.5 : 1))) {
-        likedAt.set(film.id, later(firstWatch.get(film.id), soon(0.5) * DAY, until));
+        likedAt.set(
+          film.id,
+          later(firstWatch.get(film.id), soon(0.5) * DAY, until),
+        );
       }
     }
     for (const fav of p.favourites) {
       if (seen.has(fav.tmdb_id) && !likedAt.has(fav.tmdb_id)) {
-        likedAt.set(fav.tmdb_id, later(firstWatch.get(fav.tmdb_id), soon(2) * DAY, until));
+        likedAt.set(
+          fav.tmdb_id,
+          later(firstWatch.get(fav.tmdb_id), soon(2) * DAY, until),
+        );
       }
     }
-    const unseenLikes = random.weighted(movies, (film) => weights[film.idx], Math.round(entries.length * 0.025), seen);
+    const unseenLikes = random.weighted(
+      movies,
+      (film) => weights[film.idx],
+      Math.round(entries.length * 0.025),
+      seen,
+    );
     for (const film of unseenLikes) {
       const at = rhythm.sample(p.joinedAt, until);
       likedAt.set(film.id, at);
@@ -370,7 +487,11 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
       bump(film.id, STAT.watched);
       if (!entry.dated && !likedIds.has(film.id) && !reviewedIds.has(film.id)) {
         activity("WATCHED_ADDED", `watched:${film.id}`, first, {
-          payload: { poster_path: film.poster, release_date: film.release, title: film.title },
+          payload: {
+            poster_path: film.poster,
+            release_date: film.release,
+            title: film.title,
+          },
           tmdb: film.id,
         });
       }
@@ -381,22 +502,43 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
       const { film, row } = review;
       const written = row.content.trim().length > 0;
       emit("reviews", row);
-      activity(written ? "REVIEW_PUBLISHED" : "RATING_LOGGED", `review:${row.id}`, review.createdAt, {
-        payload: { poster_path: film.poster, rating: row.rating, release_date: film.release, title: film.title },
-        review: row.id,
-        tmdb: film.id,
-      });
+      activity(
+        written ? "REVIEW_PUBLISHED" : "RATING_LOGGED",
+        `review:${row.id}`,
+        review.createdAt,
+        {
+          payload: {
+            poster_path: film.poster,
+            rating: row.rating,
+            release_date: film.release,
+            title: film.title,
+          },
+          review: row.id,
+          tmdb: film.id,
+        },
+      );
       if (written) bump(film.id, STAT.reviews);
-      if (row.rating !== null) bump(film.id, STAT.ratings + Math.round(row.rating * 2) - 1);
+      if (row.rating !== null)
+        bump(film.id, STAT.ratings + Math.round(row.rating * 2) - 1);
     }
     stats.reviews = reviews.length;
     scope.reviews = reviews;
 
     for (const [id, at] of likedAt) {
       const film = moviesById.get(id);
-      emit("account_likes", { account_id: p.id, created_at: iso(at), tmdb_id: id, updated_at: iso(at), ...withPayload(film) });
+      emit("account_likes", {
+        account_id: p.id,
+        created_at: iso(at),
+        tmdb_id: id,
+        updated_at: iso(at),
+        ...withPayload(film),
+      });
       activity("LIKED_ADDED", `like:${id}`, at, {
-        payload: { poster_path: film.poster, release_date: film.release, title: film.title },
+        payload: {
+          poster_path: film.poster,
+          release_date: film.release,
+          title: film.title,
+        },
         tmdb: id,
       });
       bump(id, STAT.liked);
@@ -408,7 +550,9 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
     favourites.forEach((fav, position) => {
       emit("account_favorites", {
         account_id: p.id,
-        created_at: iso(later(firstWatch.get(fav.tmdb_id), soon(5) * DAY, until)),
+        created_at: iso(
+          later(firstWatch.get(fav.tmdb_id), soon(5) * DAY, until),
+        ),
         position: position + 1,
         tmdb_id: fav.tmdb_id,
       });
@@ -417,12 +561,27 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
     // Watchlist: unseen titles that caught their eye, plus a share of what they
     // later watched (those left the list but stay in the feed as history)
     const size = clamp(Math.round(spread(entries.length * 0.38, 0.3)), 4, 3500);
-    const wanted2 = random.weighted(movies, (film) => weights[film.idx], size, seen);
+    const wanted2 = random.weighted(
+      movies,
+      (film) => weights[film.idx],
+      size,
+      seen,
+    );
     for (const film of wanted2) {
       const at = rhythm.sample(p.joinedAt, until);
-      emit("account_watchlist", { account_id: p.id, created_at: iso(at), tmdb_id: film.id, updated_at: iso(at), ...withPayload(film) });
+      emit("account_watchlist", {
+        account_id: p.id,
+        created_at: iso(at),
+        tmdb_id: film.id,
+        updated_at: iso(at),
+        ...withPayload(film),
+      });
       activity("WATCHLIST_ADDED", `watchlist:${film.id}`, at, {
-        payload: { poster_path: film.poster, release_date: film.release, title: film.title },
+        payload: {
+          poster_path: film.poster,
+          release_date: film.release,
+          title: film.title,
+        },
         tmdb: film.id,
       });
       bump(film.id, STAT.watchlist);
@@ -434,7 +593,11 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
       const at = first - (1 + soon(25)) * DAY;
       if (at < Math.max(p.joinedAt, clock.start)) continue;
       activity("WATCHLIST_ADDED", `watchlist:${entry.film.id}`, at, {
-        payload: { poster_path: entry.film.poster, release_date: entry.film.release, title: entry.film.title },
+        payload: {
+          poster_path: entry.film.poster,
+          release_date: entry.film.release,
+          title: entry.film.title,
+        },
         tmdb: entry.film.id,
       });
     }
@@ -444,11 +607,18 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
       const { film, row } = review;
       if (!row.content.trim()) continue;
       const expected =
-        (0.25 + 1.6 * Math.pow(p.fame, 0.6)) * review.quality * ctx.heat(film) * (row.content.length > 220 ? 1.4 : 1);
+        (0.25 + 1.6 * Math.pow(p.fame, 0.6)) *
+        review.quality *
+        ctx.heat(film) *
+        (row.content.length > 220 ? 1.4 : 1);
       const fans = ctx.reactors(p, review.createdAt, expected);
       row.likes_count = fans.length;
       for (const { at, who } of fans) {
-        emit("review_likes", { account_id: who.id, created_at: iso(at), review_id: row.id });
+        emit("review_likes", {
+          account_id: who.id,
+          created_at: iso(at),
+          review_id: row.id,
+        });
         emit("account_activity", {
           account_id: who.id,
           created_at: iso(at),
@@ -483,14 +653,32 @@ export function createEngine({ random, clock, world, people, follows, volume = 1
     const { emit, notes, p } = scope;
     for (const edge of follows.inbound[p.index]) {
       if (edge.status === "pending") {
-        notes.push({ actor: edge.from.id, at: edge.at, key: `follow-request:${edge.from.id}`, payload: { status: "pending" }, type: "FOLLOW_REQUEST" });
+        notes.push({
+          actor: edge.from.id,
+          at: edge.at,
+          key: `follow-request:${edge.from.id}`,
+          payload: { status: "pending" },
+          type: "FOLLOW_REQUEST",
+        });
       } else if (edge.respondedAt === null) {
-        notes.push({ actor: edge.from.id, at: edge.at, key: `new-follower:${edge.from.id}`, payload: { status: "accepted" }, type: "NEW_FOLLOWER" });
+        notes.push({
+          actor: edge.from.id,
+          at: edge.at,
+          key: `new-follower:${edge.from.id}`,
+          payload: { status: "accepted" },
+          type: "NEW_FOLLOWER",
+        });
       }
     }
     for (const edge of follows.outbound[p.index]) {
       if (edge.respondedAt !== null && edge.status === "accepted") {
-        notes.push({ actor: edge.to.id, at: edge.respondedAt, key: `follow-accepted:${edge.to.id}`, payload: { status: "accepted" }, type: "FOLLOW_ACCEPTED" });
+        notes.push({
+          actor: edge.to.id,
+          at: edge.respondedAt,
+          key: `follow-accepted:${edge.to.id}`,
+          payload: { status: "accepted" },
+          type: "FOLLOW_ACCEPTED",
+        });
       }
     }
     // The latest hundred are all anybody keeps.

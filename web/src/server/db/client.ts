@@ -81,7 +81,10 @@ async function withPool<T>(work: (pool: pg.Pool) => Promise<T>): Promise<T> {
 const sharedClient: Queryable =
   hyperdriveUrl === null
     ? { query: (config, values) => getPool().query(config, values) }
-    : { query: (config, values) => withPool((pool) => pool.query(config, values)) };
+    : {
+        query: (config, values) =>
+          withPool((pool) => pool.query(config, values)),
+      };
 
 function bind(client: Queryable): Session {
   return {

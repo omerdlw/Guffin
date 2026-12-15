@@ -22,16 +22,17 @@ it.
 - **One answer to a touch.** Every control answers the same way: its state steps
   up on hover, and glass controls give under a press and come back with one soft
   wobble. Consistency is the polish.
-- **Computed, not chosen.** The scales come from three series in
-  `src/design/tokens/harmony.ts`: φ for time and reading leading, Fibonacci
-  for staggers, blur and spacing, and equal temperament (`16 · 2^(n/12)`) for
-  type, radius, controls and the page frame. Ink is solved for perceived
-  contrast (APCA), and every spring is a point on one lattice, `tone(q, n)`. A
-  value is a seed run through a function, and tests hold every written copy to
-  it. The few values set by the eye instead are listed as fixed constants
-  (section 5.4).
-- **Each page its own rhythm.** Motion is written per page, not inherited.
-  Components name their parts; the page decides how they move (chapter 6).
-- **Visible quality over measured speed.** Performance work must not change what
-  is seen: animation timing, scroll feel and image sharpness are part of the
-  design.
+- **Chosen by eye, solved where it can be checked.** Lengths, radii, type and
+  timings are plain values chosen by eye, each listed once (`RADIUS`,
+  `CONTROL`, `TYPE`, `SPRINGS`, the fixed constants of section 5.4). What can
+  be proved is solved instead: ink is solved for contrast against the worst
+  ground a picture can give (`tests/contrast.test.ts`), the signals for Lc 60,
+  and a row of cards is dealt by its own width (`DEAL`). Values that CSS needs
+  are generated from the TypeScript (`npm run tokens`), never copied.
+- **One way to move.** A page's content is there as soon as it is drawn. Only
+  the picture behind a page comes up and drifts, and what a hand touches
+  answers on a named spring, the same on every page (chapter 6).
+- **Smooth before showy.** Motion that costs frames is cut, not tuned:
+  nothing enters, scrolling is native, and what moves runs on the compositor.
+  Performance work must not change how a value reads (timing, sharpness,
+  colour), only remove motion that cannot be afforded.

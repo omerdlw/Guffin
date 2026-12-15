@@ -1,15 +1,8 @@
 "use client";
 
 import { type JSX, type ReactNode, useState } from "react";
-import {
-  accountTip,
-  Avatar,
-  cn,
-  DockLink,
-  Icon,
-  MoviePosterLink,
-} from "@/design";
-import { HEADLINE_BOX, HOME, RADIUS } from "@/design/tokens";
+import { cn, HEADLINE_BOX, RADIUS } from "@/design/tokens";
+import { HOME } from "@/discover/home/classes";
 import { useAuth } from "@/social/account/auth/provider";
 import { AvatarStack } from "@/social/follows/social-proof";
 import { accountHref, titleHref } from "@/lib/site";
@@ -24,6 +17,11 @@ import {
 } from "./model";
 import { PosterScrim } from "./scrim";
 import { HomePart, HomeText } from "./theme";
+import { accountTip } from "@/design/primitives/tip";
+import { Avatar } from "@/design/primitives/avatar";
+import { DockLink } from "@/design/dock/link";
+import { Icon } from "@/design/primitives/icon";
+import { MoviePosterLink } from "@/design/primitives/media-card";
 
 export function MemberLink({
   className,

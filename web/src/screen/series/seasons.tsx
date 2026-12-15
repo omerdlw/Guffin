@@ -1,6 +1,5 @@
 import type { JSX } from "react";
-import { Carousel, cn, MediaCard, SkeletonBlock } from "@/design";
-import { DEAL_ITEM, RADIUS, TONE } from "@/design/tokens";
+import { cn, DEAL_ITEM, RADIUS, TONE } from "@/design/tokens";
 import { Heading } from "@/screen/detail/layout";
 import { DetailSection } from "@/screen/detail/theme";
 import {
@@ -16,6 +15,9 @@ import { SeriesPosterLink } from "./poster";
 import { SeasonBadge } from "./episode-controls";
 import { getSeriesNeighbours } from "./queries";
 import { backdropAttributes } from "@/lib/backdrop-store";
+import { Carousel } from "@/design/primitives/carousel";
+import { MediaCard } from "@/design/primitives/media-card";
+import { SkeletonBlock } from "@/design/primitives/skeleton";
 
 type Season = SeriesDetails["seasons"][number];
 

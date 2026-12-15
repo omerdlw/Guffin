@@ -92,36 +92,3 @@
     opacity: 0;
   }
 }
-
-/*
- * The letterbox: a film's page opens in scope (2.39:1), two bars of the
- * dark the picture comes out of, and the frame opens to the whole screen
- * once the title has landed. At rest the bars are off screen, so a page whose
- * stage does not open them (or a reader who asked for less motion) never
- * sees them; a tall or narrow screen has no letterbox at all.
- */
-.cine-bar {
-  position: fixed;
-  inset-inline: 0;
-  display: none;
-  height: max(0px, calc((100svh - 100vw / 2.39) / 2));
-  pointer-events: none;
-  background: oklch(from var(--color-surface) calc(l * 0.3) calc(c * 0.6) h);
-  will-change: translate;
-}
-
-.cine-bar[data-edge="top"] {
-  top: 0;
-  translate: 0 -101%;
-}
-
-.cine-bar[data-edge="bottom"] {
-  bottom: 0;
-  translate: 0 101%;
-}
-
-@media (min-width: 1024px) and (min-aspect-ratio: 4 / 3) {
-  .cine-bar {
-    display: block;
-  }
-}

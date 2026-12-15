@@ -1,4 +1,5 @@
-import { HOME, MASK_KEEP, shade } from "@/design/tokens";
+import { MASK_KEEP, shade } from "@/design/tokens";
+import { HOME } from "@/discover/home/classes";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import type { ListKind } from "@/social/lists/model";
 

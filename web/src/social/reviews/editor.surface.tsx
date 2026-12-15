@@ -4,14 +4,6 @@ import { type FormEvent, type JSX, useState } from "react";
 import { useDockActions } from "@omerdlw/base-framework/dock";
 import { globalEvents } from "@omerdlw/base-framework/events";
 import { useToast } from "@omerdlw/base-framework/notification";
-import {
-  Button,
-  defineSurface,
-  SURFACE_STACK,
-  SurfacePart,
-  SurfaceStage,
-  Textarea,
-} from "@/design";
 import { useTask } from "@/lib/hooks";
 import { saveListCommentAction } from "./actions";
 import {
@@ -20,6 +12,14 @@ import {
   REVIEW_ICON,
   REVIEW_MAX_LENGTH,
 } from "./model";
+import { Button } from "@/design/primitives/button";
+import { defineSurface } from "@/design/dock/define";
+import {
+  SURFACE_STACK,
+  SurfacePart,
+  SurfaceStage,
+} from "@/design/dock/surface";
+import { Textarea } from "@/design/primitives/input";
 
 interface CommentEditorData {
   kind: "list";
@@ -89,7 +89,9 @@ function CommentEditorSurface({
       <form onSubmit={submit}>
         <div className={SURFACE_STACK}>
           <SurfacePart className="w-full" name="item">
-            <label className={`flex w-full cursor-text flex-col rounded-card ring-1 ring-border-strong ring-inset hover:bg-fill focus-within:ring-border-control${saving ? " opacity-50" : ""}`}>
+            <label
+              className={`flex w-full cursor-text flex-col rounded-card ring-1 ring-border-strong ring-inset hover:bg-fill focus-within:ring-border-control${saving ? " opacity-50" : ""}`}
+            >
               <Textarea
                 appearance="bare"
                 aria-label="Comment"

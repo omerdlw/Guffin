@@ -1,86 +1,13 @@
 "use client";
 
 import type { Choreography } from "@/motion/choreography/choreo";
-import { exit, spring } from "@/motion/choreography/pace";
+import { EASE_LIGHT, exit, spring } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
+import { DETAIL_PARTS, DETAIL_SECTIONS } from "./theme";
 
-const PARTS = [
-  "backdrop",
-  "letterbox",
-  "masthead",
-  "kicker",
-  "title",
-  "logo",
-  "meta",
-  "score",
-  "rule",
-  "tagline",
-  "role",
-  "overview",
-  "more",
-  "poster",
-  "stat",
-  "action",
-  "proof",
-  "resume",
-  "row",
-  "link",
-  "label",
-  "value",
-  "line",
-  "episode",
-  "airing",
-  "prose",
-  "header",
-  "person",
-  "cameo",
-  "credit",
-  "mark",
-  "panel",
-  "still",
-  "name",
-  "slide",
-  "film",
-  "control",
-  "review",
-  "star",
-  "list",
-  "awards",
-  "meter",
-  "laurel",
-  "fold",
-  "turn",
-  "tile",
-  "readout",
-  "bar",
-  "tick",
-  "spine",
-  "trace",
-  "stamp",
-  "entry",
-  "season",
-] as const;
+const PARTS = [...DETAIL_PARTS, "film", "season"] as const;
 
-const SECTIONS = [
-  "view",
-  "shelf",
-  "cast",
-  "casting",
-  "slides",
-  "row",
-  "saga",
-  "digest",
-  "board",
-  "reviews",
-  "lists",
-  "awards",
-  "wall",
-  "tiles",
-  "career",
-  "chart",
-  "timeline",
-  "year",
-] as const;
+const SECTIONS = [...DETAIL_SECTIONS, "saga"] as const;
 
 type FeaturePart = (typeof PARTS)[number];
 type FeatureMotion = Choreography<FeaturePart>;
@@ -112,7 +39,13 @@ const FEATURE_MOTION: FeatureMotion = {
           },
         },
         leaf: {
-          hover: { opacity: 1, y: 0, scale: 1, ...spring("smooth"), delay: 0.12 },
+          hover: {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            ...spring("smooth"),
+            delay: 0.12,
+          },
           rest: { ...exit("snappy") },
         },
       },
@@ -130,7 +63,7 @@ const FEATURE_MOTION: FeatureMotion = {
             on: "ready",
             from: { opacity: 0 },
             duration: 1.618,
-            ease: [0.382, 0, 0.146, 1],
+            ease: EASE_LIGHT,
           },
           scroll: { to: { scale: 1.055 }, range: ["0px", "100vh"] },
         },
@@ -140,7 +73,7 @@ const FEATURE_MOTION: FeatureMotion = {
             from: { opacity: 0 },
             duration: 4.236,
             delay: 1,
-            ease: [0.382, 0, 0.146, 1],
+            ease: EASE_LIGHT,
           },
         },
       },

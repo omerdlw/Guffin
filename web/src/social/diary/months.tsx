@@ -2,9 +2,8 @@
 
 import { type JSX, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { cn, DockLink, Icon, MediaCard, Tooltip, Button } from "@/design";
 import { useConfirmedAction } from "@/social/confirm";
-import { RADIUS } from "@/design/tokens";
+import { cn, RADIUS } from "@/design/tokens";
 import { deleteDiaryEntryAction } from "@/social/diary/actions";
 import { RatingStars, Star } from "@/social/reviews/rating";
 import { isRated, REVIEW_ICON_LINEAR } from "@/social/reviews/model";
@@ -12,6 +11,11 @@ import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { pluralize } from "@/lib/format";
 import { movieHref, reviewHref } from "@/lib/site";
 import type { DiaryEntry } from "./model";
+import { DockLink } from "@/design/dock/link";
+import { Icon } from "@/design/primitives/icon";
+import { MediaCard } from "@/design/primitives/media-card";
+import { Tooltip } from "@/design/primitives/tooltip";
+import { Button } from "@/design/primitives/button";
 
 const STRONG =
   "font-medium text-content underline decoration-transparent underline-offset-2 hover:decoration-current";

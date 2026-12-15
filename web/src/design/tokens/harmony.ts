@@ -1,19 +1,11 @@
+/*
+ * The two series that generate output: the golden ratio and Fibonacci deal
+ * rows by their own width (`deal.ts`), and `snap` puts a solved length on the
+ * grid. Everything else in the system is a value chosen by eye.
+ */
 export const PHI = (1 + Math.sqrt(5)) / 2;
 
 export const fib = (n: number) => Math.round(PHI ** n / Math.sqrt(5));
-
-const ROOT = 16;
-
-export const semitone = (n: number, root = ROOT) => root * 2 ** (n / 12);
-
-export const INTERVAL = {
-  unison: 1,
-  minorThird: 6 / 5,
-  fourth: 4 / 3,
-  fifth: 3 / 2,
-  golden: PHI,
-  octave: 2,
-} as const;
 
 export function snap(x: number, grid = 1, mode: "round" | "ceil" = "round") {
   const lines = x / grid;

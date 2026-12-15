@@ -1,10 +1,10 @@
 "use client";
 
 import type { JSX } from "react";
-import { Avatar } from "@/design";
 import { RatingStars } from "@/social/reviews/rating";
 import { formatRelativeTime } from "@/lib/format";
 import { type Action, type ActivityEntry, CAPTION_CLASS } from "./model";
+import { Avatar } from "@/design/primitives/avatar";
 
 export const VERB: Record<Action, string> = {
   finished: "finished",

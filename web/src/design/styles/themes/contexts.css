@@ -1,6 +1,6 @@
 @layer base {
   [data-reticle] {
-    --glass-rim: 4.236;
+    @apply rim-lit;
     --glass-rim-width: 1.5px;
   }
 
@@ -14,24 +14,12 @@
  * declares everything it changes, in a form that re-resolves there. Source
  * order is the precedence: the page's values (above, in the other files), then
  * glass, then media, then more contrast. A context on an inner element wins by
- * being declared on that element. On one element the later rule wins.
+ * being declared on that element. On one element the later rule wins. The text
+ * ranks change by context too: content.css, generated from colour.ts.
  */
 @layer base {
   :is(.dock-root, .glass, .glass-sheer, .glass-lens),
   :where(.dock-root, .glass, .glass-sheer, .glass-lens) [data-page-scope] {
-    --_content-ground: oklch(from var(--_light-ground) l calc(c * 0.382) h);
-    --color-content: oklch(
-      from var(--_content-ground) 1 calc(min(c * 0.382, 0.015)) h
-    );
-    --color-content-secondary: oklch(
-      from var(--_content-ground) 0.88 calc(min(c * 2, 0.055)) h
-    );
-    --color-content-tertiary: oklch(
-      from var(--_content-ground) 0.8 calc(min(c * 2.618, 0.07)) h
-    );
-    --color-content-quaternary: oklch(
-      from var(--_content-ground) 0.68 calc(min(c * 2.618, 0.07)) h
-    );
     --color-fill: color-mix(in oklab, var(--glass-light) 6%, transparent);
     --color-fill-hover: color-mix(
       in oklab,
@@ -49,19 +37,6 @@
   }
 
   .on-media {
-    --_content-ground: var(--_light-ground);
-    --color-content: oklch(
-      from var(--_content-ground) 1 calc(min(c * 0.382, 0.015)) h
-    );
-    --color-content-secondary: oklch(
-      from var(--_content-ground) 0.842 calc(min(c * 2, 0.055)) h
-    );
-    --color-content-tertiary: oklch(
-      from var(--_content-ground) 0.842 calc(min(c * 2, 0.055)) h
-    );
-    --color-content-quaternary: oklch(
-      from var(--_content-ground) 0.72 calc(min(c * 2.618, 0.07)) h
-    );
     --color-fill: oklch(from var(--_light-white) l c h / 0.1);
     --color-fill-hover: oklch(from var(--_light-white) l c h / 0.15);
     --color-fill-pressed: oklch(from var(--_light-white) l c h / 0.2);
@@ -78,19 +53,6 @@
     .glass-sheer,
     .glass-lens,
     .on-media {
-      --_content-ground: var(--_light-ground);
-      --color-content: oklch(
-        from var(--_content-ground) 1 calc(min(c * 0.382, 0.015)) h
-      );
-      --color-content-secondary: oklch(
-        from var(--_content-ground) 0.842 calc(min(c * 2, 0.055)) h
-      );
-      --color-content-tertiary: oklch(
-        from var(--_content-ground) 0.842 calc(min(c * 2, 0.055)) h
-      );
-      --color-content-quaternary: oklch(
-        from var(--_content-ground) 0.72 calc(min(c * 2.618, 0.07)) h
-      );
       --color-fill: oklch(from var(--_light-white) l c h / 0.05);
       --color-fill-hover: oklch(from var(--_light-white) l c h / 0.1);
       --color-fill-pressed: oklch(from var(--_light-white) l c h / 0.15);

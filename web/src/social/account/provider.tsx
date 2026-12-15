@@ -20,7 +20,6 @@ import { globalEvents } from "@omerdlw/base-framework/events";
 import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
 import { REGISTRY_SOURCES } from "@omerdlw/base-framework/kernel";
 import { getCurrentPath } from "@omerdlw/base-framework/utils";
-import { useDockCommands, useSurfacePreload } from "@/design";
 import { resetRouterCache } from "./actions";
 import { AUTH_EVENTS } from "@/social/account/auth/model";
 import { useAuth } from "@/social/account/auth/provider";
@@ -44,6 +43,8 @@ import {
   saveLastKnownAccount,
   signedInStatus,
 } from "./model";
+import { useDockCommands } from "@/design/dock/control";
+import { useSurfacePreload } from "@/design/dock/define";
 interface AccountState {
   account: CurrentAccount | null;
   error: unknown;

@@ -2,22 +2,18 @@
 
 import type { JSX } from "react";
 import { useDockActionClass } from "@omerdlw/base-framework/dock";
-import {
-  ActionIcon,
-  ActionLabel,
-  Button,
-  cn,
-  DockAction,
-  DockClear,
-  Icon,
-  Image,
-  Link,
-  Toggle,
-} from "@/design";
-import { SPOTLIGHT } from "@/design/tokens";
+import { SPOTLIGHT } from "@/discover/top-100/classes";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { movieHref } from "@/lib/site";
 import type { CanonFilm } from "./model";
+import { ActionIcon, ActionLabel } from "@/design/dock/action";
+import { Button, Link } from "@/design/primitives/button";
+import { DockAction } from "@/design/dock/surface";
+import { DockClear } from "@/design/dock/control";
+import { Icon } from "@/design/primitives/icon";
+import { Image } from "@/design/primitives/image";
+import { Toggle } from "@/design/primitives/toggle";
+import { cn } from "@/design/tokens";
 
 export function WallAction({
   disabled,

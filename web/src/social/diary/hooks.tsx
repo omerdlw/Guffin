@@ -12,8 +12,8 @@ import {
   getMovieLogAction,
 } from "@/social/diary/actions";
 import { EMPTY_MOVIE_LOG, type MovieLog } from "@/social/diary/model";
-import { Icon } from "@/design";
 import { useLoad } from "@/lib/hooks";
+import { Icon } from "@/design/primitives/icon";
 
 const FRESH_MS = 5000;
 const kept = createStore<ReadonlyMap<string, { at: number; log: MovieLog }>>(

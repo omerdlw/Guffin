@@ -1,34 +1,36 @@
-import { semitone } from "@/design/tokens/harmony";
-
-export const RADIUS_PITCH = {
-  mark: -29,
-  thumb: -8,
-  inset: -5,
-  tile: -2,
-  card: 2,
-  panel: 7,
-  sheet: 10,
-  shell: 12,
+/** Corners, named by what they round, in px (chapter 5.1). */
+export const RADIUS = {
+  mark: 3,
+  thumb: 10,
+  inset: 12,
+  tile: 14,
+  card: 18,
+  panel: 24,
+  sheet: 29,
+  shell: 32,
 } as const;
 
-const pitched = <K extends string>(pitches: Record<K, number>) =>
-  Object.fromEntries(
-    Object.entries(pitches).map(([k, n]) => [
-      k,
-      Math.round(semitone(n as number)),
-    ]),
-  ) as Record<K, number>;
+/** The control ladder's heights, in px (chapter 5.2). */
+export const CONTROL = { xs: 24, sm: 32, md: 40, lg: 48 } as const;
 
-export const RADIUS = pitched(RADIUS_PITCH);
-
-export const CONTROL_PITCH = {
-  xs: 7,
-  sm: 12,
-  md: 16,
-  lg: 19,
+/** A picture's fall onto the page: the one static shadow (chapter 5.5). */
+export const SHADOW = {
+  raised: "0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -16px rgb(0 0 0 / 0.6)",
 } as const;
 
-export const CONTROL = pitched(CONTROL_PITCH);
+export const ASPECT = { poster: "2 / 3", banner: "2 / 1" } as const;
+
+/** Reading measures, counted in characters (`max-w-measure*`). */
+export const MEASURE = { measure: "62ch", "measure-narrow": "44ch" } as const;
+
+/** How tall a scrolling block in a dock surface grows (`max-h-scroll-*`). */
+export const SCROLL = {
+  sm: "min(52dvh, 24rem)",
+  lg: "min(56dvh, 34rem)",
+} as const;
+
+/** A select menu's height: read on the menu, from the room Base UI measures. */
+export const MENU_HEIGHT = "min(20rem, var(--available-height, 20rem))";
 
 /*
  * One box per control size (spec, section 7). Button, Input, Select and
@@ -81,7 +83,10 @@ export const CONTROL_BOX = {
 
 export type ControlSize = keyof typeof CONTROL_BOX;
 
-/** Clips overflow but leaves room for the 5px a pressed glass swell grows into. */
+/**
+ * Clips overflow but leaves room for the 5px a glass thumb swells past its box
+ * (`SWELL_REACH` in liquid-glass.theme.ts; a test holds the two together).
+ */
 export const SWELL_CLIP = "overflow-clip [overflow-clip-margin:5px]";
 
 export const nested = (outer: number, padding: number) =>
@@ -89,8 +94,6 @@ export const nested = (outer: number, padding: number) =>
 
 export const Z_INDEX = Object.freeze({
   BACKGROUND: 0,
-  /** A film's letterbox while its titles play: over the page, under the grain. */
-  LETTERBOX: 70,
   /** Film grain over a page: above its content, under its nav and the dock. */
   GRAIN: 80,
   PAGE_NAV: 90,

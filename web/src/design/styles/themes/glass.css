@@ -39,3 +39,25 @@
         rgb(0 0 0 / 0.7);
   }
 }
+
+/*
+ * The rim's raised levels and the chosen tint, named once. `rim-chosen` lifts
+ * a chosen or accent control's rim; `rim-lit` is the rim in full, for the
+ * keyboard's focus and the cursor's reticle. `tint-chosen` washes glass in the
+ * accent, as far as the picture's light reaches.
+ */
+@utility rim-chosen {
+  --glass-rim: 2.2;
+}
+
+@utility rim-lit {
+  --glass-rim: 4.236;
+}
+
+@utility tint-chosen {
+  --glass-tint: color-mix(
+    in oklab,
+    var(--color-accent) calc(var(--ambient-presence, 0) * 17% + 3%),
+    transparent
+  );
+}

@@ -36,29 +36,15 @@ export const CLASS_ROLES = [
     pattern: /hover:underline/,
   },
   {
-    name: "a raw length in a page's class (name it in src/design)",
+    name: "a raw length in a page's class (name it in src/design, or in the feature's classes.ts)",
     pattern:
       /-\[[^\]\s]*(?<![\w.-])\d*\.?\d+(px|rem|ch|vh|dvh|svh|lvh|vw|dvw)\b/,
-    under: /^src\/(discover|screen|social|app)\//,
+    under: /^src\/(discover|screen|social|app)\/(?!.*\/classes\.ts$)/,
   },
   {
-    name: "a raw colour in a page's or module's code (use paint.ts or a role)",
+    name: "a raw colour in a page's or module's code (use a role, or name it in src/design/tokens/colour.ts)",
     pattern: /#[0-9a-fA-F]{3,8}(?![a-zA-Z0-9-])|\b(rgba?|hsla?|oklch|oklab)\(/,
     under: /^src\/(discover|screen|social|motion|app)\//,
-  },
-  {
-    name: "a retired token name (text-ink, bg-page, type-meta, p-fib-3 … became text-content, bg-surface, text-footnote, p-8)",
-    stylesheets: true,
-    under: /^src\/.*\.(tsx?|css)$/,
-    pattern:
-      /(?<![\w-])(?:text|bg|ring|border|divide|from|via|to|fill|stroke|decoration|outline|placeholder)-(?:ink(?:-(?:lead|plain|body|muted|faint))?|role-[a-z]+|page|plate|glass|veil|dim|edge(?:-(?:hover|focus))?|rule|line|grade|chosen(?:-(?:hover|edge|edge-hover|ink))?|heat-[1-4]|primary(?:-hover)?|rated-off|on-primary|on-accent|fill-(?:lift|active))(?![\w-])|(?<![\w-])type-(?:micro|label|meta|control|body|copy|base|prose|title|heading)(?![\w-])|(?<![\w-])-?(?:p|m|gap|space|size|w|h|inset|top|left|right|bottom)[xytrbl]?-(?:fib-[1-7]|hair)(?![\w-])|max-w-(?:article|prose|legal|copy|quote|synopsis)(?![\w-])|max-h-(?:scroll-(?:xs|md|xl)|menu-tall)(?![\w-])|tracking-(?:tagline|slate)(?![\w-])/,
-  },
-  {
-    name: "a retired glass name (liquid-*, --liquid-*, --rim-*, --lift … became glass, --glass-*, shadow-raised)",
-    stylesheets: true,
-    under: /^src\/.*\.(tsx?|css)$/,
-    pattern:
-      /(?<![\w\/.@-])liquid-(?!(?:touch|field|glass)(?![a-z]))[a-z]+|--(?:liquid|rim|reticle|well|glass-control)(?![a-z])|--(?:lit|lift)(?![\w-])/,
   },
   {
     name: "an arbitrary transition or animation class",

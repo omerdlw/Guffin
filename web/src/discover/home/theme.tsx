@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import type { AmbientPalette } from "@omerdlw/base-framework/ambient";
 import type { Choreography } from "@/motion/choreography/choreo";
+import { backdrop, premiere } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 import { ambientImage } from "./model";
 import { Lean } from "@/motion/effects/lean";
@@ -11,8 +12,8 @@ import { Z_INDEX } from "@/design/tokens";
 
 /*
  * The home page. The picture is the reel's (`reel.tsx`), and it keeps the
- * clock it has always had: it comes up, holds twenty beats of 0.5 s, and
- * cuts. Everything else on the page comes in together (`motion.ts`).
+ * clock (`REEL_HOLD`): it comes up, holds, and cuts. Everything else on the
+ * page is there as soon as it is drawn (chapter 6).
  */
 
 /** How long the reel holds a picture, in seconds. */
@@ -96,31 +97,7 @@ type HomeMotion = Choreography<HomePartName>;
 
 const HOME_MOTION: HomeMotion = {
   parts: {
-    backdrop: {
-      scroll: { to: { y: "13%", opacity: 0.236 }, range: ["0px", "100vh"] },
-      slots: {
-        screen: {
-          origin: "center 38%",
-          enter: {
-            on: "ready",
-            from: { opacity: 0 },
-            duration: 1.5,
-            ease: [0.382, 0, 0.146, 1],
-          },
-          scroll: { to: { scale: 1.055 }, range: ["0px", "100vh"] },
-        },
-        // the light spills from the picture once it is halfway up
-        spill: {
-          enter: {
-            on: "ready",
-            from: { opacity: 0 },
-            duration: 4,
-            delay: 0.75,
-            ease: [0.382, 0, 0.146, 1],
-          },
-        },
-      },
-    },
+    backdrop: backdrop(premiere(), { fade: 0.236 }),
     // leaving the reel, the picture closes to an iris and the house goes dark
     iris: {
       scroll: { to: { opacity: 1 }, range: ["8vh", "92vh"] },
@@ -152,10 +129,7 @@ export function HomeStage({
   palette?: AmbientPalette | null;
 }) {
   return (
-    <HomeStageRoot
-      light={ambientImage(backdrop)}
-      lightPalette={palette}
-    >
+    <HomeStageRoot light={ambientImage(backdrop)} lightPalette={palette}>
       <Lean />
       <Grain dose="projection" layer={Z_INDEX.GRAIN} />
       {children}

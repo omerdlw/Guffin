@@ -1,10 +1,3 @@
-export const PAGE_PITCH = {
-  gutter: [0, 7, 12],
-  rhythm: [16, 19, 24],
-  overlap: [36, 43, 48, 50],
-  clear: [36],
-} as const;
-
 const RHYTHM_GAP = "gap-10 sm:gap-12 lg:gap-16";
 const RHYTHM_GAP_Y = "gap-y-10 sm:gap-y-12 lg:gap-y-16";
 const STACK_CLASS = `flex w-full flex-col ${RHYTHM_GAP}`;

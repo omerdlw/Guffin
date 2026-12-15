@@ -1,7 +1,8 @@
 import type { ReactNode, SyntheticEvent } from "react";
 import { trimToNull } from "@omerdlw/base-framework/utils";
-import { Icon, Image } from "@/design";
 import { AVATAR_INK, AVATAR_PLATE } from "@/design/tokens";
+import { Icon } from "@/design/primitives/icon";
+import { Image } from "@/design/primitives/image";
 
 interface AvatarSource {
   avatarUrl?: string | null;

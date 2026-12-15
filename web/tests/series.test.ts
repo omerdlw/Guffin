@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-} from "@/screen/detail/feature";
+import {} from "@/screen/detail/feature";
 import { readOutsideRatings } from "@/lib/mdblist";
 import { getSeries } from "@/screen/person/credits";
 import {
@@ -207,4 +206,3 @@ describe("series ratings", () => {
     ).toContain("letterboxd");
   });
 });
-

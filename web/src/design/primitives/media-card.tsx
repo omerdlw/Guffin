@@ -10,6 +10,7 @@ import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { movieHref } from "@/lib/site";
 import { readable } from "@/motion/webgl/gl";
 import { useSeriesTag } from "./series-tag";
+import { cursorProps } from "@/motion/effects/cursor-props";
 
 const ASPECT = {
   free: "",
@@ -109,7 +110,7 @@ export function MediaCard({
     <>
       <div
         className={cn(mediaFrameVariants({ aspect, framed }), frameClassName)}
-        data-cursor-frame=""
+        {...cursorProps({ frame: true })}
         data-slot="frame"
         style={style}
       >
@@ -153,8 +154,7 @@ export function MediaCard({
       <DockLink
         aria-label={label}
         className={classes}
-        data-cursor="card"
-        data-cursor-label={cursorLabel}
+        {...cursorProps({ mode: "card", label: cursorLabel })}
         {...rest}
         data-glass-wake=""
         data-kind="media"
@@ -172,8 +172,7 @@ export function MediaCard({
       <button
         aria-label={label}
         className={cn(classes, "cursor-pointer text-left")}
-        data-cursor="card"
-        data-cursor-label={tooltip}
+        {...cursorProps({ mode: "card", label: tooltip })}
         {...rest}
         data-glass-wake=""
         data-kind="media"
@@ -199,7 +198,11 @@ export function MediaCard({
   }
 
   return tooltip ? (
-    <Tooltip data-cursor-owned="" position="top" text={series?.tag ?? tooltip}>
+    <Tooltip
+      {...cursorProps({ owned: true })}
+      position="top"
+      text={series?.tag ?? tooltip}
+    >
       {card}
     </Tooltip>
   ) : (

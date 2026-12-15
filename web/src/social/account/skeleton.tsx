@@ -1,32 +1,31 @@
 import type { JSX, ReactNode } from "react";
 import {
-  BackdropSkeleton,
+  ACCOUNT_SHELF,
   cn,
-  DockClear,
+  DEAL_ITEM,
+  FILM_CONTAINER_CLASS,
+  pageBodyClass,
+  personNameClass,
+  RADIUS,
+  REVIEW_POSTER,
+  TONE,
+  Z_INDEX,
+} from "@/design/tokens";
+import { ACCOUNT_HERO, BACK_ICON_GHOST } from "@/social/account/classes";
+import { PosterStackSkeleton } from "@/social/lists/skeleton";
+import { STAR_GAP } from "@/social/reviews/model";
+import { LIBRARY_PAGE_SIZE } from "./model";
+import { REVIEWS_PAGE_SIZE } from "@/social/reviews/model";
+import { BackdropSkeleton } from "@/design/primitives/backdrop";
+import { DockClear } from "@/design/dock/control";
+import {
   range,
   SKELETON,
   SkeletonBlock,
   SkeletonCircle,
   SkeletonLines,
   SkeletonText,
-} from "@/design";
-import {
-  BACK_ICON_GHOST,
-  DEAL_ITEM,
-  FILM_CONTAINER_CLASS,
-  pageBodyClass,
-  personNameClass,
-  ACCOUNT_HERO,
-  ACCOUNT_SHELF,
-  RADIUS,
-  REVIEW_POSTER,
-  TONE,
-  Z_INDEX,
-} from "@/design/tokens";
-import { PosterStackSkeleton } from "@/social/lists/skeleton";
-import { STAR_GAP } from "@/social/reviews/model";
-import { LIBRARY_PAGE_SIZE } from "./model";
-import { REVIEWS_PAGE_SIZE } from "@/social/reviews/model";
+} from "@/design/primitives/skeleton";
 
 const HEADING = "text-caption tracking-label uppercase";
 

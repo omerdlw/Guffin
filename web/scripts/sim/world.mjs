@@ -10,7 +10,8 @@ import { buildSeriesCatalog } from "./series-catalog.mjs";
 
 const CACHE = resolve(import.meta.dirname, "../seed/.cache");
 
-const decadeOf = (title) => Math.floor(Number(title.release.slice(0, 4)) / 10) * 10;
+const decadeOf = (title) =>
+  Math.floor(Number(title.release.slice(0, 4)) / 10) * 10;
 
 // Heat is log(votes) with a lift for what is new: a film out for a month has
 // few votes yet but is on everybody's mind. The lift fades over two years, so
@@ -19,7 +20,11 @@ function ranked(titles, clock, lift) {
   const scored = titles.map((title) => {
     const age = (clock.now - Date.parse(`${title.release}T12:00:00Z`)) / DAY;
     const fresh = Math.max(0, 1 - age / 700);
-    return { score: Math.log10(2 + title.votes) + lift * fresh + title.popularity / 4000, title };
+    return {
+      score:
+        Math.log10(2 + title.votes) + lift * fresh + title.popularity / 4000,
+      title,
+    };
   });
   scored.sort((a, b) => b.score - a.score || a.title.id - b.title.id);
   return scored.map(({ title }) => title);
@@ -40,15 +45,29 @@ function pools(titles) {
   return { byDecade, byGenre, mood: new Map() };
 }
 
-export async function buildWorld({ clock, moviePool = 9000, seriesPool = 2600 }) {
-  const allMovies = JSON.parse(readFileSync(resolve(CACHE, "catalog.json"), "utf8"));
+export async function buildWorld({
+  clock,
+  moviePool = 9000,
+  seriesPool = 2600,
+}) {
+  const allMovies = JSON.parse(
+    readFileSync(resolve(CACHE, "catalog.json"), "utf8"),
+  );
   const allSeries = await buildSeriesCatalog();
 
   const recentFrom = new Date(clock.now - 900 * DAY).toISOString().slice(0, 10);
-  const recentMovies = allMovies.filter((film) => film.release >= recentFrom && film.votes >= 25);
-  const core = allMovies.slice(0, Math.max(0, moviePool - Math.min(recentMovies.length, 1400)));
+  const recentMovies = allMovies.filter(
+    (film) => film.release >= recentFrom && film.votes >= 25,
+  );
+  const core = allMovies.slice(
+    0,
+    Math.max(0, moviePool - Math.min(recentMovies.length, 1400)),
+  );
   const chosen = new Map(core.map((film) => [film.id, film]));
-  for (const film of recentMovies.sort((a, b) => b.votes - a.votes).slice(0, 1400)) chosen.set(film.id, film);
+  for (const film of recentMovies
+    .sort((a, b) => b.votes - a.votes)
+    .slice(0, 1400))
+    chosen.set(film.id, film);
   const movies = ranked([...chosen.values()], clock, 0.6);
   const series = ranked(allSeries.slice(0, seriesPool), clock, 0.5);
 

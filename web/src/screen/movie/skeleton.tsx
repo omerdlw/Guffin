@@ -1,14 +1,5 @@
 import type { JSX } from "react";
 import {
-  BackdropSkeleton,
-  DockClear,
-  range,
-  SkeletonBlock,
-  SkeletonCircle,
-  SkeletonLines,
-  SkeletonText,
-} from "@/design";
-import {
   FILM_CONTAINER_CLASS,
   HEADLINE_BOX,
   HEADLINE_TYPE,
@@ -31,6 +22,15 @@ import {
 import { DetailHeadingSkeleton } from "@/screen/detail/skeleton";
 import { DetailPostersSkeleton } from "@/screen/detail/skeleton";
 import { PosterStackSkeleton } from "@/social/lists/skeleton";
+import { BackdropSkeleton } from "@/design/primitives/backdrop";
+import { DockClear } from "@/design/dock/control";
+import {
+  range,
+  SkeletonBlock,
+  SkeletonCircle,
+  SkeletonLines,
+  SkeletonText,
+} from "@/design/primitives/skeleton";
 
 const MOVIE_FACTS = [
   ["Director", "7.5rem"],

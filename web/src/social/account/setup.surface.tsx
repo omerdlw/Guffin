@@ -2,22 +2,21 @@
 
 import { type ChangeEvent, useActionState, useState } from "react";
 import { useToast } from "@omerdlw/base-framework/notification";
+import { useAuth } from "@/social/account/auth/provider";
+import { accountHref, SITE } from "@/lib/site";
+import { updateAccountAction } from "./actions";
+import { getUsernameError, normalizeUsername } from "./model";
+import { Button } from "@/design/primitives/button";
+import { defineSurface } from "@/design/dock/define";
+import { Icon, LOGO } from "@/design/primitives/icon";
+import { Input } from "@/design/primitives/input";
 import {
-  Button,
-  defineSurface,
-  Icon,
-  Input,
-  LOGO,
   SURFACE_ROW,
   SURFACE_ROW_LABEL,
   SURFACE_ROWS,
   SurfacePart,
   SurfaceStage,
-} from "@/design";
-import { useAuth } from "@/social/account/auth/provider";
-import { accountHref, SITE } from "@/lib/site";
-import { updateAccountAction } from "./actions";
-import { getUsernameError, normalizeUsername } from "./model";
+} from "@/design/dock/surface";
 
 const SETUP_SURFACE_WIDTH = 400;
 

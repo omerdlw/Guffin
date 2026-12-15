@@ -11,13 +11,6 @@ import {
   useDockTheme,
 } from "@omerdlw/base-framework/dock";
 import { usePage } from "@omerdlw/base-framework/kernel";
-import {
-  ActionIcon,
-  ActionLabel,
-  Button,
-  DockAction,
-  useSurfacePreload,
-} from "@/design";
 import { watchProvidersSurface } from "@/screen/surfaces";
 import {
   useArrival,
@@ -34,6 +27,10 @@ import {
   useBackdropPath,
   usePinnedBackdrop,
 } from "@/screen/detail/artwork";
+import { ActionIcon, ActionLabel } from "@/design/dock/action";
+import { Button } from "@/design/primitives/button";
+import { DockAction } from "@/design/dock/surface";
+import { useSurfacePreload } from "@/design/dock/define";
 
 export function SeriesPageChrome({
   aired,

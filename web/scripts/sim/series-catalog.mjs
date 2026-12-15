@@ -74,18 +74,41 @@ function queries() {
   const thisYear = new Date().getFullYear();
   for (let year = thisYear - 12; year <= thisYear; year += 1) {
     add(
-      { first_air_date_year: year, sort_by: "vote_count.desc", "vote_count.gte": 30 },
+      {
+        first_air_date_year: year,
+        sort_by: "vote_count.desc",
+        "vote_count.gte": 30,
+      },
       8,
     );
   }
-  for (const language of ["ja", "ko", "fr", "es", "de", "tr", "it", "sv", "da", "hi", "zh"]) {
+  for (const language of [
+    "ja",
+    "ko",
+    "fr",
+    "es",
+    "de",
+    "tr",
+    "it",
+    "sv",
+    "da",
+    "hi",
+    "zh",
+  ]) {
     add(
-      { sort_by: "vote_count.desc", "vote_count.gte": 40, with_original_language: language },
+      {
+        sort_by: "vote_count.desc",
+        "vote_count.gte": 40,
+        with_original_language: language,
+      },
       6,
     );
   }
   for (const genre of [16, 18, 35, 80, 99, 9648, 10759, 10765, 10768, 10751]) {
-    add({ sort_by: "vote_count.desc", "vote_count.gte": 80, with_genres: genre }, 8);
+    add(
+      { sort_by: "vote_count.desc", "vote_count.gte": 80, with_genres: genre },
+      8,
+    );
   }
   return out;
 }
@@ -94,9 +117,12 @@ function toSeries(raw, today) {
   const title = String(raw.name || raw.original_name || "").trim();
   if (!raw.id || !title || title.length > 300) return null;
   if (!TMDB_PATH.test(raw.poster_path ?? "")) return null;
-  if (!ISO_DATE.test(raw.first_air_date ?? "") || raw.first_air_date > today) return null;
+  if (!ISO_DATE.test(raw.first_air_date ?? "") || raw.first_air_date > today)
+    return null;
   return {
-    backdrop: TMDB_PATH.test(raw.backdrop_path ?? "") ? raw.backdrop_path : null,
+    backdrop: TMDB_PATH.test(raw.backdrop_path ?? "")
+      ? raw.backdrop_path
+      : null,
     genres: filmGenres(raw.genre_ids),
     id: raw.id,
     language: raw.original_language ?? null,
@@ -127,12 +153,17 @@ async function withSeasons(token, series, today) {
     ...series,
     ended: detail.status === "Ended" || detail.status === "Canceled",
     episodes,
-    runtime: Array.isArray(detail.episode_run_time) ? (detail.episode_run_time[0] ?? null) : null,
+    runtime: Array.isArray(detail.episode_run_time)
+      ? (detail.episode_run_time[0] ?? null)
+      : null,
     seasons,
   };
 }
 
-export async function buildSeriesCatalog({ refresh = false, limit = 3500 } = {}) {
+export async function buildSeriesCatalog({
+  refresh = false,
+  limit = 3500,
+} = {}) {
   if (!refresh && existsSync(SERIES_PATH)) {
     return JSON.parse(readFileSync(SERIES_PATH, "utf8"));
   }
@@ -151,7 +182,8 @@ export async function buildSeriesCatalog({ refresh = false, limit = 3500 } = {})
         if (series && !found.has(series.id)) found.set(series.id, series);
       }
       pages += 1;
-      if (pages % 50 === 0) console.log(`  series discover: ${pages} pages, ${found.size} series`);
+      if (pages % 50 === 0)
+        console.log(`  series discover: ${pages} pages, ${found.size} series`);
     }
   }
   await Promise.all(Array.from({ length: 8 }, crawl));
@@ -168,7 +200,8 @@ export async function buildSeriesCatalog({ refresh = false, limit = 3500 } = {})
       const full = await withSeasons(token, series, today);
       if (full) catalog.push(full);
       done += 1;
-      if (done % 200 === 0) console.log(`  series detail: ${done}/${ranked.length}`);
+      if (done % 200 === 0)
+        console.log(`  series detail: ${done}/${ranked.length}`);
     }
   }
   await Promise.all(Array.from({ length: 8 }, detail));

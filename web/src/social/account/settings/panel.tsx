@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState } from "react";
-import { cn, Icon, SURFACE_PANEL, SURFACE_TILE_INNER } from "@/design";
 import {
   getUserIdentities,
   type LinkedIdentity,
@@ -13,6 +12,9 @@ import { useAuth } from "@/social/account/auth/provider";
 import { requestJson } from "@/lib/http";
 import { type Task, useTask } from "@/lib/hooks";
 import type { AuthSession } from "./sessions";
+import { Icon } from "@/design/primitives/icon";
+import { SURFACE_PANEL, SURFACE_TILE_INNER } from "@/design/dock/surface";
+import { cn } from "@/design/tokens";
 
 type MarkTone = "danger" | "lit" | "plain";
 

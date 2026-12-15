@@ -10,9 +10,5 @@ export function EpisodeItem({
   children: ReactNode;
   className?: string;
 }) {
-  return (
-    <li className={className}>
-      {children}
-    </li>
-  );
+  return <li className={className}>{children}</li>;
 }

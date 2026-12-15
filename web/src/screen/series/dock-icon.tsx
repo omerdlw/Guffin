@@ -1,9 +1,9 @@
 "use client";
 
 import type { JSX } from "react";
-import { ProgressIcon } from "@/design";
 import { type Aired, ringState } from "./progress";
 import { useStoredSeriesLog } from "./log-state";
+import { ProgressIcon } from "@/design/dock/progress-icon";
 
 /** Dock icon: the poster, ringed with watch progress once there is some. */
 export function SeriesDockIcon({

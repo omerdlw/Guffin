@@ -12,10 +12,23 @@ const SOCIAL = "@/social/**";
 const DESIGN = ["@/design", "@/design/**"];
 const MOTION = ["@/motion", "@/motion/**"];
 const SERVER = "@/server/**";
-const DESIGN_INSIDE = ["@/design/*", "@/design/*/**", "!@/design/tokens"];
+/*
+ * A page takes a component from its own file (`@/design/primitives/<name>`,
+ * `@/design/dock/<name>`) and every token from `@/design/tokens`; nothing else
+ * inside the design system is its business.
+ */
+const DESIGN_INSIDE = [
+  "@/design/*",
+  "!@/design/tokens",
+  "!@/design/primitives",
+  "!@/design/dock",
+  "@/design/*/**",
+  "!@/design/primitives/*",
+  "!@/design/dock/*",
+];
 const DESIGN_BESIDE_TOKENS = ["@/design/*", "!@/design/tokens"];
 const DESIGN_GATE =
-  'Take components from "@/design", tokens from "@/design/tokens" and animation primitives from "@/motion" (never a file inside @/design, the framework\'s UI or the motion library itself).';
+  'Take a component from its file ("@/design/primitives/<name>", "@/design/dock/<name>"), tokens from "@/design/tokens" and animation primitives from "@/motion" (never another file inside @/design, the framework\'s UI or the motion library itself).';
 const LOOP_MESSAGE =
   "No animation loop of your own: write the motion in the page's theme.tsx, or add the file to ANIMATION_LOOPS in scripts/design-rules.mjs with the reason.";
 
@@ -65,7 +78,12 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  layer("app", DESIGN_INSIDE, DESIGN_GATE, PAGE_PATHS),
+  layer(
+    "app",
+    [...DESIGN_INSIDE, "!@/design/provider"],
+    DESIGN_GATE,
+    PAGE_PATHS,
+  ),
   {
     files: ["src/app/design/**/*.{ts,tsx}"],
     rules: {
@@ -78,7 +96,11 @@ const eslintConfig = defineConfig([
           })),
           patterns: [
             {
-              group: [...DESIGN_INSIDE, "!@/design/specimen"],
+              group: [
+                ...DESIGN_INSIDE,
+                "!@/design/provider",
+                "!@/design/specimen",
+              ],
               message: DESIGN_GATE,
             },
           ],
@@ -181,6 +203,11 @@ const eslintConfig = defineConfig([
         },
       ],
     },
+  },
+  {
+    // It writes stylesheets, not class strings: the class rules do not apply.
+    files: ["src/design/tokens/generate.ts"],
+    rules: { "guffin/class-roles": "off", "no-restricted-syntax": "off" },
   },
   {
     files: ANIMATION_LOOPS.map((path) =>

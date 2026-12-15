@@ -23,8 +23,8 @@ export const SELECT = {
   }),
   trigger: recipe({
     base: [
-      "ui-fade glass-control liquid-touch liquid-field group relative flex w-full items-center justify-between bg-fill text-left text-content ring-1 ring-border ring-inset",
-      "hover:bg-fill-hover hover:ring-border-strong aria-expanded:bg-fill-hover aria-expanded:ring-border-control",
+      "ui-fade glass-control liquid-touch liquid-field group relative flex w-full items-center justify-between bg-fill text-left text-content",
+      "hover:bg-fill-hover aria-expanded:bg-fill-hover",
       "disabled:cursor-not-allowed disabled:opacity-50",
       "",
     ],
@@ -49,11 +49,11 @@ export const SELECT = {
   }),
   label: recipe({ base: "truncate" }),
   placeholder: recipe({
-    base: "truncate text-content-tertiary group-hover:text-content-secondary group-aria-expanded:text-content-secondary",
+    base: "truncate text-content-tertiary",
   }),
   chevron: recipe({
     base: [
-      "shrink-0 text-content-tertiary group-hover:text-content-secondary group-aria-expanded:text-content",
+      "shrink-0 text-content-tertiary group-aria-expanded:text-content",
       glyph16,
       "",
     ],
@@ -65,10 +65,7 @@ export const SELECT = {
     ],
   }),
   menu: recipe({
-    base: [
-      "ui-motion ui-pop overflow-hidden [--glass-bezel:16]",
-      SHELL,
-    ],
+    base: ["ui-motion ui-pop overflow-hidden [--glass-bezel:16]", SHELL],
     variants: {
       size: { xs: "", sm: "", md: "", lg: "" },
       shape: { card: "rounded-card", pill: "" },

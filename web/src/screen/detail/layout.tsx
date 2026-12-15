@@ -1,6 +1,6 @@
 import type { CSSProperties, JSX, ReactNode } from "react";
-import { cn, DockClear, FactLink, Image, tipProps, Tooltip } from "@/design";
 import {
+  cn,
   COLUMNS_CLASS,
   DETAIL,
   FILM_CONTAINER_CLASS,
@@ -26,6 +26,11 @@ import {
   DetailSection,
   DetailWallStage,
 } from "./theme";
+import { DockClear } from "@/design/dock/control";
+import { FactLink } from "@/design/dock/link";
+import { Image } from "@/design/primitives/image";
+import { tipProps } from "@/design/primitives/tip";
+import { Tooltip } from "@/design/primitives/tooltip";
 
 const STAGE_LOOK: AwardsLook = {
   button: "rounded-full",

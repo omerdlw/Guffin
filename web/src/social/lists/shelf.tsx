@@ -2,7 +2,6 @@
 
 import type { JSX } from "react";
 import { useDockActions } from "@omerdlw/base-framework/dock";
-import { cn, Icon, useSurfacePreload, Button } from "@/design";
 import { ShowMore } from "@/social/pagination";
 import { PosterStack } from "./popular";
 import { ListPreviewTrigger } from "./preview.trigger";
@@ -20,6 +19,10 @@ import {
   type ListsPage,
   type ListSort,
 } from "./model";
+import { Icon } from "@/design/primitives/icon";
+import { useSurfacePreload } from "@/design/dock/define";
+import { Button } from "@/design/primitives/button";
+import { cn } from "@/design/tokens";
 const STRONG =
   "underline decoration-transparent underline-offset-2 hover:decoration-current";
 

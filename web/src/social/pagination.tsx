@@ -1,6 +1,8 @@
 import type { JSX } from "react";
-import { cn, DockLink, Button } from "@/design";
-import { TONES } from "@/design/tokens";
+import { cn, TONES } from "@/design/tokens";
+import { DockLink } from "@/design/dock/link";
+import { Button } from "@/design/primitives/button";
+import { cursorProps } from "@/motion/effects/cursor-props";
 
 const SHAPE = "rounded-full px-5 h-control-sm text-body font-medium";
 
@@ -46,10 +48,13 @@ export function PageNav({
   label: string;
 }): JSX.Element {
   return (
-    <nav aria-label={label} className={cn(
+    <nav
+      aria-label={label}
+      className={cn(
         "glass-sheer flex rounded-full p-1 [--glass-shadow:0_0_transparent]",
         className,
-      )}>
+      )}
+    >
       <ul className="flex flex-wrap items-center justify-center">
         {items.map((item) => (
           <li className="flex" key={item.key}>
@@ -61,7 +66,7 @@ export function PageNav({
                   ? "text-content"
                   : "text-content/50 hover:text-content/80",
               )}
-              data-cursor-fit="snug"
+              {...cursorProps({ fit: "snug" })}
               href={item.href}
             >
               {item.label}

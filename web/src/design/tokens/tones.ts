@@ -3,8 +3,8 @@ export const FLOAT = "glass [--glass-shadow:0_0_transparent]";
 export const TIP = "glass-sheer text-content";
 export const BACKDROP = "bg-scrim";
 export const DIM = "bg-scrim";
-export const CHOSEN =
-  "[--glass-tint:color-mix(in_oklab,var(--color-accent)_calc(var(--ambient-presence,0)*17%+3%),transparent)] [--glass-rim:2.2]";
+/** Chosen glass: the accent's tint and a raised rim (glass.css). */
+export const CHOSEN = "tint-chosen rim-chosen";
 
 export const POSTER_TINT =
   "[--glass-tint:oklch(from_var(--poster)_clamp(0.2,l,0.34)_min(c,0.11)_h/0.62)] [--color-rated:oklch(from_var(--poster)_0.86_min(calc(c*1.6),0.17)_h)]";
@@ -13,14 +13,14 @@ export const TONES = {
   neutral:
     "bg-fill text-content-secondary ring-1 ring-border ring-inset hover:bg-fill-hover hover:text-content hover:ring-border-strong",
   accent:
-    "rim bg-accent-fill text-accent-content ring-1 ring-accent-border ring-inset hover:bg-accent-fill-hover [--glass-rim:2.2]",
+    "rim bg-accent-fill text-accent-content ring-1 ring-accent-border ring-inset hover:bg-accent-fill-hover rim-chosen",
   primary:
     "ui-sheen bg-action text-content-inverse ring-1 ring-action ring-inset [--sheen-ink:0_0_0] [--sheen:0.1] hover:bg-action-hover disabled:not-aria-busy:bg-fill-hover disabled:not-aria-busy:text-content disabled:not-aria-busy:ring-border aria-disabled:not-aria-busy:bg-fill-hover aria-disabled:not-aria-busy:text-content aria-disabled:not-aria-busy:ring-border",
   danger:
     "bg-danger/15 text-danger ring-1 ring-danger/25 ring-inset hover:bg-danger/20 hover:ring-danger/30",
   glass: `${FLOAT} text-content`,
   ghost:
-    "ui-iris bg-transparent text-content-secondary ring-1 ring-transparent ring-inset hover:text-content",
+    "bg-transparent text-content-secondary hover:bg-fill-hover hover:text-content active:bg-fill-pressed",
 } as const;
 
 export const STATE = {

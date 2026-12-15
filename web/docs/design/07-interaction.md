@@ -4,13 +4,15 @@ How every control answers a pointer: hover, press and touch, the states it can
 be in, how links are drawn, and how an open layer holds the page.
 
 **Source of truth:** `src/design/tokens/tones.ts` (the states),
-`src/design/liquid-glass.theme.ts` (`TOUCH`) (touch), `src/design/styles/interaction.css` (softness), `src/design/styles/base.css`
-(no focus).
+`src/design/liquid-glass.theme.ts` (`TOUCH`) (touch),
+`src/design/tokens/interaction.ts` and the generated `styles/soft.css`
+(softness), `src/design/styles/base.css` (the focus look, the 44px touch target).
 
 ## 7.1 Response
 
 Controls answer hover and press with a change of state (colour, fill, ring),
-softened by the one global transition (section 6.11: in 0.382s, out 0.618s).
+softened by the one global transition (section 6.11): the `touch` spring,
+`--soft-time`, in and out alike.
 Transforms never transition there: they belong to the page's stage.
 
 **Every control answers with touch.** Every `.liquid-touch` element is driven by
@@ -94,14 +96,14 @@ Each row is one tone in `src/design/tokens/tones.ts` (`TONES.neutral`,
 answer to rest and hover, written against roles only. `STATE.disabled` and
 `STATE.busy` are added by the recipe base.
 
-| Tone      | Rest                                             | Hover                                    |
-| --------- | ------------------------------------------------ | ---------------------------------------- |
-| `neutral` | `fill`, `border` ring, `content-secondary`       | `fill-hover`, `border-strong`, `content` |
-| `accent`  | `accent-fill`, `accent-border`, `accent-content` | `accent-fill-hover`                      |
-| `primary` | `action`, `content-inverse`, `ui-sheen` (10%)    | `action-hover`                           |
-| `danger`  | `danger/15`, ring `danger/25`, `text-danger`     | `20 / 30`                                |
-| `glass`   | the liquid lens, `content`                       | `--glass-tint-hover`                     |
-| `ghost`   | clear, no ring, `content-secondary`, `ui-iris`   | `content`, iris fill                     |
+| Tone      | Rest                                                                                                       | Hover                                            |
+| --------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `neutral` | `fill`, `border` ring, `content-secondary`; a `Button` drops the ring for the shared rim (`glass-control`) | `fill-hover`, `border-strong`, `content`         |
+| `accent`  | `accent-fill`, `accent-border`, `accent-content`                                                           | `accent-fill-hover`                              |
+| `primary` | `action`, `content-inverse`, `ui-sheen` (10%)                                                              | `action-hover`                                   |
+| `danger`  | `danger/15`, ring `danger/25`, `text-danger`                                                               | `20 / 30`                                        |
+| `glass`   | the liquid lens, `content`                                                                                 | `--glass-tint-hover`                             |
+| `ghost`   | clear, no ring, `content-secondary`                                                                        | `fill-hover`, `content`; `fill-pressed` on press |
 
 **Keyboard.** Everything that works with a pointer works from the keyboard.
 
@@ -113,6 +115,9 @@ answer to rest and hover, written against roles only. `STATE.disabled` and
   (`html[data-keyboard]`, set by `<Keyboard />`): a text input matches
   `:focus-visible` under a mouse too.
 - Rows of a select draw it inside the row, where the list cannot clip it.
+- A finger gets 44px wherever a control is drawn smaller: `.hit` (every
+  `Button`, ghosts included, and the switch) grows an invisible target on a
+  coarse pointer.
 - The first Tab stop is "Skip to content"; order follows the page and the dock
   comes last.
 - A carousel is one Tab stop: Left, Right, Home and End move between its cards.
@@ -162,13 +167,12 @@ by hand: use `<Select>`, or call the hook.
 
 ## 7.5 Helper classes
 
-| Class                   | Effect                                                                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `ui-iris`               | A fill (`--iris`, default `fill-hover`) appears behind the control on hover, `fill-pressed` on press; hidden on glass controls |
-| `ui-sheen`              | Clipping and isolation for `PRIMARY`                                                                                           |
-| `ui-fade`               | A marker the dock's CSS gives an opacity transition                                                                            |
-| `ui-motion`, `ui-scene` | Motion scopes (layers carry `ui-motion`; a page's `main` carries `ui-scene`)                                                   |
-| `center`                | `flex items-center justify-center`                                                                                             |
+| Class                   | Effect                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| `ui-sheen`              | Clipping and isolation for `PRIMARY`                                         |
+| `ui-fade`               | A marker the dock's CSS gives an opacity transition                          |
+| `ui-motion`, `ui-scene` | Motion scopes (layers carry `ui-motion`; a page's `main` carries `ui-scene`) |
+| `center`                | `flex items-center justify-center`                                           |
 
 ## 7.6 Messages
 

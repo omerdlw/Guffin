@@ -2,11 +2,12 @@
 
 import { type JSX, useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Input, Select } from "@/design";
 import { PageNav } from "@/social/pagination";
 import { QUERY_PARAM } from "@/social/account/model";
 import { Z_INDEX } from "@/design/tokens";
 import { accountHref } from "@/lib/site";
+import { Input } from "@/design/primitives/input";
+import { Select } from "@/design/primitives/select";
 
 const TYPING_MS = 300;
 

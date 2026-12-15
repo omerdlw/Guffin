@@ -1,16 +1,7 @@
 "use client";
 
 import { memo, type ReactNode } from "react";
-import {
-  Button,
-  cn,
-  ComboboxItem,
-  Icon,
-  SKELETON,
-  SkeletonBlock,
-} from "@/design";
-import { RADIUS, TONE, WELL } from "@/design/tokens";
-import { MoviePosterLink, MoviePosterPlaceholder } from "@/design";
+import { cn, RADIUS, TONE, WELL } from "@/design/tokens";
 import { SeriesPosterLink } from "@/screen/series/poster";
 import {
   SEARCH_OVERVIEW,
@@ -26,6 +17,14 @@ import {
   ReviewResultRow,
   UserResultRow,
 } from "./results";
+import { Button } from "@/design/primitives/button";
+import { ComboboxItem } from "@/design/primitives/combobox";
+import { Icon } from "@/design/primitives/icon";
+import { SKELETON, SkeletonBlock } from "@/design/primitives/skeleton";
+import {
+  MoviePosterLink,
+  MoviePosterPlaceholder,
+} from "@/design/primitives/media-card";
 
 const SEARCH_GROUP_LABELS: Readonly<Record<SearchType, string>> = {
   lists: "Lists",

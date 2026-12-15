@@ -113,9 +113,39 @@
   }
 }
 
-/* A control lying on the page is its tone's fill and the shared rim. */
+/*
+ * A thumb that turns to glass (Switch, Segmented): JS writes only its
+ * transform and how much glass it is (`--_thumb-g`, 0 to 1); the depth grows
+ * from that here. It scales about its corner (glassThumb in
+ * liquid-glass.theme.ts). `glass-thumb-fade` fades a lens laid over a solid
+ * thumb in with it.
+ */
+@utility glass-thumb {
+  --glass-shadow:
+    0 calc(1px + 5px * var(--_thumb-g, 0)) calc(3px + 13px * var(--_thumb-g, 0))
+      calc(-4px * var(--_thumb-g, 0))
+      rgb(0 0 0 / calc(0.2 + 0.14 * var(--_thumb-g, 0))),
+    inset 0 1px 0.5px rgb(255 255 255 / calc(0.6 * var(--_thumb-g, 0))),
+    inset 0 0 0 0.5px rgb(255 255 255 / calc(0.3 * var(--_thumb-g, 0))),
+    inset 0 -3px 6px -2px rgb(0 0 0 / calc(0.14 * var(--_thumb-g, 0)));
+  transform-origin: 0 0;
+}
+
+@utility glass-thumb-fade {
+  opacity: min(1, calc(var(--_thumb-g, 0) * 1.6));
+}
+
+/*
+ * A control lying on the page is its tone's fill and the shared rim, no ring.
+ * Under more contrast the faint rim is not edge enough: it draws the control
+ * edge as well, the same line it draws when open or focused.
+ */
 .glass-control {
   box-shadow: none;
+
+  @media (prefers-contrast: more) {
+    box-shadow: inset 0 0 0 1px var(--color-border-control);
+  }
 
   &[aria-expanded="true"],
   &:focus-within {

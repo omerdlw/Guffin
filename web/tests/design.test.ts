@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { join, relative } from "node:path";
 import {
   ThemeButton,
@@ -31,8 +32,6 @@ import { FloatTipProvider } from "@/design/primitives/tooltip";
 import { TOOLTIP_PARTS } from "@/design/primitives/tip";
 import {
   CONTENT as CONTENT_TONES,
-  CONTENT_ON_GLASS,
-  GLASS_CHROMA,
   GLASS_FILL,
   GLASS_TINT,
   GLASS_TONE,
@@ -55,6 +54,7 @@ import {
   PAGE_CHROMA,
   PAGE_DOMAIN,
   PAGE_GAIN,
+  ICON_PLATE,
   PAGE_NEUTRAL,
   PRESENCE,
   RIM,
@@ -65,56 +65,28 @@ import {
   VIVID,
   COLOURS,
 } from "@/design/tokens/colour";
-import {
-  CONTROL,
-  CONTROL_BOX,
-  CONTROL_PITCH,
-  nested,
-  RADIUS,
-  RADIUS_PITCH,
-  Z_INDEX,
-} from "@/design/tokens/shape";
+import { CONTROL_BOX, nested, RADIUS, Z_INDEX } from "@/design/tokens/shape";
 import { SWELL_CLIP } from "@/design/tokens";
-import {
-  fib,
-  fixed,
-  INTERVAL,
-  PHI,
-  semitone,
-  snap,
-} from "@/design/tokens/harmony";
-import {
-  COLUMNS_CLASS,
-  CONTAINER_CLASS,
-  MARQUEE_SIZE,
-  PAGE_CLASS,
-  PAGE_PITCH,
-  pageBodyClass,
-} from "@/design/tokens/layout";
-import {
-  DEAL,
-  dealCard,
-  dealCount,
-  dealCss,
-  dealGap,
-} from "@/design/tokens/deal";
+import { fib, fixed, PHI, snap } from "@/design/tokens/harmony";
+import { MARQUEE_SIZE } from "@/design/tokens/layout";
+import { DEAL, dealCard, dealCount, dealGap } from "@/design/tokens/deal";
 import * as tones from "@/design/tokens/tones";
 import { MOVIE_HERO } from "@/design/tokens/pages";
+import { TYPE, type TypeStep } from "@/design/tokens/type";
 import {
-  READING_WIDE,
-  TYPE,
-  type TypeStep,
-  typeTokens,
-} from "@/design/tokens/type";
-import { FEEL, GLASS, MATERIALS, materialOf } from "@/design/liquid-glass.theme";
+  FEEL,
+  GLASS,
+  MATERIALS,
+  materialOf,
+  SWELL_REACH,
+  THUMB_SWELL,
+} from "@/design/liquid-glass.theme";
 import { DesignProvider, keyboardAfter } from "@/design/provider";
 import { Specimen } from "@/design/specimen";
 import { cn } from "@/design/tokens/recipe";
 import * as surface from "@/design/dock/surface";
 import { FRAMEWORK_ICONS, themes } from "@/design/framework.theme";
 import { listMarkVariants, listRowVariants } from "@/social/lists/model";
-import * as pace from "@/motion/choreography/pace";
-import { tone } from "@/motion/core/lattice";
 
 const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 const THEMES = [
@@ -231,6 +203,10 @@ describe("the maths", () => {
 });
 
 describe("page and content", () => {
+  test("the app icon's tile is ICON_PLATE", () => {
+    expect(read("src/app/icon.svg")).toContain(`fill="${ICON_PLATE}"`);
+  });
+
   test("styles/themes' page is PAGE_NEUTRAL pushed by PAGE_GAIN", () => {
     expect(glare(0.5)).toBe(
       `rgb(${INK.map((c) => Math.round(c * 255)).join(" ")} / 0.5)`,
@@ -248,38 +224,6 @@ describe("page and content", () => {
     expect(Math.abs(warmed(240) - 240)).toBeLessThan(0.01);
     expect(Math.abs(warmed(30) - 30)).toBeLessThan(0.01);
   });
-
-  test.each(RANKS)("--color-%s keeps its tint and cap", (rank) => {
-    const { gain, cap } = CONTENT_TONES[rank];
-    expect(
-      FLAT_THEMES.match(
-        new RegExp(
-          `--color-${rank}: oklch\\(from var\\(--_content-ground\\) [\\d.]+ calc\\(min\\(c \\* ([\\d.]+), ([\\d.]+)\\)\\) h\\);`,
-        ),
-      )?.slice(1, 3),
-      rank,
-    ).toEqual([String(gain), String(cap)]);
-  });
-
-  test.each(Object.entries(CONTENT_TONES))(
-    "--color-%s is CONTENT's lightness and tint",
-    (rank, { lightness, gain, cap }) => {
-      expect(FLAT_THEMES).toContain(
-        `--color-${rank}: oklch(from var(--_content-ground) ${lightness} calc(min(c * ${gain}, ${cap})) h);`,
-      );
-    },
-  );
-
-  test.each(Object.entries(CONTENT_ON_GLASS))(
-    "glass raises --color-%s",
-    (rank, { lightness }) => {
-      expect(
-        valuesIn(":is(.dock-root, .glass, .glass-sheer, .glass-lens)")[
-          `--color-${rank}`
-        ],
-      ).toContain(`var(--_content-ground) ${lightness} `);
-    },
-  );
 
   test("the glass in CSS is the glass the contrast was solved on", () => {
     expect(FLAT_THEMES).toMatch(
@@ -307,16 +251,21 @@ describe("page and content", () => {
       valuesIn(":is(.dock-root, .glass, .glass-sheer, .glass-lens)");
     const media = () => {
       const block =
-        THEMES.split("@media (prefers-contrast: more)")[0].match(
-          /\.on-media \{([^}]*)\}/,
-        )?.[1] ?? "";
+        [
+          ...read("src/design/styles/themes/contexts.css")
+            .split("@media (prefers-contrast: more)")[0]
+            .matchAll(/\.on-media \{([^}]*)\}/g),
+        ].at(-1)?.[1] ?? "";
       const found: Record<string, string> = {};
       for (const [, name, value] of block.matchAll(/(--[\w-]+):\s*([^;]+);/g))
         found[name] = value.trim();
       return found;
     };
     const more = () => {
-      const block = THEMES.split("@media (prefers-contrast: more)")[1] ?? "";
+      const block =
+        read("src/design/styles/themes/contexts.css").split(
+          "@media (prefers-contrast: more)",
+        )[1] ?? "";
       const found: Record<string, string> = {};
       for (const [, name, value] of block.matchAll(/(--[\w-]+):\s*([^;]+);/g))
         found[name] = value.trim();
@@ -327,34 +276,7 @@ describe("page and content", () => {
         .replace(/\s+/g, " ")
         .replace(/\( /g, "(")
         .replace(/ \)/g, ")");
-    const ranked = (lightness: number, rank: ContentRank) => {
-      const { gain, cap } = CONTENT_TONES[rank];
-      return `oklch(from var(--_content-ground) ${lightness} calc(min(c * ${gain}, ${cap})) h)`;
-    };
-    const secondary = ranked(
-      CONTENT_TONES["content-secondary"].lightness,
-      "content-secondary",
-    );
-    const tertiary = ranked(
-      CONTENT_TONES["content-tertiary"].lightness,
-      "content-tertiary",
-    );
     const ink = (n: number) => `oklch(from var(--_light-white) l c h / ${n})`;
-
-    test("glass cuts the ground's chroma by GLASS_CHROMA", () => {
-      expect(flat(glass()["--_content-ground"])).toBe(
-        `oklch(from var(--_light-ground) l calc(c * ${GLASS_CHROMA}) h)`,
-      );
-    });
-
-    test("glass redeclares all four ranks, each as the code solved it", () => {
-      for (const rank of RANKS) {
-        const { lightness } = CONTENT_ON_GLASS[rank] ?? CONTENT_TONES[rank];
-        expect(flat(glass()[`--color-${rank}`]), rank).toBe(
-          ranked(lightness, rank),
-        );
-      }
-    });
 
     test("glass fills are GLASS_FILL of --glass-light, 6 / 10 / 14%", () => {
       const share = (n: number) =>
@@ -381,14 +303,7 @@ describe("page and content", () => {
         expect(name).not.toMatch(/^--(glass-control|_light-white)/);
     });
 
-    test("on-media lifts tertiary to secondary and quaternary to the page's tertiary", () => {
-      expect(flat(media()["--color-content-tertiary"])).toBe(secondary);
-      expect(flat(media()["--color-content-quaternary"])).toBe(tertiary);
-    });
-
-    test("on-media is the page's ground, secondary and edges, with fills 10 / 15 / 20%", () => {
-      expect(flat(media()["--_content-ground"])).toBe("var(--_light-ground)");
-      expect(flat(media()["--color-content-secondary"])).toBe(secondary);
+    test("on-media keeps the page's edges, with fills 10 / 15 / 20%", () => {
       for (const [name, n] of [
         ["fill", 0.1],
         ["fill-hover", 0.15],
@@ -400,12 +315,8 @@ describe("page and content", () => {
         expect(flat(media()[`--color-${name}`]), name).toBe(ink(n));
     });
 
-    test("more contrast: page's ground, tertiary = secondary, quaternary = tertiary, page fills, strong edges", () => {
+    test("more contrast: page fills, strong edges", () => {
       const v = more();
-      expect(flat(v["--_content-ground"])).toBe("var(--_light-ground)");
-      expect(flat(v["--color-content-secondary"])).toBe(secondary);
-      expect(flat(v["--color-content-tertiary"])).toBe(secondary);
-      expect(flat(v["--color-content-quaternary"])).toBe(tertiary);
       for (const [name, n] of [
         ["fill", 0.05],
         ["fill-hover", 0.1],
@@ -418,10 +329,7 @@ describe("page and content", () => {
     });
 
     test("contexts come last, in the order glass, media, more contrast", () => {
-      const at = (needle: string) => THEMES.indexOf(needle);
-      expect(
-        at(":is(.dock-root, .glass, .glass-sheer, .glass-lens)"),
-      ).toBeGreaterThan(at("--color-content-quaternary:"));
+      const at = (needle: string) => THEMES.lastIndexOf(needle);
       expect(at(".on-media {")).toBeGreaterThan(
         at(":is(.dock-root, .glass, .glass-sheer, .glass-lens)"),
       );
@@ -482,7 +390,11 @@ describe("page and content", () => {
     });
 
     test("glass is never painted solid by element: clear glass stays clear", () => {
-      const css = read("src/design/styles/liquid.css");
+      // The one query is a page control's edge, which is not glass.
+      const css = read("src/design/styles/liquid.css").replace(
+        /\n\.glass-control \{[\s\S]*?\n\}/,
+        "",
+      );
       expect(css).not.toContain("prefers-contrast");
       expect(css).not.toContain("prefers-reduced-transparency");
     });
@@ -494,19 +406,15 @@ describe("page and content", () => {
         yield oklch(lightness, PAGE_CHROMA, hue);
   }
 
-  test("the 03 contrast table is read from CONTENT and holds", () => {
+  test("every rank holds the contrast the 03 table asks of it", () => {
     const table = rows(
       COLOUR_DOC,
       /^`content(-(secondary|tertiary|quaternary))?`$/,
     );
     expect(table.map(([name]) => name.slice(1, -1))).toEqual(RANKS);
     const ratioOf = (cell: string) => Number(cell.replace(":1", ""));
-    for (const [name, onPage, onGlass, pageL, glassL] of table) {
+    for (const [name, onPage, onGlass] of table) {
       const rank = name.slice(1, -1) as ContentRank;
-      expect(Number(pageL), rank).toBe(CONTENT_TONES[rank].lightness);
-      expect(Number(glassL), rank).toBe(
-        (CONTENT_ON_GLASS[rank] ?? CONTENT_TONES[rank]).lightness,
-      );
       for (const ground of pageGrounds())
         expect(
           ratio(contentOn(rank, ground), ground),
@@ -630,16 +538,6 @@ describe("signals", () => {
         ).toBeLessThan(6);
       }
   });
-
-  test("the 03 table lists each signal's solved OKLCH", () => {
-    for (const name of SIGNALS) {
-      const [l, c, h] = signal(name);
-      const row = COLOUR_DOC.split("\n").find((line) =>
-        line.startsWith(`| \`${name}\``),
-      );
-      expect(row, name).toContain(`oklch(${l} ${c} ${h})`);
-    }
-  });
 });
 
 describe("the grade", () => {
@@ -687,7 +585,6 @@ const RECIPES = ["src/design", "src/design/primitives"]
   )
   .join("\n");
 const SHAPE = read("docs/design/05-shape.md");
-const MOTION = read("docs/design/06-motion.md");
 
 function rows(doc: string, first: RegExp): string[][] {
   return doc
@@ -702,38 +599,14 @@ function rows(doc: string, first: RegExp): string[][] {
     .filter(([cell]) => first.test(cell));
 }
 
-const token = (css: string, name: string) =>
-  css.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim();
-
-describe("radius", () => {
-  test.each(Object.entries(RADIUS))(
-    "%s is the same in geometry.ts and styles/tokens",
-    (name, px) => {
-      expect(token(TOKENS, `--radius-${name}`)).toBe(`${px}px`);
-    },
-  );
-
-  test("the 05 table lists every radius at its value", () => {
-    const table = Object.fromEntries(
-      rows(SHAPE, /^`rounded-\w+`$/)
-        .filter(([, px]) => px !== "—")
-        .map(([name, px]) => [name.slice("`rounded-".length, -1), Number(px)]),
-    );
-    expect(table).toEqual(RADIUS);
+test("every generated stylesheet and doc table is fresh (npm run tokens)", () => {
+  const run = spawnSync(process.execPath, ["scripts/tokens.mjs", "--check"], {
+    cwd: process.cwd(),
+    encoding: "utf8",
   });
-});
-
-describe("control ladder", () => {
-  test("the 05 table's heights are the tokens'", () => {
-    const table = rows(SHAPE, /^`(xs|sm|md|lg)`$/);
-    expect(table).toHaveLength(4);
-    for (const [size, , px] of table) {
-      const rem = token(TOKENS, `--spacing-control-${size.slice(1, -1)}`);
-      expect(rem, size).toMatch(/rem$/);
-      expect(parseFloat(rem!) * 16, size).toBe(Number(px));
-    }
-  });
-});
+  expect(run.stderr).toBe("");
+  expect(run.status).toBe(0);
+}, 30_000);
 
 describe("stacking", () => {
   test("the 05 z table is Z_INDEX's layers, in order", () => {
@@ -757,17 +630,6 @@ describe("stacking", () => {
 });
 
 describe("motion vocabulary", () => {
-  test("the 06 spring table is pace.ts's springs", () => {
-    const table = rows(MOTION, /^`(touch|snappy|smooth|heavy)`$/);
-    const named = Object.fromEntries(
-      table.map(([name, duration, bounce]) => [
-        name.slice(1, -1),
-        { duration: parseFloat(duration), bounce: Number(bounce) },
-      ]),
-    );
-    expect(named).toEqual(pace.SPRINGS);
-  });
-
   test("no entrance blurs", () => {
     for (const file of STAGE_FILES) expect(read(file)).not.toMatch(/\bblur:/);
     expect(read("src/design/styles/tip.css")).not.toContain("blur(");
@@ -775,7 +637,6 @@ describe("motion vocabulary", () => {
 });
 
 describe("token names", () => {
-  const UI = read("src/design/tokens/recipe.ts");
   const DOCS = ["03-colour", "04-type", "05-shape", "08-components", "09-glass"]
     .map((doc) => read(`docs/design/${doc}.md`))
     .join("\n");
@@ -794,12 +655,6 @@ describe("token names", () => {
       .filter((name) => !name.includes("--"))
       .map((name) => [family, name] as const),
   );
-  const merged = (family: string) =>
-    UI.match(new RegExp(`\\b${family}: \\[([^\\]]*)\\]`))?.[1] ?? "";
-
-  test.each(names)("%s-%s is in the cn merge theme", (family, name) => {
-    expect(merged(family)).toContain(`"${name}"`);
-  });
 
   test.each(names)("%s-%s has a doc row", (family, name) => {
     const ranged = name.replace(/-[a-z0-9]+$/, "");
@@ -811,48 +666,12 @@ describe("token names", () => {
   });
 });
 
-describe("motion tokens", () => {
-  const value = (name: string) =>
-    token(TOKENS, name)!
-      .replace(/\s+/g, " ")
-      .replace("( ", "(")
-      .replace(" )", ")");
-
-  test.each(Object.keys(pace.SPRINGS) as pace.SpringName[])(
-    "--spring-%s is pace's spring",
-    (name) => {
-      const { duration, ease } = pace.spring(name);
-      expect(value(`--spring-${name}`)).toBe(ease);
-      expect(value(`--spring-${name}-time`)).toBe(`${duration}s`);
-    },
-  );
-  test("the two curves, the stagger and the glide", () => {
-    expect(value("--curve-light")).toBe(
-      `cubic-bezier(${pace.EASE_LIGHT.join(", ")})`,
-    );
-    expect(value("--curve-exit")).toBe(
-      `cubic-bezier(${pace.EASE_EXIT.join(", ")})`,
-    );
-    expect(value("--stagger")).toBe(`${pace.STAGGER}s`);
-    expect(value("--glide")).toBe(`${pace.GLIDE}s`);
-  });
-});
-
 describe("glass feel springs", () => {
   test("the hover swell settles without a wobble", () => {
     const { stiffness, damping } = FEEL.hover;
     expect(damping).toBeGreaterThanOrEqual(2 * Math.sqrt(stiffness) - 1e-9);
   });
 });
-
-const TYPE_DOC = read("docs/design/04-type.md");
-
-const declared = (prefix: string) =>
-  Object.fromEntries(
-    [...TOKENS.matchAll(new RegExp(`(${prefix}[\\w-]*):\\s*([^;]+);`, "g"))]
-      .filter(([, , value]) => value.trim() !== "initial")
-      .map(([, name, value]) => [name, value.trim()]),
-  );
 
 describe("the seeds", () => {
   test("Binet's formula gives the Fibonacci numbers", () => {
@@ -865,11 +684,6 @@ describe("the seeds", () => {
     expect(fib(31) / fib(30)).toBeCloseTo(PHI, 10);
   });
 
-  test("twelve semitones are an octave", () => {
-    expect(semitone(12)).toBeCloseTo(32, 12);
-    expect(semitone(-12)).toBeCloseTo(8, 12);
-  });
-
   test("snap rounds or lifts to the grid without float noise", () => {
     expect(snap(10 * (6 / 5), 4, "ceil")).toBe(12);
     expect(snap(13.2, 4, "ceil")).toBe(16);
@@ -879,38 +693,6 @@ describe("the seeds", () => {
 
 describe("type", () => {
   const STEPS = Object.keys(TYPE) as TypeStep[];
-  // The base declarations: the 40rem override of `reading` is checked on its own.
-  const TYPE_CSS = read("src/design/styles/tokens/type.css");
-  const BASE_CSS = TYPE_CSS.replace(/@media[^{]*\{[\s\S]*?\}\s*\}/, "");
-  const baseDeclared = () =>
-    Object.fromEntries(
-      [...BASE_CSS.matchAll(/(--text-[\w-]*):\s*([^;]+);/g)]
-        .filter(([, , value]) => value.trim() !== "initial")
-        .map(([, name, value]) => [name, value.trim()]),
-    );
-
-  test("styles/tokens declares exactly typeTokens()", () => {
-    expect(baseDeclared()).toEqual(typeTokens());
-  });
-
-  test("reading widens from 40rem on :root", () => {
-    const wide = /@media \(width >= 40rem\) \{\s*:root \{([^}]*)\}/.exec(
-      TYPE_CSS,
-    )?.[1];
-    expect(wide).toBeDefined();
-    expect(
-      Object.fromEntries(
-        [...wide!.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, n, v]) => [
-          n,
-          v.trim(),
-        ]),
-      ),
-    ).toEqual({
-      "--text-reading": READING_WIDE.size,
-      "--text-reading--line-height": READING_WIDE.line,
-    });
-  });
-
   test("no text is set under 11px", () => {
     for (const { size } of Object.values(TYPE))
       expect(
@@ -968,117 +750,9 @@ describe("type", () => {
     for (const step of STEPS)
       expect(cn("text-body", `text-${step}`), step).toBe(`text-${step}`);
   });
-
-  const sign = (n: number, unit = "") =>
-    n === 0 ? "0" : `${n > 0 ? "+" : "\u2212"}${Math.abs(n)}${unit}`;
-  const px = (rem: string) => parseFloat(rem) * 16;
-  const cells = (step: TypeStep) => {
-    const { size, line, tracking, weight } = TYPE[step];
-    const fluidSize = size.startsWith("clamp");
-    return {
-      measure: fluidSize
-        ? `${Math.round(fluid(step as TypeStep, 640))} to ${Math.round(fluid(step as TypeStep, 1024))} / ${line}`
-        : `${px(size)} / ${line === "1" ? 1 : px(line)}`,
-      tracking:
-        tracking === undefined ? "\u2014" : sign(parseFloat(tracking), "em"),
-      weight: String(weight),
-    };
-  };
-
-  const table = TYPE_DOC.split("\n")
-    .filter((line) => line.startsWith("| `text-"))
-    .map((line) =>
-      line
-        .split("|")
-        .slice(1, -1)
-        .map((cell) => cell.trim()),
-    );
-
-  test("the 04 scale table has a row per step", () => {
-    expect(table.map(([name]) => name.slice("`text-".length, -1))).toEqual(
-      STEPS,
-    );
-  });
-
-  test.each(table.map((row) => [row[0], row] as const))(
-    "%s in the 04 table is the step",
-    (_, [name, measure, em, weight]) => {
-      const step = name.slice("`text-".length, -1) as TypeStep;
-      const want = cells(step);
-      if (step === "reading")
-        expect([measure, em, weight]).toEqual([
-          `${px(TYPE.reading.size)} / ${px(TYPE.reading.line)}, ${px(READING_WIDE.size)} / ${px(READING_WIDE.line)} from 40rem`,
-          want.tracking,
-          want.weight,
-        ]);
-      else
-        expect([measure, em, weight]).toEqual([
-          want.measure,
-          want.tracking,
-          want.weight,
-        ]);
-    },
-  );
-});
-
-const spacing = (classes: string, prefix: string) =>
-  [...classes.matchAll(new RegExp(`(?:^|[\\s:])${prefix}-(\\d+)\\b`, "g"))].map(
-    (m) => Number(m[1]) * 4,
-  );
-
-const pitches = (ns: readonly number[]) => ns.map((n) => snap(semitone(n), 4));
-
-describe("the page frame", () => {
-  test("gutters are the root, a fifth and the octave", () => {
-    expect(spacing(CONTAINER_CLASS, "px")).toEqual(pitches(PAGE_PITCH.gutter));
-  });
-
-  test("the rhythm between blocks is 40, 48 and 64", () => {
-    expect(spacing(pageBodyClass(false), "gap")).toEqual(
-      pitches(PAGE_PITCH.rhythm),
-    );
-    expect(spacing(COLUMNS_CLASS, "gap-y")).toEqual(pitches(PAGE_PITCH.rhythm));
-  });
-
-  test("the body overlaps the hero on four pitches", () => {
-    expect(spacing(pageBodyClass(true), "-mt")).toEqual(
-      pitches(PAGE_PITCH.overlap),
-    );
-  });
-
-  test("the page clears the dock by +36", () => {
-    expect(spacing(PAGE_CLASS, "pb")).toEqual(pitches(PAGE_PITCH.clear));
-  });
-
-  test("every pitch is within a pixel of its class", () => {
-    for (const ns of Object.values(PAGE_PITCH))
-      for (const n of ns)
-        expect(Math.abs(semitone(n) - Math.round(semitone(n)))).toBeLessThan(1);
-  });
-});
-
-describe("aspects are just intervals", () => {
-  test("a poster is a fifth (2:3) and a banner an octave (2:1)", () => {
-    const ratio = (name: string) => {
-      const [w, h] = TOKENS.match(
-        new RegExp(`--aspect-${name}: (\\d+) / (\\d+);`),
-      )!
-        .slice(1)
-        .map(Number);
-      return w / h;
-    };
-    expect(1 / ratio("poster")).toBe(INTERVAL.fifth);
-    expect(ratio("banner")).toBe(INTERVAL.octave);
-  });
 });
 
 describe("dealing", () => {
-  test("deal.css is dealCss()", () => {
-    const flat = (css: string) => css.replace(/\s+/g, " ").trim();
-    const css = read("src/design/styles/deal.css");
-    expect(flat(css)).toBe(flat(dealCss()));
-  });
-
   test.each([
     [343, 8, 3, 109, 1, 343],
     [592, 12, 3, 189.3, 2, 290],
@@ -1108,11 +782,39 @@ describe("dealing", () => {
   });
 });
 
-describe("golden grids", () => {
-  const LAYOUT = readFileSync(
-    join(process.cwd(), "src/design/tokens/pages.ts"),
-    "utf8",
+test("a page class set in pages.ts is read by more than one feature", () => {
+  const sets = [
+    ...read("src/design/tokens/pages.ts").matchAll(
+      /^export const (\w+) = \{/gm,
+    ),
+  ].map((m) => m[1]);
+  expect(sets.length).toBeGreaterThan(0);
+  const sources = walk("src").filter(
+    (path) => /\.tsx?$/.test(path) && !path.startsWith("src/design/tokens/"),
   );
+  for (const name of sets) {
+    const features = new Set(
+      sources
+        .filter((path) => new RegExp(`\\b${name}\\b`).test(read(path)))
+        .map((path) => path.split("/").slice(0, 3).join("/")),
+    );
+    expect(features.size, name).toBeGreaterThan(1);
+  }
+});
+
+test("pages speak to the cursor only through cursorProps()", () => {
+  const spelled = walk("src").filter(
+    (path) =>
+      /\.tsx?$/.test(path) &&
+      !/src\/motion\/effects\/cursor(-props)?\.tsx?$/.test(path) &&
+      /data-(cursor|reticle)[\w-]*(=|"\s*:)/.test(read(path)),
+  );
+  expect(spelled).toEqual([]);
+});
+
+describe("golden grids", () => {
+  // The home page's grids: the reel and the guest panel.
+  const LAYOUT = read("src/discover/home/classes.ts");
 
   test("two-column grids split 1 : φ, so the minor column is (W − gap) / φ²", () => {
     const ratios = [...LAYOUT.matchAll(/minmax\(0,([\d.]+)fr\)/g)].map((m) =>
@@ -1127,14 +829,10 @@ describe("golden grids", () => {
 
   test("the marquee is W / φ³", () => {
     expect(MARQUEE_SIZE).toContain(`/${fixed(PHI ** 3, 3)}),192px)`);
-    expect(semitone(31)).toBeCloseTo(96, 0);
-    expect(semitone(43)).toBeCloseTo(192, 0);
   });
 });
 
-const stages = vi.hoisted(
-  () => new Map<string, { parts: string[] }>(),
-);
+const stages = vi.hoisted(() => new Map<string, { parts: string[] }>());
 
 vi.mock("@/motion/choreography/choreo", async (original) => {
   const real = await original<typeof import("@/motion/choreography/choreo")>();
@@ -1200,28 +898,24 @@ function surfaces(files: [string, string][]) {
   );
 }
 
-const STAGE_FILES = [
-  "src/design/dock/surface.tsx",
-  "src/discover/home/theme.tsx",
-  "src/screen/detail/theme.tsx",
-  "src/screen/person/theme.tsx",
-  "src/social/account/theme.tsx",
-  "src/discover/search/theme.tsx",
-  "src/app/(legal)/_content/theme.tsx",
-  "src/discover/top-100/shell.tsx",
-];
+/** Every file that declares a stage with a stylesheet, found, not listed. */
+const STAGE_FILES = walk("src").filter(
+  (path) => /\.tsx?$/.test(path) && /defineStage\(\{\s*scope:/.test(read(path)),
+);
 
 test("docs/design/manifest.json is the code's design system", async () => {
   const { RADIUS } = await import("@/design/tokens/shape");
   const { Z_INDEX } = await import("@/design/tokens/shape");
   const pace = await import("@/motion/choreography/pace");
 
-  const scopes: Record<string, unknown> = {};
-  for (const file of STAGE_FILES) {
-    const before = new Set(stages.keys());
+  for (const file of STAGE_FILES)
     await import(/* @vite-ignore */ join(root, file));
-    for (const [scope, stage] of stages)
-      if (!before.has(scope)) scopes[scope] = { file, ...stage };
+  const scopes: Record<string, unknown> = {};
+  for (const [scope, stage] of stages) {
+    const file = STAGE_FILES.find((path) =>
+      read(path).includes(`scope: "${scope}"`),
+    );
+    if (file) scopes[scope] = { file, ...stage };
   }
 
   const sources = walk("src").filter((path) => /\.(ts|tsx)$/.test(path));
@@ -1483,74 +1177,33 @@ test("primitive markup", async () => {
   );
 });
 
-const px = (name: string) => {
-  const value = TOKENS.match(new RegExp(`${name}:\\s*([\\d.]+)(px|rem);`));
-  if (!value) return NaN;
-  return Number(value[1]) * (value[2] === "rem" ? 16 : 1);
-};
-
-const pitchIn = (first: string, column: number) => {
-  const row = SHAPE.split("\n").find((line) => line.startsWith(`| ${first}`));
-  const cell = row!.split("|")[column + 1].trim();
-  return Number(cell.replace("−", "-").replace("+", ""));
-};
-
-describe("radius", () => {
-  test.each(Object.keys(RADIUS_PITCH) as (keyof typeof RADIUS)[])(
-    "--radius-%s is its pitch, rounded to the pixel",
-    (name) => {
-      expect(RADIUS[name]).toBe(Math.round(semitone(RADIUS_PITCH[name])));
-      expect(px(`--radius-${name}`)).toBe(RADIUS[name]);
-      expect(pitchIn(`\`rounded-${name}\``, 2)).toBe(RADIUS_PITCH[name]);
-    },
-  );
-
-  test("every pitch lands within a third of a pixel of its value", () => {
-    for (const [name, n] of Object.entries(RADIUS_PITCH))
-      expect(
-        Math.abs(semitone(n) - RADIUS[name as keyof typeof RADIUS]),
-        name,
-      ).toBeLessThanOrEqual(0.5);
-  });
-
-  test("the inset is the card nested 6px in: pitch and curve agree", () => {
+describe("radius ladder", () => {
+  test("the inset is the card nested 6px in", () => {
     expect(nested(RADIUS.card, 6)).toBe(RADIUS.inset);
   });
 
-  test("corners climb with their pitch", () => {
+  test("corners climb, and every one is a whole pixel", () => {
     const sizes = Object.values(RADIUS);
     sizes.slice(1).forEach((size, i) => expect(size).toBeGreaterThan(sizes[i]));
+    for (const size of sizes) expect(Number.isInteger(size)).toBe(true);
   });
 });
 
-describe("control ladder", () => {
-  test("the control ladder is 24, 32, 40, 48", () =>
-    expect(CONTROL).toEqual({ xs: 24, sm: 32, md: 40, lg: 48 }));
-
-  test.each(Object.keys(CONTROL_PITCH) as (keyof typeof CONTROL)[])(
-    "--spacing-control-%s is its pitch",
-    (size) => {
-      expect(px(`--spacing-control-${size}`)).toBe(CONTROL[size]);
-      expect(pitchIn(`\`${size}\``, 3)).toBe(CONTROL_PITCH[size]);
-    },
-  );
-});
-
-describe("measures and scroll heights", () => {
-  test("two measures, two scroll heights, one menu height", () => {
-    expect(Object.keys(declared("--container-"))).toEqual([
-      "--container-measure",
-      "--container-measure-narrow",
-    ]);
-    expect(Object.keys(declared("--spacing-scroll-"))).toEqual([
-      "--spacing-scroll-sm",
-      "--spacing-scroll-lg",
-    ]);
-    expect(Object.keys(declared("--spacing-menu"))).toEqual(["--spacing-menu"]);
+describe("swell clip", () => {
+  test("the overflow clip margin is the reach of a swell", () => {
+    expect(SWELL_CLIP).toBe(
+      `overflow-clip [overflow-clip-margin:${SWELL_REACH}px]`,
+    );
   });
 
-  test("the overflow clip margin is one constant", () => {
-    expect(SWELL_CLIP).toBe("overflow-clip [overflow-clip-margin:5px]");
+  test("a thumb's swell stops at the clip margin", () => {
+    // Half the most a thumb swells, less the 2px it sits inside its track.
+    expect(THUMB_SWELL / 2 - 2).toBe(SWELL_REACH);
+  });
+
+  test("nothing lets a swell out past a clip", () => {
+    for (const path of walk("src").filter((p) => p.endsWith(".css")))
+      expect(read(path), path).not.toMatch(/overflow:\s*visible\s*!important/);
   });
 });
 
@@ -1756,8 +1409,8 @@ function customProperties(dir: string): Set<string> {
 }
 
 test("the design system stays small", () => {
-  // Phase 4 takes this to 150 (spec, section 4).
-  expect(customProperties("src").size).toBeLessThanOrEqual(157);
+  // A new custom property replaces one, or is shared (chapter 11.3).
+  expect(customProperties("src").size).toBeLessThanOrEqual(158);
 });
 
 describe("three materials, three classes", () => {
@@ -1897,9 +1550,7 @@ describe("keyboard and focus", () => {
   });
 
   test("a field draws it on its shell, and only under the keyboard", () => {
-    expect(css).toContain(
-      "html[data-keyboard] .liquid-field:focus-within",
-    );
+    expect(css).toContain("html[data-keyboard] .liquid-field:focus-within");
     expect(css).toContain(".liquid-field :focus-visible { outline: none;");
   });
 

@@ -14,7 +14,9 @@ export function createClock({ days = 1095, tau = 380, now = Date.now() } = {}) {
     const a = Math.max(0, (now - Math.min(to, now)) / DAY);
     const b = Math.min(days, (now - Math.max(from, start)) / DAY);
     if (b <= a) return 0;
-    return (Math.exp(-a / tau) - Math.exp(-b / tau)) / (1 - Math.exp(-days / tau));
+    return (
+      (Math.exp(-a / tau) - Math.exp(-b / tau)) / (1 - Math.exp(-days / tau))
+    );
   };
   return { days, mass, now, start, tau };
 }
@@ -62,7 +64,11 @@ const bisect = (array, target) => {
  * joining) plus the recency lean, so an account's own last year outweighs the
  * rest. `intensity` rescales the whole curve for busier or quieter accounts.
  */
-export function createRhythm(random, clock, { from, until, locale, restlessness, bias = 1 }) {
+export function createRhythm(
+  random,
+  clock,
+  { from, until, locale, restlessness, bias = 1 },
+) {
   const first = dayStart(Math.max(from, clock.start));
   const last = Math.min(until, clock.now);
   const days = Math.max(1, Math.floor((last - first) / DAY) + 1);
@@ -96,7 +102,8 @@ export function createRhythm(random, clock, { from, until, locale, restlessness,
   }
 
   const offset =
-    random.pick(ZONES[locale] ?? ANY_ZONE) + random.pick([-2, -1, 0, 0, 0, 1, 1, 2, 3]);
+    random.pick(ZONES[locale] ?? ANY_ZONE) +
+    random.pick([-2, -1, 0, 0, 0, 1, 1, 2, 3]);
   const hourCdf = new Float64Array(24);
   let hourTotal = 0;
   for (let utc = 0; utc < 24; utc += 1) {

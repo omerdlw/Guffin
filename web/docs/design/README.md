@@ -53,8 +53,9 @@ them inline.
                       :root gives every variable its one value, derived from
                       the page colour, which follows the picture
 3. Foundations        src/design/tokens/
-                      harmony.ts the seeds (PHI, fib, semitone, INTERVAL, snap)
-                      type.ts, colour.ts, shape.ts, layout.ts, deal.ts, pages.ts: computed scales
+                      type.ts, shape.ts, layout.ts: chosen values, plain tables
+                      colour.ts: the content ranks, solved and tested for contrast
+                      deal.ts: rows dealt by width (PHI, fib, snap from harmony.ts)
                       tones.ts: state answers and the chrome's layers; shape.ts also holds stacking
 4. Recipes           src/design/tokens/recipe.ts: recipe() and cn with the token families
 5. Components         src/design/primitives/: one file per component, its look and
@@ -88,5 +89,5 @@ their buttons, icons, spinners and tips with the components Guffin passes to
 | Radius                | `rounded-mark/thumb/inset/tile/card/panel/sheet/shell/full`             |
 | Control height        | `h-control-xs/sm/md/lg` (24/32/40/48)                                   |
 | Stacking              | `Z_INDEX` from `@/design/tokens`                                        |
-| Merge classes         | `cn` from `@/design`                                                    |
+| Merge classes         | `cn` from `@/design/tokens`                                             |
 | Motion                | The page's `theme.tsx` (`defineStage`); components only name roles      |

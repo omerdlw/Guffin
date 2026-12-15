@@ -2,9 +2,7 @@
 
 import { ImageModal } from "@/screen/detail/image.modal";
 import { useModal } from "@omerdlw/base-framework/modal";
-import { Button, cn, Icon } from "@/design";
-import { TONE } from "@/design/tokens";
-import { Backdrop } from "@/design";
+import { cn, TONE } from "@/design/tokens";
 import { DetailIntermission } from "@/screen/detail/stage";
 import { DetailCount } from "@/screen/detail/theme";
 import { type MovieDetails, tmdbImageUrl } from "@/lib/tmdb";
@@ -12,6 +10,9 @@ import { formatMoney, type MovieArtwork } from "./model";
 import { readableUrl } from "@/screen/detail/model";
 import { useReel } from "./context";
 import { useBackdropPath } from "@/screen/detail/artwork";
+import { Button } from "@/design/primitives/button";
+import { Icon } from "@/design/primitives/icon";
+import { Backdrop } from "@/design/primitives/backdrop";
 
 const REEL_IMAGE_SIZE = "original";
 

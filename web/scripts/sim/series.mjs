@@ -34,14 +34,28 @@ function locate(plan, index) {
 }
 
 export function seriesLibrary(ctx, scope) {
-  const { DAY, bump, clamp, clock, iso, later, now, random, soon, spread, text, world } = ctx;
+  const {
+    DAY,
+    bump,
+    clamp,
+    clock,
+    iso,
+    later,
+    now,
+    random,
+    soon,
+    spread,
+    text,
+    world,
+  } = ctx;
   const { activity, arch, emit, p, rhythm, scale, stats, until } = scope;
   const { series } = world;
 
   const weights = new Float64Array(series.length);
   for (const show of series) {
     let weight = filmWeight(p.taste, show, show.idx);
-    if (show.releasedMs > until - DAY || planOf(ctx, show).total === 0) weight = 0;
+    if (show.releasedMs > until - DAY || planOf(ctx, show).total === 0)
+      weight = 0;
     else if (show.releasedMs >= p.joinedAt - 60 * DAY) weight *= 1.6;
     weights[show.idx] = weight;
   }
@@ -63,7 +77,10 @@ export function seriesLibrary(ctx, scope) {
     poster_path: show.poster,
     title: show.title,
   });
-  const payloadOf = (show) => ({ genre_ids: show.rawGenres ?? show.genres, vote_average: show.voteAverage });
+  const payloadOf = (show) => ({
+    genre_ids: show.rawGenres ?? show.genres,
+    vote_average: show.voteAverage,
+  });
   const named = (show) => ({
     first_air_date: show.release,
     poster_path: show.poster,
@@ -79,15 +96,25 @@ export function seriesLibrary(ctx, scope) {
   };
 
   const pacing = (show, plan) => {
-    const lastAir = plan.seasons.at(-1).airMs + (plan.seasons.at(-1).eps - 1) * plan.seasons.at(-1).gap;
-    const airing = !show.ended && now - lastAir < 150 * DAY && show.releasedMs > clock.start - 400 * DAY;
+    const lastAir =
+      plan.seasons.at(-1).airMs +
+      (plan.seasons.at(-1).eps - 1) * plan.seasons.at(-1).gap;
+    const airing =
+      !show.ended &&
+      now - lastAir < 150 * DAY &&
+      show.releasedMs > clock.start - 400 * DAY;
     const roll = random.next();
     if (airing && roll < 0.5) return "weekly";
     return roll < 0.58 ? "binge" : roll < 0.93 ? "steady" : "weekly";
   };
   const step = {
     binge: () => ({
-      gap: (random.chance(0.04) ? soon(40) : random.chance(0.62) ? soon(0.35) : soon(2.2)) * DAY,
+      gap:
+        (random.chance(0.04)
+          ? soon(40)
+          : random.chance(0.62)
+            ? soon(0.35)
+            : soon(2.2)) * DAY,
       k: 1 + Math.floor(random.next() * 4),
     }),
     steady: () => ({
@@ -108,7 +135,8 @@ export function seriesLibrary(ctx, scope) {
       const { gap, k } = step[style]();
       index = Math.min(target, index + k);
       const landed = locate(plan, index - 1);
-      const air = landed.season.airMs + (landed.episode - 1) * landed.season.gap;
+      const air =
+        landed.season.airMs + (landed.episode - 1) * landed.season.gap;
       const candidate = Math.max(at, air + soon(0.3) * DAY);
       if (candidate > until) break;
       const floor = marks.length ? marks.at(-1).at + 15 * 60_000 : 0;
@@ -140,8 +168,17 @@ export function seriesLibrary(ctx, scope) {
     const roll = random.next();
     let target;
     if (roll < (long ? 0.3 : 0.52)) target = plan.total;
-    else if (roll < (long ? 0.6 : 0.77)) target = Math.max(2, Math.round(plan.total * (0.25 + random.next() * 0.65)));
-    else target = clamp(Math.round(plan.total * random.next() * 0.28) + 1, 1, plan.seasons[0].eps + 3);
+    else if (roll < (long ? 0.6 : 0.77))
+      target = Math.max(
+        2,
+        Math.round(plan.total * (0.25 + random.next() * 0.65)),
+      );
+    else
+      target = clamp(
+        Math.round(plan.total * random.next() * 0.28) + 1,
+        1,
+        plan.seasons[0].eps + 3,
+      );
     target = Math.min(target, plan.total);
 
     const style = pacing(show, plan);
@@ -153,12 +190,31 @@ export function seriesLibrary(ctx, scope) {
 
     // Rewatch a finished run now and then
     const rewatchMarks = [];
-    if (finished && marks.at(-1).at < until - 30 * DAY && random.chance(0.02 + p.rewatchShare * 0.9)) {
-      const again = Math.max(3, Math.round(plan.total * (0.2 + random.next() * 0.8)));
+    if (
+      finished &&
+      marks.at(-1).at < until - 30 * DAY &&
+      random.chance(0.02 + p.rewatchShare * 0.9)
+    ) {
+      const again = Math.max(
+        3,
+        Math.round(plan.total * (0.2 + random.next() * 0.8)),
+      );
       const begin = rhythm.sample(marks.at(-1).at + 20 * DAY, until);
-      rewatchMarks.push(...walk(show, plan, begin, 0, Math.min(again, 60), random.chance(0.6) ? "binge" : "steady"));
+      rewatchMarks.push(
+        ...walk(
+          show,
+          plan,
+          begin,
+          0,
+          Math.min(again, 60),
+          random.chance(0.6) ? "binge" : "steady",
+        ),
+      );
     }
-    const everything = [...marks.map((mark) => ({ ...mark, rewatch: false })), ...rewatchMarks.map((mark) => ({ ...mark, rewatch: true }))];
+    const everything = [
+      ...marks.map((mark) => ({ ...mark, rewatch: false })),
+      ...rewatchMarks.map((mark) => ({ ...mark, rewatch: true })),
+    ];
 
     for (const mark of everything) {
       const landed = locate(plan, mark.index - 1);
@@ -176,15 +232,20 @@ export function seriesLibrary(ctx, scope) {
         watched_on: iso(mark.at).slice(0, 10),
         ...snap(show),
       });
-      activity(mark.rewatch ? "SERIES_DIARY_REWATCHED" : "SERIES_DIARY_LOGGED", `series-diary:${id}`, created, {
-        payload: {
-          ...named(show),
-          episode: landed.episode,
-          is_rewatch: mark.rewatch,
-          season: landed.season.number,
-          watched_on: iso(mark.at).slice(0, 10),
+      activity(
+        mark.rewatch ? "SERIES_DIARY_REWATCHED" : "SERIES_DIARY_LOGGED",
+        `series-diary:${id}`,
+        created,
+        {
+          payload: {
+            ...named(show),
+            episode: landed.episode,
+            is_rewatch: mark.rewatch,
+            season: landed.season.number,
+            watched_on: iso(mark.at).slice(0, 10),
+          },
         },
-      });
+      );
     }
 
     const end = locate(plan, reached - 1);
@@ -207,19 +268,35 @@ export function seriesLibrary(ctx, scope) {
       ...snap(show),
     });
     if (finished) {
-      activity("SERIES_COMPLETED", `series-done:${show.id}`, completedAt + 60_000, {
-        payload: { ...named(show), episodes: plan.total, seasons: plan.seasons.length },
-      });
+      activity(
+        "SERIES_COMPLETED",
+        `series-done:${show.id}`,
+        completedAt + 60_000,
+        {
+          payload: {
+            ...named(show),
+            episodes: plan.total,
+            seasons: plan.seasons.length,
+          },
+        },
+      );
     }
 
     // Scores
     const base = ctx.rate(p, show, 7);
     const engaged = clamp(reached / plan.total, 0.05, 1);
-    const rated = random.chance(clamp(p.rateShare * (finished ? 1.05 : 0.7), 0, 0.98));
+    const rated = random.chance(
+      clamp(p.rateShare * (finished ? 1.05 : 0.7), 0, 0.98),
+    );
     const writes = random.chance(p.writeShare * (finished ? 0.85 : 0.45));
     const drift = random.normal(-0.05, 0.14);
     const seasonScore = (season) =>
-      halves(base + (season.number === 1 ? 0.15 : 0) + drift * (season.number - 1) + random.normal(0, 0.5));
+      halves(
+        base +
+          (season.number === 1 ? 0.15 : 0) +
+          drift * (season.number - 1) +
+          random.normal(0, 0.5),
+      );
     const raters = random.chance(clamp(p.rateShare * 0.9, 0.05, 0.95));
     if (raters) {
       for (const season of plan.seasons) {
@@ -238,9 +315,19 @@ export function seriesLibrary(ctx, scope) {
             tmdb_id: show.id,
             updated_at: iso(at),
           });
-          activity("SERIES_SEASON_RATED", `series-rating:${show.id}:${season.number}:0`, at, {
-            payload: { ...named(show), episode: null, rating: score, season: season.number },
-          });
+          activity(
+            "SERIES_SEASON_RATED",
+            `series-rating:${show.id}:${season.number}:0`,
+            at,
+            {
+              payload: {
+                ...named(show),
+                episode: null,
+                rating: score,
+                season: season.number,
+              },
+            },
+          );
         }
         const upTo = Math.min(reached, seasonEnd);
         const special = new Set();
@@ -263,16 +350,28 @@ export function seriesLibrary(ctx, scope) {
             tmdb_id: show.id,
             updated_at: iso(at),
           });
-          activity("SERIES_SEASON_RATED", `series-rating:${show.id}:${season.number}:${episode}`, at, {
-            payload: { ...named(show), episode, rating, season: season.number },
-          });
+          activity(
+            "SERIES_SEASON_RATED",
+            `series-rating:${show.id}:${season.number}:${episode}`,
+            at,
+            {
+              payload: {
+                ...named(show),
+                episode,
+                rating,
+                season: season.number,
+              },
+            },
+          );
         }
       }
     }
 
     const anchor = completedAt ?? lastAt;
     if ((rated || writes) && reached >= Math.min(3, plan.total)) {
-      const body = writes ? text.reviewText(random, show, base, p.style, p.voice, null) : { content: "", spoiler: false };
+      const body = writes
+        ? text.reviewText(random, show, base, p.style, p.voice, null)
+        : { content: "", spoiler: false };
       const at = later(anchor, soon(0.8) * DAY, until);
       const rating = rated ? base : null;
       const edited = random.chance(0.08);
@@ -286,25 +385,61 @@ export function seriesLibrary(ctx, scope) {
         updated_at: iso(edited ? later(at, soon(25) * DAY, until) : at),
         ...snap(show),
       });
-      activity(body.content ? "SERIES_REVIEW_PUBLISHED" : "SERIES_RATING_LOGGED", `series-review:${show.id}`, at, {
-        payload: { ...named(show), rating },
-      });
+      activity(
+        body.content ? "SERIES_REVIEW_PUBLISHED" : "SERIES_RATING_LOGGED",
+        `series-review:${show.id}`,
+        at,
+        {
+          payload: { ...named(show), rating },
+        },
+      );
     }
 
-    if (random.chance(p.likeShare * (finished && base >= 3.5 ? 1.5 : base >= 4 ? 0.7 : 0.12))) {
+    if (
+      random.chance(
+        p.likeShare * (finished && base >= 3.5 ? 1.5 : base >= 4 ? 0.7 : 0.12),
+      )
+    ) {
       const at = later(anchor, soon(1) * DAY, until);
-      emit("account_series_likes", { account_id: p.id, created_at: iso(at), payload: payloadOf(show), tmdb_id: show.id, updated_at: iso(at), ...snap(show) });
-      activity("SERIES_LIKED_ADDED", `series-like:${show.id}`, at, { payload: named(show) });
+      emit("account_series_likes", {
+        account_id: p.id,
+        created_at: iso(at),
+        payload: payloadOf(show),
+        tmdb_id: show.id,
+        updated_at: iso(at),
+        ...snap(show),
+      });
+      activity("SERIES_LIKED_ADDED", `series-like:${show.id}`, at, {
+        payload: named(show),
+      });
     }
   }
 
   // Watchlist: shows they have not started
-  const size = clamp(Math.round(spread(Math.max(3, picked.length * 0.5), 0.3)), 2, 900);
-  const wishes = random.weighted(series, (show) => weights[show.idx], size, seen);
+  const size = clamp(
+    Math.round(spread(Math.max(3, picked.length * 0.5), 0.3)),
+    2,
+    900,
+  );
+  const wishes = random.weighted(
+    series,
+    (show) => weights[show.idx],
+    size,
+    seen,
+  );
   for (const show of wishes) {
     const at = rhythm.sample(p.joinedAt, until);
-    emit("account_series_watchlist", { account_id: p.id, created_at: iso(at), payload: payloadOf(show), tmdb_id: show.id, updated_at: iso(at), ...snap(show) });
-    activity("SERIES_WATCHLIST_ADDED", `series-watchlist:${show.id}`, at, { payload: named(show) });
+    emit("account_series_watchlist", {
+      account_id: p.id,
+      created_at: iso(at),
+      payload: payloadOf(show),
+      tmdb_id: show.id,
+      updated_at: iso(at),
+      ...snap(show),
+    });
+    activity("SERIES_WATCHLIST_ADDED", `series-watchlist:${show.id}`, at, {
+      payload: named(show),
+    });
   }
   void bump;
   void stats;

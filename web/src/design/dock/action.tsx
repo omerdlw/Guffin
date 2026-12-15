@@ -82,9 +82,7 @@ export function ActionLabel({
 }) {
   const moves = useReducedMotion() ? cut : roll;
   return (
-    <span
-      className={cn("relative overflow-hidden", className)}
-    >
+    <span className={cn("relative overflow-hidden", className)}>
       <AnimatePresence initial={false} mode="wait">
         <motion.span
           className="inline-block whitespace-pre"

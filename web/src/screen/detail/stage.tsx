@@ -6,7 +6,7 @@ import { MAIN_COLUMN_CLASS, VIEW_CLASS, Z_INDEX } from "@/design/tokens";
 import { Grain } from "@/motion/effects/grain";
 import { useWall } from "@/motion/choreography/stage";
 import { REDUCED_MOTION_QUERY } from "@/motion/core/engine";
-import { DetailDeck, DetailStageRoot, detailPart } from "./theme";
+import { DetailDeck, DetailStageRoot } from "./theme";
 import { Intermission } from "@/screen/detail/intermission";
 
 interface StageWallSet {
@@ -34,38 +34,13 @@ const WallSetContext = createContext<StageWallSet>({
 
 export const useWallSet = () => use(WallSetContext);
 
-/**
- * The scope's two bars: the page opens letterboxed and the frame draws back
- * to the whole screen once the title has landed (the stage's `letterbox`).
- * A stage that does not open them leaves them at rest, off screen.
- */
-function Letterbox() {
-  return (
-    <>
-      {(["top", "bottom"] as const).map((edge) => (
-        <div
-          aria-hidden="true"
-          className="cine-bar"
-          data-edge={edge}
-          key={edge}
-          style={{ zIndex: Z_INDEX.LETTERBOX }}
-          {...detailPart("letterbox")}
-        />
-      ))}
-    </>
-  );
-}
-
 export function DetailStage({
-  board = false,
   children,
   light,
   root: Root = DetailStageRoot,
 }: {
   /** The stage whose composition plays: the detail stage by default. */
   root?: typeof DetailStageRoot;
-  /** What is under the title is on the first screen: it waits for the title. */
-  board?: boolean;
   children: ReactNode;
   light?: string | null;
 }) {
@@ -75,7 +50,6 @@ export function DetailStage({
   return (
     <Root light={light ?? undefined} lightLinger={0}>
       <PageDim />
-      {board ? null : <Letterbox />}
       <Grain dose="titles" layer={Z_INDEX.GRAIN} />
       <WallSetContext value={wall}>{children}</WallSetContext>
     </Root>

@@ -1,11 +1,11 @@
 "use client";
 
-import { Backdrop } from "@/design";
 import { DetailIntermission } from "@/screen/detail/stage";
 import { readableUrl } from "@/screen/detail/model";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import type { SeriesArtworkKey } from "./model";
 import { useBackdropPath } from "@/screen/detail/artwork";
+import { Backdrop } from "@/design/primitives/backdrop";
 
 const PORTRAIT_IMAGE_SIZE = "original";
 

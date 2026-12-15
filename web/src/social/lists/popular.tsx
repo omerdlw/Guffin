@@ -1,12 +1,16 @@
 import type { CSSProperties, JSX } from "react";
 import { ListPreviewTrigger } from "./preview.trigger";
-import { accountTip, Avatar, cn, DockLink, Icon, Image } from "@/design";
-import { TONE } from "@/design/tokens";
+import { cn, TONE } from "@/design/tokens";
 import { Header, Part, Section } from "@/motion/choreography/stage";
 import { formatCompact } from "@/lib/format";
 import { accountHref } from "@/lib/site";
 import { countTitles, type PopularList } from "@/social/lists/model";
 import { tmdbImageUrl } from "@/lib/tmdb";
+import { accountTip } from "@/design/primitives/tip";
+import { Avatar } from "@/design/primitives/avatar";
+import { DockLink } from "@/design/dock/link";
+import { Icon } from "@/design/primitives/icon";
+import { Image } from "@/design/primitives/image";
 
 function PopularListItem({
   index,

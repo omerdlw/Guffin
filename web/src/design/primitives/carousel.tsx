@@ -17,6 +17,7 @@ import { afterPaint } from "@/motion/core/engine";
 import { useReducedMotion } from "@/motion";
 import { Button } from "@/design/primitives/button";
 import { Glyph } from "@/design/primitives/icon";
+import { cursorProps } from "@/motion/effects/cursor-props";
 
 export const CAROUSEL = {
   root: recipe({ base: "relative w-full" }),
@@ -42,7 +43,7 @@ export const CAROUSEL = {
   icon: recipe({ base: "center size-4.5 text-[18px]" }),
 } as const;
 
-const TRACK = { "data-cursor": "drag" } as const;
+const TRACK = cursorProps({ mode: "drag" });
 const FRAME = "[data-cursor-frame]";
 
 function useArrowLine(box: { current: HTMLElement | null }) {

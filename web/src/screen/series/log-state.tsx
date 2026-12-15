@@ -5,7 +5,6 @@ import { useDockActions } from "@omerdlw/base-framework/dock";
 import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
 import { useToast } from "@omerdlw/base-framework/notification";
 import { report } from "@omerdlw/base-framework/utils";
-import { useSurfacePreload, Button } from "@/design";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
 import { createStore } from "@/lib/store";
 import { useStore } from "@/lib/use-store";
@@ -24,6 +23,8 @@ import {
   type RatingScope,
   type SeriesLog,
 } from "./log-model";
+import { useSurfacePreload } from "@/design/dock/define";
+import { Button } from "@/design/primitives/button";
 
 export const SERIES_LOG_CHANGE = "series-log:change";
 

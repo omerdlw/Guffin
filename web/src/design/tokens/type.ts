@@ -60,6 +60,9 @@ export type TypeStep = keyof typeof STEPS;
 
 export const TYPE: Record<TypeStep, TypeSpec> = STEPS;
 
+export const LEADING = { crop: "0.8" } as const;
+export const TRACKING = { label: "0.08em" } as const;
+
 /** `reading` takes these sizes from `READING_WIDE_FROM` up. */
 export const READING_WIDE = { size: "1.0625rem", line: "1.75rem" } as const;
 export const READING_WIDE_FROM = "40rem";

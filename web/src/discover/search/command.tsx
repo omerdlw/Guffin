@@ -11,7 +11,8 @@ import {
   type RegistryLifecycle,
 } from "@omerdlw/base-framework/kernel";
 import { report } from "@omerdlw/base-framework/utils";
-import { preloadOnIntent, useAheadOfOpen, useDockCommands } from "@/design";
+import { preloadOnIntent, useAheadOfOpen } from "@/design/dock/define";
+import { useDockCommands } from "@/design/dock/control";
 
 type SearchActionComponent = ComponentType<{
   onClose?: () => void;

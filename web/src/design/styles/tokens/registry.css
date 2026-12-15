@@ -231,11 +231,6 @@
   inherits: true;
   initial-value: transparent;
 }
-@property --iris {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
 @property --_light-presence {
   syntax: "<number>";
   inherits: true;

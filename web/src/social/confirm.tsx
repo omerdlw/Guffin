@@ -11,7 +11,9 @@ import {
   toUserMessage,
   UserError,
 } from "@omerdlw/base-framework/utils";
-import { Button, cn, Icon } from "@/design";
+import { Button } from "@/design/primitives/button";
+import { Icon } from "@/design/primitives/icon";
+import { cn } from "@/design/tokens";
 
 interface ConfirmOptions {
   action?: string;

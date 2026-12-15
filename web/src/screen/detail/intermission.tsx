@@ -8,9 +8,9 @@ import {
   type TargetAndTransition,
   useReducedMotion,
 } from "@/motion";
-import { LOGO } from "@/design";
 import { isPageDimmed } from "@/screen/detail/house-lights";
-import { PAGE_GROUND, shade, Z_INDEX } from "@/design/tokens";
+import { ICON_PLATE, shade, Z_INDEX } from "@/design/tokens";
+import { LOGO } from "@/design/primitives/icon";
 
 type Bezier = [number, number, number, number];
 
@@ -196,7 +196,7 @@ export function Intermission({
 const ICON_TONE = 70;
 
 const iconFor = (c: string) => {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${PAGE_GROUND}"/><rect width="64" height="64" rx="16" fill="${c}" fill-opacity="0.18"/><svg x="14" y="14" width="36" height="36" viewBox="${LOGO.viewBox}"><path fill="${c}" d="${LOGO.path}"/></svg></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${ICON_PLATE}"/><rect width="64" height="64" rx="16" fill="${c}" fill-opacity="0.18"/><svg x="14" y="14" width="36" height="36" viewBox="${LOGO.viewBox}"><path fill="${c}" d="${LOGO.path}"/></svg></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 };
 

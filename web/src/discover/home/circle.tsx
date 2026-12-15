@@ -1,10 +1,10 @@
 "use client";
 
 import type { JSX } from "react";
-import { Icon } from "@/design";
 import { formatCompact } from "@/lib/format";
 import { CAPTION_CLASS, type SocialTitle } from "./model";
 import { FacesCaption } from "./parts";
+import { Icon } from "@/design/primitives/icon";
 
 export function WaitingCaption({ title }: { title: SocialTitle }): JSX.Element {
   return (

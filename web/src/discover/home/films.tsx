@@ -1,8 +1,8 @@
 "use client";
 
 import { type JSX, useState } from "react";
-import { DockLink, Icon, Segmented } from "@/design";
-import { HOME, RADIUS, TONE } from "@/design/tokens";
+import { RADIUS, TONE } from "@/design/tokens";
+import { HOME } from "@/discover/home/classes";
 import { AvatarStack } from "@/social/follows/social-proof";
 import { formatCompact, formatReleaseDay } from "@/lib/format";
 import { TOP_100_HREF, titleHref } from "@/lib/site";
@@ -20,6 +20,9 @@ import {
 } from "./model";
 import { HomeCount, HomePart, HomeSection, HomeSwap } from "./theme";
 import { Arrow, Chapter, TitleName, TitlePoster, useSlideCue } from "./parts";
+import { DockLink } from "@/design/dock/link";
+import { Icon } from "@/design/primitives/icon";
+import { Segmented } from "@/design/primitives/segmented";
 
 type WatchShelf =
   "popular" | "rising" | "theatres" | "soon" | "trending" | "top";

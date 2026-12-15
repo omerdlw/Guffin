@@ -3,27 +3,26 @@
 import { type ReactNode, useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@omerdlw/base-framework/notification";
-import {
-  Button,
-  cn,
-  Icon,
-  Image,
-  Input,
-  SURFACE_META,
-  SURFACE_STACK,
-  SURFACE_TEXT,
-  SURFACE_TILE_END,
-  SURFACE_TITLE,
-  Switch,
-  Textarea,
-  tileVariants,
-  Field,
-} from "@/design";
 import { accountHref } from "@/lib/site";
 import { updateAccountAction } from "../actions";
 import { getUsernameError, normalizeUsername } from "../model";
 import { useAccount } from "../provider";
 import { Mark } from "./panel";
+import { Button } from "@/design/primitives/button";
+import { Icon } from "@/design/primitives/icon";
+import { Image } from "@/design/primitives/image";
+import { Input, Textarea } from "@/design/primitives/input";
+import {
+  SURFACE_META,
+  SURFACE_STACK,
+  SURFACE_TEXT,
+  SURFACE_TILE_END,
+  SURFACE_TITLE,
+  tileVariants,
+} from "@/design/dock/surface";
+import { Switch } from "@/design/primitives/switch";
+import { Field } from "@/design/primitives/field";
+import { cn } from "@/design/tokens";
 
 export function AccountForm({ onSaved }: { onSaved: () => void }) {
   const { account: current, refresh } = useAccount();
@@ -128,9 +127,7 @@ export function AccountForm({ onSaved }: { onSaved: () => void }) {
           <span className={SURFACE_TITLE}>
             {isPrivate ? "Private profile" : "Public profile"}
           </span>
-          <span
-            className={`${SURFACE_META} group-hover:text-content-secondary`}
-          >
+          <span className={SURFACE_META}>
             {isPrivate
               ? "Only people you approve can see your activity"
               : "Anyone can see your activity"}

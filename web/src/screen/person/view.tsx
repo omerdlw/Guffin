@@ -1,6 +1,6 @@
 import { type JSX, Suspense } from "react";
-import { cn, DockClear } from "@/design";
 import {
+  cn,
   FILM_CONTAINER_CLASS,
   PAGE_CLASS,
   pageBodyClass,
@@ -39,6 +39,7 @@ import {
   PersonSignature,
 } from "./sections";
 import { PersonStrip } from "./strip";
+import { DockClear } from "@/design/dock/control";
 
 const STRIP_MIN_FILMS = 4;
 

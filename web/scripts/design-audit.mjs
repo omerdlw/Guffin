@@ -6,16 +6,16 @@ const root = process.cwd();
 const SCRIPT = /\.(ts|tsx)$/;
 const ANY = /\.(ts|tsx|css|js|mjs|json)$/;
 
+// The generator writes the token stylesheets: their theme keys are the
+// values these rules point everyone else to (eslint.config.mjs skips it too).
+const GENERATOR = "src/design/tokens/generate.ts";
+
 const AUDITS = [
   ...CLASS_ROLES.map((rule) => ({
     ...rule,
     files: rule.stylesheets ? ANY : SCRIPT,
+    skip: (path) => path === GENERATOR,
   })),
-  {
-    name: "retired motion systems",
-    pattern: /SmoothScroll|data-lenis|from "lenis/,
-    files: SCRIPT,
-  },
   {
     name: "the animation library outside the engine (use @/motion/index)",
     pattern: /from "(motion(\/react)?|framer-motion)"/,

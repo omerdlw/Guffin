@@ -12,7 +12,6 @@ import {
   useDeparture,
   useNavigationPayload,
 } from "@omerdlw/base-framework/navigation";
-import { ActionIcon, Button, useSurfacePreload } from "@/design";
 import { MOVIE_HERO } from "@/design/tokens";
 import { MovieAction } from "@/social/diary/movie-action";
 import { DetailStage } from "@/screen/detail/stage";
@@ -31,6 +30,9 @@ import {
   useBackdropPath,
   usePinnedBackdrop,
 } from "@/screen/detail/artwork";
+import { ActionIcon } from "@/design/dock/action";
+import { Button } from "@/design/primitives/button";
+import { useSurfacePreload } from "@/design/dock/define";
 const MOVIE_FALLBACK_ICON = "solar:clapperboard-play-bold";
 
 export function MovieStage({
@@ -44,11 +46,7 @@ export function MovieStage({
   const light = reel ? tmdbImageUrl("backdrop", reel, "w300") : undefined;
 
   return (
-    <DetailStage
-      board={board}
-      light={light}
-      root={board ? undefined : FeatureStageRoot}
-    >
+    <DetailStage light={light} root={board ? undefined : FeatureStageRoot}>
       {children}
     </DetailStage>
   );

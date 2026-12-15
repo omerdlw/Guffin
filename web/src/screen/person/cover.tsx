@@ -1,23 +1,19 @@
 "use client";
 
 import { type ReactNode, Suspense, use } from "react";
-import {
-  cn,
-  ExternalLink,
-  HighlightGroup,
-  Icon,
-  Tooltip,
-  useHighlight,
-} from "@/design";
-import { PERSON_HERO, personNameClass } from "@/design/tokens";
+import { cn, PERSON_HERO, personNameClass } from "@/design/tokens";
 import { useSeen } from "@/social/diary/hooks";
-import { Image } from "@/design";
 import { Figure, Part } from "@/motion/choreography/stage";
 import { Tilt } from "@/motion/effects/tilt";
 import { type Awards, type PersonDetails, tmdbImageUrl } from "@/lib/tmdb";
 import type { LifeFacts, SocialLink } from "./model";
 import { PersonPart, PersonText } from "./theme";
 import { PERSON_FALLBACK_ICON } from "./chrome";
+import { ExternalLink } from "@/design/primitives/button";
+import { HighlightGroup, useHighlight } from "@/design/primitives/highlight";
+import { Icon } from "@/design/primitives/icon";
+import { Tooltip } from "@/design/primitives/tooltip";
+import { Image } from "@/design/primitives/image";
 
 function lifeFacts(
   role: string | null,

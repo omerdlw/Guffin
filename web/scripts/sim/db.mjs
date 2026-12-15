@@ -10,7 +10,8 @@ pg.types.setTypeParser(pg.types.builtins.INT8, Number);
 
 const CACHE = resolve(import.meta.dirname, ".cache");
 const RDS_BUNDLE = resolve(CACHE, "rds-global-bundle.pem");
-const RDS_BUNDLE_URL = "https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem";
+const RDS_BUNDLE_URL =
+  "https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem";
 
 export function targetUrl(flags) {
   const named = flags.target === "neon" ? "DATABASE_URL" : "RDS_URL";
@@ -20,9 +21,11 @@ export function targetUrl(flags) {
 async function rdsBundle() {
   if (existsSync(RDS_BUNDLE)) return readFileSync(RDS_BUNDLE, "utf8");
   const response = await fetch(RDS_BUNDLE_URL);
-  if (!response.ok) throw new Error(`Could not fetch the RDS CA bundle (${response.status})`);
+  if (!response.ok)
+    throw new Error(`Could not fetch the RDS CA bundle (${response.status})`);
   const pem = await response.text();
-  if (!pem.includes("BEGIN CERTIFICATE")) throw new Error("The RDS CA bundle is not a certificate file");
+  if (!pem.includes("BEGIN CERTIFICATE"))
+    throw new Error("The RDS CA bundle is not a certificate file");
   mkdirSync(CACHE, { recursive: true });
   writeFileSync(RDS_BUNDLE, pem);
   return pem;
@@ -71,7 +74,10 @@ export const databaseBytes = (pool) =>
 
 export async function walBytes(pool) {
   try {
-    return await one(pool, "select coalesce(sum(size), 0)::bigint from pg_ls_waldir()");
+    return await one(
+      pool,
+      "select coalesce(sum(size), 0)::bigint from pg_ls_waldir()",
+    );
   } catch {
     return null;
   }

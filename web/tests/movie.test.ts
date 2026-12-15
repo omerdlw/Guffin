@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-} from "@/screen/detail/feature";
+import {} from "@/screen/detail/feature";
 import {
   gatherCandidates,
   type KeywordPage,
@@ -284,4 +283,3 @@ describe("rankCareerFilms series", () => {
     expect(rankCareerFilms(films, new Set()).map((f) => f.id)).toEqual([3, 1]);
   });
 });
-

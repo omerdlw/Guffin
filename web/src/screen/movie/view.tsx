@@ -2,8 +2,8 @@ import { FeatureSection } from "@/screen/detail/feature";
 import { Read } from "@/motion/effects/read";
 import { JSX, type ReactNode, Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Carousel, cn, DockLink, Image, MoviePosterLink } from "@/design";
 import {
+  cn,
   DEAL_ITEM,
   marqueeClass,
   MOVIE_HERO,
@@ -103,6 +103,10 @@ import {
   MoviePageChrome,
   MovieStage,
 } from "@/screen/movie/chrome";
+import { Carousel } from "@/design/primitives/carousel";
+import { DockLink } from "@/design/dock/link";
+import { Image } from "@/design/primitives/image";
+import { MoviePosterLink } from "@/design/primitives/media-card";
 
 type AwardsRequest = Promise<Awards | null>;
 

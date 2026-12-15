@@ -87,15 +87,13 @@
     }
   }
   @media (hover: hover) {
-    .cast-stack:not(:hover):not(:focus-within)
-      > .cast-seat[data-lead],
+    .cast-stack:not(:hover):not(:focus-within) > .cast-seat[data-lead],
     .cast-stack > .cast-seat:hover {
       flex-grow: var(--grow);
       z-index: 2;
     }
     :is(
-      .cast-stack:not(:hover):not(:focus-within)
-        > .cast-seat[data-lead],
+      .cast-stack:not(:hover):not(:focus-within) > .cast-seat[data-lead],
       .cast-stack > .cast-seat:hover
     ) {
       & .cast-photo {

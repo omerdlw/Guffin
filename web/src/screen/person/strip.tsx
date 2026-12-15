@@ -1,12 +1,13 @@
 "use client";
 
 import { type CSSProperties, useState } from "react";
-import { cn, DockLink } from "@/design";
-import { PERSON_HERO, TONE } from "@/design/tokens";
+import { cn, PERSON_HERO, TONE } from "@/design/tokens";
 import { useSeen } from "@/social/diary/hooks";
 import { movieHref } from "@/lib/site";
 import type { PersonFilm } from "./model";
 import { PersonPart, PersonSection } from "./theme";
+import { DockLink } from "@/design/dock/link";
+import { cursorProps } from "@/motion/effects/cursor-props";
 
 const MIN_BAR = 0.12;
 
@@ -95,7 +96,7 @@ export function PersonStrip({ films }: { films: readonly PersonFilm[] }) {
         <DockLink
           aria-label={`Open ${film.title}`}
           className="relative block cursor-pointer"
-          data-cursor="idle"
+          {...cursorProps({ mode: "idle" })}
           href={movieHref(film.id)}
           onPointerLeave={() => setActive(null)}
         >

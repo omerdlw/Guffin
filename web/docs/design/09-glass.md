@@ -16,7 +16,8 @@ toasts, carousel arrows and controls laid over a picture.
 
 ## 9.1 The classes
 
-A surface takes exactly one of the three glass classes. Each is complete: the
+A surface takes exactly one of the four glass classes (three materials and
+`glass-control`, which has none). Each is complete: the
 tint, the shadow, the lit rim (9.8) and what it does to the scene behind it.
 
 | Class           | Material  | Backdrop                                                           | For                                                    |
@@ -98,7 +99,8 @@ A component takes the material from its intent; the call site adds nothing
 (`src/discover/home/reel.tsx`, over the hero picture):
 
 ```tsx
-import { Button, Icon } from "@/design";
+import { Button } from "@/design/primitives/button";
+import { Icon } from "@/design/primitives/icon";
 
 <Button href={diaryHref} intent="glass" shape="pill" size="lg">
   <Icon icon="solar:notebook-bold" size={16} />
@@ -232,16 +234,25 @@ The segmented control's indicator and the switch's knob are solid at rest.
 Pressed, dragged, or crossing to a new choice, they swell into clear liquid
 glass that bends what lies under them, and settle solid again (section 7.1).
 
-- **One element** with `glass-lens` is the glass; the solid fill under
-  it may scale, the glass never does.
-- **The glass is sized, not scaled** (`swellBox`): its width and height follow
-  the swell, so its lens is always laid out for the box it bends.
-- **The glass shows** through `showGlass`: hidden at rest, its opacity at
-  1.6× the glass amount and its depth (`glassDepth`) growing with it. The
-  switch, segmented control, select all use it,
-  and all read reduced motion through `reducedMotion()`.
-- **Solid → glass** is an inline
-  `color-mix(var(--rest) X%, var(--glass-tint))`.
+- **One element** with `glass-lens glass-thumb` is the glass (`glassThumb` in
+  `liquid-glass.theme.ts`). Its box is laid out once at the size the thumb
+  rests at, and again only when that changes; the swell, and a width still in
+  flight between two segments, are a `scale` about its corner. The engine
+  rebuilds a lens whenever its box changes, so the box never changes per frame.
+- **Per frame** the thumb writes its `transform` and one number,
+  `--_thumb-g` (how much glass it is, 0 to 1). The `glass-thumb` utility
+  (`liquid.css`) grows the depth from it; `glass-thumb-fade` fades the
+  segmented lens in at 1.6× it, over the solid pill. No shadow or size string
+  is built in the loop.
+- **The swell stops at the clip.** A thumb swells at most `THUMB_SWELL` px,
+  so it reaches `SWELL_REACH` (5px) past its track, which is exactly the room
+  every `SWELL_CLIP` leaves. Nothing lets a swell out past a clip.
+- **Solid where glass cannot be.** The engine refracts only in Chromium, and
+  a reader may ask for less transparency: there `thumbTurnsToGlass()` is false
+  and the thumb slides solid, unswollen.
+- **Solid → glass** on the switch's knob is
+  `color-mix(var(--knob) X%, var(--glass-tint))`, written when X moves a whole
+  percent.
 - **The springs** run on one frame loop in `liquid-glass.theme.ts` (`drive`), moved by
   their exact solution (`oscillate`), and the loop stops when everything rests.
   A per-trip latch keeps the spring's overshoot from turning the thumb back to
@@ -267,7 +278,7 @@ One light rig for every glass edge: a **key** up and to the left, a weaker
 **fill** back from the lower right (Apple's −45° / 135°). Each stretch of edge
 is lit by where it faces; the edges between fall to a shade.
 
-The three glass classes, a `glass-control` and `.rim` (the `chosen` tone) draw
+The four glass classes and `.rim` (the `chosen` tone) draw
 it in `::after`: a `--glass-rim-width` ring cut from a conic laid round the shape
 (`liquid.css`). A field is no exception: `<Input>` and `<Textarea>` draw their
 glass on a `<label>` shell round a bare `<input>`, so the rim is the same.
@@ -298,19 +309,18 @@ same two directions. Never light an edge from one side only, and never give
 How every glass control moves: one vocabulary, read by `liquid-glass.theme.ts`,
 the segmented control, the switch and the select. No control keeps its own
 spring. The numbers start from bilalgursen/liquid-glass and Glass-HQ/liquid-glass
-(both MIT); each spring is the nearest `tone(q, n)` point (section 6).
+(both MIT); each is a `feel({ duration, bounce })` pair, the one spring
+parameterisation (section 6).
 
-| Feel       | Spring        | Use                                                         |
-| ---------- | ------------- | ----------------------------------------------------------- |
-| `press`    | `tone(8, 9)`  | A press growing and letting go, a trace of give             |
-| `hover`    | `tone(8)`     | Hover swell, both axes together, no wobble                  |
-| `slide`    | `tone(7, 7)`  | A thumb travelling to a new choice                          |
-| `drag`     | `tone(15)`    | A thumb under the finger                                    |
-| `glassOn`  | `tone(11, 8)` | Solid → glass                                               |
-| `glassOff` | `tone(7, 13)` | Glass → solid                                               |
-| `jelly`    | `tone(7, 4)`  | A thumb's stretch along its speed                           |
-| `open`     | `tone(7, 9)`  | A surface growing out of its control, landing a little past |
-| `close`    | `tone(9, 13)` | A surface going back into its control, calmer               |
+| Feel       | Spring (duration s, bounce) | Use                                             |
+| ---------- | --------------------------- | ----------------------------------------------- |
+| `press`    | 0.382, 0.191                | A press growing and letting go, a trace of give |
+| `hover`    | 0.382, 0                    | Hover swell, both axes together, no wobble      |
+| `slide`    | 0.431, 0.269                | A thumb travelling to a new choice              |
+| `drag`     | 0.165, 0                    | A thumb under the finger                        |
+| `glassOn`  | 0.266, 0.225                | Solid → glass                                   |
+| `glassOff` | 0.431, 0.106                | Glass → solid                                   |
+| `jelly`    | 0.431, 0.478                | A thumb's stretch along its speed               |
 
 | Size            | Value | Use                                                  |
 | --------------- | ----- | ---------------------------------------------------- |
@@ -325,21 +335,18 @@ A field (`liquid-field`: a text shell, a select's trigger) swells and lights
 like any glass but never gives towards a drag, so selecting text does not
 stretch it.
 
-**Content hand-off** (`HANDOFF`, in open progress 0..1): when glass changes
-shape, the control's own content blurs out over 0.02–0.3 (to 3px), the
-surface's content blurs in over 0.4–0.9 (from 6px), row by row
-(`ROW_DELAY`, the last of `staggerMost` 8 rows still lands by 1). In a list,
-`handoffRow` counts from the first visible row; rows outside those nine wait
-hidden, unblurred, and land in one step. Closing plays content first (the
-options leave on a quick spring), and the glass starts back once they are
-half gone. Blur is always on content, never on the glass or its ancestors.
-Under reduced motion: no blur, no stagger.
+A surface opening out of its control, and going back, moves on the dock's
+own transitions (`src/design/dock/motion.ts`, on the named springs); the
+content inside it comes in with the surface stage (section 6.1). Nothing blurs
+content in or out.
 
 The hover swell belongs to the glass alone: no stage scales `.choreo-button`
 on hover (`tests/motion.test.ts`). The dock and the modal are no
 exception: their controls swell, press and glow like the page's.
 
-**Glass stays inside its room.** No container is loosened for the swell.
+**Glass stays inside its room.** No container is loosened for the swell
+beyond `SWELL_CLIP` (9.6): a thumb's track clips with a `SWELL_REACH` margin,
+and the thumb's swell is capped to reach exactly that far.
 `liquid-touch` reads a control's clipping ancestors once per touch
 (`overflow` other than visible, `contain: paint`, plus an `overflow: clip`
 ancestor's `overflow-clip-margin`) and fits the swell and give into the box

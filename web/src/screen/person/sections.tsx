@@ -4,15 +4,7 @@ import { ImageModal, type ImageModalData } from "@/screen/detail/image.modal";
 import type { CSSProperties, ReactNode } from "react";
 import { useModal } from "@omerdlw/base-framework/modal";
 import {
-  Carousel,
   cn,
-  DockLink,
-  Icon,
-  Image,
-  MediaCard,
-  Backdrop,
-} from "@/design";
-import {
   DEAL_ITEM,
   DETAIL,
   PERSON_HERO,
@@ -34,6 +26,9 @@ import type { Chapter, PersonFilm, PersonSeries } from "./model";
 import { PersonHeader, PersonPart, PersonSection } from "./theme";
 import { Read } from "@/motion/effects/read";
 import { useBackdropPath } from "@/screen/detail/artwork";
+import { Carousel } from "@/design/primitives/carousel";
+import { MediaCard } from "@/design/primitives/media-card";
+import { Backdrop } from "@/design/primitives/backdrop";
 export function PersonHeading({
   aside,
   title,

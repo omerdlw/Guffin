@@ -5,18 +5,6 @@ import { useRouter } from "next/navigation";
 import { useDockActions } from "@omerdlw/base-framework/dock";
 import { useToast } from "@omerdlw/base-framework/notification";
 import {
-  Button,
-  Icon,
-  Input,
-  SURFACE_META,
-  SURFACE_STACK,
-  SURFACE_TEXT,
-  SURFACE_TITLE,
-  tileVariants,
-  useSurfacePreload,
-  Field,
-} from "@/design";
-import {
   requestEmailChange,
   requestEmailCode,
 } from "@/social/account/auth/api";
@@ -27,6 +15,18 @@ import { requestJson } from "@/lib/http";
 import { useTask } from "@/lib/hooks";
 import { useAccount } from "../provider";
 import { Mark } from "./panel";
+import { Button } from "@/design/primitives/button";
+import { Icon } from "@/design/primitives/icon";
+import { Input } from "@/design/primitives/input";
+import {
+  SURFACE_META,
+  SURFACE_STACK,
+  SURFACE_TEXT,
+  SURFACE_TITLE,
+  tileVariants,
+} from "@/design/dock/surface";
+import { useSurfacePreload } from "@/design/dock/define";
+import { Field } from "@/design/primitives/field";
 const DELETE_CONFIRMATION = "DELETE";
 
 export function EmailForm() {

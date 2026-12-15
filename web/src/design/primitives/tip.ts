@@ -1,5 +1,6 @@
 import { TIP } from "@/design/tokens/tones";
 import { recipe } from "@/design/tokens/recipe";
+import { cursorProps } from "@/motion/effects/cursor-props";
 
 export const TOOLTIP_PARTS = {
   content: recipe({
@@ -38,7 +39,7 @@ export function tipProps(
 ): Record<string, string | undefined> {
   if (!text) return {};
   return {
-    "data-cursor-owned": options.owned ? "" : undefined,
+    ...cursorProps({ owned: options.owned }),
     "data-tip": text,
     "data-tip-image": options.image ?? undefined,
     "data-tip-sub": options.sub ?? undefined,

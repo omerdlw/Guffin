@@ -66,7 +66,7 @@
       "--curve-light": "cubic-bezier(0.382, 0, 0.146, 1)",
       "--curve-exit": "cubic-bezier(0.618, 0, 0.854, 0.382)",
       "--stagger": "0.04s",
-      "--glide": "0.32s"
+      "--pan-time": "0.32s"
     },
     "@theme inline": {
       "--font-sans": "var(--font-geist), ui-sans-serif, system-ui, sans-serif",
@@ -174,28 +174,34 @@
       "--color-liked": "oklch(0.769 0.164 59)",
       "--color-rated": "oklch(0.761 0.156 84)",
       "--color-danger": "oklch(0.773 0.133 22)",
-      "--color-content": "oklch( from var(--_content-ground) 1 calc(min(c * 0.382, 0.015)) h )",
-      "--color-content-secondary": "oklch( from var(--_content-ground) 0.842 calc(min(c * 2, 0.055)) h )",
-      "--color-content-tertiary": "oklch( from var(--_content-ground) 0.72 calc(min(c * 2.618, 0.07)) h )",
-      "--color-content-quaternary": "oklch( from var(--_content-ground) 0.58 calc(min(c * 2.618, 0.07)) h )",
+      "--_l2": "0.842",
+      "--_l3": "0.72",
+      "--_l4": "0.58",
       "--color-content-inverse": "var(--color-surface)"
     },
     "[data-page-scope], .glass, .glass-sheer, .glass-lens": {
       "--glass-shadow": "calc((var(--_glass-light-x, 0.71) - 0.71) * 1px) 1px 2px rgb(0 0 0 / 0.3), calc((var(--_glass-light-x, 0.71) - 0.71) * 6px) 6px 16px -6px rgb(0 0 0 / 0.5), calc((var(--_glass-light-x, 0.71) - 0.71) * 16px) 24px 56px -20px rgb(0 0 0 / 0.7)"
     },
-    "[data-reticle]": {
-      "--glass-rim": "4.236",
-      "--glass-rim-width": "1.5px"
+    "@utility rim-chosen": {
+      "--glass-rim": "2.2"
     },
-    ".dock-card": {
-      "--glass-bend": "1.25"
+    "@utility rim-lit": {
+      "--glass-rim": "4.236"
+    },
+    "@utility tint-chosen": {
+      "--glass-tint": "color-mix( in oklab, var(--color-accent) calc(var(--ambient-presence, 0) * 17% + 3%), transparent )"
+    },
+    ":root, [data-page-scope], .dock-root, .glass, .glass-sheer, .glass-lens, .on-media": {
+      "--color-content": "oklch( from var(--_content-ground) 1 calc(min(c * 0.382, 0.015)) h )",
+      "--color-content-secondary": "oklch( from var(--_content-ground) var(--_l2) calc(min(c * 2, 0.055)) h )",
+      "--color-content-tertiary": "oklch( from var(--_content-ground) var(--_l3) calc(min(c * 2.618, 0.07)) h )",
+      "--color-content-quaternary": "oklch( from var(--_content-ground) var(--_l4) calc(min(c * 2.618, 0.07)) h )"
     },
     ":is(.dock-root, .glass, .glass-sheer, .glass-lens), :where(.dock-root, .glass, .glass-sheer, .glass-lens) [data-page-scope]": {
       "--_content-ground": "oklch(from var(--_light-ground) l calc(c * 0.382) h)",
-      "--color-content": "oklch( from var(--_content-ground) 1 calc(min(c * 0.382, 0.015)) h )",
-      "--color-content-secondary": "oklch( from var(--_content-ground) 0.88 calc(min(c * 2, 0.055)) h )",
-      "--color-content-tertiary": "oklch( from var(--_content-ground) 0.8 calc(min(c * 2.618, 0.07)) h )",
-      "--color-content-quaternary": "oklch( from var(--_content-ground) 0.68 calc(min(c * 2.618, 0.07)) h )",
+      "--_l2": "0.88",
+      "--_l3": "0.8",
+      "--_l4": "0.68",
       "--color-fill": "color-mix(in oklab, var(--glass-light) 6%, transparent)",
       "--color-fill-hover": "color-mix( in oklab, var(--glass-light) 10%, transparent )",
       "--color-fill-pressed": "color-mix( in oklab, var(--glass-light) 14%, transparent )",
@@ -205,10 +211,9 @@
     },
     ".on-media": {
       "--_content-ground": "var(--_light-ground)",
-      "--color-content": "oklch( from var(--_content-ground) 1 calc(min(c * 0.382, 0.015)) h )",
-      "--color-content-secondary": "oklch( from var(--_content-ground) 0.842 calc(min(c * 2, 0.055)) h )",
-      "--color-content-tertiary": "oklch( from var(--_content-ground) 0.842 calc(min(c * 2, 0.055)) h )",
-      "--color-content-quaternary": "oklch( from var(--_content-ground) 0.72 calc(min(c * 2.618, 0.07)) h )",
+      "--_l2": "0.842",
+      "--_l4": "0.72",
+      "--color-content-tertiary": "var(--color-content-secondary)",
       "--color-fill": "oklch(from var(--_light-white) l c h / 0.1)",
       "--color-fill-hover": "oklch(from var(--_light-white) l c h / 0.15)",
       "--color-fill-pressed": "oklch(from var(--_light-white) l c h / 0.2)",
@@ -216,12 +221,29 @@
       "--color-border-strong": "oklch(from var(--_light-white) l c h / 0.11)",
       "--color-border-control": "oklch(from var(--_light-white) l c h / 0.35)"
     },
+    "@media (prefers-contrast: more) { :root, [data-page-scope], .on-media }": {
+      "--_l2": "0.842",
+      "--_l4": "0.72",
+      "--color-content-tertiary": "var(--color-content-secondary)"
+    },
+    "@media (prefers-contrast: more) { :is(.dock-root, .glass, .glass-sheer, .glass-lens), :where(.dock-root, .glass, .glass-sheer, .glass-lens) [data-page-scope] }": {
+      "--_l2": "0.88",
+      "--_l4": "0.8",
+      "--color-content-tertiary": "var(--color-content-secondary)"
+    },
+    "@media (hover: hover) { .group:hover }": {
+      "--color-content-tertiary": "var(--color-content-secondary)"
+    },
+    "[data-highlighted], .group[aria-expanded=\"true\"]": {
+      "--color-content-tertiary": "var(--color-content-secondary)"
+    },
+    "[data-reticle]": {
+      "--glass-rim-width": "1.5px"
+    },
+    ".dock-card": {
+      "--glass-bend": "1.25"
+    },
     "@media (prefers-contrast: more) { :root, [data-page-scope], .dock-root, .glass, .glass-sheer, .glass-lens, .on-media }": {
-      "--_content-ground": "var(--_light-ground)",
-      "--color-content": "oklch( from var(--_content-ground) 1 calc(min(c * 0.382, 0.015)) h )",
-      "--color-content-secondary": "oklch( from var(--_content-ground) 0.842 calc(min(c * 2, 0.055)) h )",
-      "--color-content-tertiary": "oklch( from var(--_content-ground) 0.842 calc(min(c * 2, 0.055)) h )",
-      "--color-content-quaternary": "oklch( from var(--_content-ground) 0.72 calc(min(c * 2.618, 0.07)) h )",
       "--color-fill": "oklch(from var(--_light-white) l c h / 0.05)",
       "--color-fill-hover": "oklch(from var(--_light-white) l c h / 0.1)",
       "--color-fill-pressed": "oklch(from var(--_light-white) l c h / 0.15)",
@@ -250,7 +272,6 @@
   },
   "zIndex": {
     "BACKGROUND": 0,
-    "LETTERBOX": 70,
     "GRAIN": 80,
     "PAGE_NAV": 90,
     "DOCK_BACKDROP": 100,
@@ -318,10 +339,24 @@
           "backdrop"
         ]
       },
+      "company": {
+        "file": "src/screen/company/theme.tsx",
+        "parts": [
+          "backdrop"
+        ]
+      },
       "detail": {
         "file": "src/screen/detail/theme.tsx",
         "parts": [
           "backdrop"
+        ]
+      },
+      "feature": {
+        "file": "src/screen/detail/feature.tsx",
+        "parts": [
+          "backdrop",
+          "cameo",
+          "person"
         ]
       },
       "home": {
@@ -353,6 +388,21 @@
           "row",
           "scopes",
           "sheet"
+        ]
+      },
+      "serial": {
+        "file": "src/screen/detail/feature.tsx",
+        "parts": [
+          "backdrop",
+          "cameo",
+          "person"
+        ]
+      },
+      "surface": {
+        "file": "src/design/dock/surface.tsx",
+        "parts": [
+          "row",
+          "tile"
         ]
       }
     }

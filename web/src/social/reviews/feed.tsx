@@ -2,11 +2,11 @@
 
 import { type CSSProperties, type JSX, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { cn, MediaCard, Select, Toggle } from "@/design";
 import {
   ACCOUNT_SHELF,
-  POSTER_TINT,
   ACCOUNT_SHELF_SIZES,
+  cn,
+  POSTER_TINT,
   RADIUS,
   TONES,
 } from "@/design/tokens";
@@ -31,6 +31,9 @@ import {
   type ReviewSummary,
 } from "./model";
 import { ShowMore } from "@/social/pagination";
+import { MediaCard } from "@/design/primitives/media-card";
+import { Select } from "@/design/primitives/select";
+import { Toggle } from "@/design/primitives/toggle";
 
 const CHIP =
   "liquid-touch center h-control-sm rounded-full px-3 text-body font-medium whitespace-nowrap";

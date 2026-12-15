@@ -3,7 +3,6 @@
 import { type JSX, useEffect, useEffectEvent, useRef, useState } from "react";
 import type { AmbientPalette } from "@omerdlw/base-framework/ambient";
 import { useDockActions } from "@omerdlw/base-framework/dock";
-import { Link, useStageLight } from "@/design";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { useEngine } from "@/motion/core/react";
 import { useReducedMotion } from "@/motion";
@@ -19,6 +18,8 @@ import { PlainWall, WallAction } from "./wall";
 import { useCanonMarks } from "./marks";
 import { type CanonFilm, typing } from "./model";
 import type { Tunnel, TunnelFonts } from "./tunnel";
+import { Link } from "@/design/primitives/button";
+import { useStageLight } from "@/motion/choreography/stage";
 
 const TUNNEL_DOCK_SETTLE_MS = 160;
 

@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { DETAIL, TONE } from "@/design/tokens";
+import { cn, DETAIL, TONE } from "@/design/tokens";
 import {
   type AwardRecipient,
   type Awards,
@@ -20,17 +20,15 @@ import { Part } from "@/motion/choreography/stage";
 import { pluralize } from "@/lib/format";
 import { movieHref, personHref } from "@/lib/site";
 import { CRAFT_ORDER, craftOf, prestigeOf, shortName } from "./awards-data";
-import {
-  cn,
-  DockLink,
-  Icon,
-  Image,
-  Segmented,
-  Select,
-  tipProps,
-  Toggle,
-  Button,
-} from "@/design";
+import { DockLink } from "@/design/dock/link";
+import { Icon } from "@/design/primitives/icon";
+import { Image } from "@/design/primitives/image";
+import { Segmented } from "@/design/primitives/segmented";
+import { Select } from "@/design/primitives/select";
+import { tipProps } from "@/design/primitives/tip";
+import { Toggle } from "@/design/primitives/toggle";
+import { Button } from "@/design/primitives/button";
+import { cursorProps } from "@/motion/effects/cursor-props";
 
 export type AwardsGrouping = "board" | "organizations" | "timeline";
 
@@ -304,7 +302,7 @@ function PosterLink({
   return (
     <DockLink
       className="pointer-events-auto shrink-0"
-      data-cursor="card"
+      {...cursorProps({ mode: "card" })}
       data-kind="media"
       href={movieHref(id)}
     >
@@ -985,7 +983,7 @@ function PosterThumb({
   return (
     <div
       className={`relative aspect-poster shrink-0 overflow-hidden bg-fill ring-1 ring-border ring-inset ${className}`}
-      data-cursor-frame=""
+      {...cursorProps({ frame: true })}
       data-slot="frame"
     >
       <Image

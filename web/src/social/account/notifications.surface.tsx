@@ -14,31 +14,7 @@ import { globalEvents } from "@omerdlw/base-framework/events";
 import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
 import { useToast } from "@omerdlw/base-framework/notification";
 import { toUserMessage } from "@omerdlw/base-framework/utils";
-import {
-  Button,
-  cn,
-  defineSurface,
-  GROUP_HIGHLIGHT,
-  groupRowVariants,
-  HighlightGroup,
-  Icon,
-  Link,
-  SURFACE_GROUP,
-  SURFACE_META,
-  SURFACE_SCROLL,
-  SURFACE_TEXT,
-  SURFACE_TILE_INNER,
-  SURFACE_TITLE,
-  SurfaceLoading,
-  SurfacePart,
-  SurfaceSearch,
-  SurfaceSegmented,
-  SurfaceStage,
-  SurfaceSwap,
-  useHighlight,
-  useSurfaceSearch,
-} from "@/design";
-import { MASK_KEEP, SWELL_CLIP, TONE } from "@/design/tokens";
+import { cn, MASK_KEEP, SWELL_CLIP, TONE } from "@/design/tokens";
 import { useAuth } from "@/social/account/auth/provider";
 import {
   AccountAvatarImage,
@@ -60,6 +36,27 @@ import {
   NOTIFICATIONS_ICON,
   NOTIFICATIONS_TITLE,
 } from "./model";
+import { Button, Link } from "@/design/primitives/button";
+import { defineSurface } from "@/design/dock/define";
+import {
+  GROUP_HIGHLIGHT,
+  groupRowVariants,
+  SURFACE_GROUP,
+  SURFACE_META,
+  SURFACE_SCROLL,
+  SURFACE_TEXT,
+  SURFACE_TILE_INNER,
+  SURFACE_TITLE,
+  SurfaceLoading,
+  SurfacePart,
+  SurfaceSearch,
+  SurfaceStage,
+  SurfaceSwap,
+  useSurfaceSearch,
+} from "@/design/dock/surface";
+import { HighlightGroup, useHighlight } from "@/design/primitives/highlight";
+import { Icon } from "@/design/primitives/icon";
+import { SurfaceSegmented } from "@/design/primitives/segmented";
 
 type NotificationFilter = "all" | "unread";
 

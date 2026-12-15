@@ -24,12 +24,9 @@
     }
 
     .dock-root :is(button, a[href]) {
-      transition-duration: var(--soft-out);
+      transition-duration: var(--soft-time);
       transition-property: var(--soft-props);
       transition-timing-function: var(--soft-ease);
-    }
-    .dock-root :is(button, a[href]):is(:hover, :active) {
-      transition-duration: var(--soft-in);
     }
 
     .dock-surface [data-part="item"]:nth-child(2 of [data-part="item"]) {
@@ -46,7 +43,7 @@
     }
 
     .dock-root .ui-fade {
-      transition: opacity var(--soft-in) var(--soft-ease);
+      transition: opacity var(--soft-time) var(--soft-ease);
     }
   }
 
@@ -59,24 +56,19 @@
     visibility: hidden;
   }
 
-  .dock-command.ui-iris:hover:not(:active)::before {
-    opacity: 0;
-  }
-
   [data-part="dock-hover"] {
     background: var(--color-fill-hover);
     opacity: 0;
-    transition: opacity var(--soft-out) var(--soft-ease);
+    transition: opacity var(--soft-time) var(--soft-ease);
   }
   [data-part="dock-hover"][data-shown="true"],
   [data-part="dock-hover"][data-shown="landing"] {
     opacity: 1;
-    transition-duration: var(--soft-in);
   }
   [data-part="dock-hover"][data-shown="true"] {
     transition-property: opacity, translate, width, height;
     transition-duration:
-      var(--soft-in), var(--glide), var(--glide), var(--glide);
+      var(--soft-time), var(--pan-time), var(--pan-time), var(--pan-time);
     transition-timing-function:
       var(--soft-ease), var(--spring-smooth), var(--spring-smooth),
       var(--spring-smooth);

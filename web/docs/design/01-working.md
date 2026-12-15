@@ -16,19 +16,24 @@ src/app/providers.tsx      mounts DesignProvider, GlassEngine, LiquidTouch,
                            the dock registry
 
 src/design/
-  index.ts                 @/design, the one door pages import through:
-                           components, surfaces, dock pieces, cn, recipe,
-                           DesignProvider
-  tokens/                  no React; index.ts is @/design/tokens
-    harmony.ts               the seeds: PHI, fib(), semitone(), INTERVAL, snap()
-    type.ts                  the type scale computed from them
+  primitives/<name>.tsx    a component, imported from its own file
+  dock/<name>.tsx          a dock piece or surface helper, likewise
+  provider.tsx             DesignProvider, GlassEngine, LiquidTouch, Keyboard
+                           (the app's providers only)
+  tokens/                  no React; index.ts is @/design/tokens (with cn,
+                           recipe)
+    harmony.ts               PHI, fib(), snap(), fixed(): only where they
+                             generate output (deal.ts, the rim and grade)
+    type.ts                  the type scale: chosen values, one per step
     colour.ts                OKLab, APCA, the content ranks, RIM; colours for
                              places a class cannot reach
-    shape.ts                 RADIUS, nested(), RADIUS_PITCH, CONTROL_PITCH,
-                             Z_INDEX (the only stacking values)
+    shape.ts                 RADIUS, CONTROL (px tables), CONTROL_BOX,
+                             nested(), Z_INDEX (the only stacking values)
     layout.ts                page frame, columns, headline and prose classes
     deal.ts                  DEAL: rows dealt by their own width, dealCss()
-    pages.ts                 the per-page class sets: HOME, MOVIE_HERO, PERSON_HERO …
+    pages.ts                 class sets more than one feature reads: MOVIE_HERO,
+                             PERSON_HERO, DETAIL … (a set one feature reads
+                             lives in that feature's classes.ts)
     tones.ts                 TONES, STATE, FILL, WELL, WELL_HOVER, TONE,
                              PRIMARY, INLINE_LINK, ACTION_TONE; SHELL, FLOAT, TIP, BACKDROP,
                              DIM, CHOSEN: the one glass vocabulary
@@ -37,23 +42,29 @@ src/design/
   styles/                  index.css imports, in this order:
     tokens/                @theme: type.css, colour.css, shape.css, motion.css
                            (type scale, radii, control heights, scroll heights,
-                           beats and curves; every colour token mapped to a
-                           CSS variable); Tailwind's own palette, sizes, radii,
-                           shadows and easings are off
+                           the pan time; every colour token mapped to a CSS
+                           variable); Tailwind's own palette, sizes, radii,
+                           shadows and easings are off. type.css, shape.css
+                           and motion.css are generated (npm run tokens)
     themes/                the values: one dark theme on :root, by family:
                            page.css (surface, light), surfaces.css (raised
                            and overlay surfaces, fills, borders), accent.css
                            (accent, its fill, border and text), glass.css
                            (glass tint, light, shadow), palette.css (action,
                            status colours), content.css (the four text
-                           ranks), contexts.css (dock, reticle overrides)
+                           ranks, one formula for every context; generated),
+                           contexts.css (the fills and borders a context
+                           changes: glass, on-media, more contrast, the
+                           reticle and dock cards)
     base.css               the page ground and light fall, the focus look, no
                            scrollbars
     utilities.css          center, lift, scrollbar-none, stars, ui-sheen
     deal.css               deal-*, generated from DEAL (dealCss())
     loading.css            ui-skeleton(-soft, -solid, -text), ui-dots/ui-dot, the
                            loading ghost
-    interaction.css        soft transitions (--soft-in/out/ease); ui-iris
+    soft.css               the soft transition on every control (generated:
+                           SOFT_PROPERTIES, CONTROL_SELECTOR, --soft-time)
+    interaction.css        ui-pop (a Base UI popup), ui-thumb
     liquid.css             the glass material (chapter 9); modal-panel
     dock.css               the dock's arrival, fold, hover and ghost cards
     tip.css                the floating tip's words and glide; ui-tooltip motion
@@ -99,7 +110,7 @@ src/<area>/<page>/theme.tsx  a page's choreography
 ## 1.2 Where a component comes from
 
 Every component is Guffin's (`src/design/primitives/<name>.tsx` or
-`src/design/dock/<name>.tsx`, imported from `@/design`): its behaviour and
+`src/design/dock/<name>.tsx`, imported from that file): its behaviour and
 its look live in its own file, the look as `recipe()` groups (`BUTTON`, `INPUT`,
 `IMAGE`…) that callers may also call directly. The framework ships no UI
 components to import.
@@ -150,7 +161,7 @@ components to import.
    `styles/themes/`, its token in `styles/tokens/`, the TypeScript mirror if one exists
    (`RADIUS`, `Z_INDEX`), the `recipe.ts` merge list for a new token family member,
    and a row in these docs. Never an arbitrary value.
-4. **Merge classes with `cn` from `@/design`.** It knows every custom family,
+4. **Merge classes with `cn` from `@/design/tokens`.** It knows every custom family,
    so a later `text-footnote` replaces `text-body` and `rounded-full` replaces
    `rounded-card`. A `cn` that does not know them keeps both.
 5. **Put movement in the page's `theme.tsx`**, never in the component (chapter

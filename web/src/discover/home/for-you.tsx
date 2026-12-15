@@ -1,7 +1,6 @@
 "use client";
 
 import { type JSX, type ReactNode, useState } from "react";
-import { Carousel, Segmented } from "@/design";
 import { RADIUS, TONE } from "@/design/tokens";
 import { formatCompact } from "@/lib/format";
 import {
@@ -19,6 +18,8 @@ import { ActivityCaption, VERB } from "./live";
 import { ChapterHead, FacesCaption, TitlePoster, useSlideCue } from "./parts";
 import { FreshCaption, NEW_CHIP, ReturningCaption, WHAT } from "./series";
 import { HomeSection, HomeSwap } from "./theme";
+import { Carousel } from "@/design/primitives/carousel";
+import { Segmented } from "@/design/primitives/segmented";
 
 interface Tab<K extends string> {
   key: K;

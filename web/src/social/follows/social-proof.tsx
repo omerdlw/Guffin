@@ -2,16 +2,21 @@
 
 import { type CSSProperties, type JSX, useState } from "react";
 import { useDockActions } from "@omerdlw/base-framework/dock";
+import { cn, MASK_KEEP, MOVIE_HERO, TONE } from "@/design/tokens";
+import { useAuth } from "@/social/account/auth/provider";
+import { RatingStars } from "@/social/reviews/rating";
+import { Part } from "@/motion/choreography/stage";
+import { pluralize } from "@/lib/format";
+import { useLoad } from "@/lib/hooks";
+import { accountHref, reviewHref } from "@/lib/site";
+import { getMovieSocialProofAction } from "./actions";
+import type { Friend, MovieSocialProof, SocialPerson } from "./model";
+import { Avatar } from "@/design/primitives/avatar";
+import { Button, Link } from "@/design/primitives/button";
+import { defineSurface } from "@/design/dock/define";
 import {
-  Avatar,
-  Button,
-  cn,
-  defineSurface,
   GROUP_HIGHLIGHT,
   groupRowVariants,
-  HighlightGroup,
-  Icon,
-  Link,
   SURFACE_GROUP,
   SURFACE_META,
   SURFACE_PANEL,
@@ -21,20 +26,12 @@ import {
   SURFACE_TILE_INNER,
   SURFACE_TITLE,
   SurfacePart,
-  SurfaceSegmented,
   SurfaceStage,
   SurfaceSwap,
-  useHighlight,
-} from "@/design";
-import { MASK_KEEP, MOVIE_HERO, TONE } from "@/design/tokens";
-import { useAuth } from "@/social/account/auth/provider";
-import { RatingStars } from "@/social/reviews/rating";
-import { Part } from "@/motion/choreography/stage";
-import { pluralize } from "@/lib/format";
-import { useLoad } from "@/lib/hooks";
-import { accountHref, reviewHref } from "@/lib/site";
-import { getMovieSocialProofAction } from "./actions";
-import type { Friend, MovieSocialProof, SocialPerson } from "./model";
+} from "@/design/dock/surface";
+import { HighlightGroup, useHighlight } from "@/design/primitives/highlight";
+import { Icon } from "@/design/primitives/icon";
+import { SurfaceSegmented } from "@/design/primitives/segmented";
 
 type ProofTab = "all" | "watched" | "liked" | "watchlist" | "reviews";
 
@@ -297,7 +294,7 @@ function ProofPulse({ proof }: { proof: MovieSocialProof }): JSX.Element {
   );
 }
 
-const SIGNAL_INK = "text-content-tertiary group-hover:text-content-secondary";
+const SIGNAL_INK = "text-content-tertiary";
 
 function FriendRow({
   close,
@@ -329,11 +326,7 @@ function FriendRow({
         />
         <span className={SURFACE_TEXT}>
           <span className={SURFACE_TITLE}>{friend.displayName}</span>
-          <span
-            className={cn(SURFACE_META, "group-hover:text-content-secondary")}
-          >
-            @{friend.username}
-          </span>
+          <span className={SURFACE_META}>@{friend.username}</span>
         </span>
       </Link>
 

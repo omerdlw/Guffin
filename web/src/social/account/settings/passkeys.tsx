@@ -2,26 +2,25 @@
 
 import { useState } from "react";
 import {
-  Button,
-  cn,
-  HighlightGroup,
-  Icon,
-  Input,
-  SURFACE_STACK,
-  SURFACE_TEXT,
-  SURFACE_TILE_INNER,
-  SURFACE_TITLE,
-  SurfaceLoading,
-  tileVariants,
-  useHighlight,
-} from "@/design";
-import {
   deletePasskey,
   type Passkey,
   registerPasskey,
   renamePasskey,
 } from "@/social/account/auth/api";
 import { Mark, PanelNotice, useSecurityTask } from "./panel";
+import { Button } from "@/design/primitives/button";
+import { HighlightGroup, useHighlight } from "@/design/primitives/highlight";
+import { Icon } from "@/design/primitives/icon";
+import { Input } from "@/design/primitives/input";
+import {
+  SURFACE_STACK,
+  SURFACE_TEXT,
+  SURFACE_TILE_INNER,
+  SURFACE_TITLE,
+  SurfaceLoading,
+  tileVariants,
+} from "@/design/dock/surface";
+import { cn } from "@/design/tokens";
 
 function PasskeyRow({
   disabled,

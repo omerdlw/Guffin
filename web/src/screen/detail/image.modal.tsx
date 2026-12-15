@@ -4,8 +4,8 @@ import {
   defineModal,
   type ModalContainerProps,
 } from "@omerdlw/base-framework/modal";
-import { Image } from "@/design";
 import { DETAIL } from "@/design/tokens";
+import { Image } from "@/design/primitives/image";
 
 export type ImageModalData = {
   alt: string;

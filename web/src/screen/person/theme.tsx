@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { Choreography } from "@/motion/choreography/choreo";
+import { backdrop, premiere } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 import { Grain } from "@/motion/effects/grain";
 import { Z_INDEX } from "@/design/tokens";
@@ -44,36 +45,10 @@ const SECTIONS = [
 
 type PersonPartName = (typeof PARTS)[number];
 
-/*
- * A person's page. The picture behind comes up low and slow: a room, not a
- * premiere. Everything else comes in together (`motion.ts`).
- */
+/* A person's page: only the picture behind it moves (chapter 6.5). */
 const PERSON_MOTION: Choreography<PersonPartName> = {
   parts: {
-    backdrop: {
-      scroll: { to: { y: "13%" }, range: ["0px", "100vh"] },
-      slots: {
-        screen: {
-          origin: "center 38%",
-          enter: {
-            on: "ready",
-            from: { opacity: 0 },
-            duration: 0.84,
-            ease: [0, 0, 1, 1],
-          },
-          scroll: { to: { scale: 1.055 }, range: ["0px", "100vh"] },
-        },
-        spill: {
-          enter: {
-            on: "ready",
-            from: { opacity: 0 },
-            duration: 3.36,
-            delay: 0.84,
-            ease: [0.382, 0, 0.146, 1],
-          },
-        },
-      },
-    },
+    backdrop: backdrop(premiere()),
   },
 };
 

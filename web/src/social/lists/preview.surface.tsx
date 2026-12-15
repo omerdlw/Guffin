@@ -2,22 +2,7 @@
 
 import { type JSX, useEffect, useState } from "react";
 import { report } from "@omerdlw/base-framework/utils";
-import {
-  Avatar,
-  cn,
-  defineSurface,
-  DockLink,
-  Icon,
-  MoviePosterLink,
-  SURFACE_META,
-  SURFACE_PANEL,
-  SURFACE_TITLE,
-  SurfaceLoading,
-  SurfacePart,
-  SurfaceStage,
-  SurfaceSwap,
-} from "@/design";
-import { TONE } from "@/design/tokens";
+import { cn, TONE } from "@/design/tokens";
 import { formatCompact } from "@/lib/format";
 import { accountHref, listHref } from "@/lib/site";
 import { loadListPreview } from "./actions";
@@ -29,6 +14,20 @@ import {
   type ListKind,
   type ListPreviewData,
 } from "./model";
+import { Avatar } from "@/design/primitives/avatar";
+import { defineSurface } from "@/design/dock/define";
+import { DockLink } from "@/design/dock/link";
+import { Icon } from "@/design/primitives/icon";
+import { MoviePosterLink } from "@/design/primitives/media-card";
+import {
+  SURFACE_META,
+  SURFACE_PANEL,
+  SURFACE_TITLE,
+  SurfaceLoading,
+  SurfacePart,
+  SurfaceStage,
+  SurfaceSwap,
+} from "@/design/dock/surface";
 
 type Entries =
   | { status: "error" }

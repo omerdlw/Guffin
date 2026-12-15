@@ -1,17 +1,6 @@
 import type { CSSProperties, JSX, ReactNode } from "react";
 import {
-  BackdropSkeleton,
   cn,
-  DockClear,
-  range,
-  SegmentedSkeleton,
-  SkeletonBlock,
-  SkeletonCircle,
-  SkeletonButton,
-  SkeletonLines,
-  SkeletonText,
-} from "@/design";
-import {
   COLUMNS_CLASS,
   DEAL_ITEM,
   FILM_CONTAINER_CLASS,
@@ -24,6 +13,17 @@ import {
   TONE,
 } from "@/design/tokens";
 import { CAST, CAST_SEATS } from "@/screen/detail/model";
+import { BackdropSkeleton } from "@/design/primitives/backdrop";
+import { DockClear } from "@/design/dock/control";
+import {
+  range,
+  SkeletonBlock,
+  SkeletonCircle,
+  SkeletonLines,
+  SkeletonText,
+} from "@/design/primitives/skeleton";
+import { SegmentedSkeleton } from "@/design/primitives/segmented";
+import { SkeletonButton } from "@/design/primitives/button";
 
 export function DetailFrameSkeleton({
   after,

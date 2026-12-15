@@ -1,11 +1,19 @@
 import { JSX } from "react";
-import { cn, DockLink, Image } from "@/design";
-import { FILL, TILE_GRID, tileGridItem, DETAIL, STUDIO } from "@/design/tokens";
+import {
+  cn,
+  DETAIL,
+  FILL,
+  STUDIO,
+  TILE_GRID,
+  tileGridItem,
+} from "@/design/tokens";
 import { Heading } from "./layout";
 import { DetailPart, DetailSection } from "./theme";
 import { tmdbImageUrl, type LogoInk } from "@/lib/tmdb";
 import { getLogoInk } from "@/server/tmdb/client";
 import { companyHref, networkHref } from "@/lib/site";
+import { DockLink } from "@/design/dock/link";
+import { Image } from "@/design/primitives/image";
 
 export interface DetailCompany {
   id: number;

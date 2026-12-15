@@ -1,5 +1,27 @@
-import type { Tone } from "./lattice";
 import type { Curve } from "./engine";
+
+/** A spring as the loop solves it: stiffness and damping, per unit mass. */
+export interface Feel {
+  stiffness: number;
+  damping: number;
+}
+
+/**
+ * The one way a spring is written, here and in pace.ts: SwiftUI's pair, so a
+ * value carries to the iOS app. `duration` is the period of its swing in
+ * seconds; `bounce` is 0 for no overshoot and rises toward 1 as the damping
+ * goes. A hand-written stiffness or damping is refused by tests/motion.test.ts.
+ */
+export function feel({
+  duration,
+  bounce,
+}: {
+  duration: number;
+  bounce: number;
+}): Feel {
+  const omega = (2 * Math.PI) / duration;
+  return { stiffness: omega ** 2, damping: 2 * (1 - bounce) * omega };
+}
 
 export const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
@@ -47,7 +69,7 @@ export function oscillate(
   x: number,
   v: number,
   to: number,
-  { stiffness, damping }: Tone,
+  { stiffness, damping }: Feel,
   dt: number,
 ): [x: number, v: number] {
   const e = x - to;

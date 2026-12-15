@@ -1,7 +1,6 @@
 "use client";
 
 import type { JSX } from "react";
-import { DockLink, Icon, Image } from "@/design";
 import { RADIUS, TONE } from "@/design/tokens";
 import { RatingStars } from "@/social/reviews/rating";
 import { REVIEW_ROW, ReviewCard, ReviewMeta } from "@/social/reviews/card";
@@ -11,6 +10,9 @@ import { reviewHref, seriesHref, titleHref } from "@/lib/site";
 import { type HomeReview, TEXT_LINK_CLASS } from "./model";
 import { HomePart, HomeSection, HomeText } from "./theme";
 import { Chapter, MemberLink, TitleName, TitlePoster } from "./parts";
+import { DockLink } from "@/design/dock/link";
+import { Icon } from "@/design/primitives/icon";
+import { Image } from "@/design/primitives/image";
 
 const LEAD_REVIEW_LENGTH = 320;
 

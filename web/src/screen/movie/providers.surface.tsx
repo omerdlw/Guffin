@@ -1,25 +1,7 @@
 "use client";
 
 import { type JSX, type ReactNode, useState } from "react";
-import {
-  cn,
-  defineSurface,
-  ExternalLink,
-  Icon,
-  MediaCard,
-  Select,
-  SURFACE_META,
-  SURFACE_SCROLL,
-  SURFACE_STACK,
-  SURFACE_TEXT,
-  SURFACE_TITLE,
-  SurfaceLoading,
-  SurfacePart,
-  SurfaceSegmented,
-  SurfaceStage,
-  SurfaceSwap,
-} from "@/design";
-import { RADIUS, WELL, WELL_HOVER } from "@/design/tokens";
+import { cn, RADIUS, WELL, WELL_HOVER } from "@/design/tokens";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { useLoad } from "@/lib/hooks";
 import { createStore } from "@/lib/store";
@@ -29,6 +11,23 @@ import {
   getWatchProvidersAction,
 } from "./actions";
 import type { ProviderEntry, RegionProviders } from "./model";
+import { defineSurface } from "@/design/dock/define";
+import { ExternalLink } from "@/design/primitives/button";
+import { Icon } from "@/design/primitives/icon";
+import { MediaCard } from "@/design/primitives/media-card";
+import { Select } from "@/design/primitives/select";
+import {
+  SURFACE_META,
+  SURFACE_SCROLL,
+  SURFACE_STACK,
+  SURFACE_TEXT,
+  SURFACE_TITLE,
+  SurfaceLoading,
+  SurfacePart,
+  SurfaceStage,
+  SurfaceSwap,
+} from "@/design/dock/surface";
+import { SurfaceSegmented } from "@/design/primitives/segmented";
 
 interface WatchProvidersData {
   kind?: "movie" | "series";

@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import type { AmbientPalette } from "@omerdlw/base-framework/ambient";
-import { DockClear } from "@/design";
-import { CONTAINER_CLASS, HOME, PAGE_CLASS } from "@/design/tokens";
+import { CONTAINER_CLASS, PAGE_CLASS } from "@/design/tokens";
+import { HOME } from "@/discover/home/classes";
 import { CANON_LIMIT, type HomeFeed } from "./model";
 import { HomeStage } from "./theme";
 import { HomeCommunity } from "./community";
@@ -12,6 +12,7 @@ import { HomeContinue, HomeGreeting } from "./library";
 import { HomeReel } from "./reel";
 import { HomeReviews } from "./reviews";
 import { HomeTrailers } from "./trailers";
+import { DockClear } from "@/design/dock/control";
 
 export function HomeView({
   feed,

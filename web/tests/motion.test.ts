@@ -1,33 +1,30 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test, vi } from "vitest";
-import { PHI } from "@/design/tokens/harmony";
-import {
-  type Bezier,
-  type Choreography,
-  compile,
-} from "@/motion/choreography/choreo";
+import type { Bezier } from "@/motion/choreography/choreo";
 import * as pace from "@/motion/choreography/pace";
-import { bezier, oscillate } from "@/motion/core/math";
-import { CRITICAL, period, ratioFor, tone } from "@/motion/core/lattice";
+import { bezier, feel, oscillate } from "@/motion/core/math";
+import { HAND } from "@/motion/motion";
 
-function run(q: number, n: number, hz = 60) {
-  const feel = tone(q, n);
+type Pair = { duration: number; bounce: number };
+
+function run(pair: Pair, hz = 60) {
+  const spring = feel(pair);
   const dt = 1 / hz;
   let x = 0;
   let v = 0;
   let peak = 0;
   let crossed = Infinity;
   for (let t = 0; t < 4; t += dt) {
-    [x, v] = oscillate(x, v, 1, feel, dt);
+    [x, v] = oscillate(x, v, 1, spring, dt);
     peak = Math.max(peak, x);
     if (x >= 1 && crossed === Infinity) crossed = t;
   }
   return { overshoot: peak - 1, crossed };
 }
 
-function euler(q: number, n: number, seconds: number) {
-  const { stiffness, damping } = tone(q, n);
+function euler(pair: Pair, seconds: number) {
+  const { stiffness, damping } = feel(pair);
   const dt = 1e-5;
   let x = 0;
   let v = 0;
@@ -80,54 +77,49 @@ describe("springs", () => {
   );
 });
 
-describe("the lattice", () => {
-  test("four quarter-beats are one beat", () => {
-    for (let q = -8; q <= 16; q++)
-      expect(period(q + 4)).toBeCloseTo(period(q) / PHI, 12);
-    expect(period(4)).toBeCloseTo(1 / PHI, 3);
+describe("feel: the one spring", () => {
+  test("is SwiftUI's pair: the period, and a damping ratio of 1 − bounce", () => {
+    const { stiffness, damping } = feel({ duration: 0.5, bounce: 0.25 });
+    const omega = (2 * Math.PI) / 0.5;
+    expect(stiffness).toBeCloseTo(omega ** 2, 9);
+    expect(damping / (2 * Math.sqrt(stiffness))).toBeCloseTo(0.75, 9);
   });
 
-  test("a critical spring has a damping ratio of 1 and never overshoots", () => {
-    expect(ratioFor(CRITICAL)).toBe(1);
-    expect(run(8, CRITICAL).overshoot).toBeLessThan(1e-9);
+  test("bounce 0 is critical and never overshoots", () => {
+    expect(run({ duration: 0.382, bounce: 0 }).overshoot).toBeLessThan(1e-9);
   });
 
-  test("the damping ratio rises with n toward critical", () => {
-    for (let n = 1; n < 20; n++)
-      expect(ratioFor(n + 1)).toBeGreaterThan(ratioFor(n));
-    expect(ratioFor(20)).toBeLessThan(1);
-  });
-
-  test.each([3, 4, 5, 6, 7, 9, 11])(
-    "overshoot n = %i peaks at φ^(−n) of the travel, at 60 and 120 Hz",
-    (n) => {
-      for (const q of [6, 8, 11, 13])
-        for (const hz of [60, 120]) {
-          const { overshoot } = run(q, n, hz);
-          const seen = Math.log(overshoot) / Math.log(1 / PHI);
-          expect(seen, `q ${q} ${hz} Hz`).toBeGreaterThanOrEqual(n - 1e-9);
-          expect(seen, `q ${q} ${hz} Hz`).toBeLessThan(n + 0.35);
-        }
-    },
-  );
-
-  test.each([
-    [8, 9],
-    [7, 4],
-    [11, CRITICAL],
-    [2, 11],
-  ])("tone(%i, %i) moved exactly matches a fine numerical solution", (q, n) => {
-    for (const seconds of [0.05, 0.2, 0.5]) {
-      const [x] = oscillate(0, 0, 1, tone(q, n), seconds);
-      expect(x).toBeCloseTo(euler(q, n, seconds), 3);
+  test("more bounce overshoots more, at 60 and 120 Hz", () => {
+    for (const hz of [60, 120]) {
+      let last = 0;
+      for (const bounce of [0.1, 0.2, 0.3, 0.45, 0.6]) {
+        const { overshoot } = run({ duration: 0.4, bounce }, hz);
+        expect(overshoot, `${bounce} at ${hz} Hz`).toBeGreaterThan(last);
+        last = overshoot;
+      }
     }
   });
 
+  test.each([
+    [0.382, 0.191],
+    [0.431, 0.478],
+    [0.266, 0],
+    [0.786, 0.14],
+  ])(
+    "{ %f, %f } moved exactly matches a fine numerical solution",
+    (duration, bounce) => {
+      for (const seconds of [0.05, 0.2, 0.5]) {
+        const [x] = oscillate(0, 0, 1, feel({ duration, bounce }), seconds);
+        expect(x).toBeCloseTo(euler({ duration, bounce }, seconds), 3);
+      }
+    },
+  );
+
   test("one long step lands where many short ones do", () => {
-    const feel = tone(9, 3);
+    const spring = feel({ duration: 0.339, bounce: 0.582 });
     let [x, v] = [0, 0];
-    for (let i = 0; i < 30; i++) [x, v] = oscillate(x, v, 1, feel, 1 / 60);
-    const [y, w] = oscillate(0, 0, 1, feel, 0.5);
+    for (let i = 0; i < 30; i++) [x, v] = oscillate(x, v, 1, spring, 1 / 60);
+    const [y, w] = oscillate(0, 0, 1, spring, 0.5);
     expect(x).toBeCloseTo(y, 10);
     expect(v).toBeCloseTo(w, 8);
   });
@@ -142,9 +134,39 @@ describe("the lattice", () => {
     expect(x).toBeCloseTo(1, 4);
   });
 
-  test("a higher q is a quicker spring", () => {
-    for (let q = 4; q < 14; q++)
-      expect(run(q + 1, 6, 4800).crossed).toBeLessThan(run(q, 6, 4800).crossed);
+  test("a shorter spring is a quicker one", () => {
+    for (let duration = 0.2; duration < 1; duration += 0.1)
+      expect(run({ duration, bounce: 0.3 }, 4800).crossed).toBeLessThan(
+        run({ duration: duration + 0.1, bounce: 0.3 }, 4800).crossed,
+      );
+  });
+});
+
+describe("a hand answers on named springs", () => {
+  const named = Object.keys(pace.SPRINGS).map((name) =>
+    pace.spring(name as pace.SpringName),
+  );
+  const beats: [string, { duration: number; ease?: unknown }][] = [];
+  const collect = (path: string, moves: Record<string, unknown>) => {
+    for (const [key, value] of Object.entries(moves)) {
+      if (!value || typeof value !== "object") continue;
+      if (key === "slots")
+        for (const [slot, inner] of Object.entries(value))
+          collect(`${path}.${slot}`, inner as Record<string, unknown>);
+      else if ("duration" in value)
+        beats.push([`${path}.${key}`, value as { duration: number }]);
+    }
+  };
+  for (const [kind, moves] of Object.entries(HAND))
+    collect(kind, moves as Record<string, unknown>);
+
+  test("HAND has beats to check", () =>
+    expect(beats.length).toBeGreaterThan(8));
+
+  test.each(beats)("%s is a named spring's time and curve", (_, beat) => {
+    expect(
+      named.some((s) => s.duration === beat.duration && s.ease === beat.ease),
+    ).toBe(true);
   });
 });
 
@@ -217,4 +239,3 @@ test("no stage scales a button on hover", async () => {
     for (const rule of rules) expect(rule).not.toMatch(/[{;]scale:/);
   }
 });
-

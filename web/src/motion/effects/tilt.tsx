@@ -16,8 +16,9 @@ import {
 } from "motion/react";
 import { glare } from "@/design/tokens/colour";
 import { cn } from "@/design/tokens/recipe";
-import { tone } from "@/motion/core/lattice";
+import { feel } from "@/motion/core/math";
 import { FINE_POINTER } from "@/motion/core/engine";
+import { cursorProps } from "./cursor-props";
 
 interface TiltLight {
   glow: MotionValue<number>;
@@ -31,7 +32,7 @@ const TILT_GLARE_RADIUS = 560;
 
 const SPRING = {
   type: "spring",
-  ...tone(2, 11),
+  ...feel({ duration: 0.786, bounce: 0.14 }),
   mass: 1,
 } as const;
 
@@ -89,8 +90,7 @@ export function Tilt({
   return (
     <div
       className={cn("rounded-sheet perspective-[1400px]", className)}
-      data-cursor="card"
-      data-cursor-label=""
+      {...cursorProps({ mode: "card", label: "" })}
       onPointerEnter={onEnter}
       onPointerLeave={onLeave}
       onPointerMove={onMove}

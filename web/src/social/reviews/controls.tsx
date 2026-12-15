@@ -9,7 +9,6 @@ import {
   toUserMessage,
   UserError,
 } from "@omerdlw/base-framework/utils";
-import { Button, cn, Icon, Toggle } from "@/design";
 import { useConfirmedAction } from "@/social/confirm";
 import { useOpenSignIn } from "@/social/account/auth/provider";
 import { deleteReviewAction, setReviewLikeAction } from "./actions";
@@ -19,6 +18,10 @@ import { useStore } from "@/lib/use-store";
 import { useDockActions } from "@omerdlw/base-framework/dock";
 import { parseReviewHref } from "@/lib/site";
 import { reviewSurface } from "@/social/surfaces";
+import { Button } from "@/design/primitives/button";
+import { Icon } from "@/design/primitives/icon";
+import { Toggle } from "@/design/primitives/toggle";
+import { cn } from "@/design/tokens";
 
 export function useLikeToggle({
   count: initialCount,

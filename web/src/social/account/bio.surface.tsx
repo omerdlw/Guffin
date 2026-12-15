@@ -1,11 +1,7 @@
 "use client";
 
-import {
-  defineSurface,
-  SurfacePart,
-  SurfaceProse,
-  SurfaceStage,
-} from "@/design";
+import { defineSurface } from "@/design/dock/define";
+import { SurfacePart, SurfaceProse, SurfaceStage } from "@/design/dock/surface";
 
 interface AccountBioData {
   bio?: string | null;

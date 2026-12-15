@@ -1,6 +1,7 @@
 "use client";
 
 import type { Choreography } from "@/motion/choreography/choreo";
+import { backdrop, premiere } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 
 const PARTS = [
@@ -48,36 +49,10 @@ const SECTIONS = [
 
 type AccountPartName = (typeof PARTS)[number];
 
-/*
- * A member's page: a working page. The picture behind comes up quickly;
- * everything else comes in together (`motion.ts`).
- */
+/* A member's page: only the picture behind it moves (chapter 6.5). */
 const ACCOUNT_MOTION: Choreography<AccountPartName> = {
   parts: {
-    backdrop: {
-      scroll: { to: { y: "13%" }, range: ["0px", "100vh"] },
-      slots: {
-        screen: {
-          origin: "center 38%",
-          enter: {
-            on: "ready",
-            from: { opacity: 0 },
-            duration: 0.64,
-            ease: [0, 0, 1, 1],
-          },
-          scroll: { to: { scale: 1.055 }, range: ["0px", "100vh"] },
-        },
-        spill: {
-          enter: {
-            on: "ready",
-            from: { opacity: 0 },
-            duration: 1.28,
-            delay: 0.64,
-            ease: [0.382, 0, 0.146, 1],
-          },
-        },
-      },
-    },
+    backdrop: backdrop(premiere()),
   },
 };
 

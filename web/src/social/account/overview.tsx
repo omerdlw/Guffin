@@ -1,13 +1,7 @@
 import type { CSSProperties, JSX, ReactNode } from "react";
-import { cn, DockLink, Icon, MediaCard } from "@/design";
-import {
-  ACCOUNT_HERO,
-  POSTER_TINT,
-  RADIUS,
-  TONE,
-} from "@/design/tokens";
+import { cn, POSTER_TINT, RADIUS, TONE } from "@/design/tokens";
+import { ACCOUNT_HERO } from "@/social/account/classes";
 import { FAVORITES_MAX, type PublicAccount } from "@/social/account/model";
-import { MoviePosterLink } from "@/design";
 import { RatingStars, Star } from "@/social/reviews/rating";
 import { isRated, REVIEW_ICON } from "@/social/reviews/model";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
@@ -24,6 +18,9 @@ import type {
 } from "./queries";
 import { ReviewsList } from "@/social/reviews/feed";
 import type { ReviewSummary } from "@/social/reviews/model";
+import { DockLink } from "@/design/dock/link";
+import { Icon } from "@/design/primitives/icon";
+import { MediaCard, MoviePosterLink } from "@/design/primitives/media-card";
 
 const POSTER_SIZES = "(min-width: 768px) 22vw, 30vw";
 

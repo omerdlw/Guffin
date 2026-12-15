@@ -1,5 +1,5 @@
 /*
- * The focus look (spec, section 7). Unlayered, so no utility can switch it off:
+ * The focus look (chapter 7). Unlayered, so no utility can switch it off:
  * a 2px outline outside the control, and the control's rim lit in full.
  */
 :focus-visible {
@@ -15,7 +15,7 @@ html[data-keyboard] [data-cursor="drag"]:focus-within {
 
 .glass-control:focus-visible,
 .rim:focus-visible {
-  --glass-rim: 4.236;
+  @apply rim-lit;
 }
 
 /* Rows in a list draw it inside, where the list cannot clip it. */
@@ -35,7 +35,7 @@ html[data-keyboard] [data-cursor="drag"]:focus-within {
 }
 
 html[data-keyboard] .liquid-field:focus-within {
-  --glass-rim: 4.236;
+  @apply rim-lit;
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -105,7 +105,7 @@ html:not([data-keyboard]) .otp-box:focus-visible {
     :where(.hit) {
       position: relative;
     }
-    .hit:not(.ui-iris)::before {
+    .hit::before {
       content: "";
       inset: min(0px, calc((100% - 44px) / 2));
       position: absolute;

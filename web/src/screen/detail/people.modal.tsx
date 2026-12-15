@@ -6,8 +6,7 @@ import {
   ModalContainer,
   type ModalContainerHeaderConfig,
 } from "@omerdlw/base-framework/modal";
-import { cn, DockLink, MediaCard, Segmented } from "@/design";
-import { DETAIL, nested, RADIUS, TONE } from "@/design/tokens";
+import { cn, DETAIL, nested, RADIUS, TONE } from "@/design/tokens";
 import { DetailExpose } from "@/screen/detail/theme";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { personHref } from "@/lib/site";
@@ -17,6 +16,9 @@ import {
   peopleTabs,
   type PersonEntry,
 } from "./model";
+import { DockLink } from "@/design/dock/link";
+import { MediaCard } from "@/design/primitives/media-card";
+import { Segmented } from "@/design/primitives/segmented";
 
 const PERSON_PHOTO_WIDTHS = ["w45", "w185", "h632"] as const;
 

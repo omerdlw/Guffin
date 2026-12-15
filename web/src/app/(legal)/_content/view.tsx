@@ -2,8 +2,8 @@
 
 import type { JSX } from "react";
 import { usePage } from "@omerdlw/base-framework/kernel";
-import { cn, DockClear, DockLink, ExternalLink, linkVariants } from "@/design";
 import {
+  cn,
   CONTAINER_CLASS,
   HEADLINE_BOX,
   PAGE_CLASS,
@@ -17,6 +17,9 @@ import {
   type LegalDocument,
 } from "./documents";
 import { LEGAL } from "./theme";
+import { DockClear } from "@/design/dock/control";
+import { DockLink } from "@/design/dock/link";
+import { ExternalLink, linkVariants } from "@/design/primitives/button";
 
 const LEGAL_LAST_UPDATED = "November 20, 2026";
 

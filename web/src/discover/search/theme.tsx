@@ -1,9 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { cn } from "@/design";
 import { spring } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
+import { cn } from "@/design/tokens";
 
 const SEARCH = defineStage({
   scope: "search",

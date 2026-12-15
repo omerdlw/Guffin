@@ -1,8 +1,8 @@
 "use client";
 
 import type { JSX } from "react";
-import { Button, cn, DockLink, Image } from "@/design";
-import { HEADLINE_BOX, HOME, MOVIE_HERO, RADIUS, TONE } from "@/design/tokens";
+import { cn, HEADLINE_BOX, MOVIE_HERO, RADIUS, TONE } from "@/design/tokens";
+import { HOME } from "@/discover/home/classes";
 import { useOpenSignIn } from "@/social/account/auth/provider";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { formatCompact, formatWhole } from "@/lib/format";
@@ -16,6 +16,9 @@ import {
 } from "./model";
 import { HomePart, HomeSection, HomeText } from "./theme";
 import { Arrow, GuestOnly, TitlePoster } from "./parts";
+import { Button } from "@/design/primitives/button";
+import { DockLink } from "@/design/dock/link";
+import { Image } from "@/design/primitives/image";
 
 type Pulse = HomeFeed["pulse"];
 

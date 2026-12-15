@@ -1,8 +1,8 @@
 # Base framework guide
 
 How Guffin uses `@omerdlw/base-framework`: the layers, the feature layout,
-the framework's rules and its subpath imports. The short guide for agents is
-`AGENTS.md` at the root; the design system is `docs/design/`.
+the framework's rules and its subpath imports. The design system is
+`docs/design/`.
 
 ## 1. Quick Tech Stack & Foundations
 
@@ -10,7 +10,7 @@ the framework's rules and its subpath imports. The short guide for agents is
 - **Core Framework:** `@omerdlw/base-framework` (Microkernel & Declarative UI Modules)
 - **Styling:** Tailwind CSS v4 (the app owns every token and utility; the framework ships no CSS)
 - **Motion:** Motion (v13) with hardware GPU acceleration (`translate3d`, `scale`). Framework modules ship no animation of their own: the dock, modal, toast, context-menu and background motion lives in this app's theme files (`motion` next to `slots`), with tempo and vocabulary from `defineMotion`. Change module animation there, never in the framework.
-- **Icons:** `<Icon icon="solar:..." />` from `@/design`; the icons are bundled (`npm run icons`, checked by `npm run icons:check`), never fetched
+- **Icons:** `<Icon icon="solar:..." />` from `@/design/primitives/icon`; the icons are bundled (`npm run icons`, checked by `npm run icons:check`), never fetched
 
 ---
 
@@ -38,11 +38,12 @@ A page module may import any module below it and `src/server`. `design` and
 `motion` never import server code (types excepted); `motion` sees nothing of
 `design` but its tokens. ESLint (`eslint.config.mjs`) enforces every arrow.
 
-Pages reach the design system through one door: components, surfaces, the
-dock pieces and `cn` from `@/design` (`src/design/index.ts`), tokens from
-`@/design/tokens` (`src/design/tokens/index.ts`), animation primitives from
-`@/motion`. A file inside `@/design` and `@omerdlw/base-framework/ui` (gone
-in 4.0) are blocked.
+Pages take a component from its own file (`@/design/primitives/<name>`,
+`@/design/dock/<name>`), every token and `cn` from `@/design/tokens`
+(`src/design/tokens/index.ts`), animation primitives from `@/motion`. There is
+no `@/design` barrel. Any other file inside `@/design` (only the app may take
+`@/design/provider`) and `@omerdlw/base-framework/ui` (gone in 4.0) are
+blocked.
 
 ### Rules every layer keeps
 
@@ -176,21 +177,21 @@ setTitle(result.title);
 
 Always import from the exact subpaths exposed by `@omerdlw/base-framework`:
 
-| What you need                          | Where to import it                     |
-| :------------------------------------- | :------------------------------------- |
-| `usePage`, `defineModule`              | `@omerdlw/base-framework/kernel`       |
-| `CoreProvider`                         | `@omerdlw/base-framework/provider`     |
-| `ok`, `err`, `isResult`, `type Result` | `@omerdlw/base-framework/result`       |
-| `globalEvents`, `EVENT_TYPES`          | `@omerdlw/base-framework/events`       |
-| `useToast`                             | `@omerdlw/base-framework/notification` |
-| `useDockActions`, `useDockStatus`      | `@omerdlw/base-framework/dock`         |
-| `useModal`, `useModalContext`          | `@omerdlw/base-framework/modal`        |
-| `useAmbientTheme`                      | `@omerdlw/base-framework/ambient`      |
-| `report`, `createStore`                | `@omerdlw/base-framework/utils`        |
-| `cn`, `defineRecipe`, `splitVariants`  | `@omerdlw/base-framework/recipes`      |
-| `ThemeProvider`, `defineTheme`         | `@omerdlw/base-framework/theme`        |
-| `useClickOutside`, `useGlobalEvent`    | `@omerdlw/base-framework/hooks`        |
-| `Button`, `Icon`, `Spinner`, `Tooltip` | `@/design` (tokens: `@/design/tokens`) |
+| What you need                          | Where to import it                                       |
+| :------------------------------------- | :------------------------------------------------------- |
+| `usePage`, `defineModule`              | `@omerdlw/base-framework/kernel`                         |
+| `CoreProvider`                         | `@omerdlw/base-framework/provider`                       |
+| `ok`, `err`, `isResult`, `type Result` | `@omerdlw/base-framework/result`                         |
+| `globalEvents`, `EVENT_TYPES`          | `@omerdlw/base-framework/events`                         |
+| `useToast`                             | `@omerdlw/base-framework/notification`                   |
+| `useDockActions`, `useDockStatus`      | `@omerdlw/base-framework/dock`                           |
+| `useModal`, `useModalContext`          | `@omerdlw/base-framework/modal`                          |
+| `useAmbientTheme`                      | `@omerdlw/base-framework/ambient`                        |
+| `report`, `createStore`                | `@omerdlw/base-framework/utils`                          |
+| `cn`, `defineRecipe`, `splitVariants`  | `@omerdlw/base-framework/recipes`                        |
+| `ThemeProvider`, `defineTheme`         | `@omerdlw/base-framework/theme`                          |
+| `useClickOutside`, `useGlobalEvent`    | `@omerdlw/base-framework/hooks`                          |
+| `Button`, `Icon`, `Spinner`, `Tooltip` | `@/design/primitives/<name>` (tokens: `@/design/tokens`) |
 
 ### Rule 5: Modals and Surfaces Must Be Declared or Scoped
 

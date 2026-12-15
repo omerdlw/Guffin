@@ -1,5 +1,4 @@
 import { type JSX, type ReactNode, Suspense } from "react";
-import { DockClear } from "@/design";
 import { FILM_CONTAINER_CLASS, PAGE_CLASS } from "@/design/tokens";
 import { AccountDock } from "@/social/account/dock";
 import { AccountHero } from "@/social/account/hero";
@@ -9,6 +8,7 @@ import { profileBackdrop, profileSwatch } from "@/social/account/model";
 import { AccountStageRoot } from "@/social/account/theme";
 import { loadAccountPage } from "@/social/account/queries";
 import { getAmbientPalette } from "@/server/tmdb/client";
+import { DockClear } from "@/design/dock/control";
 
 async function AccountHead({
   params,

@@ -3,19 +3,19 @@
     opacity: 0;
     scale: 0.96;
     transition:
-      opacity var(--soft-out) var(--soft-ease),
-      scale var(--soft-out) var(--soft-ease);
+      opacity var(--soft-time) var(--soft-ease),
+      scale var(--soft-time) var(--soft-ease);
   }
   [data-part="tip"][data-shown="true"],
   [data-part="tip"][data-shown="landing"] {
     opacity: 1;
     scale: 1;
-    transition-duration: var(--soft-in);
   }
   [data-part="tip"][data-shown="true"] {
     transition-property: opacity, scale, translate, width, height;
     transition-duration:
-      var(--soft-in), var(--soft-in), var(--glide), var(--glide), var(--glide);
+      var(--soft-time), var(--soft-time), var(--pan-time), var(--pan-time),
+      var(--pan-time);
     transition-timing-function:
       var(--soft-ease), var(--soft-ease), var(--spring-smooth),
       var(--spring-smooth), var(--spring-smooth);

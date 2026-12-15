@@ -1,6 +1,5 @@
 import type { JSX } from "react";
 import { and, desc, eq, isNotNull, isNull, or, gt } from "drizzle-orm";
-import { MediaCard } from "@/design";
 import { ACCOUNT_SHELF, ACCOUNT_SHELF_SIZES, RADIUS } from "@/design/tokens";
 import { accountSeries } from "@/server/db/schema";
 import { type SearchParams, readParam } from "@/lib/http";
@@ -8,6 +7,7 @@ import { seriesHref } from "@/lib/site";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { loadAccountPage } from "./queries";
 import { SeriesProgressCard } from "./series-progress-card";
+import { MediaCard } from "@/design/primitives/media-card";
 
 const SERIES_LIMIT = 120;
 

@@ -2,16 +2,7 @@
 
 import { type JSX, type ReactNode, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import {
-  accountTip,
-  cn,
-  DockLink,
-  Icon,
-  MediaCard,
-  tipProps,
-  Toggle,
-} from "@/design";
-import { RADIUS, TONES } from "@/design/tokens";
+import { cn, RADIUS, TONES } from "@/design/tokens";
 import {
   ACTIVITY_GROUPS,
   ACTIVITY_PARAM,
@@ -38,6 +29,11 @@ import { createStore } from "@/lib/store";
 import { useStore } from "@/lib/use-store";
 import { loadActivityPage } from "@/social/account/actions";
 import { ShowMore } from "@/social/pagination";
+import { accountTip, tipProps } from "@/design/primitives/tip";
+import { DockLink } from "@/design/dock/link";
+import { Icon } from "@/design/primitives/icon";
+import { MediaCard } from "@/design/primitives/media-card";
+import { Toggle } from "@/design/primitives/toggle";
 
 const CHIP =
   "liquid-touch center h-control-sm rounded-full px-3 text-body font-medium whitespace-nowrap";

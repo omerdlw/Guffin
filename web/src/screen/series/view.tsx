@@ -1,8 +1,7 @@
 import "server-only";
 import { type JSX, Suspense } from "react";
 import { notFound } from "next/navigation";
-import { cn } from "@/design";
-import { MOVIE_HERO } from "@/design/tokens";
+import { cn, MOVIE_HERO } from "@/design/tokens";
 import { DetailStage } from "@/screen/detail/stage";
 import { SerialStageRoot } from "@/screen/detail/feature";
 import { DetailPeople } from "@/screen/detail/people";

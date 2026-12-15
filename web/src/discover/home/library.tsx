@@ -1,7 +1,6 @@
 "use client";
 
 import { type JSX, useSyncExternalStore } from "react";
-import { Button, Carousel, DockLink, Icon, MediaCard } from "@/design";
 import { RADIUS, TONE } from "@/design/tokens";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { useBackdropPath } from "@/screen/detail/artwork";
@@ -16,6 +15,11 @@ import {
 import { HomeCount, HomePart, HomeSection } from "./theme";
 import { ChapterHead } from "./parts";
 import { PosterScrim } from "./scrim";
+import { Button } from "@/design/primitives/button";
+import { Carousel } from "@/design/primitives/carousel";
+import { DockLink } from "@/design/dock/link";
+import { Icon } from "@/design/primitives/icon";
+import { MediaCard } from "@/design/primitives/media-card";
 
 /** Up to this many cards sit in a plain grid: a row that fits has nothing to drag. */
 const WIDE_FIT = 3;

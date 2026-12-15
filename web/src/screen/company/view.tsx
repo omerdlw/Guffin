@@ -5,18 +5,7 @@ import { useDockActionClass } from "@omerdlw/base-framework/dock";
 import { usePage } from "@omerdlw/base-framework/kernel";
 import { useDeparture } from "@omerdlw/base-framework/navigation";
 import {
-  ActionIcon,
-  ActionLabel,
-  Button,
-  Carousel,
   cn,
-  DockAction,
-  DockClear,
-  Image,
-  Segmented,
-} from "@/design";
-import {
-  COMPANY_HERO,
   DEAL_ITEM,
   DETAIL,
   FILM_CONTAINER_CLASS,
@@ -28,9 +17,8 @@ import {
   TONE,
   VIEW_CLASS,
 } from "@/design/tokens";
+import { COMPANY_HERO } from "@/screen/company/classes";
 import { SeenMark, SeenProvider, useSeen } from "@/social/diary/hooks";
-import { Backdrop } from "@/design";
-import { MoviePosterLink } from "@/design";
 import { SeriesPosterLink } from "@/screen/series/poster";
 import { type CompanyDetails, type LogoInk, tmdbImageUrl } from "@/lib/tmdb";
 import { formatCompact, pluralize } from "@/lib/format";
@@ -54,6 +42,15 @@ import {
   CompanySection,
   CompanyStage,
 } from "./theme";
+import { ActionIcon, ActionLabel } from "@/design/dock/action";
+import { Button } from "@/design/primitives/button";
+import { Carousel } from "@/design/primitives/carousel";
+import { DockAction } from "@/design/dock/surface";
+import { DockClear } from "@/design/dock/control";
+import { Image } from "@/design/primitives/image";
+import { Segmented } from "@/design/primitives/segmented";
+import { Backdrop } from "@/design/primitives/backdrop";
+import { MoviePosterLink } from "@/design/primitives/media-card";
 
 const keyOf = (film: CompanyFilm) => `${film.kind ?? "movie"}-${film.id}`;
 

@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { range, SKELETON } from "@/design";
+import { range, SKELETON } from "@/design/primitives/skeleton";
 
 const POSTER_STACK_SLOTS = 5;
 

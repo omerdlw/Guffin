@@ -9,8 +9,8 @@ import {
 } from "react";
 import { useLoadingRegistration } from "@omerdlw/base-framework/loading";
 import { report } from "@omerdlw/base-framework/utils";
-import { Button } from "@/design";
 import { ghost } from "@/app/_route/handoff";
+import { Button } from "@/design/primitives/button";
 
 export function RouteError({
   error,

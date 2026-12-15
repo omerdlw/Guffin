@@ -15,7 +15,8 @@
             duration: Math.round(entry.duration),
             blocking: Math.round(entry.blockingDuration ?? 0),
             scripts: (entry.scripts ?? []).map(
-              (s) => `${s.sourceFunctionName || s.invoker || "?"} @ ${(s.sourceURL || "").split("/").pop()}:${s.sourceCharPosition ?? ""} (${Math.round(s.duration)}ms)`,
+              (s) =>
+                `${s.sourceFunctionName || s.invoker || "?"} @ ${(s.sourceURL || "").split("/").pop()}:${s.sourceCharPosition ?? ""} (${Math.round(s.duration)}ms)`,
             ),
           });
         }
@@ -40,7 +41,9 @@
           resolve({
             frames: deltas.length,
             dropped,
-            droppedPct: +((dropped / Math.max(1, deltas.length)) * 100).toFixed(2),
+            droppedPct: +((dropped / Math.max(1, deltas.length)) * 100).toFixed(
+              2,
+            ),
             loafs,
             worstFrameMs: Math.round(sorted.at(-1) ?? 0),
           });

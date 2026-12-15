@@ -1,12 +1,12 @@
 "use client";
 
 import type { JSX } from "react";
-import { Button, cn, Icon, MediaCard, Tooltip, Toggle } from "@/design";
 import { useConfirmedAction } from "@/social/confirm";
 import {
-  nested,
   ACCOUNT_SHELF,
   ACCOUNT_SHELF_SIZES,
+  cn,
+  nested,
   RADIUS,
 } from "@/design/tokens";
 import { setFavoriteAction } from "@/social/account/actions";
@@ -24,6 +24,11 @@ import {
   LOAD_MORE_FAILED,
 } from "./model";
 import { ShowMore } from "@/social/pagination";
+import { Button } from "@/design/primitives/button";
+import { Icon } from "@/design/primitives/icon";
+import { MediaCard } from "@/design/primitives/media-card";
+import { Tooltip } from "@/design/primitives/tooltip";
+import { Toggle } from "@/design/primitives/toggle";
 
 const REMOVE: Record<
   LibraryKind,

@@ -1,8 +1,9 @@
 "use client";
 
 import type { CSSProperties, JSX } from "react";
-import { cn, STAR_PATH } from "@/design";
 import { isRated, STAR_GAP } from "./model";
+import { STAR_PATH } from "@/design/primitives/rating";
+import { cn } from "@/design/tokens";
 
 export function Star({
   className,

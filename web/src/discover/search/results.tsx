@@ -1,7 +1,6 @@
 "use client";
 
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
-import { Avatar, DockLink, Icon, MediaCard } from "@/design";
 import { RADIUS } from "@/design/tokens";
 import { departmentRole } from "@/screen/person/model";
 import { RatingStars } from "@/social/reviews/rating";
@@ -15,6 +14,10 @@ import {
   type UserSearchHit,
 } from "./model";
 import { useSearchPart } from "./theme";
+import { Avatar } from "@/design/primitives/avatar";
+import { DockLink } from "@/design/dock/link";
+import { Icon } from "@/design/primitives/icon";
+import { MediaCard } from "@/design/primitives/media-card";
 
 interface PersonResultRowProps {
   person: {
@@ -90,7 +93,7 @@ function ResultRow({
         <span className="truncate text-body font-semibold text-content">
           {title}
         </span>
-        <span className="flex min-w-0 items-center gap-1.5 text-footnote text-content-tertiary group-hover:text-content-secondary in-data-active:text-content-secondary">
+        <span className="flex min-w-0 items-center gap-1.5 text-footnote text-content-tertiary in-data-active:text-content-secondary">
           {meta}
         </span>
       </span>

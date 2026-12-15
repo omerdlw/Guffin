@@ -14,13 +14,14 @@ import {
   SPRINGS,
   STAGGER,
 } from "../tokens/motion";
-import { tone } from "@/motion/core/lattice";
+import { feel } from "@/motion/core/math";
 
 const DOCK_WIDTH = 520;
 
 const DOCK_PADDING = 12;
 
-const GLIDE = spring("smooth");
+/** A card or the deck sliding to its new place. */
+const SLIDE = spring("smooth");
 const FAN = spring("smooth");
 const NUDGE = spring("snappy");
 
@@ -90,10 +91,10 @@ const controlSlot = {
 export const dockMotion: DockMotion = {
   transitions: {
     stack: spring("snappy"),
-    expand: GLIDE,
+    expand: SLIDE,
     surfaceExit: SURFACE_OUT,
     layout: NUDGE,
-    card: GLIDE,
+    card: SLIDE,
     cardExpanded: FAN,
     cardPeek: NUDGE,
     fade: light(),
@@ -105,7 +106,7 @@ export const dockMotion: DockMotion = {
     hud: spring("snappy"),
     press: spring("touch"),
     scrubberTooltip: spring("touch"),
-    scrubberFollow: { ...tone(11), mass: 1 },
+    scrubberFollow: { ...feel({ duration: 0.266, bounce: 0 }), mass: 1 },
     mediaVolume: spring("touch"),
   },
   variants: {
@@ -252,11 +253,11 @@ export const dockMotion: DockMotion = {
     },
     collapseBody: {
       ...REST_PHASE,
-      deck: GLIDE,
+      deck: SLIDE,
       transform: spring("smooth"),
       headerReturn: HEADER_RETURN,
     },
-    restoreHeader: { ...REST_PHASE, deck: GLIDE },
+    restoreHeader: { ...REST_PHASE, deck: SLIDE },
   },
   deck: {
     elevation: {

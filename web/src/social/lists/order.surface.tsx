@@ -5,13 +5,17 @@ import { useRouter } from "next/navigation";
 import { useDockActions } from "@omerdlw/base-framework/dock";
 import { useToast } from "@omerdlw/base-framework/notification";
 import { report } from "@omerdlw/base-framework/utils";
+import { tmdbImageUrl } from "@/lib/tmdb";
+import { Reorder, useDragControls } from "@/motion";
+import { useTask } from "@/lib/hooks";
+import { getListOrderAction, reorderListAction } from "./actions";
+import type { ListKind, ListOrderItem } from "./model";
+import { Button } from "@/design/primitives/button";
+import { defineSurface } from "@/design/dock/define";
+import { HighlightGroup, useHighlight } from "@/design/primitives/highlight";
+import { Icon } from "@/design/primitives/icon";
+import { Image } from "@/design/primitives/image";
 import {
-  Button,
-  cn,
-  defineSurface,
-  HighlightGroup,
-  Icon,
-  Image,
   SURFACE_META,
   SURFACE_PANEL,
   SURFACE_POSTER,
@@ -24,13 +28,8 @@ import {
   SurfacePart,
   SurfaceStage,
   tileVariants,
-  useHighlight,
-} from "@/design";
-import { tmdbImageUrl } from "@/lib/tmdb";
-import { Reorder, useDragControls } from "@/motion";
-import { useTask } from "@/lib/hooks";
-import { getListOrderAction, reorderListAction } from "./actions";
-import type { ListKind, ListOrderItem } from "./model";
+} from "@/design/dock/surface";
+import { cn } from "@/design/tokens";
 
 interface ListOrderState {
   order: ListOrderItem[];
@@ -120,7 +119,7 @@ const OrderRow = memo(function OrderRow({
       {dragging ? null : highlight.node}
       <span
         className={cn(
-          "w-7 shrink-0 text-center text-footnote font-medium text-content-tertiary tabular-nums group-hover:text-content-secondary",
+          "w-7 shrink-0 text-center text-footnote font-medium text-content-tertiary tabular-nums",
           dragging && "text-content-secondary",
         )}
       >
@@ -155,7 +154,7 @@ const OrderRow = memo(function OrderRow({
           <span
             className={cn(
               SURFACE_META,
-              "tabular-nums group-hover:text-content-secondary",
+              "tabular-nums",
               dragging && "text-content-secondary",
             )}
           >

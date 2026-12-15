@@ -3,17 +3,6 @@
 import { useState } from "react";
 import { useToast } from "@omerdlw/base-framework/notification";
 import {
-  Button,
-  cn,
-  HighlightGroup,
-  SURFACE_META,
-  SURFACE_STACK,
-  SURFACE_TEXT,
-  SURFACE_TITLE,
-  tileVariants,
-  useHighlight,
-} from "@/design";
-import {
   type LinkedIdentity,
   linkIdentity,
   unlinkIdentity,
@@ -26,6 +15,16 @@ import { OAUTH_PROVIDERS, type OAuthProvider } from "@/lib/site";
 import { useAuth } from "@/social/account/auth/provider";
 import { useTask } from "@/lib/hooks";
 import { Mark } from "./panel";
+import { Button } from "@/design/primitives/button";
+import { HighlightGroup, useHighlight } from "@/design/primitives/highlight";
+import {
+  SURFACE_META,
+  SURFACE_STACK,
+  SURFACE_TEXT,
+  SURFACE_TITLE,
+  tileVariants,
+} from "@/design/dock/surface";
+import { cn } from "@/design/tokens";
 
 const PROVIDER_LABELS: Record<OAuthProvider, { icon: string; label: string }> =
   {
@@ -67,7 +66,7 @@ function ProviderRow({
         <span
           className={cn(
             SURFACE_META,
-            "flex items-center gap-1.5 group-hover:text-content-secondary",
+            "flex items-center gap-1.5",
             connected && "text-content-secondary",
           )}
         >

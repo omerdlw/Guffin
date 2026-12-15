@@ -1,12 +1,6 @@
 import type { JSX } from "react";
 import {
-  BackdropSkeleton,
   cn,
-  DockClear,
-  SkeletonBlock,
-  SkeletonText,
-} from "@/design";
-import {
   FILM_CONTAINER_CLASS,
   PAGE_CLASS,
   pageBodyClass,
@@ -15,8 +9,14 @@ import {
   POSTER_FRAME,
   VIEW_CLASS,
 } from "@/design/tokens";
-import { range } from "@/design";
 import { SIGNATURE_COUNT } from "./model";
+import { BackdropSkeleton } from "@/design/primitives/backdrop";
+import { DockClear } from "@/design/dock/control";
+import {
+  range,
+  SkeletonBlock,
+  SkeletonText,
+} from "@/design/primitives/skeleton";
 
 const NAME = "Firstname Surname";
 

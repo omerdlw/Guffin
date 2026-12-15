@@ -25,19 +25,6 @@ import {
 } from "@omerdlw/base-framework/navigation";
 import { notificationModule } from "@omerdlw/base-framework/notification";
 import { CoreProvider } from "@omerdlw/base-framework/provider";
-import {
-  BackdropPreloader,
-  CardTilt,
-  DesignProvider,
-  DockHover,
-  GlassEngine,
-  Icon,
-  LiquidTouch,
-  LOGO,
-  Keyboard,
-  SurfaceStyle,
-  TipHost,
-} from "@/design";
 import { DEFAULT_ACCOUNT_ICON } from "@/social/account/model";
 import {
   AccountGuard,
@@ -51,6 +38,18 @@ import { SearchDockCommand } from "@/discover/search/command";
 import { Cursor } from "@/motion/effects/cursor";
 import { AMBIENT_ANALYSIS, AMBIENT_CSS_VARS, SITE } from "@/lib/site";
 import { TintedFavicon } from "@/screen/detail/intermission";
+import { BackdropPreloader } from "@/design/primitives/backdrop";
+import { CardTilt } from "@/motion/effects/tilt";
+import {
+  DesignProvider,
+  GlassEngine,
+  Keyboard,
+  LiquidTouch,
+} from "@/design/provider";
+import { DockHover } from "@/design/dock/control";
+import { Icon, LOGO } from "@/design/primitives/icon";
+import { SurfaceStyle } from "@/design/dock/surface";
+import { TipHost } from "@/design/primitives/tooltip";
 
 const APP_REGISTRY_ENTRIES: readonly AppRegistryEntry[] = Object.freeze([
   {

@@ -6,19 +6,16 @@ import {
   useDockActions,
   useDockTheme,
 } from "@omerdlw/base-framework/dock";
-import {
-  ActionIcon,
-  ActionLabel,
-  Button,
-  DockAction,
-  useSurfacePreload,
-} from "@/design";
 import { useAuth } from "@/social/account/auth/provider";
 import { REVIEW_ICON } from "@/social/reviews/model";
 import type { ReviewsPager } from "@/social/reviews/controls";
 import { isReleased, localDiaryDate } from "@/lib/format";
 import { useLogPillSeen, useMovieLogState } from "./hooks";
 import { movieLogSurface } from "@/social/surfaces";
+import { ActionIcon, ActionLabel } from "@/design/dock/action";
+import { Button } from "@/design/primitives/button";
+import { DockAction } from "@/design/dock/surface";
+import { useSurfacePreload } from "@/design/dock/define";
 export function MovieAction({
   extra = null,
   hasProviders,

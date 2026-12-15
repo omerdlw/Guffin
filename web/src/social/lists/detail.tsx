@@ -8,21 +8,13 @@ import {
   useDockRegistration,
 } from "@omerdlw/base-framework/dock";
 import { REGISTRY_SOURCES } from "@omerdlw/base-framework/kernel";
-import {
-  accountTip,
-  ActionIcon,
-  ActionLabel,
-  Avatar,
-  Button,
-  cn,
-  DockAction,
-  DockLink,
-  Icon,
-  MediaCard,
-  useSurfacePreload,
-} from "@/design";
 import { ShowMore } from "@/social/pagination";
-import { ACCOUNT_SHELF, ACCOUNT_SHELF_SIZES, RADIUS } from "@/design/tokens";
+import {
+  ACCOUNT_SHELF,
+  ACCOUNT_SHELF_SIZES,
+  cn,
+  RADIUS,
+} from "@/design/tokens";
 import { ListCommentAction, ListLikeButton } from "./buttons";
 import { listFormSurface, reviewEditorSurface } from "@/social/surfaces";
 import { ReviewActions, ReviewBody } from "@/social/reviews/controls";
@@ -41,6 +33,15 @@ import {
   type ListEntriesPage,
   type ListEntry,
 } from "./model";
+import { accountTip } from "@/design/primitives/tip";
+import { ActionIcon, ActionLabel } from "@/design/dock/action";
+import { Avatar } from "@/design/primitives/avatar";
+import { Button } from "@/design/primitives/button";
+import { DockAction } from "@/design/dock/surface";
+import { DockLink } from "@/design/dock/link";
+import { Icon } from "@/design/primitives/icon";
+import { MediaCard } from "@/design/primitives/media-card";
+import { useSurfacePreload } from "@/design/dock/define";
 const STRONG =
   "font-medium text-content underline decoration-transparent underline-offset-2 hover:decoration-current";
 

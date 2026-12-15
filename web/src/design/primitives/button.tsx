@@ -14,9 +14,11 @@ import { cn, recipe, type RecipeProps } from "@/design/tokens/recipe";
 import { SKELETON } from "@/design/primitives/skeleton";
 import { Loader, STACKED } from "@/design/primitives/loader";
 
+/* A neutral button lies on the page: its fill, and the shared rim for an edge. */
 const BUTTON_TONES = {
   ...TONES,
-  neutral: `${TONES.neutral} glass-control`,
+  neutral:
+    "glass-control bg-fill text-content-secondary hover:bg-fill-hover hover:text-content",
 } as const;
 
 const sizes = <T,>(of: (box: (typeof CONTROL_BOX)[ControlSize]) => T) => ({

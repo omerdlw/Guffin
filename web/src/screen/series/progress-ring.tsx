@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Icon } from "@/design";
+import { Icon } from "@/design/primitives/icon";
 
 const RADIUS = 7;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;

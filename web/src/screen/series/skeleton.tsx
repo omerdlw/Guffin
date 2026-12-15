@@ -1,5 +1,4 @@
 import type { JSX } from "react";
-import { SkeletonBlock } from "@/design";
 import { MOVIE_HERO } from "@/design/tokens";
 import {
   CreditsSkeleton,
@@ -10,6 +9,7 @@ import {
 } from "@/screen/detail/skeleton";
 import { SeasonRailSkeleton } from "./seasons";
 import { DetailPostersSkeleton } from "@/screen/detail/skeleton";
+import { SkeletonBlock } from "@/design/primitives/skeleton";
 
 const SERIES_FACTS = [
   ["Creator", "7.5rem"],

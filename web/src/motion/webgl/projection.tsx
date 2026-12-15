@@ -17,6 +17,7 @@ import {
 import { useEngine } from "../core/react";
 import { readable } from "./gl";
 import type { Projector } from "./projector";
+import { cursorProps } from "@/motion/effects/cursor-props";
 
 export const PORTRAIT_MEDIA = "(width < 40rem)";
 
@@ -217,7 +218,7 @@ export function Projection({
     <div
       aria-hidden="true"
       className={className}
-      data-cursor-stage=""
+      {...cursorProps({ stage: true })}
       data-slot="screen"
     >
       <div className="absolute inset-0" style={mask}>

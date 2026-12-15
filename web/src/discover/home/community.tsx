@@ -3,7 +3,6 @@
 import { type JSX, useState, useTransition } from "react";
 import { globalEvents } from "@omerdlw/base-framework/events";
 import { useToast } from "@omerdlw/base-framework/notification";
-import { accountTip, Avatar, DockLink, Icon, Toggle } from "@/design";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
 import { PosterStack } from "@/social/lists/popular";
 import { countTitles } from "@/social/lists/model";
@@ -20,6 +19,11 @@ import {
 } from "./model";
 import { HomePart, HomeSection } from "./theme";
 import { Chapter, MemberLink } from "./parts";
+import { accountTip } from "@/design/primitives/tip";
+import { Avatar } from "@/design/primitives/avatar";
+import { DockLink } from "@/design/dock/link";
+import { Icon } from "@/design/primitives/icon";
+import { Toggle } from "@/design/primitives/toggle";
 
 function ListCard({
   index,

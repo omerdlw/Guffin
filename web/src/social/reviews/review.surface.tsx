@@ -3,13 +3,22 @@
 import { type JSX, useState } from "react";
 import { globalEvents } from "@omerdlw/base-framework/events";
 import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
+import { cn, TONE } from "@/design/tokens";
+import { SOCIAL_EVENTS } from "@/social/follows/model";
+import { tmdbImageUrl } from "@/lib/tmdb";
+import { formatShortDate } from "@/lib/format";
+import { useLoad } from "@/lib/hooks";
+import { accountHref, movieHref, movieReviewsHref } from "@/lib/site";
+import { getMemberReviewAction } from "./actions";
+import { RatingStars } from "./rating";
+import { ReviewActions, ReviewBody } from "./controls";
+import { isRated, type MovieReview, REVIEW_EVENTS, REVIEW_ICON } from "./model";
+import { Avatar } from "@/design/primitives/avatar";
+import { defineSurface } from "@/design/dock/define";
+import { DockLink } from "@/design/dock/link";
+import { Icon } from "@/design/primitives/icon";
+import { Image } from "@/design/primitives/image";
 import {
-  Avatar,
-  cn,
-  defineSurface,
-  DockLink,
-  Icon,
-  Image,
   rowVariants,
   SURFACE_META,
   SURFACE_PANEL,
@@ -23,17 +32,7 @@ import {
   SurfacePart,
   SurfaceStage,
   SurfaceSwap,
-} from "@/design";
-import { TONE } from "@/design/tokens";
-import { SOCIAL_EVENTS } from "@/social/follows/model";
-import { tmdbImageUrl } from "@/lib/tmdb";
-import { formatShortDate } from "@/lib/format";
-import { useLoad } from "@/lib/hooks";
-import { accountHref, movieHref, movieReviewsHref } from "@/lib/site";
-import { getMemberReviewAction } from "./actions";
-import { RatingStars } from "./rating";
-import { ReviewActions, ReviewBody } from "./controls";
-import { isRated, type MovieReview, REVIEW_EVENTS, REVIEW_ICON } from "./model";
+} from "@/design/dock/surface";
 
 export interface ReviewTarget {
   tmdbId: number;

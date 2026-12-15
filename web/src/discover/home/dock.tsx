@@ -5,9 +5,10 @@ import {
   useDockActions,
   useDockRegistration,
 } from "@omerdlw/base-framework/dock";
-import { DockAction, Segmented } from "@/design";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { HOME_MODE_COOKIE, type Feature, type HomeMode } from "./model";
+import { DockAction } from "@/design/dock/surface";
+import { Segmented } from "@/design/primitives/segmented";
 
 const MODES = [
   { icon: "solar:clapperboard-play-bold", key: "movies", label: "Movies" },

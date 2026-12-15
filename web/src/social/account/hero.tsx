@@ -10,13 +10,13 @@ import {
   useArrival,
   useNavigationPayload,
 } from "@omerdlw/base-framework/navigation";
-import { cn, DockLink, useSurfacePreload, Backdrop, Button } from "@/design";
 import {
+  cn,
   FILM_CONTAINER_CLASS,
   pageBodyClass,
   personNameClass,
-  ACCOUNT_HERO,
 } from "@/design/tokens";
+import { ACCOUNT_HERO } from "@/social/account/classes";
 import {
   accountMeta,
   type PublicAccount,
@@ -32,6 +32,10 @@ import { Figure } from "@/motion/choreography/stage";
 import { AccountPart, AccountText } from "./theme";
 import type { AccountCounts } from "./queries";
 import { AccountBio } from "./bio";
+import { DockLink } from "@/design/dock/link";
+import { useSurfacePreload } from "@/design/dock/define";
+import { Backdrop } from "@/design/primitives/backdrop";
+import { Button } from "@/design/primitives/button";
 function figure(value: number): string {
   return value < 10_000 ? formatWhole(value) : formatCompact(value);
 }

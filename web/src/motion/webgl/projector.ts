@@ -1,14 +1,13 @@
 import type { RefObject } from "react";
 import { cancelFrame, frame } from "motion/react";
 import { hexRgb, PAGE_NEUTRAL } from "@/design/tokens/colour";
-import { tone } from "../core/lattice";
 import {
   afterPaint,
   pointerFromCentre,
   pointerSample,
   watchPointer,
 } from "../core/engine";
-import { oscillate } from "../core/math";
+import { feel, oscillate } from "../core/math";
 import {
   bindFullscreen,
   createProgram,
@@ -168,9 +167,9 @@ const PROJECTION_INTRO = 1.618;
 
 const PROJECTION_PREMIERE = 4;
 
-const PROJECTION_CAMERA = tone(1, 5);
+const PROJECTION_CAMERA = feel({ duration: 0.887, bounce: 0.392 });
 
-const PROJECTION_LENS = tone(4);
+const PROJECTION_LENS = feel({ duration: 0.618, bounce: 0 });
 
 const PROJECTION_LINGER = 4000;
 
