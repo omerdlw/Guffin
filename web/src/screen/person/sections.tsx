@@ -11,7 +11,7 @@ import {
   RADIUS,
   TONE,
 } from "@/design/tokens";
-import { PosterScrim } from "@/discover/home/scrim";
+import { PosterScrim } from "@/design/primitives/poster-scrim";
 import { SeenMark, useSeen } from "@/social/diary/hooks";
 import {
   type PersonDetails,
@@ -26,6 +26,7 @@ import type { Chapter, PersonFilm, PersonSeries } from "./model";
 import { PersonHeader, PersonPart, PersonSection } from "./theme";
 import { Read } from "@/motion/effects/read";
 import { useBackdropPath } from "@/screen/detail/artwork";
+import { Image } from "@/design/primitives/image";
 import { Carousel } from "@/design/primitives/carousel";
 import { MediaCard } from "@/design/primitives/media-card";
 import { Backdrop } from "@/design/primitives/backdrop";
@@ -281,8 +282,6 @@ export function PersonChapters({ chapters }: { chapters: readonly Chapter[] }) {
   );
 }
 
-const FRAME_WIDTHS = ["w300", "w780", "w1280"] as const;
-
 export type FilmLogos = Readonly<
   Record<number, { aspect: number; mono: boolean; path: string }>
 >;
@@ -324,7 +323,7 @@ function FilmFrame({
           <span
             className={cn(
               TONE.label,
-              "pointer-events-none absolute top-3 left-3 z-10 rounded-full bg-surface/55 px-2.5 py-1 text-content tabular-nums backdrop-blur-sm",
+              "pointer-events-none absolute top-3 left-3 z-10 rounded-full bg-surface/55 px-2.5 py-1 text-content tabular-nums",
             )}
           >
             {pad(number)}
@@ -332,17 +331,18 @@ function FilmFrame({
           <SeenMark id={film.id} />
           <PosterScrim className="flex min-w-0 items-end justify-between gap-4 p-4 pt-24">
             {mark && logo ? (
-              <img
+              <Image
                 alt={film.title}
                 className={cn(
-                  "h-auto max-h-11 w-auto max-w-[62%] object-contain object-bottom-left",
+                  "h-auto max-h-11 w-auto object-bottom-left",
                   logo.mono && DETAIL.logoLit,
                 )}
-                decoding="async"
+                fit="contain"
                 height={Math.round(300 / logo.aspect)}
-                loading="lazy"
+                layout="intrinsic"
                 src={mark}
                 width={300}
+                wrapperClassName="max-w-[62%]"
               />
             ) : (
               <h3 className="min-w-0 truncate font-zuume text-figure text-(--scrim-ink) uppercase">

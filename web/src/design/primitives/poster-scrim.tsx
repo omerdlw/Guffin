@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { cn } from "@/design/tokens";
+import { channels, cn } from "@/design/tokens";
 
 interface Shade {
   ink: string;
@@ -54,10 +54,16 @@ function sample(image: HTMLImageElement): Shade | null {
       const peak = Math.max(r, g, b, 1);
       const bright = [r, g, b].map((channel) => (channel / peak) * 255);
       const tint = (share: number) =>
-        `rgb(${bright.map((channel) => mix(channel, 255, share)).join(" ")})`;
+        channels(
+          bright.map((channel) => mix(channel, 255, share)),
+          1,
+        );
       result = {
         ink: tint(0.88),
-        shade: `rgb(${Math.round(r * DEPTH)} ${Math.round(g * DEPTH)} ${Math.round(b * DEPTH)})`,
+        shade: channels(
+          [r, g, b].map((channel) => Math.round(channel * DEPTH)),
+          1,
+        ),
         soft: tint(0.68),
       };
     }

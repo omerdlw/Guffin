@@ -114,15 +114,17 @@ function Title({ cut, film }: { cut: boolean; film: Feature }): JSX.Element {
       className={`${TITLE_GAP} flex`}
       name={cut ? "cutLogo" : "logo"}
     >
-      <img
+      <Image
         alt={film.title}
         className={cn(
-          "h-auto w-auto object-contain object-bottom-left",
+          "h-auto w-auto object-bottom-left",
           HOME.reelLogo,
           film.logo.mono && `${HOME.reelLogoMono} ${DETAIL.logoLit}`,
         )}
-        decoding="async"
+        fit="contain"
         height={Math.round(500 / film.logo.aspect)}
+        layout="intrinsic"
+        loading="eager"
         src={w500}
         srcSet={`${w500} 1x, ${full} 2x`}
         width={500}

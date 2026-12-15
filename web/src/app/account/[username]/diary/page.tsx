@@ -18,7 +18,6 @@ export default async function AccountDiaryPage({
   const { account, isOwner, session, visible } =
     await loadAccountPage(username);
   if (!visible) return null;
-  const root = `${accountHref(account.username)}/diary`;
   if (readMedia(query) === "series") {
     return (
       <section className="flex flex-col gap-8" data-section="diary">

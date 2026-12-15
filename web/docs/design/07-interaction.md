@@ -52,8 +52,9 @@ gives towards a drag, and typing keys inside it never press the glass.
 knob (`liquid-glass.theme.ts`) are solid at rest. Pressed, dragged or crossing to a
 new choice, they swell into clear liquid glass that bends what lies under them
 at the rim (the labels, the track and its fill) and settle solid again. The
-glass is sized, never scaled, so its lens stays laid out for the box it bends;
-the bend is kept gentle so letters at the rim stay letters.
+glass box is laid out once at the size the thumb rests at, so its lens is not
+rebuilt per frame; the swell is a `scale` about its corner (section 9.6). The
+bend is kept gentle so letters at the rim stay letters.
 
 **Dock actions move like the dock.** The buttons under a dock card (`action`
 slot, `dock-action`) press like every other button, and what they show moves the
@@ -129,7 +130,9 @@ answer to rest and hover, written against roles only. `STATE.disabled` and
 
 **Inside one hover target** (`group`: a row, card or tile) the title rises to
 `content` and its secondary parts (an icon, a meta line) take one step,
-`content-tertiary` to `content-secondary`, through `group-hover`. Nothing else steps by one.
+`content-tertiary` to `content-secondary`. The stylesheet does the lift inside
+a hovered `.group` (section 3.1), so nothing writes `group-hover:text-content-secondary`
+by hand. Nothing else steps by one.
 
 Fields are `<Input>` / `<Textarea>`, never a copy of their classes: a glyph goes
 in `icon` (or `start`), buttons in `end`, and `className` only places the field.

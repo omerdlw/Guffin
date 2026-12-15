@@ -38,7 +38,7 @@ import {
 import { SERIES_LOG_CHANGE, type SeriesLogChange } from "./log-state";
 import { isWatched } from "./progress";
 import { ProgressPicker } from "./progress-picker";
-import { ProgressRing } from "./progress-ring";
+import { ProgressRing } from "@/design/primitives/progress-ring";
 import { Button } from "@/design/primitives/button";
 import { defineSurface } from "@/design/dock/define";
 import { Icon } from "@/design/primitives/icon";

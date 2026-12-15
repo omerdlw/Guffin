@@ -14,7 +14,7 @@ import {
 } from "./model";
 import { HomeCount, HomePart, HomeSection } from "./theme";
 import { ChapterHead } from "./parts";
-import { PosterScrim } from "./scrim";
+import { PosterScrim } from "@/design/primitives/poster-scrim";
 import { Button } from "@/design/primitives/button";
 import { Carousel } from "@/design/primitives/carousel";
 import { DockLink } from "@/design/dock/link";

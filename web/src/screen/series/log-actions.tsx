@@ -12,7 +12,7 @@ import { COLLECTION_ICONS } from "@/screen/movie/model";
 import { heroLabel } from "./log-model";
 import { isWatched } from "./progress";
 import { useSeriesLog } from "./log-state";
-import { ProgressRing } from "./progress-ring";
+import { ProgressRing } from "@/design/primitives/progress-ring";
 import { ActionIcon, ActionLabel } from "@/design/dock/action";
 import { Button } from "@/design/primitives/button";
 import { useSurfacePreload } from "@/design/dock/define";

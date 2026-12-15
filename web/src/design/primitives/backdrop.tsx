@@ -3,7 +3,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { useNavigationIntent } from "@omerdlw/base-framework/navigation";
 import { report } from "@omerdlw/base-framework/utils";
-import { oklab, type Rgb } from "@/design/tokens/colour";
+import { MASK_KEEP, oklab, type Rgb, shade } from "@/design/tokens/colour";
 import { cn } from "@/design/tokens/recipe";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { bezier, clamp } from "@/motion/core/math";
@@ -63,9 +63,7 @@ const mirror = (stops: readonly [number, number][]) =>
 
 const coverStops = (list: readonly (readonly [number, number])[]) =>
   list
-    .map(
-      ([position, cover]) => `rgb(0 0 0 / ${(100 - cover) / 100}) ${position}%`,
-    )
+    .map(([position, cover]) => `${shade((100 - cover) / 100)} ${position}%`)
     .join(", ");
 
 const EDGE_FADE = [
@@ -108,10 +106,10 @@ const footAt = (t: number) => {
 const TALL_FADE = Array.from({ length: FALL_STOPS + 1 }, (_, index) => {
   const t = (index / FALL_STOPS) * FALL_EDGE;
   const at = TALL_FADE_FROM + (100 - TALL_FADE_FROM) * (t / FALL_EDGE);
-  return `rgb(0 0 0 / ${pictureAt(t).toFixed(3)}) ${at.toFixed(2)}%`;
+  return `${shade(Number(pictureAt(t).toFixed(3)))} ${at.toFixed(2)}%`;
 }).join(", ");
 
-const TALL_FADE_IMAGE = `linear-gradient(to bottom, #000 0%, ${TALL_FADE})`;
+const TALL_FADE_IMAGE = `linear-gradient(to bottom, ${MASK_KEEP} 0%, ${TALL_FADE})`;
 
 const TALL_MASK: CSSProperties = {
   maskImage: TALL_FADE_IMAGE,
@@ -285,7 +283,7 @@ const READ_H = 16;
 
 const SPILL_FALL = Array.from({ length: FALL_STOPS + 1 }, (_, index) => {
   const t = index / FALL_STOPS;
-  return `rgb(0 0 0 / ${footAt(t).toFixed(3)}) ${(t * 100).toFixed(2)}%`;
+  return `${shade(Number(footAt(t).toFixed(3)))} ${(t * 100).toFixed(2)}%`;
 }).join(", ");
 
 const SPILL_MASK = `linear-gradient(to bottom, ${SPILL_FALL})`;

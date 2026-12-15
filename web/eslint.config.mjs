@@ -218,7 +218,15 @@ const eslintConfig = defineConfig([
       "no-restricted-properties": "off",
     },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".cloudflare/**",
+    ".vinext/**",
+    "dist/**",
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+  ]),
 ]);
 
 export default eslintConfig;

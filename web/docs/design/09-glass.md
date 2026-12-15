@@ -322,11 +322,11 @@ parameterisation (section 6).
 | `glassOff` | 0.431, 0.106                | Glass → solid                                   |
 | `jelly`    | 0.431, 0.478                | A thumb's stretch along its speed               |
 
-| Size            | Value | Use                                                  |
-| --------------- | ----- | ---------------------------------------------------- |
-| `HOVER_GROW_PX` | 1     | Hover swell, each side, any size (fine pointer only) |
-| `PRESS_GROW_PX` | 2     | Press swell under a cursor, each side, any size      |
-| `LENS_SCALE`    | 1.55  | The switch knob's lens while it crosses              |
+| Size            | Value | Use                                                                             |
+| --------------- | ----- | ------------------------------------------------------------------------------- |
+| `HOVER_GROW_PX` | 1     | Hover swell, each side, any size (fine pointer only)                            |
+| `PRESS_GROW_PX` | 2     | Press swell under a cursor, each side, any size                                 |
+| `LENS_SCALE`    | 1.55  | A thumb's lens at full swell: the switch knob, and the segmented thumb's height |
 
 The swell is a fixed growth, not a ratio, so an icon button and a wide field
 answer alike. A control does not lean towards the pointer; only a press glow

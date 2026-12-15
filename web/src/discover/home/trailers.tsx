@@ -10,7 +10,7 @@ import { formatReleaseDay } from "@/lib/format";
 import { type Trailer, WIDE_SIZES } from "./model";
 import { ChapterHead } from "./parts";
 import { HomePart, HomeSection, HomeSwap } from "./theme";
-import { PosterScrim } from "./scrim";
+import { PosterScrim } from "@/design/primitives/poster-scrim";
 import { Button } from "@/design/primitives/button";
 import { Icon } from "@/design/primitives/icon";
 import { Image } from "@/design/primitives/image";

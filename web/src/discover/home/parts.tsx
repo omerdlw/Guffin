@@ -15,7 +15,7 @@ import {
   POSTER_SIZES,
   TEXT_LINK_CLASS,
 } from "./model";
-import { PosterScrim } from "./scrim";
+import { PosterScrim } from "@/design/primitives/poster-scrim";
 import { HomePart, HomeText } from "./theme";
 import { accountTip } from "@/design/primitives/tip";
 import { Avatar } from "@/design/primitives/avatar";
@@ -80,7 +80,7 @@ export function TitleName({
 
 function SeriesChip(): JSX.Element {
   return (
-    <span className="absolute top-2 left-2 z-10 rounded-full in-data-[mode=series]:hidden bg-surface/70 px-2 py-0.5 text-caption font-semibold tracking-label text-content-tertiary uppercase backdrop-blur-sm">
+    <span className="absolute top-2 left-2 z-10 rounded-full in-data-[mode=series]:hidden bg-surface/70 px-2 py-0.5 text-caption font-semibold tracking-label text-content-tertiary uppercase">
       Series
     </span>
   );

@@ -214,7 +214,7 @@ own: it takes the context's fills.
 | `bg-surface`           | `--color-surface`             | The page; a curtain over it                                         |
 | `bg-scrim`             | surface 45%                   | A control or backdrop laid over a picture; what sits behind a modal |
 | `bg-action`            | accent 14% mixed into content | The one action a surface exists for                                 |
-| `bg-action-hover`      | action 90%                    |                                                                     |
+| `bg-action-hover`      | action 90%                    | The action under the pointer                                        |
 | `text-content-inverse` | `--color-surface`             | Text on the action, or on a solid accent or danger fill             |
 | `--color-focus`        | accent 35% in white           | Keyboard focus: the 2px outline in `base.css` (chapter 7)           |
 

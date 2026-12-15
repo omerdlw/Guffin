@@ -8,6 +8,7 @@ import { RatingStars } from "@/social/reviews/rating";
 import { useSeriesLog } from "./log-state";
 import { isWatched } from "./progress";
 import { Icon } from "@/design/primitives/icon";
+import { ActionIcon, ActionLabel } from "@/design/dock/action";
 import { Toggle } from "@/design/primitives/toggle";
 
 /** Read-only mark for a season card: watched check and the season's score. */
@@ -75,13 +76,13 @@ export function EpisodeMark({
           )
         }
       >
-        <Icon
+        <ActionIcon
           icon={
             watched ? COLLECTION_ICONS.watched.on : COLLECTION_ICONS.watched.off
           }
           size={20}
         />
-        {watched ? "Watched" : "Mark as watched"}
+        <ActionLabel>{watched ? "Watched" : "Mark as watched"}</ActionLabel>
       </Toggle>
     </DetailPart>
   );

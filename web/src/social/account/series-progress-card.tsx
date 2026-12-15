@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { ACCOUNT_SHELF_SIZES, RADIUS } from "@/design/tokens";
 import { seriesHref } from "@/lib/site";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
-import { ProgressRing } from "@/screen/series/progress-ring";
+import { ProgressRing } from "@/design/primitives/progress-ring";
 import { MediaCard } from "@/design/primitives/media-card";
 
 export interface SeriesProgressItem {

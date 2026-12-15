@@ -55,6 +55,9 @@
    * the page's whole body, however tall. A page with no parts only fades.
    * Under a Backdrop the parts wait, hidden, for its picture.
    */
+  /* The dials carry their defaults inline: a property each would break the
+     property budget (tests/design.test.ts). */
+  /* stylelint-disable declaration-property-value-disallowed-list */
   [data-entrance]
     [data-part]:not([data-part="backdrop"]):not([data-part] [data-part]),
   [data-enter] {
@@ -73,6 +76,7 @@
       var(--enter-fade-ease, cubic-bezier(0.4, 0, 0.2, 1))
       var(--enter-delay, 0.35s) backwards;
   }
+  /* stylelint-enable declaration-property-value-disallowed-list */
   [data-entrance]:has([data-backdrop]:not([data-ready]))
     [data-part]:not([data-part="backdrop"]):not([data-part] [data-part]) {
     animation: none;

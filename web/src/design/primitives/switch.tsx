@@ -172,7 +172,7 @@ export function Switch({
       <span
         aria-hidden="true"
         className={cn(
-          "glass-lens glass-thumb pointer-events-none absolute top-0.5 left-0.5 rounded-full [--glass-bend:0.18] [--glass-tint:rgb(255_255_255/0.04)]",
+          "glass-lens glass-thumb pointer-events-none absolute top-0.5 left-0.5 rounded-full [--glass-bend:0.18] [--glass-tint:color-mix(in_srgb,var(--color-content)_4%,transparent)]",
           checked
             ? "[--knob:var(--color-content-inverse)]"
             : "[--knob:var(--color-content)]",

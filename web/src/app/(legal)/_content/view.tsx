@@ -19,7 +19,7 @@ import {
 import { LEGAL } from "./theme";
 import { DockClear } from "@/design/dock/control";
 import { DockLink } from "@/design/dock/link";
-import { ExternalLink, linkVariants } from "@/design/primitives/button";
+import { ExternalLink, Link } from "@/design/primitives/button";
 
 const LEGAL_LAST_UPDATED = "November 20, 2026";
 
@@ -181,12 +181,9 @@ function LegalIndex({ document }: { document: LegalDocument }): JSX.Element {
             <span className="w-5 shrink-0 text-content-tertiary tabular-nums">
               {String(index + 1).padStart(2, "0")}
             </span>
-            <a
-              className={linkVariants({ variant: "quiet" })}
-              href={`#${sectionId(section.title)}`}
-            >
+            <Link href={`#${sectionId(section.title)}`} scroll variant="quiet">
               {section.title}
-            </a>
+            </Link>
           </li>
         ))}
       </ol>

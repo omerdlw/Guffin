@@ -82,8 +82,9 @@ Fields step off the type column: `Input` is sm `text-footnote` 12px in, md
 skeleton reads the same rung, so its tabs take the live control's padding and
 type. The switch is a 72×32 track (`sm`) with a 44×28 knob.
 
-Glyphs: 16px in a control (`glyph16`), 20px by default (`Icon`), 18px on
-carousel arrows, 12px in a segmented control.
+Glyphs: a control's icon takes its rung's size (the Icon column above), 16px in
+a select (`glyph16`), 18px on carousel arrows, 12px in a segmented control and
+20px by default (`Icon`).
 
 ## 5.3 Spacing
 
@@ -210,9 +211,10 @@ Tailwind's shadows are switched off. Depth has these cues and nothing else:
 
 Cards, tiles, pictures and marks never lift.
 
-Tailwind's blur scale is switched off too. The one static blur is `blur-wash`
-(24px): a picture washed into a soft field behind something (the list picker's
-cover). An animated blur comes only through `rise`.
+Tailwind's blur scale is switched off too (`--blur-*`), so there is no
+`blur-*` or `backdrop-blur-*` class. The glass material carries its own frost
+(`--glass-frost`, chapter 9), and the one animated blur is the entrance's
+(`--enter-blur`, chapter 6).
 
 **Stacking** uses `Z_INDEX` (`tokens/shape.ts`) only. An ESLint rule
 rejects `z-30` and above and `z-[…]` in class strings; `z-0/10/20` are free for

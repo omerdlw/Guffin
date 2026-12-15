@@ -212,7 +212,11 @@ async function callFunction<N extends keyof DbFunctions>(
       : `select * from ${target}`;
   const { rows } = await client.query(
     SLOW_FUNCTIONS.has(name)
-      ? ({ query_timeout: SLOW_QUERY_TIMEOUT_MS, text, values } as pg.QueryConfig)
+      ? ({
+          query_timeout: SLOW_QUERY_TIMEOUT_MS,
+          text,
+          values,
+        } as pg.QueryConfig)
       : text,
     SLOW_FUNCTIONS.has(name) ? undefined : values,
   );

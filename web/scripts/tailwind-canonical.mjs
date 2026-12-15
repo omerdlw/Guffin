@@ -60,6 +60,9 @@ for (const path of walk(join(root, "src"))) {
     }
     if (bytes.subarray(position, position + size).toString() !== candidate)
       continue;
+    // `follow: { of: ["flex-grow"] }` names a CSS property, not a class.
+    const from = bytes.lastIndexOf(10, position) + 1;
+    if (/\bof:\s*\[/.test(bytes.subarray(from, position).toString())) continue;
     edits.push({ position, size, candidate, next });
   }
   if (!edits.length) continue;

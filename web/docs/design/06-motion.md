@@ -43,16 +43,16 @@ tokens `--soft-time` and `--soft-ease` (section 6.11) point at them.
 | Stage scope | File                                 | Carries                                      |
 | ----------- | ------------------------------------ | -------------------------------------------- |
 | `account`   | `src/social/account/theme.tsx`       | The profile and every tab                    |
-| `company`   | `src/screen/company/theme.tsx`       |                                              |
+| `company`   | `src/screen/company/theme.tsx`       | The company page; only its picture moves     |
 | `detail`    | `src/screen/detail/theme.tsx`        | Movie, series, season, reviews               |
-| `feature`   | `src/screen/detail/feature.tsx`      |                                              |
+| `feature`   | `src/screen/detail/feature.tsx`      | A film's page: the picture, then the rest    |
 | `home`      | `src/discover/home/theme.tsx`        | The home page; its reel's picture and iris   |
 | `legal`     | `src/app/(legal)/_content/theme.tsx` | Privacy and terms: roles only, still         |
 | `person`    | `src/screen/person/theme.tsx`        | The person page; the face handed to the dock |
 | `salon`     | `src/discover/top-100/shell.tsx`     | Top 100: the chrome around the scene         |
 | `search`    | `src/discover/search/theme.tsx`      | The search surface: what follows the query   |
-| `serial`    | `src/screen/detail/feature.tsx`      |                                              |
-| `surface`   | `src/design/dock/surface.tsx`        |                                              |
+| `serial`    | `src/screen/detail/feature.tsx`      | A series' page: the film page's choreography |
+| `surface`   | `src/design/dock/surface.tsx`        | A dock surface's rows, tiles and blocks      |
 
 <!-- /tokens:stages -->
 
@@ -200,12 +200,12 @@ nothing else writes a duration or a curve for a move.
 
 <!-- tokens:springs -->
 
-| Spring   | Duration | Bounce | Rests in | For |
-| -------- | -------- | ------ | -------- | --- |
-| `touch`  | 0.25s    | 0      | 0.368s   |     |
-| `snappy` | 0.35s    | 0.15   | 0.49s    |     |
-| `smooth` | 0.55s    | 0      | 0.808s   |     |
-| `heavy`  | 0.9s     | 0.1    | 1.206s   |     |
+| Spring   | Duration | Bounce | Rests in | For                                         |
+| -------- | -------- | ------ | -------- | ------------------------------------------- |
+| `touch`  | 0.25s    | 0      | 0.368s   | Press, hover and small state changes        |
+| `snappy` | 0.35s    | 0.15   | 0.49s    | Dock and module moves, labels, icons        |
+| `smooth` | 0.55s    | 0      | 0.808s   | Page parts, pictures, lists                 |
+| `heavy`  | 0.9s     | 0.1    | 1.206s   | Large pictures and the page's first arrival |
 
 <!-- /tokens:springs -->
 
