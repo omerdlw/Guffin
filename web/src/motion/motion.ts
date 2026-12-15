@@ -3,8 +3,9 @@ import { spring } from "@/motion/choreography/pace";
 
 /*
  * Every page moves the same way, and this is the whole of it. A page does not
- * choreograph and has no entrance: its content is there as soon as it is
- * drawn. Only the picture and what a hand touches move.
+ * choreograph: it comes in once, racking into focus (blur and fade, in CSS:
+ * `page-focus` and `page-fade` in `interaction.css`, on the stage root's
+ * `data-entrance`). Past that only the picture and what a hand touches move.
  *
  * A hand's answer is a look on a named spring (pace.ts): `touch` for a press
  * and the small things, `smooth` for a picture easing back. Nothing here

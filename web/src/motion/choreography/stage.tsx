@@ -433,7 +433,7 @@ export function defineStage<
         <style href={`choreo-${scope}`} precedence="choreo">
           {hands}
         </style>
-        <div className="contents" data-choreo={scope}>
+        <div className="contents" data-choreo={scope} data-entrance>
           {children}
         </div>
       </>

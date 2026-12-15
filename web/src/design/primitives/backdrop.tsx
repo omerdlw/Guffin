@@ -231,7 +231,11 @@ export function Backdrop({
   const [ready, setReady] = useState(false);
 
   return (
-    <div className="relative" data-ready={ready ? "" : undefined}>
+    <div
+      className="relative"
+      data-backdrop=""
+      data-ready={ready ? "" : undefined}
+    >
       <div data-part="backdrop">
         <div className="relative">
           {size === "tall" && ready ? (

@@ -87,8 +87,8 @@ export const premiere = (more: More = {}): { screen: Enter; spill: Enter } => ({
   screen: {
     on: "ready",
     from: { opacity: 0 },
-    duration: 0.6,
-    ease: LINEAR,
+    duration: 1.6,
+    ease: EASE_LIGHT,
     ...more,
   },
   spill: {

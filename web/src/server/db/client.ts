@@ -33,6 +33,8 @@ const globalPool = globalThis as typeof globalThis & { guffinPool?: pg.Pool };
 
 const CONNECT_TIMEOUT_MS = 10_000;
 const QUERY_TIMEOUT_MS = 15_000;
+const SLOW_QUERY_TIMEOUT_MS = 120_000;
+const SLOW_FUNCTIONS: ReadonlySet<string> = new Set(["refresh_home_pulse"]);
 
 // On Cloudflare Workers the database sits behind a Hyperdrive binding. A
 // connection opened by one request cannot be reused by another, so there each
@@ -208,7 +210,12 @@ async function callFunction<N extends keyof DbFunctions>(
     shape.kind === "scalar"
       ? `select ${target} as value`
       : `select * from ${target}`;
-  const { rows } = await client.query(text, values);
+  const { rows } = await client.query(
+    SLOW_FUNCTIONS.has(name)
+      ? ({ query_timeout: SLOW_QUERY_TIMEOUT_MS, text, values } as pg.QueryConfig)
+      : text,
+    SLOW_FUNCTIONS.has(name) ? undefined : values,
+  );
 
   if (shape.kind === "scalar") {
     return (rows[0]?.value ?? null) as DbFunctions[N]["returns"];

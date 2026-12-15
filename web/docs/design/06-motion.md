@@ -172,7 +172,10 @@ A new slot or kind is added to `KINDS` / `SLOTS` in `choreography/choreo.ts`.
 
 ## 6.5 The picture
 
-The picture behind a page is the only thing that enters. `backdrop(entrance)`
+A page's content comes in once, racking into focus: a fade over the first half
+and a blur over the whole (`page-focus`, `page-fade` in
+`interaction.css`, on each child of the stage root's `data-entrance`; dials
+`--enter-*`). The picture behind it has its own entrance. `backdrop(entrance)`
 (`pace.ts`) gives a stage's `backdrop` part its whole motion: the entrance,
 played once the picture has loaded (`on: "ready"`, the nearest `data-ready`, a
 2.5s fallback), and the drift, which carries the picture down 13% and closes

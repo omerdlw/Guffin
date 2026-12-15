@@ -18,6 +18,7 @@ import { glare } from "@/design/tokens/colour";
 import { cn } from "@/design/tokens/recipe";
 import { feel } from "@/motion/core/math";
 import { FINE_POINTER } from "@/motion/core/engine";
+import { layoutBox } from "@/motion/core/layout-box";
 import { cursorProps } from "./cursor-props";
 
 interface TiltLight {
@@ -123,6 +124,8 @@ export function Tilt({
   );
 }
 
+const TILT_REFERENCE = 280;
+
 const CARD = ".cine-card";
 const FRAME = "[data-slot='frame']";
 
@@ -157,19 +160,33 @@ export function CardTilt(): null {
       /*
        * Measured as the pointer moves, where the last tilt is already laid
        * out; measured in the frame, after other writers, the same read lays
-       * the page out again on every move.
+       * the page out again on every move. The box is the untilted one: the
+       * tilted rect moves with the tilt, and a corner would chase itself.
        */
-      const box = frame.getBoundingClientRect();
+      const box = layoutBox(frame);
       if (box.width === 0 || box.height === 0) return;
+      /*
+       * A fixed angle swings a wide card's corners much further than a small
+       * one's, so the lean falls with size: past TILT_REFERENCE the card
+       * leans less in proportion, and the corners travel about the same.
+       */
+      const calm = Math.min(
+        1,
+        TILT_REFERENCE / Math.max(box.width, box.height),
+      );
       tilt = {
-        x: Math.max(
-          -0.5,
-          Math.min(0.5, (event.clientX - box.left) / box.width - 0.5),
-        ),
-        y: Math.max(
-          -0.5,
-          Math.min(0.5, (event.clientY - box.top) / box.height - 0.5),
-        ),
+        x:
+          calm *
+          Math.max(
+            -0.5,
+            Math.min(0.5, (event.clientX - box.left) / box.width - 0.5),
+          ),
+        y:
+          calm *
+          Math.max(
+            -0.5,
+            Math.min(0.5, (event.clientY - box.top) / box.height - 0.5),
+          ),
       };
       if (!raf) raf = requestAnimationFrame(draw);
     };

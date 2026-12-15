@@ -13,6 +13,7 @@ import {
   watchPointer,
 } from "@/motion/core/engine";
 import { feel, oscillate } from "@/motion/core/math";
+import { layoutBox } from "@/motion/core/layout-box";
 import { useReducedMotion } from "@/motion/core/react";
 import "./cursor.css";
 import type { CursorMode } from "./cursor-props";
@@ -358,8 +359,8 @@ function clippersOf(element: HTMLElement): HTMLElement[] {
   return found;
 }
 
-function shown(element: HTMLElement): CursorBox {
-  const box = element.getBoundingClientRect();
+function shown(element: HTMLElement, tilts = false): CursorBox {
+  const box = tilts ? layoutBox(element) : element.getBoundingClientRect();
   let { bottom, left, right, top } = box;
   for (const clip of clippersOf(element)) {
     const edge = clip.getBoundingClientRect();
@@ -387,7 +388,7 @@ function boxOf(target: HTMLElement, shape?: HTMLElement): CursorBox {
     target.dataset.cursor === "card"
       ? target.querySelector<HTMLElement>("[data-cursor-frame]")
       : null;
-  const plain = shown(picture ?? target);
+  const plain = shown(picture ?? target, Boolean(picture));
   if (target.dataset.cursorFit !== "ink") return plain;
   const ink = inkOf(target);
   if (!ink) return plain;
@@ -636,7 +637,12 @@ function Reticle() {
       card?.setAttribute(CURSOR_AWAITED, "");
       awaited = card;
     };
-    let held: { at: number; box: CursorBox; target: HTMLElement } | null = null;
+    let held: {
+      at: number;
+      box: CursorBox;
+      moving: boolean;
+      target: HTMLElement;
+    } | null = null;
     let steady = false;
     /*
      * Which element is under the pointer is asked again only when that can
@@ -772,6 +778,7 @@ function Reticle() {
           !held ||
           held.target !== target ||
           boundsStale ||
+          held.moving ||
           now - held.at >= CURSOR_REREAD_MS;
         if (stale) {
           const box = boxOf(target, reading.shape);
@@ -782,7 +789,9 @@ function Reticle() {
             Math.abs(before.top - box.top) < 0.5 &&
             Math.abs(before.right - box.right) < 0.5 &&
             Math.abs(before.bottom - box.bottom) < 0.5;
-          held = { at: now, box, target };
+          /* A box still growing or sliding is read every frame, so the glass
+             follows it smoothly instead of in steps of CURSOR_REREAD_MS. */
+          held = { at: now, box, moving: before !== null && !steady, target };
           boundsStale = false;
         }
         const box = held!.box;
@@ -913,9 +922,14 @@ function Reticle() {
       const scale = Math.max(press.x, 0);
 
       const fine = (n: number) => n.toFixed(3);
+      /* The glass refracts what lies under it: laid on a part of a pixel it
+         is resampled at every step and shimmers, so it rests on whole
+         device pixels. */
+      const dpr = window.devicePixelRatio || 1;
+      const snapped = (n: number) => (Math.round(n * dpr) / dpr).toFixed(2);
       put(host, "presence", "opacity", fine(presence));
-      put(lens, "width", "width", `${width.toFixed(2)}px`);
-      put(lens, "height", "height", `${height.toFixed(2)}px`);
+      put(lens, "width", "width", `${snapped(width)}px`);
+      put(lens, "height", "height", `${snapped(height)}px`);
       put(
         lens,
         "radius",
@@ -926,7 +940,7 @@ function Reticle() {
         lens,
         "lens",
         "transform",
-        `translate3d(${edge.l.x.toFixed(2)}px, ${edge.t.x.toFixed(2)}px, 0) rotate(${fine(angle)}rad) scale(${fine(along * scale)}, ${fine(across * scale)}) rotate(${fine(-angle)}rad)`,
+        `translate3d(${snapped(edge.l.x)}px, ${snapped(edge.t.x)}px, 0) rotate(${fine(angle)}rad) scale(${fine(along * scale)}, ${fine(across * scale)}) rotate(${fine(-angle)}rad)`,
       );
       put(drop, "drop", "opacity", fine(beaded * beaded));
       put(

@@ -19,13 +19,27 @@
 
   .cast-photo {
     position: absolute;
-    top: 0;
-    bottom: 0;
+    /* A pixel over on every side: at a part of a pixel the picture stops
+       short of the card, and the folder shows through as a thin line. */
+    top: -1px;
+    bottom: -1px;
     left: 50%;
-    width: max(100%, var(--photo));
+    width: calc(max(100%, var(--photo)) + 2px);
     translate: -50% 0;
     scale: 1.08;
     transform-origin: 50% 30%;
+  }
+
+  /*
+   * The seats grow and the pictures scale together. Each on its own layer is
+   * drawn once and moved, not drawn again at every step, which is what made
+   * the photo and its words shimmer when zoomed in.
+   */
+  .cast-photo,
+  .cast-caption,
+  .cast-lines,
+  .cast-spine {
+    will-change: translate, scale;
   }
 
   .cast-shade {
