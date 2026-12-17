@@ -28,6 +28,13 @@ export interface MovieReview {
   updatedAt: string;
 }
 
+export interface ReviewReply {
+  author: MovieReview["author"];
+  content: string;
+  createdAt: string;
+  id: string;
+}
+
 export interface ReviewStats {
   average: number | null;
   rated: number;
@@ -114,6 +121,35 @@ export function getReviewValidationError({
     return `${label} can be up to ${REVIEW_MAX_LENGTH} characters`;
   }
   return null;
+}
+
+export const REPLY_MAX_LENGTH = 500;
+
+export function getReplyValidationError(content: string): string | null {
+  const text = content.trim();
+  if (!text) return "Write a reply first";
+  if (text.length > REPLY_MAX_LENGTH) {
+    return `Replies can be up to ${REPLY_MAX_LENGTH} characters`;
+  }
+  return null;
+}
+
+export type MentionPart = string | { username: string };
+
+const MENTION =
+  /(^|[^a-z0-9_@-])@([a-z0-9][a-z0-9_-]{1,28}[a-z0-9])(?![a-z0-9_-])/gi;
+
+export function splitMentions(text: string): MentionPart[] {
+  const parts: MentionPart[] = [];
+  let from = 0;
+  for (const match of text.matchAll(MENTION)) {
+    const at = match.index + match[1].length;
+    if (at > from) parts.push(text.slice(from, at));
+    parts.push({ username: match[2].toLowerCase() });
+    from = at + match[2].length + 1;
+  }
+  if (from < text.length) parts.push(text.slice(from));
+  return parts;
 }
 
 export function isRated(rating: number | null): rating is number {

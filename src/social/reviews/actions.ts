@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
 import {
   ID,
@@ -11,20 +11,27 @@ import {
   oneOf,
   pageLoader,
 } from "@/server/action";
-import { lists, reviewLikes, reviews } from "@/server/db/schema";
+import { lists, reviewLikes, reviewReplies, reviews } from "@/server/db/schema";
 import { getMovieDetails } from "@/server/tmdb/client";
 import { type ActionResult, fail, ok } from "@/lib/result";
 import {
+  getReplyValidationError,
   getReviewValidationError,
   MOVIE_REVIEW_FILTERS,
   MOVIE_REVIEW_SORTS,
   type MovieReview,
+  type ReviewReply,
   REVIEWS_PAGE_SIZE,
   type ReviewStats,
   REVIEW_KINDS,
   REVIEW_SORTS,
 } from "./model";
-import { getMovieReviews, getReviewStats, getReviewsPage } from "./queries";
+import {
+  getMovieReviews,
+  getReviewReplies,
+  getReviewStats,
+  getReviewsPage,
+} from "./queries";
 import { loadAccountPage } from "@/social/account/queries";
 const REVIEW_WRITE = { perMinute: 60, scope: "review-change" } as const;
 
@@ -216,6 +223,66 @@ export const setReviewLikeAction = writeAction(
           ),
         );
     }
+    return ok();
+  },
+);
+
+export const getReviewRepliesAction = readAction(
+  {
+    fallback: "Couldn't load replies. Please try again",
+    input: [ID],
+    name: "Review replies read",
+  },
+  async (
+    [reviewId],
+    { session, userId },
+  ): Promise<ActionResult<{ replies: ReviewReply[] }>> =>
+    ok({
+      replies: await getReviewReplies({ reviewId, session, viewerId: userId }),
+    }),
+);
+
+export const postReplyAction = writeAction(
+  {
+    fallback: "Couldn't post your reply. Please try again",
+    input: [
+      ID,
+      z
+        .string()
+        .trim()
+        .superRefine((content, context) => {
+          const problem = getReplyValidationError(content);
+          if (problem) context.addIssue({ code: "custom", message: problem });
+        }),
+    ],
+    name: "Review reply",
+    perMinute: 30,
+    scope: "review-reply",
+  },
+  async ([reviewId, content], { session, userId }): Promise<ActionResult> => {
+    const [review] = await session.db
+      .select({ id: reviews.id })
+      .from(reviews)
+      .where(and(eq(reviews.id, reviewId), isNotNull(reviews.tmdbId)))
+      .limit(1);
+    if (!review) return fail("That review isn't here anymore");
+
+    await session.db
+      .insert(reviewReplies)
+      .values({ accountId: userId, content, reviewId });
+    return ok();
+  },
+);
+
+export const deleteReplyAction = writeAction(
+  {
+    ...REVIEW_WRITE,
+    fallback: "Couldn't delete this reply. Please try again",
+    input: [ID],
+    name: "Review reply delete",
+  },
+  async ([id], { session }): Promise<ActionResult> => {
+    await session.db.delete(reviewReplies).where(eq(reviewReplies.id, id));
     return ok();
   },
 );

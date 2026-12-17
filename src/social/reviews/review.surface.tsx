@@ -13,6 +13,7 @@ import { accountHref, movieHref, movieReviewsHref } from "@/lib/site";
 import { safetySurface } from "@/social/surfaces";
 import { getMemberReviewAction } from "./actions";
 import { RatingStars } from "./rating";
+import { ReviewReplies } from "./replies";
 import { ReviewActions, ReviewBody } from "./controls";
 import { isRated, type MovieReview, REVIEW_EVENTS, REVIEW_ICON } from "./model";
 import { Avatar } from "@/design/primitives/avatar";
@@ -264,14 +265,23 @@ function ReviewSurface({ target }: { target: ReviewTarget }): JSX.Element {
               <FilmRow film={source.data.film} id={target.tmdbId} />
             </SurfacePart>
             {source.data.review ? (
-              <SurfacePart name="item">
-                <ReviewSheet
-                  film={source.data.film}
-                  review={source.data.review}
-                  target={target}
-                  viewerId={source.data.viewerId}
-                />
-              </SurfacePart>
+              <>
+                <SurfacePart name="item">
+                  <ReviewSheet
+                    film={source.data.film}
+                    review={source.data.review}
+                    target={target}
+                    viewerId={source.data.viewerId}
+                  />
+                </SurfacePart>
+                <SurfacePart name="item">
+                  <ReviewReplies
+                    reviewAuthorId={source.data.review.author.id}
+                    reviewId={source.data.review.id}
+                    viewerId={source.data.viewerId}
+                  />
+                </SurfacePart>
+              </>
             ) : (
               <Note
                 description="Its author may have taken it down"

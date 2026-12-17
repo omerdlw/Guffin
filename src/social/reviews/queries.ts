@@ -16,12 +16,14 @@ import {
   accountLikes,
   accounts,
   reviewLikes,
+  reviewReplies,
   reviews,
 } from "@/server/db/schema";
 import type {
   MovieReview,
   MovieReviewFilter,
   MovieReviewSort,
+  ReviewReply,
   ReviewStats,
 } from "@/social/reviews/model";
 import { tmdbImageUrl } from "@/lib/tmdb";
@@ -355,4 +357,49 @@ export async function getReviewSummary({
     rated,
     written: texts,
   };
+}
+
+const REPLIES_MAX = 200;
+
+export async function getReviewReplies({
+  reviewId,
+  session,
+  viewerId,
+}: {
+  reviewId: string;
+  session: Session;
+  viewerId: string | null;
+}): Promise<ReviewReply[]> {
+  const rows = await session.db
+    .select({
+      authorId: accounts.id,
+      avatarUrl: accounts.avatarUrl,
+      content: reviewReplies.content,
+      createdAt: reviewReplies.createdAt,
+      displayName: accounts.displayName,
+      id: reviewReplies.id,
+      username: sql<string>`${accounts.username}`,
+    })
+    .from(reviewReplies)
+    .innerJoin(accounts, eq(accounts.id, reviewReplies.accountId))
+    .where(
+      and(
+        eq(reviewReplies.reviewId, reviewId),
+        viewerId ? unhidden(reviewReplies.accountId) : undefined,
+      ),
+    )
+    .orderBy(asc(reviewReplies.createdAt), asc(reviewReplies.id))
+    .limit(REPLIES_MAX);
+
+  return rows.map((row) => ({
+    author: {
+      avatarUrl: row.avatarUrl,
+      displayName: row.displayName || row.username,
+      id: row.authorId,
+      username: row.username,
+    },
+    content: row.content,
+    createdAt: row.createdAt,
+    id: row.id,
+  }));
 }

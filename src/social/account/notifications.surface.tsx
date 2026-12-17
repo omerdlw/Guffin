@@ -104,7 +104,10 @@ const NOTIFICATION_KINDS: Record<
   MENTION: { icon: "solar:mention-circle-bold", tone: "talk" },
   NEW_FOLLOWER: { icon: "solar:user-plus-bold", tone: "follow" },
   REVIEW_LIKE: { icon: "solar:heart-bold", tone: "like" },
+  REVIEW_REPLY: { icon: "solar:chat-round-bold", tone: "talk" },
 };
+
+const OPENS_SUBJECT = new Set(["MENTION", "REVIEW_REPLY"]);
 
 const AVATAR = 40;
 const BADGE = 20;
@@ -198,7 +201,15 @@ const NotificationRow = memo(function NotificationRow({
 }) {
   const { actor } = notification;
   const highlight = useHighlight(notification.id, GROUP_HIGHLIGHT);
-  const href = actor ? accountHref(actor.username || actor.id) : null;
+  const subject = OPENS_SUBJECT.has(notification.type)
+    ? notification.payload?.subjectHref
+    : undefined;
+  const href =
+    subject?.startsWith("/") && !subject.startsWith("//")
+      ? subject
+      : actor
+        ? accountHref(actor.username || actor.id)
+        : null;
   const headline = notificationHeadline(notification);
   const age = formatNotificationAge(notification.created_at);
 

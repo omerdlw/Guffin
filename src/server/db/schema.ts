@@ -387,6 +387,14 @@ export const reviewLikes = pgTable("review_likes", {
   createdAt: timestamptz("created_at").notNull().default(DB_DEFAULT),
 });
 
+export const reviewReplies = pgTable("review_replies", {
+  id: uuid("id").primaryKey().default(DB_DEFAULT),
+  reviewId: uuid("review_id").notNull(),
+  accountId: uuid("account_id").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamptz("created_at").notNull().default(DB_DEFAULT),
+});
+
 export const reviews = pgTable("reviews", {
   id: uuid("id").primaryKey().default(DB_DEFAULT),
   accountId: uuid("account_id").notNull(),

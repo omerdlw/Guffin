@@ -48,6 +48,7 @@ export interface NotificationItem {
   id: string;
   payload: {
     message?: string;
+    subjectHref?: string;
     subjectTitle?: string;
     targetTitle?: string;
     title?: string;

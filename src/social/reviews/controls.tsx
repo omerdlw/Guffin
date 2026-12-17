@@ -12,15 +12,16 @@ import {
 import { useConfirmedAction } from "@/social/confirm";
 import { useOpenSignIn } from "@/social/account/auth/provider";
 import { deleteReviewAction, setReviewLikeAction } from "./actions";
-import { REVIEW_EVENTS } from "./model";
+import { REVIEW_EVENTS, splitMentions } from "./model";
 import { createStore } from "@/lib/store";
 import { useStore } from "@/lib/use-store";
 import { useDockActions } from "@omerdlw/base-framework/dock";
-import { parseReviewHref } from "@/lib/site";
+import { accountHref, parseReviewHref } from "@/lib/site";
 import { reviewSurface } from "@/social/surfaces";
 import { Button } from "@/design/primitives/button";
 import { Icon } from "@/design/primitives/icon";
 import { Toggle } from "@/design/primitives/toggle";
+import { DockLink } from "@/design/dock/link";
 import { cn } from "@/design/tokens";
 
 export function useLikeToggle({
@@ -85,6 +86,27 @@ export function useLikeToggle({
   return { busy, count, liked, toggle };
 }
 
+export function MentionText({ text }: { text: string }): JSX.Element {
+  return (
+    <>
+      {splitMentions(text).map((part, index) =>
+        typeof part === "string" ? (
+          part
+        ) : (
+          <DockLink
+            className="font-semibold text-content"
+            href={accountHref(part.username)}
+            key={index}
+            variant="reveal"
+          >
+            @{part.username}
+          </DockLink>
+        ),
+      )}
+    </>
+  );
+}
+
 export function ReviewBody({
   content,
   isSpoiler,
@@ -113,7 +135,7 @@ export function ReviewBody({
 
   return (
     <p className="text-body leading-6 whitespace-pre-line text-content-secondary">
-      {content}
+      <MentionText text={content} />
     </p>
   );
 }
