@@ -3,12 +3,17 @@ import {
   CONTENT_ON_GLASS,
   type ContentRank,
   GLASS_CHROMA,
+  signal,
+  SIGNAL_HUES,
+  type Signal,
 } from "@/design/tokens/colour";
 import { dealCss } from "@/design/tokens/deal";
 import { CONTROL_SELECTOR, SOFT_PROPERTIES } from "@/design/tokens/interaction";
 import {
   ASPECT,
   CONTROL,
+  CONTROL_BOX,
+  type ControlSize,
   MEASURE,
   MENU_HEIGHT,
   RADIUS,
@@ -20,6 +25,8 @@ import {
   READING_WIDE,
   READING_WIDE_FROM,
   TRACKING,
+  TYPE,
+  type TypeStep,
   typeTokens,
 } from "@/design/tokens/type";
 import {
@@ -237,3 +244,156 @@ export const STYLESHEETS: Record<string, () => string> = {
   "src/design/styles/soft.css": softCss,
   "src/design/styles/deal.css": dealCss,
 };
+
+export interface DocTable {
+  doc: string;
+  header: string[];
+  align?: ("left" | "right")[];
+  rows: { key: string; cells: (string | null)[] }[];
+}
+
+const code = (s: string) => `\`${s}\``;
+const sign = (n: number, unit = "") =>
+  n === 0 ? "0" : `${n > 0 ? "+" : "−"}${Math.abs(n)}${unit}`;
+const remPx = (value: string) => parseFloat(value) * 16;
+
+function fluid(size: string, width: number) {
+  const clamp =
+    /^clamp\(([\d.]+)rem, (?:(-?[\d.]+)rem \+ )?([\d.]+)vw, ([\d.]+)rem\)$/.exec(
+      size,
+    );
+  if (!clamp) return remPx(size);
+  const [, lo, base = "0", vw, hi] = clamp;
+  return Math.min(
+    Math.max(remPx(base) + (Number(vw) / 100) * width, remPx(lo)),
+    remPx(hi),
+  );
+}
+
+function measure(step: TypeStep) {
+  const { size, line } = TYPE[step];
+  if (step === "reading")
+    return `${remPx(size)} / ${remPx(line)}, ${remPx(READING_WIDE.size)} / ${remPx(READING_WIDE.line)} from ${READING_WIDE_FROM}`;
+  if (size.startsWith("clamp"))
+    return `${Math.round(fluid(size, 640))} to ${Math.round(fluid(size, 1024))} / ${line}`;
+  return `${remPx(size)} / ${line === "1" ? 1 : remPx(line)}`;
+}
+
+const radiusName = (cls: string) => cls.replace("rounded-", "");
+const typeName = (cls: string) => cls.replace("text-", "");
+const spacing = (cls: string) => Number(cls.split("-").at(-1)) * 4;
+
+interface Manifest {
+  motion: { stages: Record<string, { file: string }> };
+}
+
+export function docTables(manifest: Manifest): Record<string, DocTable> {
+  const page = tones("page");
+  const glass = tones("glass");
+  return {
+    radius: {
+      doc: "docs/design/05-shape.md",
+      header: ["Token", "px", "For"],
+      rows: [
+        ...Object.entries(RADIUS).map(([name, n]) => ({
+          key: code(`rounded-${name}`),
+          cells: [`${n}`],
+        })),
+        { key: code("rounded-full"), cells: ["—"] },
+      ],
+    },
+    control: {
+      doc: "docs/design/05-shape.md",
+      header: [
+        "Size",
+        "Height class",
+        "px",
+        "Padding",
+        "Gap",
+        "Type",
+        "Icon",
+        "Radius",
+        "For",
+      ],
+      rows: (Object.keys(CONTROL_BOX) as ControlSize[]).map((size) => {
+        const box = CONTROL_BOX[size];
+        return {
+          key: code(size),
+          cells: [
+            code(box.height),
+            `${CONTROL[size]}`,
+            `${spacing(box.px)}`,
+            `${spacing(box.gap)}`,
+            code(typeName(box.text)),
+            `${box.icon}`,
+            code(radiusName(box.radius)),
+          ],
+        };
+      }),
+    },
+    type: {
+      doc: "docs/design/04-type.md",
+      header: ["Utility", "Size / line", "Tracking", "Weight", "For"],
+      align: ["left", "left", "right", "right", "left"],
+      rows: (Object.keys(TYPE) as TypeStep[]).map((step) => {
+        const { tracking, weight } = TYPE[step];
+        return {
+          key: code(`text-${step}`),
+          cells: [
+            measure(step),
+            tracking === undefined ? "—" : sign(parseFloat(tracking), "em"),
+            `${weight}`,
+          ],
+        };
+      }),
+    },
+    ranks: {
+      doc: "docs/design/03-colour.md",
+      header: [
+        "Rank",
+        "Needs on the page",
+        "Needs on glass",
+        "Page L",
+        "Glass L",
+      ],
+      align: ["left", "left", "left", "right", "right"],
+      rows: RANKS.map((rank) => ({
+        key: code(rank),
+        cells: [
+          null,
+          null,
+          `${page[rank].lightness}`,
+          glass[rank].lightness === 1 ? "1" : glass[rank].lightness.toFixed(2),
+        ],
+      })),
+    },
+    signals: {
+      doc: "docs/design/03-colour.md",
+      header: ["Token", "Value", "Role"],
+      rows: (Object.keys(SIGNAL_HUES) as Signal[]).map((name) => {
+        const [l, c, h] = signal(name);
+        return { key: code(name), cells: [`oklch(${l} ${c} ${h})`] };
+      }),
+    },
+    springs: {
+      doc: "docs/design/06-motion.md",
+      header: ["Spring", "Duration", "Bounce", "Rests in", "For"],
+      rows: (Object.keys(SPRINGS) as SpringName[]).map((name) => ({
+        key: code(name),
+        cells: [
+          `${SPRINGS[name].duration}s`,
+          `${SPRINGS[name].bounce}`,
+          `${spring(name).duration}s`,
+        ],
+      })),
+    },
+    stages: {
+      doc: "docs/design/06-motion.md",
+      header: ["Stage scope", "File", "Carries"],
+      rows: Object.entries(manifest.motion.stages).map(([scope, { file }]) => ({
+        key: code(scope),
+        cells: [code(file)],
+      })),
+    },
+  };
+}
