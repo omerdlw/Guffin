@@ -93,15 +93,18 @@ const day = (date: Date) => date.toISOString().slice(0, 10);
 
 type FilmShelfKey = Exclude<CompanyShelfKey, "series">;
 
-function shelfQueries(): Record<
-  FilmShelfKey,
-  { options: DiscoverOptions; title: string }
-> {
+type ShelfOptions = Pick<DiscoverOptions, "from" | "minVotes" | "to"> & {
+  sort: "popularity.desc" | "vote_average.desc" | "vote_count.desc";
+};
+
+function shelfQueries(
+  popularVotes: number,
+): Record<FilmShelfKey, { options: ShelfOptions; title: string }> {
   const today = new Date();
   const tomorrow = new Date(today.getTime() + 86_400_000);
   return {
     popular: {
-      options: { minVotes: 300, sort: "popularity.desc" },
+      options: { minVotes: popularVotes, sort: "popularity.desc" },
       title: "Most popular",
     },
     rated: {
@@ -130,41 +133,11 @@ const SHELF_ORDER: readonly FilmShelfKey[] = [
   "classics",
 ];
 
-function seriesShelfQueries(): Record<
-  FilmShelfKey,
-  { options: SeriesDiscoverOptions; title: string }
-> {
-  const today = new Date();
-  const tomorrow = new Date(today.getTime() + 86_400_000);
-  return {
-    popular: {
-      options: { minVotes: 100, sort: "popularity.desc" },
-      title: "Most popular",
-    },
-    rated: {
-      options: { minVotes: 300, sort: "vote_average.desc" },
-      title: "Highest rated",
-    },
-    upcoming: {
-      options: { from: day(tomorrow), minVotes: 0, sort: "popularity.desc" },
-      title: "Coming soon",
-    },
-    classics: {
-      options: {
-        minVotes: 50,
-        sort: "vote_count.desc",
-        to: `${today.getUTCFullYear() - CLASSIC_AGE}-12-31`,
-      },
-      title: "Classics",
-    },
-  };
-}
-
 async function readSeriesShelves(
   scope: CompanyScope,
   id: number,
 ): Promise<CompanyShelf[]> {
-  const queries = seriesShelfQueries();
+  const queries = shelfQueries(100);
   const rows = await Promise.all(
     SHELF_ORDER.map(async (key): Promise<CompanyShelf | null> => {
       const { options, title } = queries[key];
@@ -213,7 +186,7 @@ export async function readCompanyShelves(
   owner: "company" | "network" = "company",
 ): Promise<CompanyShelves> {
   if (owner === "network") return readNetworkShelves(company);
-  const queries = shelfQueries();
+  const queries = shelfQueries(300);
   const [rows, catalogue, oldest, seriesShelves, seriesFirst, seriesOldest] =
     await Promise.all([
       Promise.all(
