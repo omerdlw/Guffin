@@ -5,7 +5,7 @@ import { useNavigationIntent } from "@omerdlw/base-framework/navigation";
 import { report } from "@omerdlw/base-framework/utils";
 import { MASK_KEEP, oklab, type Rgb, shade } from "@/design/tokens/colour";
 import { cn } from "@/design/tokens/recipe";
-import { tmdbImageUrl } from "@/lib/tmdb";
+import { tmdbFit, tmdbImageUrl } from "@/lib/tmdb";
 import { bezier, clamp } from "@/motion/core/math";
 import {
   EXPOSURE_KEY,
@@ -159,6 +159,8 @@ const TALL_SCRIM = [0.7, 0.24] as const;
 
 const PREMIERE_SCRIM = [0.7, 0.46] as const;
 
+const TALL_SIZES = "max(100vw, 178svh)";
+
 export function BackdropProjection({
   className,
   cut = CUT,
@@ -202,6 +204,7 @@ export function BackdropProjection({
       premiere={premiere}
       reel={still}
       scrim={tall ? (premiere ? PREMIERE_SCRIM : TALL_SCRIM) : undefined}
+      sizes={tall ? TALL_SIZES : undefined}
       src={src}
       upcoming={upcoming}
       wipe={wipe}
@@ -276,6 +279,8 @@ const SPILL_FOOT = 0.25;
 const SPILL_DRAIN = 0.94;
 
 const READ_W = 96;
+
+const FOOT_WIDTH = 300;
 
 const READ_H = 16;
 
@@ -373,10 +378,12 @@ function Spill({ portrait, src }: { portrait: string | null; src: string }) {
   const lit = useTransform(drained, (amount) => 1 - amount);
 
   useEffect(() => {
-    const film =
-      portrait && matchMedia(PORTRAIT_MEDIA).matches ? portrait : src;
+    const upright = Boolean(portrait) && matchMedia(PORTRAIT_MEDIA).matches;
+    const film = upright && portrait ? portrait : src;
     let active = true;
-    void readFoot(film).then((colours) => {
+    void readFoot(
+      tmdbFit(upright ? "poster" : "backdrop", film, FOOT_WIDTH),
+    ).then((colours) => {
       if (active) setFoot(colours);
     });
     return () => {
@@ -449,7 +456,9 @@ async function preloadFor(pagePath: string) {
   if (!match) return;
   const path = await backdropPathOf(match[1] as BackdropKind, Number(match[2]));
   const src = path ? tmdbImageUrl("backdrop", path, "original") : null;
-  if (src) preload(src);
+  if (!src) return;
+  const span = Math.max(innerWidth, (innerHeight * 16) / 9);
+  preload(tmdbFit("backdrop", src, span * devicePixelRatio));
 }
 
 export function BackdropPreloader(): null {

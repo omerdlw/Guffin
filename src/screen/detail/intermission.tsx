@@ -11,6 +11,8 @@ import {
 import { isPageDimmed } from "@/screen/detail/house-lights";
 import { ICON_PLATE, shade, Z_INDEX } from "@/design/tokens";
 import { LOGO } from "@/design/primitives/icon";
+import { readable } from "@/motion/webgl/gl";
+import { tmdbFit } from "@/lib/tmdb";
 
 type Bezier = [number, number, number, number];
 
@@ -72,19 +74,23 @@ export function Intermission({
   title: string;
 }) {
   const [resting, setResting] = useState(false);
-  const [loaded, setLoaded] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<{ image: string; src: string } | null>(
+    null,
+  );
   const reduced = useReducedMotion();
 
   useEffect(() => {
     if (!image) return;
     let live = true;
+    const span = Math.max(innerWidth, (innerHeight * 16) / 9);
+    const src = readable(tmdbFit("backdrop", image, span * devicePixelRatio));
     const picture = new Image();
     picture.crossOrigin = "anonymous";
     picture.decoding = "async";
     picture.onload = () => {
-      if (live) setLoaded(image);
+      if (live) setLoaded({ image, src });
     };
-    picture.src = image;
+    picture.src = src;
     return () => {
       live = false;
       picture.onload = null;
@@ -131,7 +137,7 @@ export function Intermission({
     };
   }, [after, paused]);
 
-  const shown = resting && !paused && image !== null && loaded === image;
+  const shown = resting && !paused && image !== null && loaded?.image === image;
   const curve = [ease[0], ease[1], ease[2], ease[3]] as [
     number,
     number,
@@ -163,7 +169,7 @@ export function Intermission({
             }
             style={{
               animationDuration: `${drift}s`,
-              backgroundImage: `url(${image})`,
+              backgroundImage: `url(${loaded?.src})`,
               backgroundPosition: "center 30%",
               backgroundSize: "cover",
             }}

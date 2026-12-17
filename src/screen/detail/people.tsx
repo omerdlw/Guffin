@@ -9,7 +9,7 @@ import {
   DetailSection,
   DetailSwap,
 } from "@/screen/detail/theme";
-import { tmdbImageUrl } from "@/lib/tmdb";
+import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { movieHref, personHref, seriesHref } from "@/lib/site";
 import {
   CAST,
@@ -86,6 +86,8 @@ function KnownForLeaves({
   ));
 }
 
+const PHOTO_SIZES = ["w185", "h632"] as const;
+
 function CastCard({
   index,
   knownFor,
@@ -99,7 +101,8 @@ function CastCard({
 }) {
   const seat = CAST_SEATS[index]!;
   const photoPath = person.profilePath;
-  const src = tmdbImageUrl("profile", photoPath, "original");
+  const src = tmdbImageUrl("profile", photoPath, "w185");
+  const srcSet = tmdbImageSrcSet("profile", photoPath, PHOTO_SIZES);
 
   return (
     <li
@@ -135,6 +138,7 @@ function CastCard({
                 className="object-cover object-top"
                 sizes="(min-width: 768px) 280px, 40vw"
                 src={src}
+                srcSet={srcSet ?? undefined}
               />
             </span>
           ) : (

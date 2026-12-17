@@ -16,6 +16,7 @@ import {
 } from "motion/react";
 import { useEngine } from "../core/react";
 import { readable } from "./gl";
+import { tmdbFit, tmdbUrlSrcSet } from "@/lib/tmdb";
 import type { Projector } from "./projector";
 import { cursorProps } from "@/motion/cursor/props";
 
@@ -29,6 +30,7 @@ interface ProjectionProps {
   halation?: number;
   scrim?: readonly [number, number];
   mask: CSSProperties;
+  sizes?: string;
   onCut?: (src: string) => void;
   onReady?: () => void;
   position?: string;
@@ -73,6 +75,36 @@ const loadProjection = () =>
 const filmOf = (src: string, portrait: string | null) =>
   portrait && matchMedia(PORTRAIT_MEDIA).matches ? portrait : src;
 
+const BACKDROP_SET = ["w780", "w1280", "original"] as const;
+
+const PORTRAIT_SET = ["w342", "w500", "w780", "original"] as const;
+
+const PORTRAIT_SIZES = "max(100vw, 67svh)";
+
+const sourceSet = (set: string | null, read: boolean) =>
+  set && read
+    ? set
+        .split(", ")
+        .map((entry) => {
+          const [url = "", width = ""] = entry.split(" ");
+          return `${readable(url)} ${width}`;
+        })
+        .join(", ")
+    : set;
+
+function fitTo(canvas: HTMLCanvasElement, portrait: string | null) {
+  return (name: string) => {
+    const box = canvas.getBoundingClientRect();
+    const upright = name === portrait;
+    const span = Math.max(box.width, box.height * (upright ? 2 / 3 : 16 / 9));
+    return tmdbFit(
+      upright ? "poster" : "backdrop",
+      name,
+      span * devicePixelRatio,
+    );
+  };
+}
+
 export function useScrollY(): MotionValue<number> {
   const engine = useEngine();
   const [value] = useState(() => motionValue(0));
@@ -91,6 +123,7 @@ export function Projection({
   halation = 0.55,
   scrim = NO_SCRIM,
   mask,
+  sizes = "100vw",
   onCut,
   onReady,
   position = "center 20%",
@@ -155,6 +188,7 @@ export function Projection({
         running = project(target, source, {
           cut: reduced ? 0 : cut,
           defocusAt: focusRef,
+          fit: fitTo(target, portrait),
           focus: [x, y],
           foot: [foot[0], foot[1]],
           halation,
@@ -208,10 +242,10 @@ export function Projection({
 
   const portraitSource =
     portrait && !(plain && reel)
-      ? plain
-        ? portrait
-        : readable(portrait)
+      ? sourceSet(tmdbUrlSrcSet("poster", portrait, PORTRAIT_SET), !plain) ??
+        (plain ? portrait : readable(portrait))
       : null;
+  const shownSrc = plain ? (reel ?? src) : src;
 
   return (
     <div
@@ -224,7 +258,11 @@ export function Projection({
         <div className="absolute inset-0" data-slot="picture">
           <picture>
             {portraitSource ? (
-              <source media={PORTRAIT_MEDIA} srcSet={portraitSource} />
+              <source
+                media={PORTRAIT_MEDIA}
+                sizes={PORTRAIT_SIZES}
+                srcSet={portraitSource}
+              />
             ) : null}
             <motion.img
               alt=""
@@ -239,7 +277,14 @@ export function Projection({
               }}
               onLoad={plain ? onReady : () => setLoaded(true)}
               ref={image}
-              src={plain ? (reel ?? src) : readable(src)}
+              sizes={sizes}
+              src={plain ? shownSrc : readable(src)}
+              srcSet={
+                sourceSet(
+                  tmdbUrlSrcSet("backdrop", shownSrc, BACKDROP_SET),
+                  !plain,
+                ) ?? undefined
+              }
               style={{
                 filter: live ? undefined : softened,
                 objectPosition: position,

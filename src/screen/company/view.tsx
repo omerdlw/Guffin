@@ -131,7 +131,8 @@ function CompanyHero({
   series: number;
   since: number | null;
 }) {
-  const logo = tmdbImageUrl("logo", company.logoPath, "original");
+  const logo = tmdbImageUrl("logo", company.logoPath, "w500");
+  const crisp = tmdbImageUrl("logo", company.logoPath, "original");
   const place = company.headquarters ?? company.originCountry;
 
   return (
@@ -149,6 +150,7 @@ function CompanyHero({
             layout="intrinsic"
             priority
             src={logo}
+            srcSet={crisp ? `${logo} 1x, ${crisp} 2x` : undefined}
             wrapperClassName={COMPANY_HERO.logoBox}
           />
         </CompanyPart>

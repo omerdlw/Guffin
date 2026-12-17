@@ -9,7 +9,6 @@ import {
   tmdbImageUrl,
 } from "@/lib/tmdb";
 import { personHref } from "@/lib/site";
-import { readable } from "@/motion/webgl/gl";
 import { type MediaCardAspect } from "@/design/primitives/media-card";
 export interface PersonEntry {
   id: number;
@@ -102,8 +101,6 @@ export function detailSwatch(
     tmdbImageUrl("poster", posterPath, "w185")
   );
 }
-
-export const readableUrl = (src: string | null) => (src ? readable(src) : null);
 
 export function peopleTabs(
   cast: readonly PersonEntry[],

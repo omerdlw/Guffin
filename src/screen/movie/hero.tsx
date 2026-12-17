@@ -7,7 +7,6 @@ import { DetailIntermission } from "@/screen/detail/stage";
 import { DetailCount } from "@/screen/detail/theme";
 import { type MovieDetails, tmdbImageUrl } from "@/lib/tmdb";
 import { formatMoney, type MovieArtwork } from "./model";
-import { readableUrl } from "@/screen/detail/model";
 import { useReel } from "./context";
 import { useBackdropPath } from "@/screen/detail/artwork";
 import { Button } from "@/design/primitives/button";
@@ -98,7 +97,7 @@ export function MovieProjection({
 
   return (
     <DetailIntermission
-      image={readableUrl(tmdbImageUrl("backdrop", path, "original"))}
+      image={tmdbImageUrl("backdrop", path, "original")}
       title={movie.title}
     />
   );

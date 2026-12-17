@@ -38,7 +38,8 @@ export async function DetailCompanies({
       <Heading title="Companies" />
       <ul className={TILE_GRID}>
         {shown.map((company, index) => {
-          const logo = tmdbImageUrl("logo", company.logoPath, "original");
+          const logo = tmdbImageUrl("logo", company.logoPath, "w300");
+          const crisp = tmdbImageUrl("logo", company.logoPath, "w500");
           return (
             <DetailPart
               as="li"
@@ -63,6 +64,7 @@ export async function DetailCompanies({
                     alt={company.name}
                     ink={inks[index] ?? "own"}
                     src={logo}
+                    srcSet={crisp ? `${logo} 1x, ${crisp} 2x` : undefined}
                   />
                 ) : (
                   <span className="line-clamp-2 text-footnote font-medium text-content">
@@ -84,10 +86,12 @@ function CompanyLogo({
   alt,
   ink,
   src,
+  srcSet,
 }: {
   alt: string;
   ink: LogoInk;
   src: string;
+  srcSet?: string;
 }): JSX.Element {
   return (
     <Image
@@ -100,6 +104,7 @@ function CompanyLogo({
       fit="contain"
       layout="intrinsic"
       src={src}
+      srcSet={srcSet}
       wrapperClassName={STUDIO.tileLogoBox}
     />
   );

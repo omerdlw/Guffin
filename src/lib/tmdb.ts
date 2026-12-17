@@ -129,14 +129,18 @@ export const TMDB_CACHE_TAG = "tmdb";
 export const tmdbCacheTag = (...parts: (string | number)[]) =>
   [TMDB_CACHE_TAG, ...parts].join(":");
 
-interface TmdbImageSizes {
-  backdrop: "w300" | "w780" | "w1280" | "original";
-  logo: "w45" | "w92" | "w154" | "w185" | "w300" | "w500" | "original";
-  poster: "w92" | "w154" | "w185" | "w342" | "w500" | "w780" | "original";
-  profile: "w45" | "w185" | "h632" | "original";
-}
+const TMDB_IMAGE_SIZES = {
+  backdrop: ["w300", "w780", "w1280", "original"],
+  logo: ["w45", "w92", "w154", "w185", "w300", "w500", "original"],
+  poster: ["w92", "w154", "w185", "w342", "w500", "w780", "original"],
+  profile: ["w45", "w185", "h632", "original"],
+} as const;
 
-type TmdbImageKind = keyof TmdbImageSizes;
+type TmdbImageSizes = {
+  [K in keyof typeof TMDB_IMAGE_SIZES]: (typeof TMDB_IMAGE_SIZES)[K][number];
+};
+
+export type TmdbImageKind = keyof TmdbImageSizes;
 
 const ORIGINAL_WIDTH: Record<TmdbImageKind, number> = {
   backdrop: 3840,
@@ -148,6 +152,10 @@ const ORIGINAL_WIDTH: Record<TmdbImageKind, number> = {
 const HEIGHT_SIZE_WIDTH: Partial<Record<string, number>> = { h632: 421 };
 
 const IMAGE_PATH = /^\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp|svg)$/;
+
+const IMAGE_URL = new RegExp(
+  `^${TMDB_IMAGE_BASE_URL.replaceAll(".", "\\.")}/[a-z0-9]+(/[A-Za-z0-9_-]+\\.(?:jpe?g|png|webp|svg))$`,
+);
 
 export function isTmdbImagePath(value: unknown): value is string {
   return typeof value === "string" && IMAGE_PATH.test(value);
@@ -162,6 +170,13 @@ export function tmdbImageUrl<K extends TmdbImageKind>(
   return `${TMDB_IMAGE_BASE_URL}/${size}${path}`;
 }
 
+function sizeWidth(kind: TmdbImageKind, size: string): number | null {
+  const match = /^w(\d+)$/.exec(size);
+  if (match) return Number(match[1]);
+  if (size === "original") return ORIGINAL_WIDTH[kind];
+  return HEIGHT_SIZE_WIDTH[size] ?? null;
+}
+
 export function tmdbImageSrcSet<K extends TmdbImageKind>(
   kind: K,
   path: string | null | undefined,
@@ -169,16 +184,37 @@ export function tmdbImageSrcSet<K extends TmdbImageKind>(
 ): string | null {
   const entries: string[] = [];
   for (const size of sizes) {
-    const match = /^w(\d+)$/.exec(size);
-    const width =
-      match?.[1] ??
-      (size === "original" ? ORIGINAL_WIDTH[kind] : null) ??
-      HEIGHT_SIZE_WIDTH[size] ??
-      null;
+    const width = sizeWidth(kind, size);
     const url = tmdbImageUrl(kind, path, size);
     if (width && url) entries.push(`${url} ${width}w`);
   }
   return entries.length > 0 ? entries.join(", ") : null;
+}
+
+export function tmdbImagePathOf(url: string): string | null {
+  return IMAGE_URL.exec(url)?.[1] ?? null;
+}
+
+export function tmdbFit(
+  kind: TmdbImageKind,
+  url: string,
+  pixels: number,
+): string {
+  const path = tmdbImagePathOf(url);
+  if (!path) return url;
+  const size =
+    TMDB_IMAGE_SIZES[kind].find(
+      (candidate) => (sizeWidth(kind, candidate) ?? 0) >= pixels,
+    ) ?? "original";
+  return `${TMDB_IMAGE_BASE_URL}/${size}${path}`;
+}
+
+export function tmdbUrlSrcSet<K extends TmdbImageKind>(
+  kind: K,
+  url: string,
+  sizes: readonly TmdbImageSizes[K][],
+): string | null {
+  return tmdbImageSrcSet(kind, tmdbImagePathOf(url), sizes);
 }
 
 export type MovieDetails = z.output<typeof movieDetailsSchema>;

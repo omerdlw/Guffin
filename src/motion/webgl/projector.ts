@@ -90,6 +90,7 @@ export interface Projector {
 interface ProjectionOptions {
   cut: number;
   defocusAt: RefObject<((y: number) => number) | undefined>;
+  fit: (src: string) => string;
   focus: [number, number];
   foot: [number, number];
   halation: number;
@@ -662,6 +663,7 @@ export function project(
   {
     cut: cutRun,
     defocusAt,
+    fit,
     focus,
     foot,
     halation,
@@ -1183,13 +1185,14 @@ export function project(
   };
 
   const fetchReel = async (name: string) => {
-    const bitmap = await decodeWhole(readable(name));
+    const sized = readable(fit(name));
+    const bitmap = await decodeWhole(sized);
     if (bitmap) return expose(bitmap, name);
     if (disposed) return null;
     const picture = new Image();
     picture.crossOrigin = "anonymous";
     picture.decoding = "async";
-    picture.src = readable(name);
+    picture.src = sized;
     return develop(picture, name);
   };
 

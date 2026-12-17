@@ -27,7 +27,7 @@ type AiredThrough = Readonly<Record<number, number>>;
 
 const POSTER_SIZES = "(min-width: 768px) 22vw, 30vw";
 
-const STILL_WIDTHS = ["w300", "w780", "w1280", "original"] as const;
+const STILL_WIDTHS = ["w300", "w780", "w1280"] as const;
 
 const stillSizes = (count: number) =>
   `(min-width: 1152px) ${Math.round(1152 / Math.min(count, 7))}px, (min-width: 768px) ${Math.round(100 / Math.min(count, 5))}vw, ${Math.round(100 / Math.min(count, 3))}vw`;
@@ -102,7 +102,7 @@ function SeasonCard({
       href={seasonHref(seriesId, season.number)}
       image={{
         sizes,
-        src: tmdbImageUrl("backdrop", still ?? fallback, "original"),
+        src: tmdbImageUrl("backdrop", still ?? fallback, "w780"),
         srcSet:
           tmdbImageSrcSet("backdrop", still ?? fallback, STILL_WIDTHS) ??
           undefined,

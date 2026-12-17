@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { createStore } from "@/lib/store";
 import { createHold } from "@/lib/use-store";
 import { entityMetadata } from "@/lib/site";
+import { tmdbFit, tmdbImagePathOf, tmdbUrlSrcSet } from "@/lib/tmdb";
 
 describe("createStore", () => {
   test("reads lazily and notifies on change only", () => {
@@ -70,5 +71,40 @@ describe("entityMetadata", () => {
   test("falls back to the label for a bad or missing id", async () => {
     expect((await metadata(props("x"))).title).toMatch(/^Thing · /);
     expect((await metadata(props("2"))).title).toMatch(/^Thing · /);
+  });
+});
+
+describe("tmdbFit", () => {
+  const base = "https://image.tmdb.org/t/p";
+
+  test("picks the smallest size that covers the width", () => {
+    expect(tmdbFit("backdrop", `${base}/original/a.jpg`, 700)).toBe(
+      `${base}/w780/a.jpg`,
+    );
+    expect(tmdbFit("backdrop", `${base}/original/a.jpg`, 1100)).toBe(
+      `${base}/w1280/a.jpg`,
+    );
+    expect(tmdbFit("poster", `${base}/w92/b.png`, 400)).toBe(
+      `${base}/w500/b.png`,
+    );
+  });
+
+  test("falls back to the original past the largest size", () => {
+    expect(tmdbFit("backdrop", `${base}/w300/a.jpg`, 2400)).toBe(
+      `${base}/original/a.jpg`,
+    );
+  });
+
+  test("leaves other addresses alone", () => {
+    const own = "https://example.com/me.jpg";
+    expect(tmdbFit("backdrop", own, 300)).toBe(own);
+    expect(tmdbImagePathOf(`${base}/original/a.jpg?gl`)).toBeNull();
+    expect(tmdbUrlSrcSet("poster", own, ["w342"])).toBeNull();
+  });
+
+  test("builds a srcset from a full address", () => {
+    expect(
+      tmdbUrlSrcSet("backdrop", `${base}/original/a.jpg`, ["w780", "w1280"]),
+    ).toBe(`${base}/w780/a.jpg 780w, ${base}/w1280/a.jpg 1280w`);
   });
 });

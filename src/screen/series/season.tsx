@@ -186,7 +186,7 @@ function SeasonEpisodes({
     <DetailSection className="flex w-full flex-col" cue="shelf">
       <ol className="mx-auto flex w-full max-w-measure flex-col gap-22">
         {episodes.map((episode, index) => {
-          const src = tmdbImageUrl("backdrop", episode.stillPath, "original");
+          const src = tmdbImageUrl("backdrop", episode.stillPath, "w1280");
           const line = [
             `Episode ${episode.number}`,
             formatDay(episode.airDate),

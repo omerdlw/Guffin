@@ -1,7 +1,6 @@
 "use client";
 
 import { DetailIntermission } from "@/screen/detail/stage";
-import { readableUrl } from "@/screen/detail/model";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import type { SeriesArtworkKey } from "./model";
 import { useBackdropPath } from "@/screen/detail/artwork";
@@ -49,7 +48,7 @@ export function SeriesProjection({
   const path = useBackdropPath(artwork.kind, artwork.id, series.backdropPath);
   return (
     <DetailIntermission
-      image={readableUrl(tmdbImageUrl("backdrop", path, "original"))}
+      image={tmdbImageUrl("backdrop", path, "original")}
       title={series.title}
     />
   );

@@ -227,33 +227,25 @@ const GALLERY_TAB_ORDER: readonly GalleryTab[] = ["backdrops", "posters"];
 const GALLERY_REACH_STEP = 18;
 
 const THUMBNAIL_WIDTHS = {
-  gallery: {
-    backdrops: ["w300", "w780", "w1280", "original"],
-    posters: ["w185", "w342", "w500", "w780", "original"],
-  },
-  wall: {
-    backdrops: ["w300", "w780", "w1280", "original"],
-    posters: ["w185", "w342", "w500", "w780", "original"],
-  },
+  backdrops: ["w300", "w780", "w1280"],
+  posters: ["w185", "w342", "w500", "w780"],
 } as const;
 
-function thumbnailFor(
-  variant: "gallery" | "wall",
-  tab: GalleryTab,
-  path: string,
-) {
-  const widths = THUMBNAIL_WIDTHS[variant];
+function thumbnailFor(tab: GalleryTab, path: string) {
   if (tab === "backdrops") {
     return {
       crossOrigin: "anonymous" as const,
-      src: tmdbImageUrl("backdrop", path, "original"),
-      srcSet: tmdbImageSrcSet("backdrop", path, widths.backdrops) ?? undefined,
+      src: tmdbImageUrl("backdrop", path, "w780"),
+      srcSet:
+        tmdbImageSrcSet("backdrop", path, THUMBNAIL_WIDTHS.backdrops) ??
+        undefined,
     };
   }
   return {
     crossOrigin: undefined,
-    src: tmdbImageUrl("poster", path, "original"),
-    srcSet: tmdbImageSrcSet("poster", path, widths.posters) ?? undefined,
+    src: tmdbImageUrl("poster", path, "w500"),
+    srcSet:
+      tmdbImageSrcSet("poster", path, THUMBNAIL_WIDTHS.posters) ?? undefined,
   };
 }
 
@@ -342,7 +334,7 @@ export function DetailGallery({
           >
             {images.map((path, index) => {
               const label = `View ${view.noun} ${index + 1} of ${title}`;
-              const shown = thumbnailFor("gallery", key, path);
+              const shown = thumbnailFor(key, path);
               return (
                 <MediaCard
                   key={path}
@@ -390,7 +382,7 @@ export function DetailGalleryWall({
         label: view.label,
         noun: view.noun,
         pictures: images.map((path) => {
-          const shown = thumbnailFor("wall", key, path);
+          const shown = thumbnailFor(key, path);
           return {
             crossOrigin: shown.crossOrigin,
             full: galleryOriginal(key, path),
