@@ -157,7 +157,7 @@ const modalThemeConfig = defineTheme(modalTheme, {
       "data-[layout=side-mobile]:w-full data-[layout=side-mobile]:self-stretch",
     ].join(" "),
 
-    panel: "modal-panel ui-motion relative flex flex-col",
+    panel: "ui-motion relative flex flex-col",
     panelBare:
       "overflow-visible bg-transparent ring-1 ring-transparent ring-inset",
     panelChrome: [

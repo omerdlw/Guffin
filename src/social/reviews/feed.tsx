@@ -214,7 +214,7 @@ function RatingTile({
               } as CSSProperties
             }
           >
-            <span className="w-full truncate text-body leading-tight font-semibold text-content">
+            <span className="w-full truncate text-body font-semibold text-content">
               {label}
             </span>
             {isRated(review.rating) ? (

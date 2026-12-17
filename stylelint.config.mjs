@@ -27,12 +27,6 @@ const config = {
   },
   overrides: [
     {
-      files: ["src/design/styles/tokens.css", "src/design/styles/themes.css"],
-      rules: {
-        "declaration-property-value-disallowed-list": roles({ colour: false }),
-      },
-    },
-    {
       files: ["src/motion/**/*.css"],
       rules: {
         "declaration-property-value-disallowed-list": roles({ timing: false }),
