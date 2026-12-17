@@ -21,21 +21,17 @@ interface Beat extends Look {
   delay?: number;
 }
 
-/** The picture coming up once it is ready (`data-ready`). */
 export interface Enter {
   on: "ready";
   from: Look;
   duration: number;
   delay?: number;
   ease?: Curve;
-  /** Seconds the opacity takes beside a move; by default only its first beat. */
   cover?: number;
 }
 
 interface Drift {
-  /** Where the scrubbed move ends; left out, it ends at rest. */
   to?: Look;
-  /** Where it starts; left out, it starts at rest. */
   from?: Look;
   range: readonly [string, string];
   on?: "page" | "view";
@@ -107,7 +103,6 @@ export interface Choreography<P extends string> {
 
 const STANDARD: Curve = [0.2, 0, 0, 1];
 
-/** Opacity only covers the start of a move, never the whole of it. */
 const COVER = 0.12;
 
 const curve = (c: Curve = STANDARD) =>
@@ -155,14 +150,12 @@ interface Place {
   target: string;
 }
 
-/** The picture plays once it is ready. */
 const gate = ({ target }: Place) =>
   `${target}:is([data-ready], [data-ready] *)`;
 
 interface Track {
   keyframes: string;
   shorthand: string;
-  /** How many animations the shorthand lists. */
   count?: number;
   timeline?: string;
   range?: string;
@@ -259,7 +252,6 @@ function trackRules(selector: string, tracks: (Track | null)[]): string {
       css += rule(track.gate!, declare(usable(open(track)), timelines));
     return css;
   };
-  /* Until it plays, the picture rests where its entrance starts. */
   const holds = gated
     .map((t) => {
       const later = all
@@ -339,11 +331,6 @@ function stateRules(
       ...declare(moves.hover, reduced),
       ...timing(moves.hover),
     ])}}`;
-  /*
-   * What only a pointer could uncover would be an invisible focus stop. Asked
-   * as focus within under the keyboard, not `:has(:focus-visible)`: a `:has()`
-   * made every node the page added restyle the whole document.
-   */
   if (moves.hover?.opacity !== undefined)
     css += rule(`html[data-keyboard] ${swap(":focus-within")}`, [
       ...declare(moves.hover, reduced),

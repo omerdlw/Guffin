@@ -104,10 +104,6 @@ const REST = shift(0, 0);
 const BLOOM = spring("smooth");
 const GATHER = leave("snappy");
 
-/*
- * The frame only travels: it never fades, since its glass would lose the page
- * behind it for as long as an ancestor of it was not fully opaque.
- */
 const position = (from: string): ModalPositionMotion => ({
   variants: {
     hidden: { transform: from },

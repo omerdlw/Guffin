@@ -39,7 +39,6 @@ export function DetailStage({
   light,
   root: Root = DetailStageRoot,
 }: {
-  /** The stage whose composition plays: the detail stage by default. */
   root?: typeof DetailStageRoot;
   children: ReactNode;
   light?: string | null;

@@ -21,10 +21,6 @@ import { BUTTON, Button } from "@/design/primitives/button";
 import { Icon } from "@/design/primitives/icon";
 import { DockLink } from "@/design/dock/link";
 
-/*
- * The place the dock keeps above the card. The framework hands its header
- * action a class of its own, which this element has no use for.
- */
 function HeaderHost({
   onHost,
 }: {
@@ -40,7 +36,6 @@ interface HeaderSlot {
 
 const HeaderSlotContext = createContext<HeaderSlot | null>(null);
 
-/** Whether the surface this is drawn in has a step below it in the stack. */
 function useStepBelow() {
   const id = useSurfaceId();
   return useDockSelector((state) => {
@@ -51,14 +46,6 @@ function useStepBelow() {
   });
 }
 
-/**
- * The one row a surface keeps above its card, owned by its stage. It holds
- * the way back, first, when the surface is a step opened from another, then
- * whatever the surface puts in `<SurfaceHeader>`, all in one centred group:
- * the way back sits with the controls, never off at an edge, and the row is
- * there from step to step, so moving between steps swaps what it holds in
- * place instead of fading one row out and another in.
- */
 export function SurfaceHeaderFrame({ children }: { children: ReactNode }) {
   const back = useStepBelow();
   const { closeSurface } = useDockActions();
@@ -87,7 +74,6 @@ export function SurfaceHeaderFrame({ children }: { children: ReactNode }) {
         ? createPortal(
             <div
               className="flex w-full flex-wrap items-center justify-center gap-1.5 select-none"
-              // A press up here is not the start of a swipe on the card.
               onPointerDown={(event) => event.stopPropagation()}
             >
               {back !== null ? (
@@ -118,16 +104,6 @@ export function SurfaceHeaderFrame({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * What a surface keeps above its card: any controls, each in a
- * `SurfaceHeaderPane`. They are drawn through a portal into the row its
- * stage keeps, so they stay part of the surface's own tree, with its state.
- *
- * The row is centred and runs edge to edge with the card below it, so a pane
- * that takes a row of its own (`wide`) lines up with the card's own edges.
- * The view switch sits in the middle; a tool that acts on the whole surface
- * flanks it, one on each side when there are two.
- */
 export function SurfaceHeader({ children }: { children: ReactNode }) {
   const header = useContext(HeaderSlotContext);
   const claim = header?.claim;
@@ -137,7 +113,6 @@ export function SurfaceHeader({ children }: { children: ReactNode }) {
   return createPortal(children, header.slot);
 }
 
-/** One pane of the dock's glass in a surface's header; what it holds draws no track. */
 export function SurfaceHeaderPane({
   children,
   className,
@@ -145,13 +120,11 @@ export function SurfaceHeaderPane({
 }: {
   children: ReactNode;
   className?: string;
-  /** Takes a row of its own, as wide as the card (a search field). */
   wide?: boolean;
 }) {
   return (
     <div
       className={cn(
-        // The dock card's own material, shadow and all.
         "glass-sheer",
         "pointer-events-auto flex h-9 max-w-full min-w-0 items-center gap-0.5 rounded-full p-0.5",
         wide && "w-full basis-full",
@@ -169,11 +142,6 @@ const ACTION = {
   text: BUTTON.root({ intent: "ghost", shape: "pill", size: "sm" }),
 };
 
-/**
- * One action on the whole surface, in a pane of its own: an icon, or an icon
- * and its words when `text` is set. With `href` it is a link the dock follows.
- * The pane is its edge, so the button inside is ghost.
- */
 export function SurfaceHeaderAction({
   disabled,
   href,

@@ -4,7 +4,6 @@ import { Icon } from "@/design/primitives/icon";
 const RADIUS = 7;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-/** A small ring that fills with progress; a check at 100%. */
 export function ProgressRing({
   size = 18,
   value,

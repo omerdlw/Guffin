@@ -122,7 +122,6 @@ export function Projection({
       : `saturate(${(1 - amount * 0.35).toFixed(3)})`;
   });
 
-  // The projector reads the defocus on every scroll frame, outside React.
   useEffect(() => {
     focusRef.current = defocusAt;
   }, [defocusAt]);

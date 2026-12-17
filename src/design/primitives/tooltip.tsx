@@ -58,7 +58,6 @@ interface FloatTipProps {
   triggerRef?: Ref<HTMLButtonElement>;
 }
 
-/** The framework's tooltip, drawn on Base UI. */
 export function FloatTip({
   align = "center",
   children,
@@ -324,8 +323,6 @@ export function TipHost(): null {
       node.style.padding =
         layout === "portrait" || layout === "account" ? "6px" : "";
       node.replaceChildren(next);
-      /* The tip wears its line's layout: its own look is asked of it, not
-         found with `:has()`, which made every added node restyle the page. */
       if (layout) node.dataset.layout = layout;
       else delete node.dataset.layout;
       if (layout === "account") node.dataset.glass = "regular";
@@ -526,7 +523,6 @@ export function TipHost(): null {
       hide();
     };
 
-    // The keyboard asks for a tip the way a hovering pointer does.
     const onFocus = (event: globalThis.FocusEvent) => {
       const target = event.target as Element | null;
       const control = target?.closest<HTMLElement>(TRIGGER);

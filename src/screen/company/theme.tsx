@@ -18,7 +18,6 @@ const COMPANY_STAGE = defineStage({
     "film",
   ],
   sections: ["shelf", "catalogue"],
-  /* Only the picture has motion of its own (`motion.ts`). */
   motion: {
     parts: {
       backdrop: backdrop(expose()),

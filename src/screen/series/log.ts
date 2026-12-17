@@ -44,7 +44,6 @@ export const SERIES_LOG = z
       isSpoiler: z.boolean().default(false),
       rating: z.number().nullable().default(null),
     }),
-    // "watched through here"; null leaves progress alone
     progress: PROGRESS_SCOPE.nullable().default(null),
     watchedOn: z.iso.date().nullable().default(null),
   })
@@ -174,7 +173,6 @@ export async function readSeriesLog(
   };
 }
 
-/** The cursor a request asks for, or null when it changes nothing. */
 export function targetCursor(
   aired: readonly Aired[],
   current: Cursor,
@@ -192,7 +190,6 @@ export function targetCursor(
   return { cursor, direction: "forward" };
 }
 
-/** Where a rating moves the cursor: only ever forward. */
 export function ratingCursor(
   aired: readonly Aired[],
   current: Cursor,

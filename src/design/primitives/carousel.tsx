@@ -22,7 +22,6 @@ import { cursorProps } from "@/motion/cursor/props";
 export const CAROUSEL = {
   root: recipe({ base: "relative w-full" }),
   track: recipe({
-    // the 4px round the track is room for a card's focus outline
     base: "relative -m-1 flex p-1 scroll-px-1 snap-x snap-mandatory cursor-grab touch-pan-y gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain select-none data-[dragging=true]:cursor-grabbing data-[dragging=true]:snap-none",
   }),
   slide: recipe({ base: "shrink-0 snap-start" }),
@@ -83,7 +82,6 @@ function useArrowLine(box: { current: HTMLElement | null }) {
 const SIDES = ["left", "right"] as const;
 const EDGE_TOLERANCE = 4;
 const DRAG_THRESHOLD = 5;
-/** How much of the row an arrow moves by; snapping lands it on a slide. */
 const SCROLL_STEP = 0.8;
 
 const ARROW = {
@@ -174,7 +172,6 @@ function useDragScroll(ref: { current: HTMLElement | null }): void {
     };
     const onMove = (event: PointerEvent) => {
       if (!pressed) return;
-      /* The button came up where no pointerup reached us (off the window). */
       if ((event.buttons & 1) === 0) return onUp();
       const delta = event.clientX - startX;
       if (!dragged && Math.abs(delta) > DRAG_THRESHOLD) {
@@ -186,17 +183,11 @@ function useDragScroll(ref: { current: HTMLElement | null }): void {
     const onUp = () => {
       pressed = false;
       delete track.dataset.dragging;
-      // the click, if any, comes before this; a drag never outlives its press
       if (dragged)
         setTimeout(() => {
           dragged = false;
         }, 0);
     };
-    /*
-     * The click a drag ends in is swallowed at the window, before anything
-     * else hears it: the hand-off listens on the document and would lift the
-     * poster under the cursor as if it had been chosen.
-     */
     const onClickCapture = (event: MouseEvent) => {
       if (!dragged) return;
       if (!(event.target instanceof Node) || !track.contains(event.target))
@@ -223,7 +214,6 @@ function useDragScroll(ref: { current: HTMLElement | null }): void {
   }, [ref]);
 }
 
-/** The slide an arrow, Home or End moves to; null when there is none. */
 export function slideFor(
   key: string,
   from: number,
@@ -261,10 +251,6 @@ const focusables = (slide: Element) =>
       element.hasAttribute(ROVED) || element.getAttribute("tabindex") !== "-1",
   );
 
-/*
- * One Tab stop for the whole row: only the current slide's controls stay in
- * the Tab order, and the arrow keys move which slide that is.
- */
 function useRovingSlides(ref: { current: HTMLElement | null }) {
   const current = useRef(0);
 
@@ -297,12 +283,6 @@ function useRovingSlides(ref: { current: HTMLElement | null }) {
       );
       seat(Math.max(0, firstInView(edges, track.scrollLeft)));
     };
-    /*
-     * The tab stop only matters by the next key press: the slides are
-     * measured once, just after a paint, where their places are laid out
-     * already. Measured on mount, or as cards stream in, it lays the whole
-     * arriving page out in the middle of its commit.
-     */
     let pending: (() => void) | null = null;
     const settle = () => {
       pending ??= afterPaint(() => {
@@ -379,11 +359,6 @@ function Rack({
   useDragScroll(track);
   useRovingSlides(track);
 
-  /*
-   * The browser says when the first or last slide leaves or enters the row:
-   * that is where the arrows show, and the last slide coming within a row's
-   * width of the edge asks for more.
-   */
   useEffect(() => {
     const el = track.current;
     const first = el?.firstElementChild;
@@ -471,7 +446,6 @@ function Rack({
             })}
             key={side}
             onClick={() => scrollBy(arrow.direction)}
-            // The keyboard moves with the arrow keys instead.
             tabIndex={-1}
           >
             <Glyph className={CAROUSEL.icon()} icon={arrow.icon} />

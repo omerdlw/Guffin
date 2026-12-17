@@ -75,7 +75,6 @@ describe("otp field", () => {
 });
 
 describe("carousel keys", () => {
-  // which slides hold something to focus
   const slides = [true, false, true, true];
 
   test.each([

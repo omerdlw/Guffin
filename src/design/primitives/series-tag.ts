@@ -28,7 +28,6 @@ function readTag(id: string): Promise<string | null> {
       })
       .catch(() => null);
     tags.set(id, tag);
-    // A miss is asked again on the next visit to the card.
     void tag.then((value) => {
       if (value === null) tags.delete(id);
     });
@@ -36,10 +35,6 @@ function readTag(id: string): Promise<string | null> {
   return tag;
 }
 
-/**
- * Name, year and season count for a card that leads to a series, read the
- * first time the card is pointed at. Null for every other card.
- */
 export function useSeriesTag(href: string | undefined) {
   const id = href?.match(SERIES_PAGE)?.[1];
   const [found, setFound] = useState<{ id: string; tag: string } | null>(null);

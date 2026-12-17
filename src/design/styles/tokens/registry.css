@@ -1,16 +1,3 @@
-/*
- * The palette's custom properties, registered.
- *
- * Every colour here is derived from the page's light through a chain of
- * relative colours (`oklch(from var(--color-surface) ...)`, page.css). Left
- * unregistered, a property keeps its text, so each element that used one
- * resolved the whole chain again on every style pass: a full pass over a
- * film page took ~55ms. Registered as a <color>, it is computed once where it
- * is declared (:root, or a [data-page-scope]) and inherited as a finished
- * colour: the same pass takes ~25ms and every colour is unchanged.
- *
- * A name added to the palette with a colour value belongs here too.
- */
 @property --_content-ground {
   syntax: "<color>";
   inherits: true;

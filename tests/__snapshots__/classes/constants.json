@@ -18,7 +18,6 @@
   "tones": {
     "ACTION_TONE": "bg-action/10 text-action hover:bg-action hover:text-content-inverse",
     "BACKDROP": "bg-scrim",
-    "CHOSEN": "tint-chosen rim-chosen",
     "DIM": "bg-scrim",
     "FILL": "bg-fill ring-1 ring-border ring-inset hover:bg-fill-hover hover:ring-border-strong",
     "FLOAT": "glass [--glass-shadow:0_0_transparent]",

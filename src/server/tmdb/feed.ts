@@ -38,7 +38,6 @@ interface FeedOptions {
   signal?: AbortSignal;
 }
 
-/** Talk shows, news and soaps air every day and would crowd out the rest. */
 const DAILY_GENRES = "10767,10763,10766";
 
 export interface SeriesAiredOptions extends FeedOptions {
@@ -64,7 +63,6 @@ export interface FeedApi {
   ): Promise<Result<TitleVideo[], TmdbError>>;
 }
 
-/** Series shelves and trailers for the home page. */
 export function createFeedApi(transport: TmdbTransport): FeedApi {
   const language = TMDB_DEFAULT_LANGUAGE;
   return {

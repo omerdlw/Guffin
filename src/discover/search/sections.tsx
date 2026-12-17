@@ -63,12 +63,10 @@ function Option({
       data-active={active ? "" : undefined}
       data-kind={halo ? "tile" : "row"}
       onClick={(event) => {
-        // A pointer lands on the link inside; Enter clicks the row itself.
         if (!(event.target as Element).closest("a")) onTake();
       }}
       value={value}
     >
-      {/* The row's own id is Base UI's; the sheet finds it by this one. */}
       <div
         className="relative z-10 min-w-0"
         data-kind={halo ? "tile" : "row"}

@@ -102,9 +102,6 @@ const THEMES = [
   .join("\n");
 const COLOUR_TOKENS = read("src/design/styles/tokens/colour.css");
 
-// Every rule of a stylesheet with the @media conditions it sits in. Media
-// blocks are kept apart: a value under a visitor's setting is never the
-// theme's value.
 function rulesOf(css: string) {
   const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
   const out: { media: string; selector: string; body: string }[] = [];
@@ -134,9 +131,6 @@ function rulesOf(css: string) {
   return out;
 }
 
-// The custom properties valued in themes/ under a selector list, which must
-// hold every selector of `scope`. Rules under a media condition are not the
-// theme's values and are left out.
 function valuesIn(scope: string): Record<string, string> {
   const wanted = scope.split(",").map((part) => part.trim());
   const found: Record<string, string> = {};
@@ -377,7 +371,6 @@ describe("page and content", () => {
     });
 
     test("glass is never painted solid by element: clear glass stays clear", () => {
-      // The one query is a page control's edge, which is not glass.
       const css = read("src/design/styles/liquid.css").replace(
         /\n\.glass-control \{[\s\S]*?\n\}/,
         "",
@@ -618,7 +611,6 @@ describe("type", () => {
     }
   });
 
-  // Evaluates `clamp(min, a + b vw, max)` or a plain rem at a viewport width.
   const fluid = (step: TypeStep, width: number) => {
     const { size } = TYPE[step];
     const rem = (n: number) => n * 16;
@@ -716,7 +708,6 @@ test("pages speak to the cursor only through cursorProps()", () => {
 });
 
 describe("golden grids", () => {
-  // The home page's grids: the reel and the guest panel.
   const LAYOUT = read("src/discover/home/classes.ts");
 
   test("two-column grids split 1 : φ, so the minor column is (W − gap) / φ²", () => {
@@ -762,7 +753,6 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-/** Every file that declares a stage with a stylesheet, found, not listed. */
 const STAGE_FILES = walk("src").filter(
   (path) => /\.tsx?$/.test(path) && /defineStage\(\{\s*scope:/.test(read(path)),
 );
@@ -1008,7 +998,6 @@ describe("swell clip", () => {
   });
 
   test("a thumb's swell stops at the clip margin", () => {
-    // Half the most a thumb swells, less the 2px it sits inside its track.
     expect(THUMB_SWELL / 2 - 2).toBe(SWELL_REACH);
   });
 
@@ -1220,7 +1209,6 @@ function customProperties(dir: string): Set<string> {
 }
 
 test("the design system stays small", () => {
-  // A new custom property replaces one, or is shared (chapter 11.3).
   expect(customProperties("src").size).toBeLessThanOrEqual(158);
 });
 
@@ -1331,8 +1319,6 @@ describe("a page control is fill and rim", () => {
   });
 });
 
-// A <Button> without an intent draws no box at all: dropping "lit" must not
-// drop the intent with it.
 test.each([
   "src/screen/movie/log-actions.tsx",
   "src/screen/series/log-actions.tsx",

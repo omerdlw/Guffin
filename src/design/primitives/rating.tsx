@@ -16,10 +16,6 @@ function fillWidth(star: number, value: number | null): number {
   return value >= star - 0.5 ? 12 : 0;
 }
 
-/*
- * Five stars in halves: a radio group, so the arrows move by half a star.
- * Choosing the chosen score again clears it.
- */
 export function Rating({
   disabled = false,
   onChange,
@@ -31,7 +27,6 @@ export function Rating({
 }): JSX.Element {
   const [hover, setHover] = useState<number | null>(null);
   const shown = hover ?? value;
-  // clip ids are document-wide: two ratings on one page must not share them
   const clip = useId();
 
   const half = (score: number, side: string) => (

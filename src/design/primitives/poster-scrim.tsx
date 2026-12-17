@@ -74,12 +74,6 @@ function sample(image: HTMLImageElement): Shade | null {
   return result;
 }
 
-/**
- * The foot of a card, shaded and lettered in the colours of the picture it
- * sits on. It reads the card's own image once it has loaded, so nothing is
- * fetched twice. Until then, or when the picture cannot be read, it falls
- * back to the page colours.
- */
 export function PosterScrim({
   children,
   className,
@@ -87,7 +81,6 @@ export function PosterScrim({
 }: {
   children: ReactNode;
   className?: string;
-  /** Letter every line in the picture's colour, stars aside. */
   tint?: boolean;
 }): JSX.Element {
   const box = useRef<HTMLDivElement>(null);

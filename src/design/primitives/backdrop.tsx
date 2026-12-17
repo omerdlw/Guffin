@@ -157,7 +157,6 @@ const TALL_FOOT = [0.4, 0.6] as const;
 
 const TALL_SCRIM = [0.7, 0.24] as const;
 
-/* A premiere sets its titles over the picture, so they get more shade. */
 const PREMIERE_SCRIM = [0.7, 0.46] as const;
 
 export function BackdropProjection({
@@ -220,7 +219,6 @@ export function Backdrop({
 }: {
   children?: ReactNode;
   portrait?: string | null;
-  /** The picture opens the page: it comes up slowly. */
   premiere?: boolean;
   size?: Exclude<BackdropSize, "fill">;
   src: string;

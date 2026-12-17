@@ -46,7 +46,6 @@ interface SegmentedProps<K extends string> {
   ariaLabel?: string;
   className?: string;
   items: readonly SegmentedItem<K>[];
-  /** "view" switches what is shown (tabs); "value" sets a value (radios). */
   kind?: "view" | "value";
   onChange: (key: K) => void;
   size?: ControlSize;
@@ -61,11 +60,6 @@ interface Box {
 
 const ITEM = '[role="tab"], [role="radio"]';
 const STRIDE = 2600;
-/*
- * How a held thumb swells as it turns to glass: as tall as the switch's knob
- * grows, a little less across, and never more than THUMB_SWELL pixels, so a
- * wide segment does not balloon and no swell clip cuts it.
- */
 const SWELL_X = 0.2;
 const SWELL_Y = LENS_SCALE - 1;
 
@@ -117,9 +111,7 @@ export function Segmented<K extends string>({
       if (!chosenFill || !glass) return null;
       const reduced = reducedMotion();
       const glassy = glassThumb(glass);
-      // Where the thumb cannot turn to glass it stays the solid pill.
       const turns = thumbTurnsToGlass();
-      /** The width the thumb is headed for: the lens is laid out at it. */
       let resting = 0;
       let shown = false;
       const tabs = () => Array.from(list.querySelectorAll<HTMLElement>(ITEM));
@@ -127,11 +119,6 @@ export function Segmented<K extends string>({
       let boxes: Box[] = [];
       let measured = false;
       let thumbHeight = 0;
-      /*
-       * Whether the row scrolls, and how wide it shows, as last measured: a
-       * row that fits has nothing to reveal, and is not asked again. Asking
-       * in the effect after a choice lays the whole new page out mid-commit.
-       */
       let scrolls = false;
       let view = 0;
       const x = spring();
@@ -158,7 +145,6 @@ export function Segmented<K extends string>({
       };
 
       const draw = () => {
-        // The lens lives outside the scrolling row, so it follows the scroll.
         const scrolled = list.scrollLeft;
         const g = clamp(amount.x, 0, 1);
         const across = Math.max(w.x, 1);
@@ -197,7 +183,6 @@ export function Segmented<K extends string>({
       };
 
       const measure = () => {
-        /* Every read first, then the writes: one layout, not one per write. */
         boxes = tabs().map((tab) => ({
           left: tab.offsetLeft,
           width: tab.offsetWidth,
@@ -263,8 +248,6 @@ export function Segmented<K extends string>({
           if (!boxes.length) return false;
           const tab = element.closest<HTMLElement>(ITEM);
           tapped = tab ? tabs().indexOf(tab) : -1;
-          // Any press lights the thumb, as the switch's knob does; a press
-          // on the thumb itself keeps its grip where the finger landed.
           held.pressed = true;
           grab = at >= x.x && at <= x.x + w.x ? at - x.x : w.x / 2;
           return true;
@@ -317,8 +300,6 @@ export function Segmented<K extends string>({
     ),
     ref: root,
   };
-  // The wrapper holds the place in the layout and the lens above the row, so
-  // neither the row's scroll nor a dock's edge cuts the glass.
   const frame = cn(
     "relative max-w-full min-w-0",
     width === "fill" ? "flex w-full" : "inline-flex w-fit",
@@ -336,12 +317,9 @@ export function Segmented<K extends string>({
     ),
     ...cursorProps({ mode: "point" }),
     disabled: item.disabled,
-    // A pointer's choice is made by the thumb on release.
     onClick: (event: BaseUIEvent<MouseEvent>) => {
       if (event.detail !== 0) event.preventBaseUIHandler();
     },
-    // A press must not focus the segment: focus chooses, and the choice
-    // belongs to the release.
     onMouseDown: (event: MouseEvent) => event.preventDefault(),
     value: item.key,
   });
@@ -389,8 +367,6 @@ export function Segmented<K extends string>({
             key={item.key}
             nativeButton
             render={<button type="button" />}
-            // Base UI moves the tab stop on focus only; a choice made by
-            // the thumb has to move it too.
             tabIndex={index === chosenIndex ? 0 : -1}
             {...segment(item, index)}
           >
@@ -401,7 +377,6 @@ export function Segmented<K extends string>({
     </>
   );
 
-  // Above the row, so neither its scroll nor a dock's edge cuts the glass.
   const glassLens = (
     <span
       aria-hidden="true"
@@ -435,7 +410,6 @@ export function Segmented<K extends string>({
   );
 }
 
-/** A value a surface's form asks for, in its card. */
 export function SurfaceSegmented<K extends string>({
   className,
   ...props
@@ -458,7 +432,6 @@ export function SegmentedSkeleton({
   labels: readonly string[];
   size?: ControlSize;
 }): JSX.Element {
-  // The live control's box, so the page does not move when it arrives.
   const box = CONTROL_BOX[size];
   return (
     <span

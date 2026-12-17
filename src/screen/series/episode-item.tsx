@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 
-/** One episode of a season. */
 export function EpisodeItem({
   children,
   className,

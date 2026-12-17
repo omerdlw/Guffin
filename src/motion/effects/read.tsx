@@ -1,11 +1,6 @@
 import type { CSSProperties, JSX } from "react";
 import "./read.css";
 
-/**
- * A paragraph lit word by word as it is scrolled through (`read.css`). It
- * renders the words in place, so the text reads and selects as one; only
- * their opacity is moved, by the scroll and never by script.
- */
 export function Read({
   className,
   flow = false,
@@ -13,9 +8,7 @@ export function Read({
   text,
 }: {
   className?: string;
-  /** Light each word by its own place in the window, not by the paragraph's. */
   flow?: boolean;
-  /** The reading's tuning: `--read-from`, `--read-span`, `--read-tail`, `--read-dim`. */
   style?: CSSProperties;
   text: string;
 }): JSX.Element {

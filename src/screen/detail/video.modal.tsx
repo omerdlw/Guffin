@@ -5,10 +5,6 @@ import { DETAIL } from "@/design/tokens";
 import { useDimPage } from "@/screen/detail/house-lights";
 import type { CastModalProps, VideoModalData } from "@/screen/detail/model";
 
-/*
- * On its own so a page that only plays trailers (Home) does not load the
- * whole detail gallery, and the awards board under it, to open one.
- */
 function VideoModalView({ data }: CastModalProps<VideoModalData>) {
   useDimPage();
   return (

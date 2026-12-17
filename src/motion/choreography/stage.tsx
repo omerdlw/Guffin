@@ -31,10 +31,6 @@ import {
 } from "@/motion/choreography/hand-off";
 import { HAND, PICTURE } from "@/motion/motion";
 
-/**
- * What a hand does or a state follows (`hover`, `press`, `rest`, `follow`) is
- * kept; any entrance, exit or scroll a stage was given is not.
- */
 function handsOnly(moves: Moves): Moves {
   const { follow, hover, origin, press, rest, slots } = moves;
   const kept: Moves = { follow, hover, origin, press, rest };
@@ -48,29 +44,14 @@ function handsOnly(moves: Moves): Moves {
   return kept;
 }
 
-/*
- * A page's stage. It names the parts a page is made of and carries the one
- * entrance every page shares (`motion.ts`). Only what belongs to the picture
- * (`PICTURE`) keeps its own motion, written beside the page's stage.
- */
-
 interface StageRoles<P extends string, S extends string> {
   parts: readonly P[];
   sections?: readonly S[];
   scope?: string;
-  /**
-   * The picture's own motion (`PICTURE` parts), and what a hand does or a
-   * state follows. Entrances are ignored: `motion.ts` has the only one.
-   */
   motion?: Choreography<P>;
-  /**
-   * A picture picked up on the page before lands in this page's dock: how it
-   * flies (`hand-off.ts`). Without it the page lets the dock change in place.
-   */
   handoff?: HandOff;
 }
 
-/** Every stage listens for the hand; one that asks lands what it picked up. */
 function useHand(handoff: HandOff | undefined) {
   const path = usePathname();
   useEffect(() => {
@@ -285,7 +266,6 @@ function Expose({
   );
 }
 
-/** A figure, set as text. */
 export function Figure({
   text,
   className,
@@ -304,7 +284,6 @@ function Count({ part, value, format, index, className }: CountProps<string>) {
   );
 }
 
-/** What is shown is replaced by what is asked for; the new one comes in. */
 function Swap({
   id,
   cue,
@@ -440,7 +419,6 @@ export function defineStage<
     );
   }
 
-  /** A surface (a panel, a sheet) is already open when it is drawn. */
   function SurfaceRoot({ children }: { children: ReactNode }) {
     if (!scope || !hands) return <>{children}</>;
     return (
@@ -455,7 +433,6 @@ export function defineStage<
     );
   }
 
-  /** The surface's styles, put in ahead of it opening: no page entrance. */
   function Style() {
     if (!scope || !hands) return null;
     return (

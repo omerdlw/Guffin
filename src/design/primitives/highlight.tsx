@@ -79,10 +79,6 @@ export function HighlightGroup({
   );
 }
 
-/**
- * The sliding fill for one row. A lit row says so (`data-highlighted`), so its
- * tertiary text rises a rank over the fill (content.css).
- */
 export function useHighlight(key: string, className?: string) {
   const tracker = use(HighlightContext);
   const lit = tracker?.active === key;

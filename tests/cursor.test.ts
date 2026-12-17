@@ -98,7 +98,6 @@ describe("Spring", () => {
     const spring = new Spring(0);
     for (let i = 0; i < 6; i++) spring.step(100, 1 / 60, tune);
     const { v, x } = spring;
-    /* The goal turns back; the glass does not stop dead or jump. */
     spring.step(0, 1 / 1000, tune);
     expect(spring.v).toBeGreaterThan(v * 0.9);
     expect(spring.x).toBeGreaterThan(x);

@@ -22,7 +22,6 @@ const SHELVES = {
   },
 } as const;
 
-/** The series half of the Watchlist and Likes pages. */
 export async function SeriesShelfView({
   kind,
   username,

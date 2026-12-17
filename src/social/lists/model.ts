@@ -3,10 +3,6 @@ import type { TitleFilters } from "@/social/account/model";
 import { pluralize } from "@/lib/format";
 import { movieHref, seriesHref } from "@/lib/site";
 
-/**
- * A list holds films or series, never both: TMDB ids repeat across the two, so
- * the kind is fixed when the list is made.
- */
 export type ListKind = "movie" | "series";
 
 export const LIST_KINDS: Record<
@@ -92,7 +88,6 @@ export interface ListOrderItem {
 }
 
 export interface ListFormData {
-  /** The kind a new list starts as; an existing list keeps its own. */
   kind?: ListKind;
   list?: {
     description: string;

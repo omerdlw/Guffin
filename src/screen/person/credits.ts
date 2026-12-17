@@ -38,10 +38,6 @@ const PERSON_BACKDROP_LIMIT = 12;
 
 const PERSON_BACKDROP_MIN_VOTES = 50;
 
-const BIO_CLAMP_LENGTH = 300;
-
-const BIO_EXCERPT = 640;
-
 const DIRECTING = /^(?:co-)?director$/i;
 
 const NOT_A_REAL_ROLE = /uncredited|cameo|self|archive/i;
@@ -164,9 +160,6 @@ function signatureScore(credit: SourceCredit, kind: "cast" | "crew"): number {
   return Math.log10(Math.max(1, credit.voteCount)) * weight;
 }
 
-/** Whether a credit is the work this person is known for: acting for an
- * actor (a real part, not a cameo or archive footage), directing for a
- * director, the department itself for anyone else. */
 function primaryCast(person: PersonDetails, credit: PersonCastCredit) {
   return (
     person.knownForDepartment === "Acting" &&
@@ -184,12 +177,10 @@ function primaryCrew(person: PersonDetails, credit: PersonCrewCredit) {
   );
 }
 
-/** Whether the page is about a director, and so shows a filmography. */
 export function isDirector(person: PersonDetails): boolean {
   return person.knownForDepartment === "Directing";
 }
 
-/** The films a person is known for, in the one capacity they are known by. */
 export function getFilms(person: PersonDetails): PersonFilm[] {
   type Entry = {
     cast: PersonCastCredit[];

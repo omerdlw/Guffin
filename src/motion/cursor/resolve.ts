@@ -1,10 +1,3 @@
-/**
- * What lies under the hand, and what of it the cursor wraps. Asked only when
- * that can have changed (the pointer crossed into another element, the page
- * scrolled, a cursor attribute changed), never on a timer. The answer carries
- * a `measure` the loop calls each frame it is running, so the glass follows a
- * target that moves without the answer being asked again.
- */
 import {
   CONTROL_ROLES,
   CONTROL_TAGS,
@@ -17,25 +10,19 @@ import type { CursorMode } from "./props";
 export type Mode = Exclude<CursorMode, "none">;
 
 export interface Target {
-  /** The glass's corner where it wraps the target, before its padding. */
   corner: number;
-  /** The element the reading belongs to; null when the cursor is free. */
   element: HTMLElement | null;
-  /** Hidden: the cursor gives way to the native one (a raised layer). */
   hidden: boolean;
   label: string;
   link: boolean;
-  /** The box the glass wraps, read fresh; absent when the cursor is free. */
   measure: (() => Box) | null;
   mode: Mode;
-  /** Room between the target and the glass round it. */
   pad: number;
 }
 
 const TEXT_INPUT =
   "input:not([type=button],[type=checkbox],[type=file],[type=image],[type=radio],[type=range],[type=reset],[type=submit]), textarea, [contenteditable=''], [contenteditable='true']";
 
-/** Whatever the cursor answers: every control, and the text it types into. */
 const OWNER = [
   "[data-cursor]",
   "[data-dragging]",
@@ -67,7 +54,6 @@ const MODES = new Set<string>([
 
 const LABELS: Partial<Record<Mode, string>> = { card: "View", drag: "Drag" };
 
-/** A control larger than both of these is moved inside of, not wrapped. */
 const SNAP_MAX = [560, 280] as const;
 const ROW_MAX = [960, 120] as const;
 
@@ -89,9 +75,6 @@ const HIDDEN = (element: HTMLElement | null): Target => ({
   hidden: true,
 });
 
-/* --------------------------------------------------------------- layers */
-
-/** Raised layers (the dock, a modal) keep the native cursor. */
 function layerOf(from: Element): HTMLElement | null {
   for (let node: Element | null = from; node; node = node.parentElement) {
     const style = getComputedStyle(node);
@@ -103,8 +86,6 @@ function layerOf(from: Element): HTMLElement | null {
   }
   return null;
 }
-
-/* ----------------------------------------------------------------- boxes */
 
 function clippersOf(element: HTMLElement): HTMLElement[] {
   const found: HTMLElement[] = [];
@@ -119,7 +100,6 @@ function clippersOf(element: HTMLElement): HTMLElement[] {
   return found;
 }
 
-/** The part of an element its scrolling ancestors let be seen. */
 function seen(element: Element, clippers: readonly HTMLElement[]): Box {
   const box = element.getBoundingClientRect();
   let { bottom, left, right, top } = box;
@@ -144,7 +124,6 @@ interface Ink {
 
 let ruler: CanvasRenderingContext2D | null = null;
 
-/** Where a run of text's letters sit inside its line box. */
 function inkOf(element: HTMLElement): Ink | null {
   const style = getComputedStyle(element);
   const raw = (element.textContent ?? "").trim();
@@ -167,7 +146,6 @@ function inkOf(element: HTMLElement): Ink | null {
   };
 }
 
-/** The box round the letters themselves, not the line they sit on. */
 function inkBox(target: HTMLElement, ink: Ink, fallback: () => Box): Box {
   const box = {
     bottom: -Infinity,
@@ -194,8 +172,6 @@ function inkBox(target: HTMLElement, ink: Ink, fallback: () => Box): Box {
   return box;
 }
 
-/* ----------------------------------------------------------------- shape */
-
 export interface ShapeProbe<T> {
   children(node: T): readonly T[];
   painted(node: T): boolean;
@@ -208,7 +184,6 @@ interface Shape<T> {
   radius: number;
 }
 
-/** A child this close to its parent's area stands in for it. */
 const FILLS = 0.85;
 const OVERFLOWS = 1.2;
 const DEPTH = 3;
@@ -224,11 +199,6 @@ export function radiusPx(value: string, width: number, height: number) {
   return Math.min(px, Math.max(Math.min(width, height), 0) / 2);
 }
 
-/**
- * The painted shape a control is: a bare link round an avatar is a circle,
- * a pill a pill. Walks down while one child fills the node, and stops at the
- * first node that is rounded or painted.
- */
 export function findShape<T>(target: T, probe: ShapeProbe<T>): Shape<T> {
   let node = target;
   for (let depth = 0; depth <= DEPTH; depth++) {
@@ -282,9 +252,6 @@ const DOM_PROBE: ShapeProbe<Element> = {
   rect: (node) => node.getBoundingClientRect(),
 };
 
-/* ---------------------------------------------------------------- reading */
-
-/** What a plain owner (a link, a button, a field) asks of the cursor. */
 function owner(own: HTMLElement): Target {
   if (own.matches(TEXT_INPUT)) return FREE("text", own);
   if (own.matches(":disabled, [aria-disabled='true']")) return FREE("blocked");
@@ -359,5 +326,4 @@ export function resolve(x: number, y: number): Target {
   return owner(own);
 }
 
-/** A reading that wraps its target: the glass sits on it. */
 export const snaps = (target: Target) => target.measure !== null;

@@ -4,10 +4,6 @@ import type { JSX, ReactNode } from "react";
 import { Field as Base } from "@base-ui/react/field";
 import { cn } from "@/design/tokens/recipe";
 
-/*
- * A control with its label, hint and error, joined for screen readers. Input,
- * Textarea, Switch and Select register with it by themselves.
- */
 export function Field({
   children,
   className,
@@ -19,7 +15,6 @@ export function Field({
   children: ReactNode;
   className?: string;
   error?: ReactNode;
-  /** The placeholder already shows the name; keep it for screen readers. */
   hideLabel?: boolean;
   hint?: ReactNode;
   label: ReactNode;

@@ -41,7 +41,6 @@ function PersonCard({
   const photoRadius = radius === undefined ? undefined : nested(radius, 4);
   const photoPath = person.profilePath;
   const src = tmdbImageUrl("profile", photoPath, "h632");
-  /* Shown at 32 to 56px: the original is ~2000px tall. */
   const srcSet =
     tmdbImageSrcSet("profile", photoPath, PERSON_PHOTO_WIDTHS) ?? undefined;
   const href = personHref(person.id);

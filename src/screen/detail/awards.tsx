@@ -968,7 +968,6 @@ function Trace({ trace }: { trace: RefObject<HTMLSpanElement | null> }) {
   );
 }
 
-/* A sharp thumb picks the width the screen needs: the original is ~2000px. */
 const SHARP_THUMB_WIDTHS = ["w92", "w154", "w185", "w342"] as const;
 
 function PosterThumb({

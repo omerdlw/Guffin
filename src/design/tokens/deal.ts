@@ -3,7 +3,6 @@ import { fib, PHI, snap } from "./harmony";
 export const DEAL = {
   poster: { min: fib(12), least: 3 },
   still: { min: fib(13), least: 1 },
-  // seasons: a little larger than a still, so a short run of seasons still overflows
   season: { min: 280, least: 1 },
 } as const;
 

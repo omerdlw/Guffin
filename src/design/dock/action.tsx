@@ -37,7 +37,6 @@ function pieces(text: string): Piece[] {
 const IN = spring("snappy");
 const OUT = leave("touch");
 
-/* A label changes as one: it crosses over, it does not travel. */
 const roll = {
   initial: { opacity: 0 },
   animate: { opacity: 1, transition: IN },
@@ -56,12 +55,6 @@ const cut = {
   exit: { opacity: 0, transition: { duration: 0 } },
 };
 
-/*
- * An icon swaps only when the glyph does: a class that changes with it (a
- * colour) is carried to the glyph in place, so the same glyph is never faded
- * out and back in, and a press that toggles quickly cannot leave two glyphs
- * crossing over each other.
- */
 export function ActionIcon({ size = 16, ...props }: IconProps) {
   const moves = useReducedMotion() ? cut : swap;
   return (
@@ -87,12 +80,6 @@ export function ActionLabel({
   className?: string;
 }) {
   const moves = useReducedMotion() ? cut : roll;
-  /*
-   * The new label takes its place at once and the old one fades over it. A
-   * label that waited for the old one to leave changed the button's width
-   * twice, through an empty frame, and one changed again before that ended
-   * was dropped.
-   */
   return (
     <span className={cn("relative overflow-hidden", className)}>
       <AnimatePresence initial={false} mode="popLayout">

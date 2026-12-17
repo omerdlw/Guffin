@@ -24,12 +24,6 @@ const DOCK_WIDTH = 520;
 
 const DOCK_PADDING = 12;
 
-/*
- * The dock's tempo: every move in it takes this much longer than the named
- * spring it is on, so the deck, its cards and its controls read as one
- * unhurried piece. The phase timings below are on the same tempo, so the
- * choreography's steps still meet the moves they wait for.
- */
 const PACE = 1.3;
 const paced = (seconds: number) => Math.round(seconds * PACE * 1000) / 1000;
 
@@ -50,25 +44,12 @@ const cover = (delay = 0) => {
   return tween(paced(duration), ease, delay);
 };
 
-/** A card or the deck sliding to its new place. */
 const SLIDE = spring("smooth");
 const FAN = spring("smooth");
-/*
- * A size: the deck's width and height, a slot opening, a layout move. On the
- * snappy spring's time but never past its mark: the deck's size is laid out
- * every frame, and a swing past the mark laid the card's text and glass out
- * twice, so the dock shook as it settled.
- */
 const NUDGE = size("snappy");
 
-/*
- * The deck's size through a surface's whole open and close: one spring, so
- * the phases of the choreography move the deck's mark but never change how it
- * travels, and the open reads as one movement.
- */
 const DECK = size("smooth");
 
-/* Things come in as one: a fade, no travel, no wait for a neighbour. */
 const fade = (enter = spring("snappy")) => ({
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: enter },
@@ -89,14 +70,6 @@ const REST_PHASE: DockSurfacePhaseMotion = {
   headerReturn: null,
 };
 
-/*
- * The controls above the deck are glass. A glass reads the page through its
- * nearest ancestor that is not fully opaque, so a wrapper fading around one
- * cut it off from the page: it showed bare tint until the fade ended, then
- * snapped to glass. The wrappers fade a number instead (`--dock-control`,
- * `--dock-controls`) and each control fades itself (`.dock-controls` in
- * styles/dock.css).
- */
 const CONTROL = "--dock-control";
 const CONTROLS = "--dock-controls";
 
@@ -128,12 +101,6 @@ const controlSlot = {
   },
 };
 
-/*
- * A surface's header rises out of the card's edge on the deck's own spring,
- * and rides that edge as the deck grows. It moves by transform alone: a height
- * of its own stepped a pixel at a time and stalled whenever the surface was
- * busy drawing its rows.
- */
 const headerSlot = {
   hidden: { [CONTROL]: 0, transform: at(12, 0.96) },
   visible: {
@@ -291,10 +258,6 @@ export const dockMotion: DockMotion = {
       visible: { opacity: 1 },
     },
   },
-  /*
-   * The deck never scales: it holds the dock's glass, and glass under a
-   * scaling ancestor is refitted and redrawn every frame of the scale.
-   */
   phases: {
     idle: REST_PHASE,
     dismissAction: {

@@ -1,13 +1,3 @@
-/*
- * Film grain: the emulsion over the picture.
- *
- * One fixed layer tiled with a monochrome noise. It holds still: a grain that
- * crawls all the time is noise in its own right. Each page doses it (`data-grain`): the home page is a projection, a
- * film's opening is heavier while the titles play, a person is fine silver.
- * It stays off on a coarse pointer,
- * where the layer would cost more memory than it gives.
- */
-
 .cine-grain {
   position: fixed;
   inset: 0;

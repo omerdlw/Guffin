@@ -50,7 +50,6 @@ const ENGINE_MAX_DELTA = 1 / 20;
 const ENGINE_FIRST_DELTA = 1 / 60;
 
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-/** A mouse or trackpad: a pointer that can hover and aim finely. */
 export const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 
 const ENGINE_REST: Pointer = { x: 0, y: 0, active: false };
@@ -239,12 +238,6 @@ export function pointerSample(): Readonly<MouseSample> {
   return pointer;
 }
 
-/*
- * Just after a frame is drawn the page's layout is fresh, so a measurement
- * taken there costs nothing; taken in the middle of a React commit or before
- * other writers in a frame, the same read lays the whole page out again.
- * One frame callback and one message carry every task queued for that paint.
- */
 let paintQueue: (() => void)[] = [];
 let paintFrame = 0;
 let paintChannel: MessageChannel | null = null;
@@ -255,7 +248,6 @@ const flushPaint = () => {
   for (const task of tasks) task();
 };
 
-/** Runs `task` once, right after the next frame is drawn. Returns a cancel. */
 export function afterPaint(task: () => void): () => void {
   let live = true;
   paintQueue.push(() => {

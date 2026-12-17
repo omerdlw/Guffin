@@ -21,7 +21,6 @@ import { DockLink } from "@/design/dock/link";
 import { Icon } from "@/design/primitives/icon";
 import { MediaCard } from "@/design/primitives/media-card";
 
-/** Up to this many cards sit in a plain grid: a row that fits has nothing to drag. */
 const WIDE_FIT = 3;
 
 const FIGURES = [
@@ -40,7 +39,6 @@ const dayPart = (hour: number) =>
         ? "Good afternoon"
         : "Good evening";
 
-/** The part of day comes from the client's clock, so it waits for mount. */
 const noop = () => () => {};
 
 function useGreeting(): string | null {
@@ -51,7 +49,6 @@ function useGreeting(): string | null {
   );
 }
 
-/** A quiet line over the opening's picture: who you are, and your shelves. */
 export function HomeGreeting({
   library,
   name,
@@ -174,7 +171,6 @@ function KeepCard({ show }: { show: SeriesProgress }): JSX.Element {
   );
 }
 
-/** Series the viewer is partway through, with where they left off. */
 export function HomeContinue({
   shows,
 }: {

@@ -12,18 +12,10 @@ import {
   reducedMotion,
 } from "@/design/liquid-glass.theme";
 
-/*
- * A thumb that turns to glass (spec, section 7): the pointer, the drag and the
- * spring loop. The control owns its state, focus and ARIA; this owns movement.
- */
-
 interface ThumbHeld {
-  /** The finger rests on the thumb. */
   pressed: boolean;
   dragging: boolean;
-  /** Crossing to a new place: the thumb stays glass until it lands. */
   trip: boolean;
-  /** The pointer, in the track's own coordinates. */
   pointerX: number;
 }
 
@@ -31,11 +23,8 @@ interface Thumb {
   goals: () => readonly Goal[];
   draw: () => void;
   local: (clientX: number) => number;
-  /** A press begins at `at`; false leaves it alone. */
   press: (at: number, target: Element) => boolean;
-  /** The press ends. Set `held.trip` if the thumb has somewhere to go. */
   release: (cancel: boolean) => void;
-  /** The chosen value changed from outside. */
   sync: () => void;
   stop?: () => void;
 }

@@ -11,10 +11,6 @@ type ToggleProps = ButtonProps & {
   pressed: boolean;
 };
 
-/*
- * A button that stays down. With an `intent` it turns accent while pressed;
- * without one the caller draws both looks.
- */
 export function Toggle({
   intent,
   onPressedChange,

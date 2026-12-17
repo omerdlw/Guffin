@@ -11,11 +11,6 @@ function subscribeReducedMotion(change: () => void) {
   return () => media.removeEventListener("change", change);
 }
 
-/**
- * Whether the reader asked for less motion. False on the server and through
- * hydration, so markup that depends on it never mismatches; the one hook for
- * this across the app (`@/motion` exports it).
- */
 export function useReducedMotion(): boolean {
   return useSyncExternalStore(
     subscribeReducedMotion,

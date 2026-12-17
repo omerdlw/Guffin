@@ -150,7 +150,6 @@ export function Textarea({
     Omit<typeof props, keyof InputVariants>,
   ];
   const sizing = { maxHeight, minHeight };
-  // A textarea has no size of its own, so the size table gives it no radius.
   const radius = variants.shape === "pill" ? "" : CONTROL_BOX.md.radius;
   if (variants.appearance === "bare") {
     return (

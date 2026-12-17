@@ -718,7 +718,6 @@ const toSocial = (row: SocialRow) => ({
   rating: row.rating ?? null,
 });
 
-/** A random textless backdrop of a series, the way its own page picks one. */
 async function randomBackdrop(
   id: number,
   fallback: string | null,
@@ -797,7 +796,6 @@ const NO_SHELVES: ModeShelves = {
   trending: [],
 };
 
-/** Changes the lead every half hour, so going back shows the same page. */
 const LEAD_TURN_MS = 30 * 60_000;
 
 const shuffled = <T>(items: readonly T[]): T[] =>

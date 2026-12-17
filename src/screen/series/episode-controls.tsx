@@ -11,7 +11,6 @@ import { Icon } from "@/design/primitives/icon";
 import { ActionIcon, ActionLabel } from "@/design/dock/action";
 import { Toggle } from "@/design/primitives/toggle";
 
-/** Read-only mark for a season card: watched check and the season's score. */
 export function SeasonBadge({
   last,
   season,
@@ -37,7 +36,6 @@ export function SeasonBadge({
   );
 }
 
-/** Corner toggle on an episode still: logs it as watched, or unmarks it. */
 export function EpisodeMark({
   episode,
   name,

@@ -61,11 +61,6 @@ export function PersonBackdrop({
   return <Backdrop premiere size="tall" src={image} />;
 }
 
-/**
- * The films a person is best known for: four posters, each with its title and
- * the part they played, set in a zigzag that eases in as the page is read. No
- * heading: the posters say it. A director's films carry no part to name.
- */
 export function PersonSignature({ films }: { films: readonly PersonFilm[] }) {
   const life = [...films].sort(
     (a, b) => (a.year ?? Infinity) - (b.year ?? Infinity),
@@ -125,7 +120,6 @@ const pad = (number: number) => String(number).padStart(2, "0");
 
 const MAX_ALIASES = 4;
 
-/** The whole biography, a paragraph at a time, each lit as it is read. */
 export function PersonBiography({
   aliases,
   biography,
@@ -271,7 +265,6 @@ function ChapterRow({ chapter }: { chapter: Chapter }) {
   );
 }
 
-/** An actor's films: a poster grid, one decade at a time. */
 export function PersonChapters({ chapters }: { chapters: readonly Chapter[] }) {
   return (
     <>
@@ -363,11 +356,6 @@ function FilmFrame({
   );
 }
 
-/**
- * A director's whole body of work, in the order it was made: every film a
- * wide frame of its own, numbered, with its title mark and year at the foot,
- * so the career reads as a run of pictures rather than a shelf of posters.
- */
 export function PersonFilmography({
   films,
   logos = {},

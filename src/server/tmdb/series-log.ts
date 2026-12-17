@@ -25,11 +25,6 @@ export interface AiredSeason {
   still: string | null;
 }
 
-/**
- * Every season a viewer can mark, with its aired episodes: season 1 onwards
- * (specials never count), aired on or before `today`, in watch order. A season
- * with nothing aired is left out. Null when TMDB can't say.
- */
 export async function getAiredSeasons(
   seriesId: number,
   today = new Date().toISOString().slice(0, 10),
@@ -73,7 +68,6 @@ export async function getAiredSeasons(
   return found.sort((a, b) => a.season - b.season);
 }
 
-/** The same episodes as a flat watch-order list. */
 export async function getAiredEpisodes(
   seriesId: number,
   today?: string,

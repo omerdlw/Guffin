@@ -14,7 +14,6 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
-      // Public values
       EMAIL_FROM: bindings.text("Guffin <noreply@mail.guffin.fun>"),
       GITHUB_CLIENT_ID: bindings.text("Ov23liIOlwhPpOywTl8U"),
       GOOGLE_CLIENT_ID: bindings.text(
@@ -25,7 +24,6 @@ export default defineConfig({
       UPSTASH_REDIS_REST_URL: bindings.text(
         "https://enjoyed-burro-288598.upstash.io",
       ),
-      // Secrets: values live in Cloudflare, never in git
       BETTER_AUTH_SECRET: bindings.secret(),
       DATABASE_URL: bindings.secret(),
       GITHUB_CLIENT_SECRET: bindings.secret(),

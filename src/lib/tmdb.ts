@@ -145,7 +145,6 @@ const ORIGINAL_WIDTH: Record<TmdbImageKind, number> = {
   profile: 2000,
 };
 
-/* A size given by height: TMDB keeps profiles at 2:3, so h632 is 421 wide. */
 const HEIGHT_SIZE_WIDTH: Partial<Record<string, number>> = { h632: 421 };
 
 const IMAGE_PATH = /^\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp|svg)$/;

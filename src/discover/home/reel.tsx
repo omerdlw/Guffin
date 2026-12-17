@@ -46,7 +46,6 @@ const SCRIM_FADE = "mask-b-from-40%";
 
 const original = (path: string) => tmdbImageUrl("backdrop", path, "original")!;
 
-/** Seconds a cut takes: long enough to read as a dissolve, not a flash. */
 const REEL_CUT = 2;
 
 const featureKey = (film: Feature) => `${film.media}:${film.id}`;
@@ -277,7 +276,6 @@ function Copy({
   );
 }
 
-/** Sets every running line to the clock's time, running or held. */
 function follow(
   lines: Iterable<Animation>,
   time: CSSNumberish | null,
@@ -290,20 +288,8 @@ function follow(
   }
 }
 
-/** Lays a running line over a track; the reel's clock drives it. */
 type Clocked = (element: HTMLElement | null) => (() => void) | undefined;
 
-/**
- * The reel's clock: how long a picture has held, kept apart from the stage.
- *
- * The running line used to be the stage's own entrance animation, and the
- * stage finishes any entrance that is scrolled past unseen, so a picture
- * could end the moment the reel was scrolled by. Its time also started with
- * the click, not with the picture, so a slow picture was shown for less. This
- * clock is a Web Animation with no target, which the stage never touches: it
- * runs only while `playing`, starts again for every `take`, and the lines
- * that show it are attached with `clocked` and follow it exactly.
- */
 function useReelClock({
   duration,
   onDone,
@@ -384,7 +370,6 @@ function PauseButton({
   );
 }
 
-/** What is on, beside the copy on a wide screen: one line for each picture. */
 function Programme({
   at,
   clocked,
@@ -407,7 +392,6 @@ function Programme({
         if (!event.currentTarget.contains(event.relatedTarget as Node | null))
           onHold("focus", false);
       }}
-      // a keyboard's focus holds the picture; a click's does not
       onFocus={(event) => {
         if (event.target.matches(":focus-visible")) onHold("focus", true);
       }}
@@ -475,7 +459,6 @@ function Programme({
   );
 }
 
-/** The programme on a phone: one segment for each picture, under the copy. */
 function Segments({
   at,
   clocked,
@@ -523,7 +506,6 @@ function Segments({
   );
 }
 
-/** Lets the picture breathe while it holds: a slow push in and back. */
 function useDrift(still: boolean) {
   const frame = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -577,7 +559,6 @@ function Welcome({ mode }: { mode: HomeMode }): JSX.Element {
 
 const CUT_PATIENCE_MS = 1600;
 
-/** How long the page waits for the picture before the titles play. */
 const PREMIERE_HOLD_MS = 900;
 
 export function HomeReel({
@@ -609,7 +590,6 @@ export function HomeReel({
   const first = features[0] ?? null;
   const following =
     features.length > 1 ? features[(at + 1) % features.length] : null;
-  // a reader who asked for less motion is not moved on by the reel
   const stopped = paused ?? reduced;
   const begun = ready || waited;
 
@@ -618,7 +598,6 @@ export function HomeReel({
     setRound((count) => count + 1);
   };
 
-  // a picture's time starts once its copy is on screen, the opening said
   const clocked = useReelClock({
     duration: REEL_HOLD,
     onDone: () => choose((at + 1) % features.length),
@@ -635,13 +614,11 @@ export function HomeReel({
   });
   const drift = useDrift(reduced);
 
-  // the page holds a moment for the picture, so the titles come out of it
   useEffect(() => {
     const limit = setTimeout(() => setWaited(true), PREMIERE_HOLD_MS);
     return () => clearTimeout(limit);
   }, []);
 
-  // the first picture's time starts once the opening has said everything
   useEffect(() => {
     if (!begun) return;
     const wait = setTimeout(() => setOpened(true), REEL_OPENING * 1000);

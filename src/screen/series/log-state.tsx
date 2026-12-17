@@ -72,7 +72,6 @@ const SeriesLogContext = createContext<SeriesLogApi>({
 
 export const useSeriesLog = () => use(SeriesLogContext);
 
-/** The kept log for the signed-in user, readable outside the provider tree. */
 export function useStoredSeriesLog(seriesId: number): SeriesLog | null {
   const auth = useAuth();
   const userId = auth.isAuthenticated ? (auth.user?.id ?? null) : null;

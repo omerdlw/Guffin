@@ -1,14 +1,8 @@
-/*
- * The focus look (chapter 7). Unlayered, so no utility can switch it off:
- * a 2px outline outside the control, and the control's rim lit in full.
- */
 :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
-/* A row's rounded clip would cut the outline off the card it is on. Asked
-   without `:has()`: that made every node added anywhere restyle the page. */
 html[data-keyboard] [data-cursor="drag"]:focus-within {
   clip-path: none !important;
 }
@@ -18,7 +12,6 @@ html[data-keyboard] [data-cursor="drag"]:focus-within {
   @apply rim-lit;
 }
 
-/* Rows in a list draw it inside, where the list cannot clip it. */
 [role="option"]:focus-visible {
   animation: none;
   outline-offset: -2px;
@@ -28,8 +21,6 @@ html[data-keyboard] [data-cursor="drag"]:focus-within {
   outline: none;
 }
 
-/* A text field matches :focus-visible under a mouse too, so it asks the
-   keyboard first: a shelled one on its shell, a bare one on itself. */
 .liquid-field :focus-visible {
   outline: none;
 }
@@ -100,7 +91,6 @@ html:not([data-keyboard]) :is(input, textarea):focus-visible {
     outline: 0 solid transparent;
   }
 
-  /* A finger gets 44px even where the control is drawn smaller. */
   @media (pointer: coarse) {
     :where(.hit) {
       position: relative;

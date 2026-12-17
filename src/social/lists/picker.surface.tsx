@@ -57,7 +57,6 @@ interface ListPickerLibrary {
 
 interface ListPickerData {
   kind: ListKind;
-  /** The TMDB id of the film or series being filed. */
   tmdbId: number;
 }
 

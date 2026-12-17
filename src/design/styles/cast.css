@@ -19,8 +19,6 @@
 
   .cast-photo {
     position: absolute;
-    /* A pixel over on every side: at a part of a pixel the picture stops
-       short of the card, and the folder shows through as a thin line. */
     top: -1px;
     bottom: -1px;
     left: 50%;
@@ -30,11 +28,6 @@
     transform-origin: 50% 30%;
   }
 
-  /*
-   * The seats grow and the pictures scale together. Each on its own layer is
-   * drawn once and moved, not drawn again at every step, which is what made
-   * the photo and its words shimmer when zoomed in.
-   */
   .cast-photo,
   .cast-caption,
   .cast-lines,

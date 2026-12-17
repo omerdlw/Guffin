@@ -23,7 +23,6 @@ type Season = SeriesDetails["seasons"][number];
 
 type Stills = Readonly<Record<number, string | null>>;
 
-/** The last aired episode number per season (0 when none has aired). */
 type AiredThrough = Readonly<Record<number, number>>;
 
 const POSTER_SIZES = "(min-width: 768px) 22vw, 30vw";
@@ -181,7 +180,6 @@ export async function SeasonRail({
   seasons,
   series,
 }: {
-  /** The name the page's choreography knows the cards by. */
   part?: string;
   seasons: readonly Season[];
   series: Pick<SeriesDetails, "backdropPath" | "id">;

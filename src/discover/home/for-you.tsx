@@ -26,7 +26,6 @@ interface Tab<K extends string> {
   label: string;
 }
 
-/** One chapter, one carousel, a tab for each source. */
 function TabbedRow<K extends string>({
   ariaLabel,
   children,
@@ -36,7 +35,6 @@ function TabbedRow<K extends string>({
 }: {
   ariaLabel: string;
   children: (tab: K) => ReactNode;
-  /** The picture that lights the room while this row is looked at. */
   tabs: Tab<K>[];
   text?: string;
   title: string;
@@ -84,7 +82,6 @@ const FOR_YOU_LABEL: Record<Exclude<ForYouTab, "picks">, string> = {
   waiting: "On your watchlist",
 };
 
-/** Everything that exists because of who you follow and what you love. */
 export function HomeForYou({ feed }: { feed: HomeFeed }): JSX.Element | null {
   const { circle } = feed;
   const keys = forYouTabs(feed);
@@ -173,7 +170,6 @@ const TV_TABS: Record<TvTab, Tab<TvTab>> = {
   returning: { key: "returning", label: "Coming back" },
 };
 
-/** Series mode: what aired this week and what is on its way back. */
 export function HomeTv({ feed }: { feed: HomeFeed }): JSX.Element | null {
   const tabs = tvTabs(feed).map((key) => TV_TABS[key]);
   if (tabs.length === 0) return null;

@@ -356,8 +356,6 @@ export const saveSeriesLogAction = writeAction(
     const before = await readSeriesLog(session, userId, tmdbId, aired);
     const { content, rating } = input.review;
 
-    // progress only moves when you choose "watched through"; a score never
-    // marks anything, the log only offers one once the series is finished
     const request = input.progress;
     if (request && aired.length > 0) {
       let target: ReturnType<typeof targetCursor>;

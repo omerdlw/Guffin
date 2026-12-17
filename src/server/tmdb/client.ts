@@ -127,7 +127,6 @@ export async function getSeasonCounts(
 
 const FILM_LOGO_LIMIT = 40;
 
-/** The title logo of each film that has one, by film id. */
 export async function getFilmLogos(
   ids: readonly number[],
   limit = FILM_LOGO_LIMIT,

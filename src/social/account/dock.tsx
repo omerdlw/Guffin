@@ -24,7 +24,6 @@ import { useDockCommands } from "@/design/dock/control";
 import { useSurfacePreload } from "@/design/dock/define";
 type AccountTab = "films" | "inbox";
 
-/** Pages whose content comes in a movie and a series half. */
 const MEDIA_PAGES = new Set([
   "diary",
   "likes",
@@ -36,7 +35,6 @@ const MEDIA_PAGES = new Set([
 interface Switcher {
   items: readonly { icon?: string; key: string; label: string }[];
   label: string;
-  /** Where each choice leads. */
   href: (key: string) => string;
   value: string;
 }

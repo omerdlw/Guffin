@@ -45,7 +45,6 @@ const SECTIONS = [
 
 type PersonPartName = (typeof PARTS)[number];
 
-/* A person's page: only the picture behind it moves (chapter 6.5). */
 const PERSON_MOTION: Choreography<PersonPartName> = {
   parts: {
     backdrop: backdrop(premiere()),
@@ -54,7 +53,6 @@ const PERSON_MOTION: Choreography<PersonPartName> = {
 
 const PERSON = defineStage({
   scope: "person",
-  // the face the hand chose, held up round, is set down in the dock gently
   handoff: { duration: 1.26, ease: [0.32, 0, 0.1, 1], arc: [0.7, 0, 0.24, 1] },
   motion: PERSON_MOTION,
   parts: PARTS,

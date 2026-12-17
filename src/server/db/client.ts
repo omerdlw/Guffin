@@ -36,13 +36,9 @@ const QUERY_TIMEOUT_MS = 15_000;
 const SLOW_QUERY_TIMEOUT_MS = 120_000;
 const SLOW_FUNCTIONS: ReadonlySet<string> = new Set(["refresh_home_pulse"]);
 
-// On Cloudflare Workers the database sits behind a Hyperdrive binding. A
-// connection opened by one request cannot be reused by another, so there each
-// call gets its own short-lived pool and Hyperdrive does the real pooling.
-// Elsewhere (Node, `next dev`) the module is absent and one shared pool is used.
 const WORKERS_MODULE = "cloudflare:workers";
 const hyperdriveUrl: string | null = await import(
-  /* webpackIgnore: true */ /* turbopackIgnore: true */ WORKERS_MODULE
+  /* webpackIgnore: true */ WORKERS_MODULE
 )
   .then(
     (module: { env?: { HYPERDRIVE?: { connectionString?: string } } }) =>

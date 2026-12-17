@@ -1,7 +1,4 @@
-/** The home page's own class sets (moved from design/tokens/pages.ts). */
 export const HOME = {
-  // the hero is sized by the screen's height, so its two buttons are always
-  // on the first screen, above the dock (reel.tsx clears the dock's height)
   reel: "min-h-svh pt-[clamp(4.5rem,12svh,7rem)] pb-[clamp(5.5rem,14svh,8rem)]",
   reelCopy: "max-w-xl",
   reelMark:
@@ -18,13 +15,11 @@ export const HOME = {
     "mt-[clamp(0.75rem,2svh,1.25rem)] line-clamp-3 min-h-[3lh] max-w-measure-narrow font-sans text-callout font-normal text-pretty text-content-secondary sm:line-clamp-2 sm:min-h-[2lh] sm:text-title",
   reelGrid:
     "lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem]",
-  // the programme: what is on, beside the copy on a wide screen
   reelProgramme: "hidden min-w-0 flex-col lg:flex",
   reelPick:
     "relative flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-tile p-2 text-left hover:bg-fill data-active:bg-fill",
   reelPickTrack:
     "absolute bottom-0 left-2 block h-0.5 w-20 overflow-hidden rounded-full bg-border",
-  // on a phone the programme folds into one line of segments under the copy
   reelSegments: "flex items-center gap-3 lg:hidden",
   reelSegment:
     "flex min-h-11 flex-1 cursor-pointer items-center justify-center",
@@ -35,16 +30,12 @@ export const HOME = {
     "grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)]",
   trailerEntry:
     "group flex min-h-11 w-full cursor-pointer items-center gap-4 text-left",
-  // the programme: acts a fifth further apart than the chapters inside them,
-  // its chapters counted in order (`chapterNumber`)
   chapters:
     "mt-16 flex w-full flex-col gap-24 [counter-reset:chapter] sm:mt-24 sm:gap-36",
   act: "flex w-full flex-col gap-16 empty:hidden sm:gap-24",
   railHead: "relative z-10 mb-8 flex flex-col gap-4 sm:mb-10",
   marqueeHead:
     "relative z-10 mb-10 flex flex-col items-center gap-5 text-center sm:mb-14",
-  // the chapter's number, set large behind its name: lit from above and
-  // fading into the page, so the name reads over its foot
   chapterNumber:
     "block bg-linear-to-b from-content/35 via-content/10 via-50% to-transparent to-90% bg-clip-text font-zuume text-display-xl leading-none text-transparent tabular-nums select-none [counter-increment:chapter] before:content-[counter(chapter,decimal-leading-zero)]",
   numberRail:

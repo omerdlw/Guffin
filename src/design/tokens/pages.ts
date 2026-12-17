@@ -12,7 +12,6 @@ export const DETAIL = {
   personRow: "h-21",
   logo: "max-h-32 w-auto max-w-[min(calc(100vw/1.236),var(--container-measure))] object-contain lg:max-h-40",
   logoMono: "brightness-0 invert",
-  // every title logo covers the same area, whatever its shape
   logoArea:
     "h-auto max-h-40 w-[min(calc(100vw-4rem),calc(var(--logo-span)*10rem))] object-contain sm:w-[min(40rem,calc(var(--logo-span)*13rem))] lg:max-h-56 lg:w-[min(42rem,calc(var(--logo-span)*18rem))]",
   logoLit: "brightness-0 invert",
@@ -54,9 +53,6 @@ const HERO_HEAD =
   "flex min-h-[calc(100svh-10rem)] w-full flex-col items-center justify-end gap-8 pt-24";
 
 export const MOVIE_HERO = {
-  // the first screen ends just over the dock. Three groups: the titles; the
-  // facts with the ratings; the buttons with the friends. Within a group the
-  // lines sit close, between groups there is air.
   head: "flex min-h-[calc(100svh-9rem)] w-full flex-col items-center justify-end gap-5 pt-24",
   marquee: "mb-4 flex flex-col items-center gap-5 sm:gap-6",
   masthead: "flex flex-col items-center gap-5 sm:gap-6",
@@ -70,7 +66,6 @@ export const MOVIE_HERO = {
     "inline-flex h-6 min-w-6 items-center justify-center rounded-mark px-1.5 pt-px font-rating text-footnote leading-none text-content/80 uppercase ring-1 ring-content/30 ring-inset",
   scores:
     "flex max-w-lg flex-wrap items-center justify-center gap-x-6 gap-y-3 empty:hidden sm:max-w-none",
-  // what arrives late keeps its place, so the title never jumps
   scoresGhost: "h-6",
   score: "flex items-center gap-2",
   scoreFigure: "text-callout font-medium text-content tabular-nums",
@@ -87,8 +82,6 @@ export const MOVIE_HERO = {
   actions:
     "on-media mt-4 flex flex-wrap-reverse items-center justify-center gap-3 max-sm:gap-2",
   actionGroup: "flex items-center justify-center gap-3 max-sm:gap-2",
-  // the order the buttons arrive in: as they are read, so on a phone, where
-  // the groups stack the other way up, the log's come first
   actionTurn: {
     awards: "[--i:0] max-sm:[--i:2]",
     list: "[--i:1] max-sm:[--i:3]",
@@ -111,7 +104,6 @@ export const MOVIE_HERO = {
     "flex flex-col items-center gap-1 text-callout font-medium text-balance text-content tabular-nums",
   tagline:
     "max-w-measure font-serif text-title font-normal text-balance text-content italic sm:text-heading",
-  // as far from the hero as the rule under it is from the synopsis
   synopsis:
     "mt-14 max-w-measure text-justify text-callout text-pretty hyphens-auto text-content-secondary [text-align-last:center] sm:text-reading",
 } as const;

@@ -107,7 +107,6 @@ function bindTunnelPointer(
   element.addEventListener("pointermove", move);
   element.addEventListener("pointerup", up);
   element.addEventListener("pointercancel", cancel);
-  /* Capture taken away mid-drag (another capture, a removed node): let go. */
   element.addEventListener("lostpointercapture", cancel);
   element.addEventListener("pointerleave", leave);
   element.addEventListener("wheel", wheel, { passive: false });

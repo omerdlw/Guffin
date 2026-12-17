@@ -1,9 +1,3 @@
-/*
- * What `npm run tokens` writes. Each value is chosen once, in TypeScript; these
- * pure functions turn the tables into the stylesheets and the doc tables that
- * restate them, so the copies cannot drift. scripts/tokens.mjs does the
- * writing (and `--check`, which `npm test` runs); nothing here touches a file.
- */
 import {
   CONTENT,
   CONTENT_ON_GLASS,
@@ -51,8 +45,6 @@ const entries = (prefix: string, table: Record<string, string | number>) =>
 const rem = (px: number) => `${px / 16}rem`;
 const px = (n: number) => `${n}px`;
 
-/* ---------------------------------------------------------------- type */
-
 export function typeCss(): string {
   return (
     block("@theme static", {
@@ -76,8 +68,6 @@ export function typeCss(): string {
     })}}\n`
   );
 }
-
-/* --------------------------------------------------------------- shape */
 
 export function shapeCss(): string {
   return (
@@ -107,8 +97,6 @@ export function shapeCss(): string {
   );
 }
 
-/* -------------------------------------------------------------- motion */
-
 const bezier = (curve: readonly number[]) =>
   `cubic-bezier(${curve.join(", ")})`;
 
@@ -131,13 +119,6 @@ export function motionCss(): string {
   );
 }
 
-/* ---------------------------------------------------------------- soft */
-
-/**
- * Every control eases its paint on the touch spring, in and out alike. A
- * stage's own state rules (choreo.ts) keep the same list for what they leave
- * alone.
- */
 export function softCss(): string {
   const list = SOFT_PROPERTIES.join(", ");
   return (
@@ -159,8 +140,6 @@ export function softCss(): string {
   );
 }
 
-/* ------------------------------------------------------- content ranks */
-
 type Tone = { lightness: number; gain: number; cap: number };
 const RANKS = Object.keys(CONTENT) as ContentRank[];
 const GLASS_SCOPE = ".dock-root, .glass, .glass-sheer, .glass-lens";
@@ -173,7 +152,6 @@ const tones = (context: "page" | "glass") =>
     ]),
   ) as Record<ContentRank, Tone>;
 
-/** A rank's lightness is the context's knob; its tint is the rank's own. */
 const KNOB = {
   "content-secondary": "--_l2",
   "content-tertiary": "--_l3",
@@ -188,10 +166,6 @@ const knobs = (t: Record<ContentRank, Tone>) =>
     ]),
   );
 
-/**
- * One rank up, in the context's own tones: tertiary reads as secondary and
- * quaternary takes tertiary's lightness. On a picture and under more contrast.
- */
 const lifted = (t: Record<ContentRank, Tone>) => ({
   "--_l2": `${t["content-secondary"].lightness}`,
   "--_l4": `${t["content-tertiary"].lightness}`,
@@ -201,7 +175,6 @@ const lifted = (t: Record<ContentRank, Tone>) => ({
 export function contentCss(): string {
   const page = tones("page");
   const glass = tones("glass");
-  // Quaternary borrows tertiary's lightness when lifted, so it must share its tint.
   for (const t of [page, glass]) {
     const [a, b] = [t["content-tertiary"], t["content-quaternary"]];
     if (a.gain !== b.gain || a.cap !== b.cap)
@@ -255,8 +228,6 @@ export function contentCss(): string {
     `}\n`
   );
 }
-
-/* ------------------------------------------------------------- outputs */
 
 export const STYLESHEETS: Record<string, () => string> = {
   "src/design/styles/tokens/type.css": typeCss,

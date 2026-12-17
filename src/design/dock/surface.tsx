@@ -147,10 +147,6 @@ export function SurfaceLoading({ className }: { className?: string }) {
   );
 }
 
-/**
- * What a surface says when it has nothing to show, or could not load: one
- * centred note, never a row. A caller stages it (`SurfacePart name="note"`).
- */
 export function SurfaceNote({
   description,
   icon,
@@ -177,11 +173,6 @@ export function SurfaceNote({
   );
 }
 
-/**
- * The bar a surface ends on: one primary action across the card, or two or
- * three that share it in equal parts, the primary last. Never an icon beside
- * a wide button: the bar stays symmetric.
- */
 export function SurfaceActions({ children }: { children: ReactNode }) {
   return (
     <SurfacePart

@@ -140,7 +140,6 @@ export function SeriesLogActions({
   );
 }
 
-/** The season page's one button: opens the log surface with season content. */
 export function SeasonLogButton({
   episodes,
   season,

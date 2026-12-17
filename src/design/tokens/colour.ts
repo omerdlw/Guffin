@@ -19,7 +19,6 @@ export const INK: Rgb = rgb(255, 255, 255);
 
 export const PAGE_NEUTRAL = "#000000";
 
-/** Every colour role, in the order colour.css registers them. */
 export const COLOURS = [
   "surface",
   "surface-raised",
@@ -222,7 +221,6 @@ export const VIVID = PAGE_DOMAIN.chroma[1];
 
 export const GRADE_L = 0.8;
 
-/** The contrast every signal is solved to: Lc 60, under fluent reading (90). */
 export const SIGNAL_LC = 60;
 
 export const SIGNAL_HUES = {
@@ -249,10 +247,6 @@ export function signal(name: Signal): readonly [number, number, number] {
   return [fixed(high, 3), fixed(chromaAt(high) - 0.0005, 3), hue];
 }
 
-/**
- * The app icon's tile (app/icon.svg, public/icons, the intermission's
- * favicon). Not the page: the page with no picture is PAGE_NEUTRAL.
- */
 export const ICON_PLATE = "#0a0a0a";
 
 export const AVATAR_PLATE = "#0d0d0d";

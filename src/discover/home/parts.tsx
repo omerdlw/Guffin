@@ -86,7 +86,6 @@ function SeriesChip(): JSX.Element {
   );
 }
 
-/** A poster that opens the right page for a film or a series. */
 export function TitlePoster({
   caption,
   detail,
@@ -126,7 +125,6 @@ export function TitlePoster({
   );
 }
 
-/** Faces of the members behind a title, with a short line beside them. */
 export function FacesCaption({
   faces,
   label,
@@ -150,7 +148,6 @@ export function FacesCaption({
   );
 }
 
-/** Which way a tab change slides: toward the tab it moved to. */
 export function useSlideCue(index: number): "slidesBack" | "slidesNext" {
   const [state, setState] = useState<{
     cue: "slidesBack" | "slidesNext";
@@ -165,7 +162,6 @@ export function useSlideCue(index: number): "slidesBack" | "slidesNext" {
   return state.cue;
 }
 
-/** An arrow that nudges toward where the link goes when it is hovered. */
 export function Arrow(): JSX.Element {
   return (
     <span className="inline-flex" data-arrow="">
@@ -174,18 +170,8 @@ export function Arrow(): JSX.Element {
   );
 }
 
-/**
- * How a chapter is announced. A rail sets its number and name on the left and
- * draws its rule under them; a marquee centres them and draws its seam from
- * the middle out, for the one chapter that is a ceremony.
- */
 type HeadForm = "rail" | "marquee";
 
-/**
- * The chapter's place in the programme, counted by CSS (`HOME.chapters`): set
- * large behind the chapter's name, it comes into focus and drifts slower than
- * the page, a plane further back.
- */
 function Numeral({ form }: { form: HeadForm }): JSX.Element {
   return (
     <HomePart

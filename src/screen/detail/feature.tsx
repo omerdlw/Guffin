@@ -12,13 +12,8 @@ const SECTIONS = [...DETAIL_SECTIONS, "saga"] as const;
 type FeaturePart = (typeof PARTS)[number];
 type FeatureMotion = Choreography<FeaturePart>;
 
-/*
- * The film's page. The picture comes up out of the dark and its light spills
- * after it; everything else comes in together (`motion.ts`).
- */
 const FEATURE_MOTION: FeatureMotion = {
   parts: {
-    /* The cast: a card widens under the hand and shows its poster shelf. */
     person: {
       follow: { of: ["flex-grow"], ...spring("smooth") },
       slots: {
@@ -81,7 +76,6 @@ const FEATURE_MOTION: FeatureMotion = {
   },
 };
 
-/** The poster the hand chose flies into the dock: across first, down after. */
 const HANDOFF = {
   duration: 1,
   ease: [0.4, 0, 0.12, 1],
@@ -96,7 +90,6 @@ const FEATURE = defineStage({
   sections: SECTIONS,
 });
 
-/* A series' page is the same page. */
 const SERIAL = defineStage({
   scope: "serial",
   handoff: HANDOFF,

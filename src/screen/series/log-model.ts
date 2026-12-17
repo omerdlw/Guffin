@@ -74,7 +74,6 @@ export function heroLabel(
 export const markedLabel = (season: number, episode: number): string =>
   `Marked through S${season}·E${episode}`;
 
-/** What the log surface shows of a season and its aired episodes. */
 export interface EpisodeCard {
   name: string;
   number: number;

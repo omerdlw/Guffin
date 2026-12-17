@@ -307,7 +307,6 @@ function rankedItems(session: Session, listId: string) {
       filmCatalog,
       and(
         eq(filmCatalog.tmdbId, listItems.tmdbId),
-        // the catalog is films only; a series id may match an unrelated film
         sql`exists (select 1 from ${lists} where ${lists.id} = ${listItems.listId} and ${lists.kind} = 'movie')`,
       ),
     )

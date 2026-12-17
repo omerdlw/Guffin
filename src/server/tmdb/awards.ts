@@ -246,7 +246,6 @@ export interface AwardsApi {
   ): Promise<Result<Awards, TmdbError>>;
 }
 
-/** The kind is also TMDB's own path segment: series live under `/tv/`. */
 const NOUNS = { movie: "Movie", person: "Person", tv: "Series" } as const;
 
 export function createAwardsApi(

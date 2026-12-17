@@ -278,7 +278,6 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
     if (event.nativeEvent.isComposing) return;
 
     if (event.key !== "Escape") return;
-    // Clearing the text, then closing, is ours.
     event.preventBaseUIHandler();
     if (input) {
       event.stopPropagation();

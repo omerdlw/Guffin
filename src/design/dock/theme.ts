@@ -15,7 +15,6 @@ import { dockMotion } from "./motion";
 
 const INNER = "rounded-card";
 
-// 36px belongs to the dock and modal only; every other control sits on the 24/32/40/48 ladder.
 const CHROME = { size: "size-9", text: "data-[text=true]:h-9" } as const;
 
 const WELL = `${WELL_FILL} ${WELL_HOVER}`;
@@ -71,7 +70,6 @@ export const dockThemeConfig = defineTheme(dockTheme, {
     descriptionText:
       "text-content-secondary data-[multiline=false]:truncate data-[multiline=true]:wrap-break-word data-[multiline=true]:whitespace-normal",
 
-    // `dock-picture`: where a poster handed off from the page before lands
     icon: "dock-picture relative size-12 shrink-0",
     iconMotion: "size-full",
     iconImage: `size-12 shrink-0 ${INNER} bg-cover bg-center bg-no-repeat`,
@@ -88,7 +86,6 @@ export const dockThemeConfig = defineTheme(dockTheme, {
 
     commandBar: "dock-commands relative flex shrink-0 items-center",
     commandTooltip: "hidden",
-    // The dock's sliding hover mark (DockHover) is the hover; a press fills.
     command: `dock-command liquid-touch center relative ${CHROME.size} cursor-pointer rounded-full bg-transparent text-content-secondary hover:text-content active:bg-fill-pressed select-none`,
     commandBadge:
       "center bg-accent absolute -right-0.5 -top-0.5 h-4 min-w-4 px-1 rounded-full text-caption leading-none font-semibold tabular-nums text-content-inverse",
@@ -107,11 +104,7 @@ export const dockThemeConfig = defineTheme(dockTheme, {
       "dock-controls pointer-events-none absolute inset-x-0 bottom-[calc(100%+12px)] select-none flex items-center justify-center gap-1",
     controlAction:
       "pointer-events-none flex min-w-0 flex-1 items-start justify-center rounded-none!",
-    // A step's way back is drawn by its stage, in the header's centred
-    // group (SurfaceHeaderFrame), not off at the card's edge.
     controlBack: "hidden",
-    // A click outside, a swipe or Escape closes a surface, so the button is
-    // drawn only for a keyboard that reaches it; a screen reader still has it.
     controlClose:
       "pointer-events-auto shrink-0 sr-only focus-within:not-sr-only",
     controlButton: CONTROL_BUTTON,

@@ -202,7 +202,6 @@ function MemberCard({
   );
 }
 
-/** Lists to open and people to follow, under one heading. */
 export function HomeCommunity({
   lists,
   members,

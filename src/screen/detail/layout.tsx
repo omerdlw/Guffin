@@ -233,7 +233,6 @@ export function DetailLayout({
 
 const LOGO_WIDTH = 500;
 
-/** A flat one-colour logo is heavier than a drawn one of the same size. */
 const MONO_SPAN = 0.86;
 
 export function DetailLogo({

@@ -5,7 +5,6 @@ import type { ListKind } from "@/social/lists/model";
 
 export type Media = "movie" | "series";
 
-/** The two halves of the home page. Each one is a whole page of its own. */
 export type HomeMode = "movies" | "series";
 
 export const HOME_MODE_COOKIE = "home-mode";
@@ -171,7 +170,6 @@ export interface Trailer extends HomeTitle {
   videoKey: string;
 }
 
-/** A new episode that has just aired. */
 export interface FreshEpisode extends HomeTitle {
   airDate: string;
   episode: number;
@@ -180,7 +178,6 @@ export interface FreshEpisode extends HomeTitle {
   season: number;
 }
 
-/** A series with a premiere, a new season or a return on the calendar. */
 export interface ReturningShow extends HomeTitle {
   airDate: string;
   episode: number;
@@ -248,7 +245,6 @@ export const ROW_ITEM_CLASS =
 
 export const POPULAR_LIMIT = 12;
 
-/** Seven pictures on the reel: a week's programme. */
 export const FEATURE_LIMIT = 7;
 
 export const MEMBER_LIMIT = 6;
@@ -302,10 +298,8 @@ export type TvTab = "fresh" | "returning";
 
 const FOR_YOU_MIN = 4;
 const TV_MIN = 3;
-/** The two series-only shelves of the watch chapter need this many titles. */
 export const EXTRA_MIN = 4;
 
-/** The sources that have enough titles to fill a row, in tab order. */
 export function forYouTabs(feed: HomeFeed): ForYouTab[] {
   const { circle } = feed;
   const tabs: ForYouTab[] = [];

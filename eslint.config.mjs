@@ -12,11 +12,6 @@ const SOCIAL = "@/social/**";
 const DESIGN = ["@/design", "@/design/**"];
 const MOTION = ["@/motion", "@/motion/**"];
 const SERVER = "@/server/**";
-/*
- * A page takes a component from its own file (`@/design/primitives/<name>`,
- * `@/design/dock/<name>`) and every token from `@/design/tokens`; nothing else
- * inside the design system is its business.
- */
 const DESIGN_INSIDE = [
   "@/design/*",
   "!@/design/tokens",
@@ -205,7 +200,6 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    // It writes stylesheets, not class strings: the class rules do not apply.
     files: ["src/design/tokens/generate.ts"],
     rules: { "guffin/class-roles": "off", "no-restricted-syntax": "off" },
   },

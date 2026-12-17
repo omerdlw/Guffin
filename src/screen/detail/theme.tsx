@@ -3,7 +3,6 @@
 import { backdrop, premiere } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 
-/** The parts and sections a title page is made of; the film and series stages add their own. */
 export const DETAIL_PARTS = [
   "backdrop",
   "masthead",
@@ -57,7 +56,6 @@ export const DETAIL_SECTIONS = [
 
 const DETAIL = defineStage({
   scope: "detail",
-  /* Only the picture has motion of its own; the page's parts come in together. */
   motion: {
     parts: {
       backdrop: backdrop(premiere()),

@@ -98,10 +98,8 @@ interface ProjectionOptions {
   onFail: () => void;
   onLive: (live: boolean) => void;
   onRestore: () => void;
-  /** The slow opening: the picture's own light brings it up. */
   premiere: boolean;
   reduced: boolean;
-  /** The picture was already on screen without the projector. */
   shown: RefObject<boolean>;
   scrollY: ReturnType<typeof useScrollY>;
   src: string;
@@ -185,12 +183,6 @@ const PROJECTION_MAX_TEXTURE = 3840;
 
 const PROJECTION_DEVICE_CAP = 2;
 
-/*
- * Pixels the shader may fill a frame. The picture is soft, grained and
- * graded: past this a sharper canvas is not seen, only paid for, and at a
- * full retina screen the shader alone took ~7ms of every frame on the GPU,
- * where scrolling and the glass also have to fit.
- */
 const PROJECTION_PIXEL_BUDGET = 2_400_000;
 
 const PROJECTION_DEFOCUS_LAG = 0.16;
@@ -268,7 +260,6 @@ const float AWAY_SOFT = ${PROJECTION_AWAY_SOFT.toFixed(2)};
 const float STREAK_GAIN = ${PROJECTION_STREAK_GAIN.toFixed(1)};
 ${EXPOSURE_GLSL}
 const vec2 SCRIM_REACH = vec2(0.42, 0.3);
-// On a phone the titles fill the width and start higher up.
 const vec2 SCRIM_REACH_TALL = vec2(1.1, 0.42);
 const float SCRIM_RISE = 0.06;
 const float SCRIM_GAIN = 1.3;
@@ -526,7 +517,6 @@ void main() {
 
   float unlit = 0.0;
   if (uPremiere > 0.5 && uIntro > 0.0) {
-    /* The brightest areas light first and the rest follows by brightness. */
     const vec3 EYE = vec3(0.299, 0.587, 0.114);
     float level = dot(texture(uLevel3, st).rgb, EYE);
     float lead = smoothstep(0.12, 0.78, level / (level + dot(mood, EYE) + 0.02));
@@ -537,7 +527,6 @@ void main() {
     unlit = 1.0 - lit;
     color *= lit * (1.0 + 1.4 * lit * unlit);
 
-    /* Light drawn sideways by an anamorphic lens, there before the picture. */
     float flare = smoothstep(0.02, 0.2, opened) * (1.0 - smoothstep(0.24, 0.72, opened));
     float streak = texture(uStreak, st).r / STREAK_GAIN;
     color += mix(vec3(0.32, 0.6, 1.0), hue, 0.45) * streak * flare * PREMIERE_FLARE;
@@ -575,7 +564,6 @@ void main() {
   color *= 1.0 + lift * 0.2 - (uRack - pool) * 0.07;
   color += vec3(1.0, 0.5, 0.2) * grey * lift * 0.05;
 
-  /* Before the picture there is the page's own ground, and it goes down. */
   color += uGround * unlit * (1.0 - smoothstep(0.0, 0.45, opened));
 
   vec2 cell = floor(gl_FragCoord.xy);
@@ -784,11 +772,6 @@ export function project(
       boundsAt = y;
       return;
     }
-    /*
-     * While the page settles around the canvas it is looked at again, but
-     * just after a paint, where its place is already laid out: read here,
-     * in the frame, it lays the arriving page out again every frame.
-     */
     if (performance.now() > settling || recheck) return;
     recheck = afterPaint(() => {
       recheck = null;
@@ -799,7 +782,6 @@ export function project(
 
   const draw = () => {
     if (resized) {
-      /* Read on resize only: a per-frame read forces the style pass mid-scroll. */
       cssWidth = canvas.clientWidth;
       const area = cssWidth * canvas.clientHeight;
       const budget =
@@ -1201,11 +1183,6 @@ export function project(
   };
 
   const fetchReel = async (name: string) => {
-    /*
-     * A picture off the page is decoded once, aside. Going through an <img>
-     * first decoded a full-size copy only to read its width, then decoded it
-     * again for the texture: twice the work and memory at every cut.
-     */
     const bitmap = await decodeWhole(readable(name));
     if (bitmap) return expose(bitmap, name);
     if (disposed) return null;

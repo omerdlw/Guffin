@@ -14,7 +14,6 @@ import { cn, recipe, type RecipeProps } from "@/design/tokens/recipe";
 import { SKELETON } from "@/design/primitives/skeleton";
 import { Loader, STACKED } from "@/design/primitives/loader";
 
-/* A neutral button lies on the page: its fill, and the shared rim for an edge. */
 const BUTTON_TONES = {
   ...TONES,
   neutral:
@@ -127,8 +126,6 @@ export function Button({
         aria-busy={loading ? true : undefined}
         className={classes}
         ref={ref}
-        // The glass engine lights the element (`style`) as soon as it is on the
-        // page, which can be before React has hydrated it.
         suppressHydrationWarning
       >
         {content}
@@ -145,8 +142,6 @@ export function Button({
   return (
     <button
       {...button}
-      // Busy is not disabled: the button keeps the focus it was pressed with
-      // and refuses a second press.
       aria-busy={loading ? true : undefined}
       aria-disabled={loading ? true : button["aria-disabled"]}
       className={classes}

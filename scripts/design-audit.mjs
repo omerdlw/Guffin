@@ -6,8 +6,6 @@ const root = process.cwd();
 const SCRIPT = /\.(ts|tsx)$/;
 const ANY = /\.(ts|tsx|css|js|mjs|json)$/;
 
-// The generator writes the token stylesheets: their theme keys are the
-// values these rules point everyone else to (eslint.config.mjs skips it too).
 const GENERATOR = "src/design/tokens/generate.ts";
 
 const AUDITS = [

@@ -57,26 +57,16 @@ import { Switch } from "@/design/primitives/switch";
 import { Rating } from "@/design/primitives/rating";
 import { cn } from "@/design/tokens";
 
-/*
- * Logging a series is three steps, each a surface the dock stacks with its
- * own way back: the seasons, one season's episodes, then what a pick means
- * (the day, a rating, the review) and Save. Every step shows one thing; the
- * last one alone writes, and closes them all.
- */
-
 export interface SeriesLogData {
   hasAired: boolean;
   log?: SeriesLog | null;
-  /** Set on a season page: the steps start at that season's episodes. */
   season?: number;
   seriesId: number;
   title: string;
 }
 
-/** What every step knows of the series it logs. */
 interface SeriesContext {
   hasAired: boolean;
-  /** The season page the steps were opened from, if any. */
   page: number | null;
   seriesId: number;
   title: string;
@@ -132,11 +122,6 @@ function useSeriesLog(data: SeriesLogData) {
   return { cards, log };
 }
 
-/** A centred ring and what it counts: the lead of the first two steps. */
-/*
- * The lead: how far along, and, once given, your own score for what the step
- * shows (the series, or this season), beside it on the same line.
- */
 function Progress({
   label,
   rating,
@@ -185,8 +170,6 @@ function useOpenDetails(context: SeriesContext, log: SeriesLog | null) {
     });
   };
 }
-
-/* ---- Step 1: the seasons ---------------------------------------------- */
 
 export const seriesLogSurface = defineSurface<{ data: SeriesLogData }>({
   component: SeriesLogSurface,
@@ -386,8 +369,6 @@ function SeasonsStep({
   );
 }
 
-/* ---- Step 2: one season's episodes ------------------------------------ */
-
 interface SeasonStepData {
   card: SeasonCard;
   context: SeriesContext;
@@ -472,14 +453,10 @@ function SeasonStep({ card, context, log }: SeasonStepData): JSX.Element {
   );
 }
 
-/* ---- Step 3: what the pick means, and Save ----------------------------- */
-
 interface DetailsData {
   context: SeriesContext;
   log: SeriesLog;
-  /** The season a rating here is for, if any. */
   season: number | null;
-  /** What the steps before picked; none when only rating. */
   selection: ProgressRequest | null;
 }
 
@@ -545,7 +522,6 @@ function DetailsStep({ data }: { data: DetailsData }): JSX.Element {
     }));
 
   const forward = selection !== null && selection.kind !== "unmark";
-  // A series is rated, liked and reviewed once all of it has been seen.
   const canReview =
     context.page === null &&
     (selection?.kind === "series" ||

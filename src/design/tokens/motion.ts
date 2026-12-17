@@ -34,7 +34,6 @@ export const tween = (duration: number, ease: Bezier, delay = 0) => ({
   delay,
 });
 
-/** A module's move on a named spring. */
 export const spring = (name: SpringName, delay = 0) => ({
   type: "spring" as const,
   visualDuration: SPRINGS[name].duration as number,
@@ -42,11 +41,6 @@ export const spring = (name: SpringName, delay = 0) => ({
   delay,
 });
 
-/**
- * A size (width, height, a layout move) on a named spring's time, never
- * overshooting: a size that swings past its mark lays its content out twice,
- * and text and glass shake as it comes back.
- */
 export const size = (name: SpringName, delay = 0) => ({
   ...spring(name, delay),
   bounce: 0,
@@ -55,10 +49,8 @@ export const size = (name: SpringName, delay = 0) => ({
 export const leave = (name: SpringName) =>
   tween(exit(name).duration, EASE_EXIT);
 
-/** Opacity beside a move: it only covers the first 120ms. */
 export const cover = (delay = 0) => tween(0.12, LINEAR, delay);
 
-/** Light coming up: a backdrop, never a thing that moves. */
 export const light = () => tween(SPRINGS.smooth.duration, EASE_LIGHT);
 
 export { EASE_EXIT };

@@ -9,19 +9,11 @@ import { Icon } from "@/design/primitives/icon";
 import { MediaCard } from "@/design/primitives/media-card";
 import { SURFACE_SCROLL, SurfacePart } from "@/design/dock/surface";
 
-/*
- * Three to a row and a short last row centred, so the grid stays symmetric
- * about the card's middle whatever the count.
- */
 const GRID = "flex flex-wrap justify-center gap-2";
 const CELL = "min-w-0 basis-[calc((100%-1rem)/3)]";
 
 type Ratings = SeriesLog["ratings"];
 
-/*
- * Your own score, in the corner across from the check, so a glance down the
- * grid reads both: what you have seen, and what you thought of it.
- */
 function Score({ value }: { value: number }): JSX.Element {
   const shown = value.toFixed(1);
   return (
@@ -107,7 +99,6 @@ export function watchedIn(cursor: Cursor, card: SeasonCard): number {
   ).length;
 }
 
-/** The first step: every season, with how much of it has been seen. */
 export function SeasonGrid({
   cursor,
   onOpen,
@@ -142,7 +133,6 @@ export function SeasonGrid({
   );
 }
 
-/** The second step: one season's episodes; a pick means "watched through here". */
 export function EpisodeGrid({
   card,
   cursor,

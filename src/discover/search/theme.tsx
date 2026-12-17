@@ -9,11 +9,6 @@ const SEARCH = defineStage({
   scope: "search",
   motion: {
     parts: {
-      /*
-       * The drawer's rows open at once: the dock grows to fit what it holds,
-       * on its own spring. Rows that grew as well gave the dock a new size to
-       * reach every frame, a frame late, and it stuttered after them.
-       */
       drawer: {
         follow: { of: ["opacity"], ...spring("smooth") },
       },

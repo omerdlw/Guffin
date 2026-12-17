@@ -135,7 +135,6 @@ interface SelectOption<T extends string = string> {
   disabled?: boolean;
   icon?: string;
   label: ReactNode;
-  /** What type-to-find matches, when the label is not a plain string. */
   text?: string;
   value: T;
 }
@@ -238,7 +237,6 @@ export function Select<T extends string = string>({
         <Base.Portal>
           <Base.Positioner
             alignItemWithTrigger={false}
-            // The dock's focus trap lets focus into a modal dialog only.
             aria-label={ariaLabel ?? "Options"}
             aria-modal="true"
             className={SELECT.positioner({ className: classNames.positioner })}

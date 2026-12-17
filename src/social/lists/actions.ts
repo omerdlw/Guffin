@@ -111,7 +111,6 @@ interface ListItemSnapshot {
   title: string;
 }
 
-/** What a list stores about a title, read from TMDB for the list's kind. */
 async function loadTitle(
   kind: ListKind,
   tmdbId: number,

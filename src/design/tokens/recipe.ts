@@ -19,7 +19,6 @@ import { LEADING, TRACKING, TYPE } from "@/design/tokens/type";
 
 export type { RecipeProps } from "@omerdlw/base-framework/recipes";
 
-/** Guffin's token families, read off the tables, so a new token merges. */
 const MERGE = {
   theme: {
     leading: Object.keys(LEADING),

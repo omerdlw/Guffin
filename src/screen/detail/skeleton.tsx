@@ -69,7 +69,6 @@ export function DetailFrameSkeleton({
   );
 }
 
-/** The titles come up out of the dark, so nothing stands in for them. */
 export function HeroHeadSkeleton(): JSX.Element {
   return <div aria-hidden="true" className={MOVIE_HERO.head} />;
 }

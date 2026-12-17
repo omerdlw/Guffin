@@ -3,10 +3,6 @@
 import type { ComponentProps, JSX, ReactNode } from "react";
 import { Autocomplete as Base } from "@base-ui/react/autocomplete";
 
-/*
- * A search box over results that are always on the page: arrows walk them
- * from the field, Enter takes the lit one. The caller draws everything.
- */
 export function Combobox({
   children,
   items,
@@ -15,7 +11,6 @@ export function Combobox({
   value,
 }: {
   children: ReactNode;
-  /** One value per result, in order. New values forget the highlight. */
   items: readonly string[];
   onHighlight: (index: number, byKeyboard: boolean) => void;
   onValueChange: (value: string) => void;
@@ -33,7 +28,6 @@ export function Combobox({
         )
       }
       onValueChange={(next, details) => {
-        // A taken result is navigated to, never typed into the field.
         if (details.reason !== "item-press") onValueChange(next);
       }}
       open

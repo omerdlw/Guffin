@@ -35,7 +35,6 @@ export function isComplete(aired: readonly Aired[], cursor: Cursor): boolean {
   return aired.length > 0 && watchedCount(aired, cursor) === aired.length;
 }
 
-/** Ring for the dock icon; null when there is nothing to show yet. */
 export function ringState(
   aired: readonly Aired[],
   cursor: Cursor,
@@ -94,7 +93,6 @@ export function cursorBefore(
   return toCursor(aired[index - 1]);
 }
 
-/** What a stored row should say once the aired list is known again. */
 export function reconcile(
   cursor: Cursor,
   completedAt: string | null,

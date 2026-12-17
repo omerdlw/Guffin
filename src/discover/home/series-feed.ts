@@ -25,7 +25,6 @@ const SHELF_LIMIT = 20;
 
 const PAGES = [1, 2, 3] as const;
 
-/** Talk shows, news and soaps air all the time and say little. */
 const DAILY_GENRES: ReadonlySet<number> = new Set([10767, 10763, 10766]);
 
 interface SeriesShelves {
@@ -76,10 +75,6 @@ const inPages = async (
 ): Promise<Summary[]> =>
   (await Promise.all(PAGES.map(load))).flatMap(resultsOf);
 
-/**
- * Everything the series half of home is made of: what aired this week, what
- * is coming back, what is trending and what has aged best.
- */
 export async function getSeriesShelves(
   following: ReadonlySet<number>,
 ): Promise<SeriesShelves> {

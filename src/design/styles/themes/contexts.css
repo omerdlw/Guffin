@@ -10,14 +10,6 @@
   }
 }
 
-/*
- * Contexts. A custom property resolves where it is declared, so each context
- * declares everything it changes, in a form that re-resolves there. Source
- * order is the precedence: the page's values (above, in the other files), then
- * glass, then media, then more contrast. A context on an inner element wins by
- * being declared on that element. On one element the later rule wins. The text
- * ranks change by context too: content.css, generated from colour.ts.
- */
 @layer base {
   :is(.dock-root, .glass, .glass-sheer, .glass-lens),
   :where(.dock-root, .glass, .glass-sheer, .glass-lens) [data-page-scope] {
@@ -62,12 +54,6 @@
       --color-border-control: oklch(from var(--_light-white) l c h / 0.5);
     }
   }
-  /*
-   * Solid glass is solid tints, not painted elements. The page's tint is
-   * re-valued where it is declared, so glass that sets its own (a thumb, the
-   * cursor) keeps it and stays clear over what it covers. A surface that sets
-   * its own tint under text asks to be solid with data-glass-text.
-   */
   @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
     :root,
     [data-page-scope] {

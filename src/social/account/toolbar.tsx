@@ -29,7 +29,6 @@ export function ListsToolbar({
 }: {
   base: string;
   fields: ToolbarField[];
-  /** Params the page itself owns (like `media`) that a search must not drop. */
   keep?: Record<string, string>;
   label: string;
   placeholder: string;

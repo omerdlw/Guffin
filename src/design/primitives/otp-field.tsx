@@ -4,10 +4,6 @@ import type { CSSProperties, JSX, Ref } from "react";
 import { OTPField as Base } from "@base-ui/react/otp-field";
 import { cn } from "@/design/tokens/recipe";
 
-/*
- * A one-time code, one box per digit. Base UI moves between the boxes and
- * takes a pasted code.
- */
 export function OtpField({
   boxProps,
   disabled,
@@ -18,7 +14,6 @@ export function OtpField({
   onValueChange,
   value,
 }: {
-  /** Spread on every box, for a stage to bring them in one by one. */
   boxProps?: object;
   disabled?: boolean;
   firstRef?: Ref<HTMLInputElement>;

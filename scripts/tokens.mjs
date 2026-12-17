@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-/*
- * Writes what the token tables generate (src/design/tokens/generate.ts): the
- * derived stylesheets and the doc tables between `<!-- tokens:name -->`
- * markers. The 6.1 stage table reads docs/design/manifest.json, which the
- * design test keeps (`npm run manifest`).
- *
- *   npm run tokens            write every output
- *   node scripts/tokens.mjs --check   fail if any output is stale (npm test)
- */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,7 +26,6 @@ const outputs = new Map();
 for (const [path, css] of Object.entries(generate.STYLESHEETS))
   outputs.set(path, await format(path, css()));
 
-/* Write, or report what is stale. */
 const stale = [];
 for (const [path, text] of outputs) {
   let current = "";

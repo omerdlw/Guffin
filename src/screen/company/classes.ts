@@ -1,6 +1,5 @@
 import { DETAIL, MOVIE_HERO, PERSON_HERO, STUDIO } from "@/design/tokens";
 
-/** The company's hero, the film's sibling. */
 export const COMPANY_HERO = {
   head: PERSON_HERO.head,
   logo: DETAIL.logo,

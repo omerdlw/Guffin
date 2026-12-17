@@ -9,19 +9,10 @@ import { ambientImage } from "./model";
 import { Grain } from "@/motion/effects/grain";
 import { Z_INDEX } from "@/design/tokens";
 
-/*
- * The home page. The picture is the reel's (`reel.tsx`), and it keeps the
- * clock (`REEL_HOLD`): it comes up, holds, and cuts. Everything else on the
- * page is there as soon as it is drawn (chapter 6).
- */
-
-/** How long the reel holds a picture, in seconds. */
 export const REEL_HOLD = 10;
 
-/** When the reel's clock first starts, counted from the picture coming up. */
 export const REEL_OPENING = 3;
 
-/** The picture's slow breath while it holds: a push in and back, never still. */
 export const REEL_DRIFT = {
   duration: 32,
   ease: "cubic-bezier(0.45, 0, 0.55, 1)",
@@ -97,7 +88,6 @@ type HomeMotion = Choreography<HomePartName>;
 const HOME_MOTION: HomeMotion = {
   parts: {
     backdrop: backdrop(premiere(), { fade: 0.236 }),
-    // leaving the reel, the picture closes to an iris and the house goes dark
     iris: {
       scroll: { to: { opacity: 1 }, range: ["8vh", "92vh"] },
     },

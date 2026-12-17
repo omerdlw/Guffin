@@ -1,10 +1,5 @@
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
-    /*
-     * The dock does not arrive: it is where it is from the first paint, on
-     * every page, so no page's opening can make it early or late.
-     */
-
     #dock-card-stack[data-controls-hidden="false"]
       > .dock-card[data-ghost="true"],
     #dock-card-stack:has(> .dock-card[data-anchored="true"])
@@ -47,15 +42,6 @@
     }
   }
 
-  /*
-   * The controls above the deck are glass, and fade themselves: their
-   * wrappers fade a number (dock/motion.ts), never their own opacity, which
-   * would cut the glass off from the page behind it until the fade ended.
-   */
-  /*
-   * A surface's header holds several panes, each its own glass: they fade one
-   * by one, so none is cut off from the page by a fading row around it.
-   */
   .dock-controls > * > :has([data-header-pane]) {
     opacity: 1;
   }
@@ -64,7 +50,6 @@
     opacity: calc(var(--dock-controls, 1) * var(--dock-control, 1));
   }
 
-  /* The pane is the one edge: a control inside draws no second one. */
   [data-header-pane] .glass-control:not(:hover, :focus-within) {
     background-color: transparent;
   }
@@ -77,7 +62,6 @@
     opacity: calc(var(--dock-controls, 1) * var(--dock-control, 1));
   }
 
-  /* A poster handed off from the page before is on its way to this place. */
   .dock-root[data-hand] .dock-picture {
     opacity: 0;
   }

@@ -1,17 +1,10 @@
 import type { Curve } from "./engine";
 
-/** A spring as the loop solves it: stiffness and damping, per unit mass. */
 export interface Feel {
   stiffness: number;
   damping: number;
 }
 
-/**
- * The one way a spring is written, here and in pace.ts: SwiftUI's pair, so a
- * value carries to the iOS app. `duration` is the period of its swing in
- * seconds; `bounce` is 0 for no overshoot and rises toward 1 as the damping
- * goes. A hand-written stiffness or damping is refused by tests/motion.test.ts.
- */
 export function feel({
   duration,
   bounce,

@@ -33,7 +33,6 @@ import { RADIUS } from "@/design/tokens/shape";
 import { SHELL, TONE, TONES } from "@/design/tokens/tones";
 import { TYPE, type TypeStep } from "@/design/tokens/type";
 
-/** The pages the specimen judges the system on: the ambient colour a page sets. */
 const PANELS = [
   { name: "Neutral", page: "#000000", presence: 0 },
   { name: "Dark", page: "#1a2436", presence: 1 },
@@ -49,7 +48,6 @@ const RANKS = [
   "content-quaternary",
 ] as const satisfies readonly ContentRank[];
 
-/** Fills, borders and the scrim are not read as text: a ratio means nothing. */
 const NO_RATIO: ReadonlySet<Colour> = new Set([
   "surface",
   "surface-raised",
@@ -110,7 +108,6 @@ const SIZES = ["xs", "sm", "md", "lg"] as const;
 
 const WHITE = "#ffffff";
 
-/** Stands in for a poster: light and dark areas under text on media. */
 const PICTURE =
   "linear-gradient(135deg, rgb(235 215 170), rgb(120 90 60) 45%, rgb(30 40 70))";
 
@@ -127,7 +124,6 @@ const VIEWS = [
 
 const format = (value: number) => `${value.toFixed(2)}:1`;
 
-/** Resolves any CSS colour to sRGB through a canvas pixel. */
 function resolver() {
   const context = document
     .createElement("canvas")
@@ -143,7 +139,6 @@ function resolver() {
   };
 }
 
-/** Writes each measured ratio into its caption once the colours are computed. */
 function measure(panel: HTMLElement) {
   const resolve = resolver();
   const paint = (el: Element) => {

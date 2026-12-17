@@ -1,9 +1,3 @@
-/*
- * The home page answers the hand. Links draw their underline; an arrow
- * nudges; a row's arrows show while the row is being looked at. All of it
- * waits for a fine pointer and for motion to be welcome.
- */
-
 [data-choreo="home"] .link-draw {
   background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0%
     1px;
@@ -47,7 +41,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  /* a row's arrows show while the row is looked at */
   [data-choreo="home"] [data-section="row"] .choreo-arrow {
     opacity: 0;
   }
@@ -59,7 +52,6 @@
   }
 }
 
-/* The reel's programme answers the hand: a line lights as it is pointed at. */
 @media (prefers-reduced-motion: no-preference) {
   [data-choreo="home"] [data-programme] :is(button, button span) {
     transition:
@@ -69,12 +61,6 @@
   }
 }
 
-/*
- * The reel's iris: as the reel is left, the picture closes toward its middle
- * and the house goes dark round it (the `iris` part scrubs its opacity with
- * the scroll). At rest it is not there, so a browser without scroll timelines
- * never sees it.
- */
 [data-choreo="home"] .reel-iris {
   opacity: 0;
   background: radial-gradient(

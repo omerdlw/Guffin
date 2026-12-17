@@ -8,17 +8,9 @@ import {
   useDockSelector,
 } from "@omerdlw/base-framework/dock";
 
-/*
- * A page keeps its clearance at the dock's resting height. What opens on the
- * dock (a search, a surface, the card stack) grows it far past what any
- * resting card needs, and the page must not move for that. Opening is read from
- * what is open, never guessed from the height: resting cards differ by more
- * than any threshold from one page to the next.
- */
 let resting = 0;
 let searching = false;
 
-/** The search opens on the dock as a plain card, so it has to say so itself. */
 export function markDockSearch(open: boolean): void {
   searching = open;
 }
@@ -37,8 +29,6 @@ export function DockClear({
   );
   const openedRef = useRef(opened);
 
-  // Closing must not apply the height of what is still closing, so only a new
-  // height moves the page: `opened` is kept in a ref, not a dependency below.
   useLayoutEffect(() => {
     openedRef.current = opened;
   }, [opened]);

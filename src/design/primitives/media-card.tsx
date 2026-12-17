@@ -91,8 +91,6 @@ export function MediaCard({
   const cursorLabel = series ? (series.tag ?? tooltip ?? "") : tooltip;
   const classes = cn(mediaCardVariants({ aspect }), className);
 
-  // A picture the page reads back must not come from a copy cached without
-  // CORS headers, so it is asked for under its own address.
   const readableImage = image.crossOrigin
     ? {
         src: image.src ? readable(image.src) : image.src,
@@ -219,7 +217,6 @@ interface MoviePosterLinkProps {
   };
   caption?: ReactNode;
   detail?: string | null;
-  /** Where the poster leads; a film's page unless the caller says otherwise. */
   href?: string;
   onNavigated?: () => void;
   overlay?: ReactNode;

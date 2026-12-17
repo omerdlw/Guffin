@@ -1,9 +1,6 @@
 import { PERSON_HERO } from "@/design/tokens";
 
-/** The profile's own class sets. */
 export const ACCOUNT_HERO = {
-  // a member's card: the avatar beside a column (name, line, bio, figures),
-  // centred and stacked on a phone. The first screen leaves the backdrop room.
   head: "flex w-full flex-col items-center justify-end gap-6 pt-8 md:min-h-[calc(100svh-46rem)] md:flex-row md:items-end md:justify-start md:gap-10 lg:gap-14",
   bare: "min-h-0 pt-22",
   avatar: "@container w-28 shrink-0 md:w-40 lg:w-52",

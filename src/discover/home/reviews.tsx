@@ -16,7 +16,6 @@ import { Image } from "@/design/primitives/image";
 
 const LEAD_REVIEW_LENGTH = 320;
 
-/** A film review opens in place on its film; a series review opens the series. */
 const reviewLink = (review: HomeReview) =>
   review.subject.media === "movie"
     ? reviewHref(review.subject.id, review.author.username)
@@ -53,7 +52,6 @@ function Likes({ count }: { count: number }): JSX.Element | null {
   );
 }
 
-/* The sizes below pick the still; without a set they had nothing to pick. */
 const LEAD_WIDTHS = ["w780", "w1280"] as const;
 
 function Lead({ review }: { review: HomeReview }): JSX.Element {

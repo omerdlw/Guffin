@@ -12,7 +12,6 @@ const KINDS = ["Trailer", "Teaser"] as const;
 
 const stamp = (value: string | null) => (value ? Date.parse(value) : 0);
 
-/** The newest official trailer of each title, newest first. */
 export async function getTrailers(
   titles: readonly HomeTitle[],
   limit = TRAILER_LIMIT,

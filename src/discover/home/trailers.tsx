@@ -105,7 +105,6 @@ function Entry({
   );
 }
 
-/** One trailer on the big screen, the next four beside it. */
 export function HomeTrailers({
   trailers,
 }: {

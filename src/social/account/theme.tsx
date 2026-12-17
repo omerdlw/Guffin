@@ -49,7 +49,6 @@ const SECTIONS = [
 
 type AccountPartName = (typeof PARTS)[number];
 
-/* A member's page: only the picture behind it moves (chapter 6.5). */
 const ACCOUNT_MOTION: Choreography<AccountPartName> = {
   parts: {
     backdrop: backdrop(premiere()),

@@ -53,14 +53,12 @@ const KEYS = new Set([
   "ArrowRight",
 ]);
 
-// true: the keyboard is in use; false: a pointer is; null: no change.
 export function keyboardAfter(event: {
   key?: string;
   target?: EventTarget | null;
   type: string;
 }): boolean | null {
   if (event.type === "pointerdown") return false;
-  // Arrows in a text field move the caret, not the focus.
   const tag = (event.target as Element | null | undefined)?.tagName;
   if (event.key?.startsWith("Arrow") && /^(INPUT|TEXTAREA)$/.test(tag ?? "")) {
     return null;
@@ -76,7 +74,6 @@ const toMain = (event: MouseEvent) => {
   main.focus();
 };
 
-// The first Tab stop, and the flag fields read before they show focus.
 export function Keyboard() {
   useEffect(() => {
     const note = (event: Event) => {

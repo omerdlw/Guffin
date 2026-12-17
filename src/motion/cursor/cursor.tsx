@@ -1,21 +1,5 @@
 "use client";
 
-/**
- * The cursor (chapter 6.9): a drop of glass that follows the hand and, over
- * a control or a card, flows onto it and wraps its shape.
- *
- * Four parts, each with one job:
- * - `resolve.ts` says what is under the hand, only when that can change;
- * - its answer's `measure` reads the target's box each running frame, so the
- *   glass follows whatever the target does without being asked again;
- * - `physics.ts` moves the glass: four edges on exact springs (an edge going
- *   out leads, one coming in trails), the hand's speed from every coalesced
- *   event, an area-keeping stretch along the way it travels;
- * - this file draws it, with transforms and a few opacities, and lays the
- *   glass out in coarse steps so its refraction is not rebuilt every frame.
- *
- * The loop runs only while something moves and stops itself at rest.
- */
 import { useEffect, useRef } from "react";
 import { Z_INDEX } from "@/design/tokens/shape";
 import { FINE_POINTER } from "@/motion/core/engine";
@@ -37,58 +21,37 @@ import {
 import { type Mode, resolve, snaps, type Target } from "./resolve";
 import "./cursor.css";
 
-/* ------------------------------------------------------------------ feel */
-
-/** A free drop following the hand. */
 const FOLLOW = feel({ duration: 0.28, bounce: 0.16 });
-/** An edge reaching out toward a new target. */
 const LEAD = feel({ duration: 0.25, bounce: 0.14 });
-/** An edge drawing in after it. */
 const TRAIL = feel({ duration: 0.36, bounce: 0.04 });
-/** The drop's stretch settling back to round: it wobbles once. */
 const JELLY = feel({ duration: 0.4, bounce: 0.46 });
 const FADE = feel({ duration: 0.42, bounce: 0 });
 const GLYPH = feel({ duration: 0.26, bounce: 0.3 });
 const PRESS = feel({ duration: 0.3, bounce: 0.5 });
 
-/* ------------------------------------------------------------- measures */
-
-/** Seconds ahead of the hand a free drop aims, against its own lag. */
 const LEAD_TIME = 0.028;
 const LEAD_MOST = 32;
-/** Stretch per px/s of the drop's own speed, and its most. */
 const STRETCH_GAIN = 1 / 3600;
 const STRETCH_MOST = 0.42;
-/** Past this size the drop stretches less, in proportion. */
 const STRETCH_GIVE = 40;
-/** A held control lets the glass lean this much of the way to the hand. */
 const MAGNET_GAIN = 0.14;
 const MAGNET_MOST = 3;
-/** How far past its target the hand may go before the glass lets go. */
 const HOLD = 14;
-/** The card's lens shows once the glass is this close (share of its side). */
 const ARRIVED = 0.3;
 const CAPTION_GAP = 10;
 const CAPTION_MARGIN = 12;
 const MOST_DT = 1 / 15;
-/**
- * The free drop is laid out once at this size and only ever scaled, so its
- * refraction is built once; it stays round whatever box it stands in.
- */
 const BEAD = 32;
 
 const RELEASED = "data-reticle-off";
 const AWAITED = "data-reticle-wait";
 
-/** "Name (1999)", and for a series "Name (1999 · 3 seasons)". */
 const SLATE = /^(.*\S)\s+\((\d{4}(?: · [^)]+)?|\d+ seasons?)\)(?:,\s*(.+))?$/;
 
 const TICKER_RESIZE: KeyframeAnimationOptions = {
   duration: 280,
   easing: "cubic-bezier(0.22, 1, 0.36, 1)",
 };
-
-/* ----------------------------------------------------------------- looks */
 
 type Layer = "bead" | "caret" | "label" | "lens" | "sheet";
 type Glyph = "arrow" | "ban" | "dot" | "ring" | "tap";
@@ -100,7 +63,6 @@ interface Look {
   w: number;
 }
 
-/** What each free mode looks like; a snapped one takes its target's box. */
 const LOOKS: Record<Mode, Look> = {
   action: { h: 0, layers: ["sheet"], r: 0, w: 0 },
   blocked: { h: 0, layers: [], r: 0, w: 0 },
@@ -141,8 +103,6 @@ const IDLE: Target = {
   pad: 0,
 };
 
-/* ------------------------------------------------------------------ view */
-
 function Reticle() {
   const root = useRef<HTMLDivElement>(null);
 
@@ -172,7 +132,6 @@ function Reticle() {
 
     const html = document.documentElement;
 
-    /* -- state ---------------------------------------------------------- */
     const edge = {
       bottom: new Spring(),
       left: new Spring(),
@@ -220,7 +179,6 @@ function Reticle() {
     let labelSize = { h: 0, w: 0 };
 
     const written = new Map<string, string>();
-    /* Each style is written only when it changes. */
     const put = (
       element: HTMLElement | SVGElement,
       property: "borderRadius" | "height" | "opacity" | "transform" | "width",
@@ -245,7 +203,6 @@ function Reticle() {
       released = element;
     };
 
-    /* The target being held is watched for size changes at rest. */
     const sizes = new ResizeObserver(() => wake());
     let watched: HTMLElement | null = null;
     const watch = (element: HTMLElement | null) => {
@@ -255,7 +212,6 @@ function Reticle() {
       watched = element;
     };
 
-    /* -- the caption's ticker -------------------------------------------- */
     const roll = (
       track: HTMLElement,
       value: string,
@@ -302,11 +258,7 @@ function Reticle() {
       slateYear.hidden = !made;
     };
 
-    /* -- reading --------------------------------------------------------- */
     const commit = (next: Target) => {
-      /* Spatial hold: stepping off a wrapped target into the gap round it
-         (a carousel's gutter, a control's padding) keeps it, until the hand
-         is clearly past it. Time plays no part. */
       const keep =
         snaps(target) &&
         !snaps(next) &&
@@ -331,7 +283,6 @@ function Reticle() {
         layers.label.textContent = next.label;
     };
 
-    /* -- loop ------------------------------------------------------------ */
     const wake = () => {
       if (raf) return;
       last = performance.now();
@@ -353,7 +304,6 @@ function Reticle() {
       const look = LOOKS[target.mode];
       const [vx, vy] = hand.read(now / 1000);
 
-      /* Where the glass is going. */
       let moving = false;
       if (target.measure && target.element?.isConnected) {
         const box = target.measure();
@@ -412,7 +362,6 @@ function Reticle() {
         landed = true;
       }
 
-      /* Step. */
       let settled = true;
       for (const side of ["left", "top", "right", "bottom"] as const) {
         const spring = edge[side];
@@ -432,7 +381,6 @@ function Reticle() {
       const cx = (edge.left.x + edge.right.x) / 2;
       const cy = (edge.top.x + edge.bottom.x) / 2;
 
-      /* The drop's own speed stretches it; a wrapped glass keeps its shape. */
       const ex = (edge.left.v + edge.right.v) / 2;
       const ey = (edge.top.v + edge.bottom.v) / 2;
       const free = 1 - clamp(held.x, 0, 1);
@@ -478,7 +426,6 @@ function Reticle() {
         if (distance(now, goal) <= Math.min(gw, gh) * ARRIVED) awaitFrame(null);
       }
 
-      /* Draw. */
       const dpr = window.devicePixelRatio || 1;
       const px = (n: number) => Math.round(n * dpr) / dpr;
       const at = clamp(presence.x, 0, 1);
@@ -487,7 +434,6 @@ function Reticle() {
       const squeeze = Math.max(press.x, 0);
       const flat = amount < 0.001 && Math.abs(squeeze - 1) < 0.001;
 
-      /* Laid out in steps while it moves, exactly once it rests. */
       const lw = exact ? px(w) : quantise(w);
       const lh = exact ? px(h) : quantise(h);
       const kx = lw ? w / lw : 1;
@@ -510,8 +456,6 @@ function Reticle() {
       for (const layer of Object.keys(opacity) as Layer[])
         put(layers[layer], "opacity", clamp(opacity[layer].x, 0, 1).toFixed(3));
 
-      /* The drop: round, scaled into the box it stands in, drawn in as the
-         glass wraps a target (it is absorbed, not swapped). */
       const absorbed = 0.35 + 0.65 * clamp(opacity.bead.x, 0, 1);
       const beadScale = (Math.min(w, h) / BEAD) * absorbed * squeeze;
       put(
@@ -566,19 +510,16 @@ function Reticle() {
       put(glyphs.ban, "opacity", ban.toFixed(3));
       put(glyphs.ban, "transform", `scale(${(0.4 + 0.6 * ban).toFixed(3)})`);
 
-      /* Rest. */
       const still = Math.hypot(vx, vy) < 1;
       const resting = settled && !moving && !dirty && still;
       exact = settled && !moving;
       if (resting) {
         cancelAnimationFrame(raf);
         raf = 0;
-        /* One more frame lays the glass out at its exact size. */
         if (!flat || lw !== px(w) || lh !== px(h)) wake();
       }
     };
 
-    /* -- events ---------------------------------------------------------- */
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       const samples = event.getCoalescedEvents?.() ?? [];

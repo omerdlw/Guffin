@@ -113,13 +113,6 @@
   }
 }
 
-/*
- * A thumb that turns to glass (Switch, Segmented): JS writes only its
- * transform and how much glass it is (`--_thumb-g`, 0 to 1); the depth grows
- * from that here. It scales about its corner (glassThumb in
- * liquid-glass.theme.ts). `glass-thumb-fade` fades a lens laid over a solid
- * thumb in with it.
- */
 @utility glass-thumb {
   --glass-shadow:
     0 calc(1px + 5px * var(--_thumb-g, 0)) calc(3px + 13px * var(--_thumb-g, 0))
@@ -135,11 +128,6 @@
   opacity: min(1, calc(var(--_thumb-g, 0) * 1.6));
 }
 
-/*
- * A control lying on the page is its tone's fill and the shared rim, no ring.
- * Under more contrast the faint rim is not edge enough: it draws the control
- * edge as well, the same line it draws when open or focused.
- */
 .glass-control {
   box-shadow: none;
 

@@ -24,17 +24,12 @@ const BLURB: Record<HomeMode, string> = {
   series: "New episodes, returning shows and what to binge",
 };
 
-/** Remembers the last half of home the viewer was in. */
 function remember(mode: HomeMode): void {
   document.cookie = `${HOME_MODE_COOKIE}=${mode}; path=/; max-age=${YEAR_SECONDS}; samesite=lax`;
 }
 
 const SETTLE_MS = 220;
 
-/**
- * Follows a flag but lets a quick flip pass unnoticed, so the dock does not
- * redraw twice while the page is still restoring its scroll position.
- */
 function useSettled(value: boolean): boolean {
   const [settled, setSettled] = useState(value);
   useEffect(() => {
@@ -45,10 +40,6 @@ function useSettled(value: boolean): boolean {
   return settled;
 }
 
-/**
- * The dock on home: a switch between the movie page and the series page,
- * wearing the title of the reel while the reel is on screen.
- */
 export function HomeDock({
   film,
   mode,

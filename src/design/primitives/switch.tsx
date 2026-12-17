@@ -30,7 +30,6 @@ interface SwitchProps {
   onCheckedChange?: (checked: boolean) => void;
 }
 
-/* The track is the sm control rung; the knob sits 2px inside it. */
 const TRACK_H = CONTROL.sm;
 const TRACK_W = 72;
 const KNOB_H = TRACK_H - 4;
@@ -64,7 +63,6 @@ export function Switch({
       if (!paint || !glass) return null;
       const lens = glassThumb(glass);
       lens.lay(KNOB_W, KNOB_H);
-      // Where the knob cannot turn to glass it stays solid: it slides, unswollen.
       const turns = thumbTurnsToGlass();
       const x = spring(latest.current.checked ? TRAVEL_PX : 0);
       const amount = spring();
@@ -152,8 +150,6 @@ export function Switch({
       nativeButton
       onCheckedChange={(next) => onCheckedChange?.(next)}
       onClick={(event) => {
-        // A pointer click has already been committed by the thumb on release;
-        // Base UI answers only the keyboard.
         if (event.detail !== 0) event.preventBaseUIHandler();
       }}
       ref={button}

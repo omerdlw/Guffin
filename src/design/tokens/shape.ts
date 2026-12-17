@@ -1,4 +1,3 @@
-/** Corners, named by what they round, in px (chapter 5.1). */
 export const RADIUS = {
   mark: 3,
   thumb: 10,
@@ -10,34 +9,23 @@ export const RADIUS = {
   shell: 32,
 } as const;
 
-/** The control ladder's heights, in px (chapter 5.2). */
 export const CONTROL = { xs: 24, sm: 32, md: 40, lg: 48 } as const;
 
-/** A picture's fall onto the page: the one static shadow (chapter 5.5). */
 export const SHADOW = {
   raised: "0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -16px rgb(0 0 0 / 0.6)",
 } as const;
 
 export const ASPECT = { poster: "2 / 3", banner: "2 / 1" } as const;
 
-/** Reading measures, counted in characters (`max-w-measure*`). */
 export const MEASURE = { measure: "62ch", "measure-narrow": "44ch" } as const;
 
-/** How tall a scrolling block in a dock surface grows (`max-h-scroll-*`). */
 export const SCROLL = {
   sm: "min(52dvh, 24rem)",
   lg: "min(56dvh, 34rem)",
 } as const;
 
-/** A select menu's height: read on the menu, from the room Base UI measures. */
 export const MENU_HEIGHT = "min(20rem, var(--available-height, 20rem))";
 
-/*
- * One box per control size (spec, section 7). Button, Input, Select and
- * Segmented read it, so controls of one size always line up. `lead` is the
- * optical side: a side that starts with an icon pads less, by pulling the
- * icon in (a `:has()` on every button made each added node restyle the page).
- */
 export const CONTROL_BOX = {
   xs: {
     height: "h-control-xs",
@@ -83,10 +71,6 @@ export const CONTROL_BOX = {
 
 export type ControlSize = keyof typeof CONTROL_BOX;
 
-/**
- * Clips overflow but leaves room for the 5px a glass thumb swells past its box
- * (`SWELL_REACH` in liquid-glass.theme.ts; a test holds the two together).
- */
 export const SWELL_CLIP = "overflow-clip [overflow-clip-margin:5px]";
 
 export const nested = (outer: number, padding: number) =>
@@ -94,7 +78,6 @@ export const nested = (outer: number, padding: number) =>
 
 export const Z_INDEX = Object.freeze({
   BACKGROUND: 0,
-  /** Film grain over a page: above its content, under its nav and the dock. */
   GRAIN: 80,
   PAGE_NAV: 90,
   DOCK_BACKDROP: 100,

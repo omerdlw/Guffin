@@ -462,7 +462,6 @@ const seriesSummarySchema = z
 
 export const seriesSearchPageSchema = pageSchema(seriesSummarySchema);
 
-/** What a card's tag says about a series. */
 export const seriesFactsSchema = z
   .object({
     name: z.string(),
@@ -1008,7 +1007,6 @@ const airingEpisode = z
     season: e.season_number,
   }));
 
-/** The few facts about a series that say what is airing and what is next. */
 export const seriesAiringSchema = z
   .object({
     id,

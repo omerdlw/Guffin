@@ -56,11 +56,6 @@ export function HomeView({
             username={circle?.username ?? null}
           />
 
-          {/*
-           * The programme, in acts: what is yours, what is showing, the
-           * canon on its own, and the house. Chapters inside an act sit
-           * closer than the acts do (`HOME.act`).
-           */}
           <div className={HOME.chapters}>
             <div className={HOME.act}>
               {circle ? (

@@ -2,7 +2,6 @@ import type { PersonDetails } from "@/lib/tmdb";
 import { pluralize } from "@/lib/format";
 
 export interface PersonFilm {
-  /** A still from the film, for the films a person is known for. */
   backdropPath?: string | null;
   date: string | null;
   detail: string | null;

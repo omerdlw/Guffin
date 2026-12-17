@@ -72,11 +72,6 @@ const PROVIDER_SEARCH_URLS: readonly [RegExp, (q: string) => string][] = [
   [/crunchyroll/i, (q) => `https://www.crunchyroll.com/search?q=${q}`],
 ];
 
-/*
- * Tiles sit in rows of three, or two when that leaves no tile alone (two,
- * four), and a short last row is centred under the full ones: the grid stays
- * symmetric about the card's middle whatever the count.
- */
 const PROVIDER_ROW = {
   2: "basis-[calc((100%-0.625rem)/2)]",
   3: "basis-[calc((100%-1.25rem)/3)]",
@@ -94,7 +89,6 @@ const PROVIDER_LAYOUT = {
   grid: "flex-col items-center gap-3 px-2 pt-5 pb-4",
 } as const;
 
-/* Logos sit at 56 to 64px: the original can be thousands of pixels wide. */
 const PROVIDER_LOGO_WIDTHS = ["w92", "w154", "w185", "w300"] as const;
 
 const PROVIDER_LOGO = {

@@ -97,10 +97,6 @@ function Posters({
       </SurfacePart>
     );
   }
-  /*
-   * Six to a row on a wide card, three on a narrow one; a short row is
-   * centred, so a list of four does not lean to one side.
-   */
   return (
     <ul className="flex flex-wrap justify-center gap-2">
       {entries.items.map((entry, index) => (

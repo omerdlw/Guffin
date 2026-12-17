@@ -224,10 +224,6 @@ const PENDING_POLL_MS = 15_000;
 const asStatus = (value: string | null | undefined): FollowStatus =>
   value === "accepted" || value === "pending" ? value : null;
 
-/*
- * The button shows the new state the moment it is pressed (`toggle` sets it
- * before the request): a spinner over it would hide that answer.
- */
 function buttonOf(
   status: FollowStatus,
   username: string,

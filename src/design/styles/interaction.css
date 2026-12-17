@@ -1,8 +1,4 @@
 @layer components {
-  /*
-   * A Base UI popup (the select's menu): Base UI marks its first and last
-   * frame, and it scales from where it opened.
-   */
   .ui-pop {
     transform-origin: var(--transform-origin);
     transition:
@@ -19,25 +15,12 @@
     }
   }
 
-  /* A thumb that moves between places on the compositor: a knob, a pill. */
   .ui-thumb {
     transition-duration: var(--spring-snappy-time);
     transition-property: translate, scale, width, opacity, background-color;
     transition-timing-function: var(--spring-snappy);
   }
 
-  /*
-   * A page comes in once, racking into focus: it fades and clears of
-   * blur, with no movement, on a long curve with no visible end.
-   * Set the dials on the page root, or on any one child to give it its own:
-   *   --enter-duration  the whole move
-   *   --enter-fade      how long the fade takes
-   *   --enter-delay     how long it waits first
-   *   --enter-step      added per `--i` (a part's index), to stagger a row
-   *   --enter-blur      how out of focus it starts
-   *   --enter-fade-ease the curve of the fade
-   *   --enter-ease      the curve of the blur
-   */
   @keyframes page-focus {
     from {
       filter: blur(var(--enter-blur, 12px));
@@ -49,14 +32,6 @@
     }
   }
 
-  /*
-   * A blur is painted again at every frame, so only small things carry one:
-   * a page's outermost parts rack into focus, each on its own `--i`, never
-   * the page's whole body, however tall. A page with no parts only fades.
-   * Under a Backdrop the parts wait, hidden, for its picture.
-   */
-  /* The dials carry their defaults inline: a property each would break the
-     property budget (tests/design.test.ts). */
   /* stylelint-disable declaration-property-value-disallowed-list */
   [data-entrance]
     [data-part]:not([data-part="backdrop"]):not([data-part] [data-part]),
@@ -77,9 +52,6 @@
       var(--enter-delay, 0.35s) backwards;
   }
   /* stylelint-enable declaration-property-value-disallowed-list */
-  /* While a handed-off poster's light covers the page (`hand-off.ts`) the
-     page waits too: it would otherwise come in unseen, and be there at once
-     when the light went down. */
   html[data-hand-light]
     [data-entrance]
     [data-part]:not([data-part="backdrop"]):not([data-part] [data-part]),
