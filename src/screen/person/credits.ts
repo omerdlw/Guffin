@@ -302,12 +302,6 @@ function signaturePool(person: PersonDetails): {
     : { kind: "crew", pool: crew };
 }
 
-export function signatureTitle(person: PersonDetails): string {
-  return signaturePool(person).kind === "cast"
-    ? "Signature roles"
-    : "Signature films";
-}
-
 export function getSignature(
   person: PersonDetails,
   limit = SIGNATURE_COUNT,
@@ -360,33 +354,6 @@ export function getSocialLinks(ids: PersonExternalIds): SocialLink[] {
       },
     ];
   });
-}
-
-export function excerptBiography(
-  biography: string,
-  limit = BIO_EXCERPT,
-): { text: string; truncated: boolean } {
-  const whole = biography.trim();
-  if (whole.length <= BIO_CLAMP_LENGTH)
-    return { text: whole, truncated: false };
-
-  const paragraph = whole.split(/\n{2,}/)[0].trim();
-  const base = paragraph.length >= limit / 2 ? paragraph : whole;
-  if (base.length <= limit) {
-    return { text: base, truncated: base.length < whole.length };
-  }
-
-  const cut = base.slice(0, limit);
-  const ends = [...cut.matchAll(/[.!?]["')\]]?(?=\s)/g)];
-  const last = ends[ends.length - 1];
-  if (last && last.index + last[0].length >= limit / 2) {
-    return { text: cut.slice(0, last.index + last[0].length), truncated: true };
-  }
-  const space = cut.lastIndexOf(" ");
-  return {
-    text: `${cut.slice(0, space > 0 ? space : limit).replace(/[\s,;:.\-–—]+$/, "")}…`,
-    truncated: true,
-  };
 }
 
 export function countFilms(

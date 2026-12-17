@@ -179,7 +179,7 @@ export function Arrow(): JSX.Element {
  * draws its rule under them; a marquee centres them and draws its seam from
  * the middle out, for the one chapter that is a ceremony.
  */
-export type HeadForm = "rail" | "marquee";
+type HeadForm = "rail" | "marquee";
 
 /**
  * The chapter's place in the programme, counted by CSS (`HOME.chapters`): set

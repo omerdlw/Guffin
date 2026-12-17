@@ -1,7 +1,7 @@
 export { cn, recipe } from "@/design/tokens/recipe";
 export { nested, RADIUS, SWELL_CLIP } from "@/design/tokens/shape";
 
-export { CHOSEN, FLOAT, POSTER_TINT, SHELL } from "@/design/tokens/tones";
+export { POSTER_TINT } from "@/design/tokens/tones";
 export {
   COLUMNS_CLASS,
   CONTAINER_CLASS,
@@ -19,7 +19,7 @@ export {
   PROSE_CLASS,
   VIEW_CLASS,
 } from "@/design/tokens/layout";
-export { type Deal, DEAL_ITEM, dealFit } from "@/design/tokens/deal";
+export { type Deal, DEAL_ITEM } from "@/design/tokens/deal";
 export {
   ACCOUNT_SHELF,
   ACCOUNT_SHELF_SIZES,

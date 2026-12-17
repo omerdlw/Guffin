@@ -38,7 +38,6 @@ export function dealCss() {
     ".deal-poster, .deal-still, .deal-season { container: deal / inline-size; }",
     ".deal-row { gap: var(--deal-gap); }",
     ".deal-item { flex: none; width: calc((100cqw - (var(--deal-n) - 1) * var(--deal-gap)) / var(--deal-n)); }",
-    ".deal-fit { --deal-k: min(var(--deal-n), var(--deal-fit)); width: calc((100cqw - (var(--deal-k) - 1) * var(--deal-gap)) / var(--deal-k)); }",
   ];
   for (const kind of Object.keys(DEAL) as Deal[])
     for (const [from, n, gap] of dealSteps(kind)) {
@@ -51,16 +50,3 @@ export function dealCss() {
 }
 
 export const DEAL_ITEM = "deal-item";
-
-const DEAL_FIT = {
-  1: "deal-item deal-fit [--deal-fit:1]",
-  2: "deal-item deal-fit [--deal-fit:2]",
-  3: "deal-item deal-fit [--deal-fit:3]",
-  4: "deal-item deal-fit [--deal-fit:4]",
-  5: "deal-item deal-fit [--deal-fit:5]",
-  6: "deal-item deal-fit [--deal-fit:6]",
-  7: "deal-item deal-fit [--deal-fit:7]",
-} as const;
-
-export const dealFit = (count: number) =>
-  DEAL_FIT[Math.min(7, Math.max(1, count)) as keyof typeof DEAL_FIT];

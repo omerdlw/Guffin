@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 import {
   ThemeButton,
   ThemeIcon,
@@ -65,7 +65,7 @@ import {
   VIVID,
   COLOURS,
 } from "@/design/tokens/colour";
-import { CONTROL_BOX, nested, RADIUS, Z_INDEX } from "@/design/tokens/shape";
+import { CONTROL_BOX, nested, RADIUS } from "@/design/tokens/shape";
 import { SWELL_CLIP } from "@/design/tokens";
 import { fib, fixed, PHI, snap } from "@/design/tokens/harmony";
 import { MARQUEE_SIZE } from "@/design/tokens/layout";
@@ -100,7 +100,6 @@ const THEMES = [
 ]
   .map((n) => read(`src/design/styles/themes/${n}.css`))
   .join("\n");
-const COLOUR_DOC = read("docs/design/03-colour.md");
 const COLOUR_TOKENS = read("src/design/styles/tokens/colour.css");
 
 // Every rule of a stylesheet with the @media conditions it sits in. Media
@@ -377,18 +376,6 @@ describe("page and content", () => {
       );
     });
 
-    test("the manifest keeps a visitor's setting apart from the theme", () => {
-      const manifest = JSON.parse(read("docs/design/manifest.json")).theme;
-      expect(manifest[":root, [data-page-scope]"]["--glass-tint"]).not.toBe(
-        "var(--color-surface-overlay)",
-      );
-      expect(
-        manifest[
-          "@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) { :root, [data-page-scope] }"
-        ]["--glass-tint"],
-      ).toBe("var(--color-surface-overlay)");
-    });
-
     test("glass is never painted solid by element: clear glass stays clear", () => {
       // The one query is a page control's edge, which is not glass.
       const css = read("src/design/styles/liquid.css").replace(
@@ -406,25 +393,25 @@ describe("page and content", () => {
         yield oklch(lightness, PAGE_CHROMA, hue);
   }
 
-  test("every rank holds the contrast the 03 table asks of it", () => {
-    const table = rows(
-      COLOUR_DOC,
-      /^`content(-(secondary|tertiary|quaternary))?`$/,
-    );
-    expect(table.map(([name]) => name.slice(1, -1))).toEqual(RANKS);
-    const ratioOf = (cell: string) => Number(cell.replace(":1", ""));
-    for (const [name, onPage, onGlass] of table) {
-      const rank = name.slice(1, -1) as ContentRank;
+  test("every rank holds its contrast on the page and on glass", () => {
+    const needs: [ContentRank, number, number][] = [
+      ["content", 7, 7],
+      ["content-secondary", 7, 4.5],
+      ["content-tertiary", 4.5, 4.5],
+      ["content-quaternary", 3, 3],
+    ];
+    expect(needs.map(([rank]) => rank)).toEqual(RANKS);
+    for (const [rank, onPage, onGlass] of needs) {
       for (const ground of pageGrounds())
         expect(
           ratio(contentOn(rank, ground), ground),
           `${rank} on the page`,
-        ).toBeGreaterThanOrEqual(ratioOf(onPage));
+        ).toBeGreaterThanOrEqual(onPage);
       for (const page of darkPages())
         expect(
           ratio(contentOn(rank, page, "glass"), glassGround(page)),
           `${rank} on glass`,
-        ).toBeGreaterThanOrEqual(ratioOf(onGlass));
+        ).toBeGreaterThanOrEqual(onGlass);
     }
   });
 
@@ -437,14 +424,6 @@ describe("page and content", () => {
       );
     expect(worst("content-tertiary")).toBeLessThan(4.5);
     expect(worst("content-secondary")).toBeGreaterThanOrEqual(4.5);
-  });
-
-  test("the 03 table lists each content rank", () => {
-    const ranks = rows(
-      COLOUR_DOC,
-      /^`text-content(-(secondary|tertiary|quaternary))?`$/,
-    ).map(([name]) => name.slice("`text-".length, -1));
-    expect(ranks).toEqual(RANKS);
   });
 });
 
@@ -574,32 +553,7 @@ describe("the grade", () => {
   });
 });
 
-const TOKENS = ["type", "colour", "shape", "motion"]
-  .map((n) => read(`src/design/styles/tokens/${n}.css`))
-  .join("\n");
-const RECIPES = ["src/design", "src/design/primitives"]
-  .flatMap((dir) =>
-    readdirSync(join(process.cwd(), dir))
-      .filter((path) => /\.tsx?$/.test(path))
-      .map((path) => read(join(dir, path))),
-  )
-  .join("\n");
-const SHAPE = read("docs/design/05-shape.md");
-
-function rows(doc: string, first: RegExp): string[][] {
-  return doc
-    .split("\n")
-    .filter((line) => line.startsWith("|"))
-    .map((line) =>
-      line
-        .split("|")
-        .slice(1, -1)
-        .map((cell) => cell.trim()),
-    )
-    .filter(([cell]) => first.test(cell));
-}
-
-test("every generated stylesheet and doc table is fresh (npm run tokens)", () => {
+test("every generated stylesheet is fresh (npm run tokens)", () => {
   const run = spawnSync(process.execPath, ["scripts/tokens.mjs", "--check"], {
     cwd: process.cwd(),
     encoding: "utf8",
@@ -608,61 +562,10 @@ test("every generated stylesheet and doc table is fresh (npm run tokens)", () =>
   expect(run.status).toBe(0);
 }, 30_000);
 
-describe("stacking", () => {
-  test("the 05 z table is Z_INDEX's layers, in order", () => {
-    const table = rows(SHAPE.slice(SHAPE.indexOf("**Stacking**")), /\w/)
-      .filter(([, z]) => /^\d+( \/ \d+)?$/.test(z ?? ""))
-      .flatMap(([, z]) => z.split(" / ").map(Number));
-    const layers = Object.values(Z_INDEX).filter((z) => z >= 100);
-    expect(table).toEqual(layers);
-  });
-
-  test("a literal z in a recipe names the Z_INDEX entry it mirrors", () => {
-    const literals = [
-      ...RECIPES.matchAll(/-- Z_INDEX\.(\w+)\n\s*"[^"]*\bz-(\d{3})\b/g),
-    ];
-    expect(literals.length).toBeGreaterThan(0);
-    expect(literals.length).toBe((RECIPES.match(/\bz-\d{3}\b/g) ?? []).length);
-    for (const [, name, z] of literals) {
-      expect(Z_INDEX[name as keyof typeof Z_INDEX], name).toBe(Number(z));
-    }
-  });
-});
-
 describe("motion vocabulary", () => {
   test("no entrance blurs", () => {
     for (const file of STAGE_FILES) expect(read(file)).not.toMatch(/\bblur:/);
     expect(read("src/design/styles/tip.css")).not.toContain("blur(");
-  });
-});
-
-describe("token names", () => {
-  const DOCS = ["03-colour", "04-type", "05-shape", "08-components", "09-glass"]
-    .map((doc) => read(`docs/design/${doc}.md`))
-    .join("\n");
-  const FAMILIES = [
-    "spacing",
-    "radius",
-    "container",
-    "aspect",
-    "blur",
-    "tracking",
-    "leading",
-  ];
-  const names = FAMILIES.flatMap((family) =>
-    [...TOKENS.matchAll(new RegExp(`--${family}-([a-z0-9-]+):`, "g"))]
-      .map(([, name]) => name)
-      .filter((name) => !name.includes("--"))
-      .map((name) => [family, name] as const),
-  );
-
-  test.each(names)("%s-%s has a doc row", (family, name) => {
-    const ranged = name.replace(/-[a-z0-9]+$/, "");
-    const inRange = new RegExp(
-      `\`${ranged}-[a-z0-9]+\` … \`${ranged}-[a-z0-9]+\``,
-    );
-    const named = new RegExp(`\`([a-z-]+-)?${name}\``);
-    expect(named.test(DOCS) || inRange.test(DOCS)).toBe(true);
   });
 });
 
@@ -859,102 +762,10 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-function variables(css: string) {
-  const out: Record<string, Record<string, string>> = {};
-  for (const { media, selector, body } of rulesOf(css)) {
-    const props = [...body.matchAll(/(--[\w-]+(?:\*)?):\s*([^;]+);/g)]
-      .filter(([, , value]) => value.trim() !== "initial")
-      .map(([, name, value]) => [name, value.replace(/\s+/g, " ").trim()]);
-    if (!props.length) continue;
-    const key = media ? `${media} { ${selector} }` : selector;
-    out[key] = { ...out[key], ...Object.fromEntries(props) };
-  }
-  return out;
-}
-
-const exportsOf = (source: string) =>
-  [
-    ...source.matchAll(
-      /^export (?:const|function|class|interface|type) ([A-Za-z]\w*)/gm,
-    ),
-  ]
-    .map(([, name]) => name)
-    .sort();
-
-function surfaces(files: [string, string][]) {
-  const out: Record<string, { file?: string; lazy?: string }> = {};
-  for (const [path, text] of files)
-    for (const [, name, kind] of text.matchAll(
-      /^export const (\w+)\s*=\s*(defineSurface|lazySurface)\b/gm,
-    ))
-      out[name] = {
-        ...out[name],
-        [kind === "lazySurface" ? "lazy" : "file"]: path,
-      };
-  return Object.fromEntries(
-    Object.entries(out)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([name, { file, lazy }]) => [name, { file, lazy }]),
-  );
-}
-
 /** Every file that declares a stage with a stylesheet, found, not listed. */
 const STAGE_FILES = walk("src").filter(
   (path) => /\.tsx?$/.test(path) && /defineStage\(\{\s*scope:/.test(read(path)),
 );
-
-test("docs/design/manifest.json is the code's design system", async () => {
-  const { RADIUS } = await import("@/design/tokens/shape");
-  const { Z_INDEX } = await import("@/design/tokens/shape");
-  const pace = await import("@/motion/choreography/pace");
-
-  for (const file of STAGE_FILES)
-    await import(/* @vite-ignore */ join(root, file));
-  const scopes: Record<string, unknown> = {};
-  for (const [scope, stage] of stages) {
-    const file = STAGE_FILES.find((path) =>
-      read(path).includes(`scope: "${scope}"`),
-    );
-    if (file) scopes[scope] = { file, ...stage };
-  }
-
-  const sources = walk("src").filter((path) => /\.(ts|tsx)$/.test(path));
-  const source = (path: string) => read(path);
-
-  const manifest = {
-    about: "Generated by tests/design.test.ts (npm run manifest). Do not edit.",
-    tokens: variables(TOKENS),
-    theme: variables(THEMES),
-    radius: RADIUS,
-    zIndex: Z_INDEX,
-    motion: {
-      vocabulary: "src/motion/choreography/pace.ts",
-      springs: pace.SPRINGS,
-      stagger: pace.STAGGER,
-      curves: { light: pace.EASE_LIGHT, exit: pace.EASE_EXIT },
-      stages: Object.fromEntries(
-        Object.entries(scopes).sort(([a], [b]) => a.localeCompare(b)),
-      ),
-    },
-    components: Object.fromEntries(
-      sources
-        .filter((path) => /^src\/design\/(?!index\.)[\w-]+\.tsx?$/.test(path))
-        .map((path) => [
-          `@/${relative("src", path).replace(/\.(ts|tsx)$/, "")}`,
-          exportsOf(source(path)),
-        ])
-        .filter(([, names]) => names.length),
-    ),
-    surfaces: surfaces(sources.map((path) => [path, source(path)])),
-    animationLoops: sources.filter((path) =>
-      source(path).includes("requestAnimationFrame"),
-    ),
-  };
-
-  await expect(`${JSON.stringify(manifest, null, 2)}\n`).toMatchFileSnapshot(
-    "../docs/design/manifest.json",
-  );
-});
 
 const h = createElement as (
   type: unknown,

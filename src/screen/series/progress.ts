@@ -6,7 +6,7 @@ export interface Aired {
 
 export type Cursor = { episode: number; season: number } | null;
 
-export type ProgressScope =
+type ProgressScope =
   | { episode: number; kind: "episode"; season: number }
   | { kind: "season"; season: number }
   | { kind: "series" };

@@ -6,9 +6,7 @@ export {
   Reorder,
   type TargetAndTransition,
   useDragControls,
-  useMotionValue,
   useTransform,
 } from "motion/react";
 export { useReducedMotion } from "./core/react";
-export { FINE_POINTER, REDUCED_MOTION_QUERY } from "./core/engine";
-export { cursorProps, type CursorMode } from "./cursor/props";
+export { FINE_POINTER } from "./core/engine";

@@ -106,7 +106,7 @@ export async function MoviePopularLists({
   );
 }
 
-export const POSTER_STACK_SLOTS = 5;
+const POSTER_STACK_SLOTS = 5;
 
 export function PosterStack({
   className,

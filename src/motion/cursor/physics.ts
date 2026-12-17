@@ -24,7 +24,7 @@ export interface Box {
 }
 
 /** Settled: both the distance to the goal and the speed are under this. */
-export const STILL = 0.01;
+const STILL = 0.01;
 
 export class Spring {
   v = 0;

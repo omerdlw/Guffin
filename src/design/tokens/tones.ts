@@ -3,8 +3,6 @@ export const FLOAT = "glass [--glass-shadow:0_0_transparent]";
 export const TIP = "glass-sheer text-content";
 export const BACKDROP = "bg-scrim";
 export const DIM = "bg-scrim";
-/** Chosen glass: the accent's tint and a raised rim (glass.css). */
-export const CHOSEN = "tint-chosen rim-chosen";
 
 export const POSTER_TINT =
   "[--glass-tint:oklch(from_var(--poster)_clamp(0.2,l,0.34)_min(c,0.11)_h/0.62)] [--color-rated:oklch(from_var(--poster)_0.86_min(calc(c*1.6),0.17)_h)]";

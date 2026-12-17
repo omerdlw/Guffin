@@ -3,7 +3,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { connect } from "node:net";
-import { startFramesCollector } from "./frames-collector.mjs";
 
 const MAILPIT_UI = 8025;
 
@@ -65,12 +64,7 @@ function stop(code) {
 
 await startMailpit();
 
-const frames = await startFramesCollector();
-
 const next = spawn("next", ["dev", ...process.argv.slice(2)], {
-  env: frames
-    ? { ...process.env, NEXT_PUBLIC_FRAMES_URL: frames.url }
-    : process.env,
   shell: process.platform === "win32",
   stdio: "inherit",
 });

@@ -28,7 +28,7 @@ const PAGES = [1, 2, 3] as const;
 /** Talk shows, news and soaps air all the time and say little. */
 const DAILY_GENRES: ReadonlySet<number> = new Set([10767, 10763, 10766]);
 
-export interface SeriesShelves {
+interface SeriesShelves {
   fresh: FreshEpisode[];
   returning: ReturningShow[];
   top: HomeTitle[];

@@ -35,58 +35,6 @@ const outputs = new Map();
 for (const [path, css] of Object.entries(generate.STYLESHEETS))
   outputs.set(path, await format(path, css()));
 
-/* Doc tables. */
-const cellsOf = (line) =>
-  line
-    .split("|")
-    .slice(1, -1)
-    .map((cell) => cell.trim());
-
-function render(name, table, current) {
-  const open = `<!-- tokens:${name} -->`;
-  const close = `<!-- /tokens:${name} -->`;
-  const start = current.indexOf(open);
-  const end = current.indexOf(close);
-  if (start < 0 || end < start)
-    throw new Error(`${table.doc}: no ${open} … ${close} block`);
-
-  const kept = new Map(
-    current
-      .slice(start, end)
-      .split("\n")
-      .filter((line) => line.startsWith("|"))
-      .slice(2)
-      .map((line) => {
-        const cells = cellsOf(line);
-        return [cells[0], cells];
-      }),
-  );
-  const width = table.header.length;
-  const rows = table.rows.map(({ key, cells }) => {
-    const before = kept.get(key) ?? [];
-    return Array.from({ length: width }, (_, i) =>
-      i === 0 ? key : (cells[i - 1] ?? before[i] ?? ""),
-    );
-  });
-  const align = table.align ?? table.header.map(() => "left");
-  const line = (cells) => `| ${cells.join(" | ")} |`;
-  const body = [
-    line(table.header),
-    line(align.map((a) => (a === "right" ? "--:" : "---"))),
-    ...rows.map(line),
-  ].join("\n");
-  return `${current.slice(0, start)}${open}\n\n${body}\n\n${current.slice(end)}`;
-}
-
-const manifest = JSON.parse(read("docs/design/manifest.json"));
-const docs = new Map();
-for (const [name, table] of Object.entries(generate.docTables(manifest)))
-  docs.set(
-    table.doc,
-    render(name, table, docs.get(table.doc) ?? read(table.doc)),
-  );
-for (const [path, text] of docs) outputs.set(path, await format(path, text));
-
 /* Write, or report what is stale. */
 const stale = [];
 for (const [path, text] of outputs) {

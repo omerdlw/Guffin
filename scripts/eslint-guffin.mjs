@@ -5,8 +5,7 @@ const classRoles = {
   meta: {
     type: "problem",
     docs: {
-      description:
-        "Class strings name design roles, not raw values (docs/design/11-mistakes-checklist.md).",
+      description: "Class strings name design roles, not raw values.",
     },
     schema: [],
     messages: { raw: "A class names a raw value: {{name}}." },

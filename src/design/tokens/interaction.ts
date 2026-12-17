@@ -23,7 +23,7 @@ export const CONTROL_TAGS = [
   "select",
 ] as const;
 
-export const FIELD_TAGS = ["input", "textarea"] as const;
+const FIELD_TAGS = ["input", "textarea"] as const;
 
 export const CONTROL_ROLES = [
   "button",

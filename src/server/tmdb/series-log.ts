@@ -1,7 +1,7 @@
 import "server-only";
 import { getSeasonDetails, getSeriesDetails } from "./client";
 
-export interface AiredEpisode {
+interface AiredEpisode {
   airDate: string;
   episode: number;
   season: number;

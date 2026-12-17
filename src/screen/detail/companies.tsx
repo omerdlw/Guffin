@@ -15,7 +15,7 @@ import { companyHref, networkHref } from "@/lib/site";
 import { DockLink } from "@/design/dock/link";
 import { Image } from "@/design/primitives/image";
 
-export interface DetailCompany {
+interface DetailCompany {
   id: number;
   kind?: "company" | "network";
   logoPath: string | null;

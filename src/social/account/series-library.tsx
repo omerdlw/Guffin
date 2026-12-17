@@ -11,9 +11,9 @@ import { MediaCard } from "@/design/primitives/media-card";
 
 const SERIES_LIMIT = 120;
 
-export type SeriesSegment = "completed" | "watching";
+type SeriesSegment = "completed" | "watching";
 
-export function readSeriesSegment(query: SearchParams): SeriesSegment {
+function readSeriesSegment(query: SearchParams): SeriesSegment {
   return readParam(query, "show") === "completed" ? "completed" : "watching";
 }
 

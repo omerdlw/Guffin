@@ -17,7 +17,7 @@ import {
  * spring loop. The control owns its state, focus and ARIA; this owns movement.
  */
 
-export interface ThumbHeld {
+interface ThumbHeld {
   /** The finger rests on the thumb. */
   pressed: boolean;
   dragging: boolean;
@@ -27,7 +27,7 @@ export interface ThumbHeld {
   pointerX: number;
 }
 
-export interface Thumb {
+interface Thumb {
   goals: () => readonly Goal[];
   draw: () => void;
   local: (clientX: number) => number;
@@ -40,7 +40,7 @@ export interface Thumb {
   stop?: () => void;
 }
 
-export interface ThumbParts {
+interface ThumbParts {
   held: ThumbHeld;
   wake: () => void;
 }

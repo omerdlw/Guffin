@@ -130,15 +130,6 @@ export function formatDay(
   return Number(year) === now.getFullYear() ? short : `${short} ${year}`;
 }
 
-export function formatDiaryDay(
-  iso: string,
-): { day: string; month: string } | null {
-  const match = iso.match(/^\d{4}-(\d{2})-(\d{2})/);
-  const month = match ? MONTHS[Number(match[1]) - 1] : undefined;
-  if (!match || !month) return null;
-  return { day: String(Number(match[2])), month };
-}
-
 const SHORT_DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   month: "short",

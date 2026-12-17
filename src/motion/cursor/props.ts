@@ -15,7 +15,7 @@ export type CursorMode =
   | "point"
   | "text";
 
-export interface CursorOptions {
+interface CursorOptions {
   /** What the cursor becomes over this element. */
   mode?: CursorMode;
   /** The words a card's cursor carries; "" keeps it wordless. */
@@ -30,7 +30,7 @@ export interface CursorOptions {
   stage?: boolean;
 }
 
-export type CursorAttributes = Partial<
+type CursorAttributes = Partial<
   Record<`data-cursor${string}`, string | undefined>
 >;
 

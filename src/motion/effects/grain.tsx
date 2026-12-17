@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import "./grain.css";
 
-export type GrainDose = "projection" | "titles" | "fine";
+type GrainDose = "projection" | "titles" | "fine";
 
 /**
  * The emulsion over a page (`grain.css`). It sits above the page and under

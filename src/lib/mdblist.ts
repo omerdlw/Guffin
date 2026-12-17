@@ -20,7 +20,7 @@ const SERIES_SOURCES: readonly OutsideSource[] = [
   "trakt",
 ];
 
-export const sourcesOf = (kind: RatedKind): readonly OutsideSource[] =>
+const sourcesOf = (kind: RatedKind): readonly OutsideSource[] =>
   kind === "series" ? SERIES_SOURCES : OUTSIDE_SOURCES;
 
 export type TomatoTier = "certified" | "fresh" | "rotten";

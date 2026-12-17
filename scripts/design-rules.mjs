@@ -62,8 +62,6 @@ export const ANIMATION_LOOPS = [
   "src/app/_route/boundary.tsx",
   "src/design/dock/control.tsx",
   "src/social/account/settings/panel.tsx",
-  /* Records long frames, page moves and scrolls, in development only. */
-  "src/lib/frame-watch.ts",
 ];
 
 export const loopAllowed = (path) =>

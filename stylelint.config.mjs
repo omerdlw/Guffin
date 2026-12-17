@@ -17,7 +17,7 @@ const roles = ({ colour = true, timing = true } = {}) => [
   },
   {
     message: (property, value) =>
-      `${property}: ${value} names a raw value; use a token (docs/design/11-mistakes-checklist.md).`,
+      `${property}: ${value} names a raw value; use a token.`,
   },
 ];
 

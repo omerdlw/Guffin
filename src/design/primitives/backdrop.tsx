@@ -27,7 +27,7 @@ import {
 } from "@/lib/backdrop-store";
 import { SKELETON } from "@/design/primitives/skeleton";
 
-export type BackdropSize = "default" | "short" | "tall" | "fill";
+type BackdropSize = "default" | "short" | "tall" | "fill";
 
 const FRAME =
   "relative isolate h-80 w-[calc(100%+2rem)] -translate-x-4 overflow-hidden sm:h-96 sm:w-[calc(100%+3rem)] sm:-translate-x-6 lg:h-[clamp(36rem,52vw,44rem)] lg:w-[calc(100%+16rem)] lg:-translate-x-32 xl:h-[clamp(40rem,56vw,48rem)] xl:w-[calc(100%+24rem)] xl:-translate-x-48";

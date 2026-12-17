@@ -71,7 +71,7 @@ const LABELS: Partial<Record<Mode, string>> = { card: "View", drag: "Drag" };
 const SNAP_MAX = [560, 280] as const;
 const ROW_MAX = [960, 120] as const;
 
-export const PAD = { action: 7, card: 1, snug: 4 } as const;
+const PAD = { action: 7, card: 1, snug: 4 } as const;
 
 const FREE = (mode: Mode, element: HTMLElement | null = null): Target => ({
   corner: 0,
@@ -203,7 +203,7 @@ export interface ShapeProbe<T> {
   rect(node: T): Box;
 }
 
-export interface Shape<T> {
+interface Shape<T> {
   node: T;
   radius: number;
 }

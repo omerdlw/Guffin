@@ -87,7 +87,7 @@ export const DRAG_SLOP = 3;
  * The most, in pixels, a glass thumb swells across or down: half each side,
  * which is the room every swell clip leaves (`SWELL_CLIP`).
  */
-export const SWELL_MAX = 10;
+const SWELL_MAX = 10;
 
 /** How far, in pixels, a swell reaches past its box on one side. */
 export const SWELL_REACH = SWELL_MAX / 2;

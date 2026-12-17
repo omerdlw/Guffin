@@ -300,9 +300,8 @@ export type ForYouTab =
 
 export type TvTab = "fresh" | "returning";
 
-export const FOR_YOU_MIN = 4;
-export const TV_MIN = 3;
-export const TRAILER_MIN = 2;
+const FOR_YOU_MIN = 4;
+const TV_MIN = 3;
 /** The two series-only shelves of the watch chapter need this many titles. */
 export const EXTRA_MIN = 4;
 

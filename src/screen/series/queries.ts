@@ -20,13 +20,13 @@ const NEIGHBOUR_CREATORS = 2;
 const CAREER_ROW_MIN = 2;
 const LEAD_MIN_EPISODES = 5;
 
-export interface SeriesRow {
+interface SeriesRow {
   films: CareerFilm[];
   names: string[];
   seasons: Readonly<Record<number, number>>;
 }
 
-export interface SeriesNeighbours {
+interface SeriesNeighbours {
   creator: SeriesRow | null;
   star: SeriesRow | null;
 }

@@ -147,7 +147,7 @@ export function useTask({ fallback, message, name }: TaskOptions): Task {
   };
 }
 
-export interface Page<T, C> {
+interface Page<T, C> {
   items: T[];
   next: C | null;
   total?: number | null;

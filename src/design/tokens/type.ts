@@ -1,4 +1,4 @@
-export interface TypeSpec {
+interface TypeSpec {
   size: string;
   line: string;
   tracking?: string;
