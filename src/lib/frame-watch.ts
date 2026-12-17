@@ -1,7 +1,7 @@
 /**
  * A running record of how the site draws, in development, always on.
  *
- * `npm run dev` writes it to `web/frames.log` (scripts/frames-collector.mjs):
+ * `npm run dev` writes it to `frames.log` (scripts/frames-collector.mjs):
  * browse freely, then read the file. Started some other way, the lines go to
  * the console instead. Every line carries the time and the page it happened on:
  *  - `load`: a full page load, with time to first byte, DOM ready, load and the
@@ -453,7 +453,7 @@ export function watchFrames(): void {
   watching = true;
   console.info(
     SINK
-      ? "[frames] recording to web/frames.log"
+      ? "[frames] recording to frames.log"
       : "[frames] recording to the console (start with npm run dev for the file)",
   );
   write("open", navigator.userAgent);

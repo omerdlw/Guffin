@@ -1,30 +1,32 @@
-# OS / editors
+/node_modules
+/.next/
+/out/
+*.tsbuildinfo
+next-env.d.ts
+
+.env*
+!.env.example
+*.pem
+
+*.log
 .DS_Store
 .idea/
 .vscode/
 
-# Local agent tooling
 /.claude/
 /CLAUDE.md
 /AGENTS.md
-graphify-out/
+/scripts/seed/
+/.remember
+/.playwright-mcp
+/.agentsroom/
 .codebase-memory/
 .mcp.json
+.vercel
 
-# Secrets
-.env
-.env.*
-!.env.example
+/dist/
+.vinext/
+.cloudflare/
 
-# Build output
-node_modules/
-target/
-.next/
-out/
-*.log
-
-# Xcode
-xcuserdata/
-DerivedData/
-*.xcuserstate
-.build/
+graphify-out/
+.superpowers/
