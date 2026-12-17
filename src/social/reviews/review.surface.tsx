@@ -1,6 +1,7 @@
 "use client";
 
 import { type JSX, useState } from "react";
+import { useDockActions } from "@omerdlw/base-framework/dock";
 import { globalEvents } from "@omerdlw/base-framework/events";
 import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
 import { cn } from "@/design/tokens";
@@ -9,6 +10,7 @@ import { tmdbImageUrl } from "@/lib/tmdb";
 import { formatShortDate } from "@/lib/format";
 import { useLoad } from "@/lib/hooks";
 import { accountHref, movieHref, movieReviewsHref } from "@/lib/site";
+import { safetySurface } from "@/social/surfaces";
 import { getMemberReviewAction } from "./actions";
 import { RatingStars } from "./rating";
 import { ReviewActions, ReviewBody } from "./controls";
@@ -210,11 +212,23 @@ function ReviewSheet({
 }
 
 function ReviewSurface({ target }: { target: ReviewTarget }): JSX.Element {
+  const { openSurface } = useDockActions();
   const source = useMemberReview(target);
   const status =
     source.status === "ready" && !source.data.review
       ? "missing"
       : source.status;
+  const review = source.status === "ready" ? source.data.review : null;
+  const viewerId = source.status === "ready" ? source.data.viewerId : null;
+  const reportTarget =
+    review && viewerId && review.author.id !== viewerId
+      ? {
+          displayName: review.author.displayName,
+          id: review.author.id,
+          reviewId: review.id,
+          username: review.author.username,
+        }
+      : null;
 
   return (
     <SurfaceStage>
@@ -225,6 +239,15 @@ function ReviewSurface({ target }: { target: ReviewTarget }): JSX.Element {
           label="All reviews"
           text
         />
+        {reportTarget ? (
+          <SurfaceHeaderAction
+            icon="solar:danger-triangle-bold"
+            label="Report review"
+            onClick={() =>
+              void safetySurface.open(openSurface, { target: reportTarget })
+            }
+          />
+        ) : null}
       </SurfaceHeader>
       <SurfaceSwap className={SURFACE_STACK} cue="items" id={status}>
         {source.status === "error" ? (

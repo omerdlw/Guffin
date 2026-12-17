@@ -25,6 +25,7 @@ import {
 } from "@/server/db/schema";
 import type { PopularList } from "@/social/lists/model";
 import { type TitleFacets } from "@/social/account/model";
+import { unhidden } from "@/social/safety/queries";
 import {
   type EntryFilters,
   type EntrySort,
@@ -405,7 +406,12 @@ export async function getListComments({
     })
     .from(reviews)
     .innerJoin(accounts, eq(accounts.id, reviews.accountId))
-    .where(eq(reviews.listId, listId))
+    .where(
+      and(
+        eq(reviews.listId, listId),
+        viewerId ? unhidden(reviews.accountId) : undefined,
+      ),
+    )
     .orderBy(desc(reviews.createdAt), asc(reviews.id))
     .limit(LIST_COMMENTS_SHOWN);
 

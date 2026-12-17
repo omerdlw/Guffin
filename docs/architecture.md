@@ -33,7 +33,7 @@ design system (tokens, glass, motion, components) is in `docs/design/`.
 src/app        Routes: page, layout, loading, error. Parse params, hand off.
 src/discover   Pages to browse from: home, search, top-100
 src/screen     TMDB pages: detail (shared anatomy), movie, series, person, company
-src/social     What members do: account, diary, reviews, lists, follows
+src/social     What members do: account, diary, reviews, lists, follows, safety
 src/design     The design system: tokens, styles, glass, dock, primitives
 src/motion     The motion engine: core, choreography, cursor, effects, webgl
 src/server     Server-only code: db, tmdb, mdblist, auth, action and route factories

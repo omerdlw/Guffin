@@ -18,6 +18,7 @@ import { type Inbox, useAccount, useInbox } from "./provider";
 import { accountSettingsSurface, followsSurface } from "@/social/surfaces";
 import { accountHref } from "@/lib/site";
 import { useFollow } from "@/social/follows/hooks";
+import { useSafetyCommand } from "@/social/safety/hooks";
 import { DockAction } from "@/design/dock/surface";
 import { Segmented } from "@/design/primitives/segmented";
 import { useDockCommands } from "@/design/dock/control";
@@ -139,6 +140,7 @@ export function AccountDock({
     ? null
     : (ownInbox ?? (inboxOpen && kept ? { ...kept, count: 0 } : null));
   useFollow({ account: served, enabled: !isOwner });
+  useSafetyCommand({ account: served, enabled: !isOwner });
   useOwnerSettings(isOwner);
   const { avatarUrl, displayName, username } = account;
   const description = accountMeta(account);

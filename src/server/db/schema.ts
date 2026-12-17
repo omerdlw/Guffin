@@ -83,6 +83,39 @@ export const accountFollows = pgTable("account_follows", {
   updatedAt: timestamptz("updated_at").notNull().default(DB_DEFAULT),
 });
 
+export const accountBlocks = pgTable(
+  "account_blocks",
+  {
+    blockerId: uuid("blocker_id").notNull(),
+    blockedId: uuid("blocked_id").notNull(),
+    createdAt: timestamptz("created_at").notNull().default(DB_DEFAULT),
+  },
+  (table) => [primaryKey({ columns: [table.blockerId, table.blockedId] })],
+);
+
+export const accountMutes = pgTable(
+  "account_mutes",
+  {
+    muterId: uuid("muter_id").notNull(),
+    mutedId: uuid("muted_id").notNull(),
+    createdAt: timestamptz("created_at").notNull().default(DB_DEFAULT),
+  },
+  (table) => [primaryKey({ columns: [table.muterId, table.mutedId] })],
+);
+
+export const accountReports = pgTable("account_reports", {
+  id: uuid("id").primaryKey().default(DB_DEFAULT),
+  reporterId: uuid("reporter_id").notNull(),
+  accountId: uuid("account_id").notNull(),
+  reviewId: uuid("review_id"),
+  listId: uuid("list_id"),
+  reason: text("reason").notNull(),
+  details: text("details").notNull().default(DB_DEFAULT),
+  status: text("status").notNull().default(DB_DEFAULT),
+  createdAt: timestamptz("created_at").notNull().default(DB_DEFAULT),
+  resolvedAt: timestamptz("resolved_at"),
+});
+
 export const accountLikes = pgTable("account_likes", {
   accountId: uuid("account_id").notNull(),
   tmdbId: integer("tmdb_id").notNull(),

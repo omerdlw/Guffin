@@ -8,7 +8,8 @@ import {
 } from "@omerdlw/base-framework/dock";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
 import { useLikeToggle } from "@/social/reviews/controls";
-import { reviewEditorSurface } from "@/social/surfaces";
+import type { SafetyTarget } from "@/social/safety/model";
+import { reviewEditorSurface, safetySurface } from "@/social/surfaces";
 import { setListLikeAction } from "./actions";
 import { ActionIcon, ActionLabel } from "@/design/dock/action";
 import { Button } from "@/design/primitives/button";
@@ -100,5 +101,25 @@ export function ListLikeButton({
       />
       <ActionLabel className="tabular-nums">{String(count)}</ActionLabel>
     </Toggle>
+  );
+}
+
+export function ListReportButton({
+  target,
+}: {
+  target: SafetyTarget;
+}): JSX.Element {
+  const actionClass = useDockActionClass();
+  const { openSurface } = useDockActions();
+
+  return (
+    <Button
+      aria-label="Report list"
+      className={actionClass({ className: "w-auto shrink-0 px-3.5" })}
+      onClick={() => void safetySurface.open(openSurface, { target })}
+      type="button"
+    >
+      <ActionIcon className="center" icon="solar:danger-triangle-bold" />
+    </Button>
   );
 }

@@ -14,7 +14,7 @@ src/
 ├── app/       routes
 ├── discover/  home, search, top-100
 ├── screen/    movie, series, person, company and their shared detail parts
-├── social/    account, diary, reviews, lists, follows
+├── social/    account, diary, reviews, lists, follows, safety
 ├── design/    tokens, styles, primitives, dock
 ├── motion/    choreography, cursor, effects, webgl
 ├── server/    db, tmdb, auth, actions and routes (server only)

@@ -1,6 +1,7 @@
 import type { MovieLogData } from "./diary/log.surface";
 import type { ListPreviewData } from "./lists/model";
 import type { ReviewTarget } from "./reviews/review.surface";
+import type { SafetyTarget } from "./safety/model";
 import { lazySurface } from "@/design/dock/define";
 
 export const accountBioSurface = lazySurface(() =>
@@ -61,4 +62,8 @@ export const reviewEditorSurface = lazySurface(() =>
 
 export const reviewSurface = lazySurface<{ target: ReviewTarget }>(() =>
   import("./reviews/review.surface").then((m) => m.reviewSurface),
+);
+
+export const safetySurface = lazySurface<{ target: SafetyTarget }>(() =>
+  import("./safety/safety.surface").then((m) => m.safetySurface),
 );

@@ -26,6 +26,7 @@ import type {
 } from "@/social/reviews/model";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { getAmbientPalette } from "@/server/tmdb/client";
+import { unhidden } from "@/social/safety/queries";
 import {
   type ReviewKind,
   REVIEWS_PAGE_SIZE,
@@ -124,6 +125,8 @@ export async function getMovieReviews({
   const conditions: (SQL | undefined)[] = [eq(reviews.tmdbId, tmdbId)];
   if (authorId) conditions.push(eq(reviews.accountId, authorId));
   if (username) conditions.push(eq(accounts.username, username.toLowerCase()));
+  if (viewerId && !authorId && !username)
+    conditions.push(unhidden(reviews.accountId));
   if (filter === "written") conditions.push(ne(reviews.content, ""));
   else if (filter !== "all") {
     const stars = Number(filter);

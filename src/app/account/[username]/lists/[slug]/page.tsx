@@ -71,6 +71,7 @@ export default async function AccountListPage({
         comment={own}
         isOwner={isOwner}
         list={list}
+        owner={{ displayName: account.displayName, id: account.id }}
         signedIn={viewerId !== null}
         username={account.username}
       />

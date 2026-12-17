@@ -15,7 +15,7 @@ import {
   cn,
   RADIUS,
 } from "@/design/tokens";
-import { ListCommentAction, ListLikeButton } from "./buttons";
+import { ListCommentAction, ListLikeButton, ListReportButton } from "./buttons";
 import { listFormSurface, reviewEditorSurface } from "@/social/surfaces";
 import { ReviewActions, ReviewBody } from "@/social/reviews/controls";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
@@ -45,16 +45,23 @@ import { useSurfacePreload } from "@/design/dock/define";
 const STRONG =
   "font-medium text-content underline decoration-transparent underline-offset-2 hover:decoration-current";
 
+interface ListOwner {
+  displayName: string;
+  id: string;
+}
+
 function ListAction({
   comment,
   isOwner,
   list,
+  owner,
   signedIn,
   username,
 }: {
   comment: string | null;
   isOwner: boolean;
   list: ListDetail;
+  owner: ListOwner;
   signedIn: boolean;
   username: string;
 }): JSX.Element {
@@ -107,6 +114,11 @@ function ListAction({
             target={{ content: comment, listId: list.id, title: list.title }}
           />
         </div>
+        {signedIn ? (
+          <ListReportButton
+            target={{ ...owner, listId: list.id, username }}
+          />
+        ) : null}
       </div>
     </DockAction>
   );
@@ -116,12 +128,14 @@ export function ListDock({
   comment,
   isOwner,
   list,
+  owner,
   signedIn,
   username,
 }: {
   comment: string | null;
   isOwner: boolean;
   list: ListDetail;
+  owner: ListOwner;
   signedIn: boolean;
   username: string;
 }): null {
@@ -131,6 +145,7 @@ export function ListDock({
         comment={comment}
         isOwner={isOwner}
         list={list}
+        owner={owner}
         signedIn={signedIn}
         username={username}
       />

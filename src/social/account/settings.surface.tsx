@@ -8,6 +8,7 @@ import { PasskeysPanel } from "./settings/passkeys";
 import { ProvidersPanel } from "./settings/providers";
 import { DeletePanel, EmailForm } from "./settings/security";
 import { SessionsPanel } from "./settings/sessions";
+import { SafetyPeoplePanel } from "@/social/safety/people";
 import { Button } from "@/design/primitives/button";
 import { defineSurface } from "@/design/dock/define";
 import {
@@ -59,6 +60,11 @@ const SETTINGS_SECTIONS = {
     icon: "solar:key-bold",
     title: "Passkeys",
   },
+  blocked: {
+    description: "Accounts you've blocked or muted",
+    icon: "solar:forbidden-circle-bold",
+    title: "Blocked & muted",
+  },
   delete: {
     description: "Remove your account for good",
     icon: "solar:trash-bin-trash-bold",
@@ -80,6 +86,7 @@ const OVERVIEW_GROUPS: readonly {
     label: "Sign-in",
     sections: ["email", "providers", "passkeys", "sessions"],
   },
+  { label: "Privacy", sections: ["blocked"] },
   { label: "Danger zone", sections: ["delete"] },
 ];
 
@@ -210,6 +217,8 @@ function Panel({
           reload={security.reload}
         />
       );
+    case "blocked":
+      return <SafetyPeoplePanel />;
     case "delete":
       return <DeletePanel />;
   }
