@@ -1,84 +1,77 @@
 # 7. Interaction
 
-How every control answers a pointer: hover, press and touch, the states it can
-be in, how links are drawn, and how an open layer holds the page.
+How controls answer a pointer and a key, their states, links, open layers
+and messages.
 
 **Source of truth:** `src/design/tokens/tones.ts` (the states),
-`src/design/liquid-glass.theme.ts` (`TOUCH`) (touch),
+`src/design/liquid-glass.theme.ts` (`TOUCH`),
 `src/design/tokens/interaction.ts` and the generated `styles/soft.css`
-(softness), `src/design/styles/base.css` (the focus look, the 44px touch target).
+(softness), `src/design/styles/base.css` (the focus look, the 44px touch
+target).
 
 ## 7.1 Response
 
-Controls answer hover and press with a change of state (colour, fill, ring),
-softened by the one global transition (section 6.11): the `touch` spring,
-`--soft-time`, in and out alike.
-Transforms never transition there: they belong to the page's stage.
+Controls answer hover and press with a change of colour, fill or ring,
+softened by the one global transition (section 6.11); transforms belong to
+the stage.
 
-**Every control answers with touch.** Every `.liquid-touch` element is driven by
-`src/design/liquid-glass.theme.ts` (`TOUCH`):
+**Every control answers with touch.** `src/design/liquid-glass.theme.ts`
+(`TOUCH`) drives every `.liquid-touch` element:
 
-| Touch | Answer                                                                                                                                                                                                                                       |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hover | A mouse grows it 1px a side, without a wobble; the cursor's glass wraps it                                                                                                                                                                   |
-| Press | It grows 2px a side and gives towards the point pressed (a field never gives); a soft glow lights under the finger and a faint wash fills it (`data-touch-glow`, `--glass-glow` / `-wash`), on a control with no background image of its own |
-| Key   | Space and Enter press it from the centre                                                                                                                                                                                                     |
+| Touch | Answer                                                                                                                                                                                                                  |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hover | A mouse grows it 1px a side, without a wobble; the cursor's glass wraps it                                                                                                                                              |
+| Press | It grows 2px a side and gives towards the point pressed; a soft glow lights under the finger and a faint wash fills it (`data-touch-glow`, `--glass-glow` / `--glass-glow-wash`), on a control with no background image |
+| Key   | Space and Enter press it from the centre                                                                                                                                                                                |
 
-Hovering, no light of its own follows the pointer: the cursor marks the
-pointer, wrapped round the control's shape (section 6.9). Only a press lights
-the glass under the finger, and the glow goes when it lets go. Reduced motion drops
-the movement; a disabled control does not answer. The modules answer the same
-way as the page: the dock's actions, commands, surface controls, media buttons
-and floating back/close, and the modal's close and switcher, all carry
-`liquid-touch`. The framework's own press (`dockMotion.variants.press`) writes
-no transform, so the glass spring is the only thing that moves them. A new control that should feel like glass
-carries `liquid-touch` (and `glass-control` for the material, section 9.4); it
-never runs its own pointer loop.
+- No light follows a hovering pointer; the cursor marks it (section 6.9).
+  Only a press lights the glass, until it lets go.
+- Reduced motion drops the movement; a disabled control does not answer.
+- A field (`liquid-field`: a text shell, a select's trigger) swells and lights
+  but never gives towards a drag, and typing never presses it.
+- A new glass-feeling control carries `liquid-touch` (and `glass-control` for
+  the material, section 9.4), never a pointer loop of its own.
 
-Who carries it: each `Button`, a select's trigger, a field, the segmented
-control's track, the carousel arrows (no stage scales them; they fade in on
-hover and press like a button), a surface `row` and action `groupRow`, the
-picker's list cards and toggle tiles, filter chips, and the small icon buttons
-and links of the page (diary month, diary flags and delete, a friend's review
-link). Left out: a control whose own motion writes `transform` (a toast, a
-context-menu item, which presses at 0.98), the switch (its knob is the glass:
-section below), and an image card (`cine-card`; a `data-slot="dim"` scrim in its
-overlay rests over the picture and clears on hover, so the card dims without
-fading its glass lens). A field
-(`liquid-field`: a text shell, a select's trigger) swells and lights but never
-gives towards a drag, and typing keys inside it never press the glass.
+**Who carries it:** every `Button`, select trigger and field, the segmented
+control's track, the carousel arrows (they fade in on hover and press at 0.96
+like a button), a surface `row` and action `groupRow`, the picker's cards and
+toggle tiles, filter chips, the page's small icon buttons and links; in the
+modules, the dock's actions, commands, surface controls, media buttons and
+back/close, and the modal's close and switcher. The framework's own press
+(`dockMotion.variants.press`) writes no transform, so the glass spring alone
+moves them.
+
+**Left out:** a control whose own motion writes `transform` (a toast, a
+context-menu item), the switch (its knob is the glass), and an image card
+(`cine-card`: a `data-slot="dim"` scrim clears on hover, so the card dims
+without fading its glass lens).
 
 **Thumbs turn to glass.** The segmented control's indicator and the switch's
-knob (`liquid-glass.theme.ts`) are solid at rest. Pressed, dragged or crossing to a
-new choice, they swell into clear liquid glass that bends what lies under them
-at the rim (the labels, the track and its fill) and settle solid again. The
-glass box is laid out once at the size the thumb rests at, so its lens is not
-rebuilt per frame; the swell is a `scale` about its corner (section 9.6). The
-bend is kept gentle so letters at the rim stay letters.
+knob are solid at rest. Pressed, dragged or crossing to a new choice, they
+swell into clear glass that gently bends the labels and track at the rim, then
+settle solid. The glass is laid out once at rest size and swells by `scale`
+(section 9.6), so its lens is never rebuilt per frame. Only Chromium without
+reduced transparency does this (`thumbTurnsToGlass`); elsewhere they stay
+solid.
 
-**Dock actions move like the dock.** The buttons under a dock card (`action`
-slot, `dock-action`) press like every other button, and what they show moves the
-way the dock moves words (`dock/action.tsx`):
+**Dock actions** (the buttons under a dock card) press like any button. Their
+icon and label are always `ActionIcon` and `ActionLabel` (`dock/action.tsx`;
+the label takes a string), never a bare `Icon` and span:
 
-| Change         | Answer                                                                             |
-| -------------- | ---------------------------------------------------------------------------------- |
-| Label's words  | `ActionLabel`: the old label lifts 5px and fades, the new one rises 5px behind it  |
-| Label's number | Only the digits that changed roll, the same way ("117" → "97": the units stay put) |
-| Icon           | `ActionIcon`: the old glyph swells and fades, the new one settles in from 0.84     |
-| Arrival        | It rises 13px from below and settles; side by side, left to right, 55ms apart      |
+| Change         | Answer                                                                              |
+| -------------- | ----------------------------------------------------------------------------------- |
+| Label's words  | `ActionLabel`: the old label fades out as the new one fades in, on `snappy`         |
+| Label's number | Only the digits that changed swap ("117" → "97": the units stay put)                |
+| Icon           | `ActionIcon`: the old glyph swells to 1.12 and fades, the new one settles from 0.84 |
 
-On a fresh page the arrival waits for the dock itself to land (`ActionArrival`).
-A dock action's icon and label use `ActionIcon` and `ActionLabel` (the label
-takes a string), never a bare `Icon` and span.
+So does a surface button whose label or icon changes (Follow → Requested,
+the spoiler switch, a list's lock).
 
-**A surface's contents move the same way.** Inside a dock surface
-(`SurfaceStage`) blocks are `item`, list rows `row` (with `index`), empty and
-error states `note`; a view that a tab, filter or state replaces sits in a
-`SurfaceSwap` (`items`, or `rows` for a list). They rise from below as the glass
-opens and lift away before what replaces them. Buttons, fields and row links
-press as above: the glass clips its contents. A surface button
-whose label or icon changes (Follow → Requested, the spoiler switch, a list's
-lock) uses `ActionLabel` / `ActionIcon` too.
+**A surface's contents** (`SurfaceStage`) name their roles: blocks `item`,
+list rows `row` (with `index`), tiles `tile`, loading and empty states `note`.
+A view that a tab, filter or state replaces sits in a `SurfaceSwap` (`cue`
+`items` or `rows`) and is replaced in place; the dock's height spring does
+the reveal (section 6.7).
 
 ## 7.2 States
 
@@ -92,10 +85,8 @@ lock) uses `ActionLabel` / `ActionIcon` too.
 | Busy     | `STATE.busy`: keeps its colour, wait cursor, the loader over the label               |
 | Submit   | `<Button intent="primary">`. The accent marks a chosen state, never a submit         |
 
-Each row is one tone in `src/design/tokens/tones.ts` (`TONES.neutral`,
-`accent`, `primary`, `danger`, `glass`, `ghost`): a complete
-answer to rest and hover, written against roles only. `STATE.disabled` and
-`STATE.busy` are added by the recipe base.
+Each tone in `TONES` is a complete answer to rest and hover in roles only;
+the recipe base adds `STATE.disabled` and `STATE.busy`.
 
 | Tone      | Rest                                                                                                       | Hover                                            |
 | --------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
@@ -106,68 +97,64 @@ answer to rest and hover, written against roles only. `STATE.disabled` and
 | `glass`   | the liquid lens, `content`                                                                                 | `--glass-tint-hover`                             |
 | `ghost`   | clear, no ring, `content-secondary`                                                                        | `fill-hover`, `content`; `fill-pressed` on press |
 
+**Inside one hover target** (`group`: a row, card or tile) the title rises to
+`content` and its secondary parts step from `content-tertiary` to
+`content-secondary`. The stylesheet does this for a hovered `.group` (section
+3.1); never write `group-hover:text-content-secondary`. Nothing else steps by
+one.
+
+Fields are `<Input>` / `<Textarea>`, never a copy of their classes: a glyph
+goes in `icon` (or `start`), buttons in `end`, and `className` only places the
+field.
+
 **Keyboard.** Everything that works with a pointer works from the keyboard.
 
-- **Focus look:** `:focus-visible` only, so a mouse or a finger never shows it.
-  A 2px `focus` outline 2px outside the control, springing in from 6px further
-  out, while the control's glass rim lights to full (`styles/base.css`). Never
-  switch it off with a utility; the rule is unlayered so you cannot.
-- A field draws it on its shell, and only after the keyboard was used
-  (`html[data-keyboard]`, set by `<Keyboard />`): a text input matches
-  `:focus-visible` under a mouse too. A bare field follows the same rule on
-  itself, and arrows typed in a field do not count as using the keyboard.
-- Rows of a select draw it inside the row, where the list cannot clip it.
+- **Focus look:** `:focus-visible` only, never for a mouse or finger. A 2px
+  `focus` outline 2px outside, springing in from 6px further out on `touch`,
+  while the glass rim lights to full (`styles/base.css`). It is unlayered, so
+  no utility can switch it off.
+- A field draws it on its shell, and only once the keyboard was used
+  (`html[data-keyboard]`, set by `<Keyboard />`), since a text input matches
+  `:focus-visible` under a mouse too. Arrows typed in a field do not count.
+- A select's rows draw it inside the row, where the list cannot clip it.
 - A finger gets 44px wherever a control is drawn smaller: `.hit` (every
   `Button`, ghosts included, and the switch) grows an invisible target on a
   coarse pointer.
 - The first Tab stop is "Skip to content"; order follows the page and the dock
   comes last.
 - A carousel is one Tab stop: Left, Right, Home and End move between its cards.
-- Radios and tabs are one Tab stop each; the arrows move inside them.
+  Radios and tabs are one Tab stop each; the arrows move inside them.
 - A `data-tip` shows on keyboard focus as on hover; `Esc` closes it.
 - Escape, focus trap and focus return in surfaces and modals are the
   framework's. Anything portaled out of a dock surface must be a
   `role="dialog" aria-modal="true"`, or the dock pulls focus back.
 
-**Inside one hover target** (`group`: a row, card or tile) the title rises to
-`content` and its secondary parts (an icon, a meta line) take one step,
-`content-tertiary` to `content-secondary`. The stylesheet does the lift inside
-a hovered `.group` (section 3.1), so nothing writes `group-hover:text-content-secondary`
-by hand. Nothing else steps by one.
-
-Fields are `<Input>` / `<Textarea>`, never a copy of their classes: a glyph goes
-in `icon` (or `start`), buttons in `end`, and `className` only places the field.
-
 ## 7.3 Links and text decoration
 
-Two forms, both with `underline-offset-2`. The text of a link never dims on
-hover.
-
-| Form                | Where                          | Classes                                                                  |
-| ------------------- | ------------------------------ | ------------------------------------------------------------------------ |
-| Always underlined   | A link inside running text     | Decoration (or border) `content-quaternary`, `content-tertiary` on hover |
-| Underlined on point | A name or title that is a link | `underline decoration-transparent hover:decoration-current`              |
-
+Two forms, both `underline-offset-2`. A link's text never dims on hover, and
 `hover:underline` is not used.
+
+| Form                | Where                          | Classes                                                                                 |
+| ------------------- | ------------------------------ | --------------------------------------------------------------------------------------- |
+| Always underlined   | A link inside running text     | `INLINE_LINK`: decoration (or border) `content-quaternary`, `content-tertiary` on hover |
+| Underlined on point | A name or title that is a link | `underline decoration-transparent hover:decoration-current`                             |
 
 ## 7.4 An open layer holds the page
 
-**While a select is open, the page behind it does not scroll.** The wheel or a
-touch drag over the list moves the list, and at the end of the list it stops
-there; it never carries on to the page. Every floating layer that owns a
-scroller of its own does the same, through one hook:
+**While a select is open, the page behind it does not scroll.** A wheel or
+drag over the list moves the list and stops at its end. Every floating layer
+with its own scroller does the same, through one hook:
 
 ```tsx
 import { useScrollLock } from "@omerdlw/base-framework/hooks";
 useScrollLock(isOpen);
 ```
 
-`<Select>` already calls it, so a select needs nothing from the page. The hold
-is counted (two layers may hold it; the page is released when the last lets go),
-is published as `data-scroll-lock` on `<html>`, and changes no `overflow`, so
-the scrollbar stays and nothing shifts. The layer's own scroller carries
-`overflow-y-auto overscroll-contain`. A new kind of floating list is not drawn
-by hand: use `<Select>`, or call the hook.
+`<Select>` already calls it. The hold is counted (released when the last
+layer lets go), published as `data-scroll-lock` on `<html>`, and changes no
+`overflow`, so nothing shifts. The layer's scroller carries
+`overflow-y-auto overscroll-contain`. A new floating list uses `<Select>` or
+the hook.
 
 ## 7.5 Helper classes
 
@@ -180,7 +167,7 @@ by hand: use `<Select>`, or call the hook.
 
 ## 7.6 Messages
 
-Every toast, `fail()` and `UserError` speaks in one voice. `tests/lint.test.ts`
+Every toast, `fail()` and `UserError` speaks in one voice; `tests/lint.test.ts`
 holds the old phrasings out.
 
 | Kind                         | Shape                                        | Example                                              |

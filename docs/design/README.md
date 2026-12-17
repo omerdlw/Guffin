@@ -1,14 +1,14 @@
 # Guffin Design System
 
 Guffin is a film diary with a cinematic interface: one dark theme, lit by the
-picture on screen. This folder is the design system's contract. It is written
-for contributors and for AI agents that build or review UI here.
+picture on screen. This folder is the design system's contract, for
+contributors and for AI agents that build or review UI here. The app's
+architecture is in [architecture.md](../architecture.md).
 
 - **Follow it literally.** When it is silent, extend the system (add a role, a
   variant or a token) instead of working around it.
-- **The code is the truth.** Every value here is read from the code. When the
-  two disagree, the doc is the bug: fix it in the same change. Tests and
-  `npm run audit:design` hold the tables to the code.
+- **The code is the truth.** When they disagree, the doc is the bug: fix it in
+  the same change. Tests and `npm run audit:design` hold the tables to the code.
 
 ## The one idea
 
@@ -20,8 +20,7 @@ so changing the system means changing one line.
 
 ## The chapters
 
-Each file is one chapter, and its number is the chapter's number: section 8.7 is
-in `08-components.md`.
+A file's number is its chapter's number: section 8.7 is in `08-components.md`.
 
 | Chapter                                                | Read it when                                                              |
 | ------------------------------------------------------ | ------------------------------------------------------------------------- |
@@ -30,7 +29,7 @@ in `08-components.md`.
 | [3. Colour and opacity](03-colour.md)                  | Any colour or opacity: content, surfaces, the accent, semantic colours    |
 | [4. Type](04-type.md)                                  | Any text: faces, the scale, tracking, weights, headlines, labels          |
 | [5. Shape, space and depth](05-shape.md)               | Radius, the control ladder, spacing, page layout, depth, stacking         |
-| [6. Motion](06-motion.md)                              | Anything that moves: stages, triggers, timing, springs, modules           |
+| [6. Motion](06-motion.md)                              | Anything that moves: stages, timing, springs, modules, the motion map     |
 | [7. Interaction](07-interaction.md)                    | Hover, press and touch, states, links, scroll lock, messages              |
 | [8. Components](08-components.md)                      | Picking a component, layers, surfaces, the variant API, module themes     |
 | [9. Liquid glass](09-glass.md)                         | The glass material: classes, tokens, the lens engine, light               |
@@ -40,10 +39,9 @@ in `08-components.md`.
 
 ## How a look is built
 
-Each layer is built from the layers above it. This is the reading order, not an
-import wall: `src/design` and `src/motion` read each other both ways. What holds
-is that components and pages take values from the layers above and never write
-them inline.
+Each layer takes its values from the layers above it and never writes them
+inline. This is the reading order; the import rules are in section 8.4
+(`src/motion` reads only `src/design/tokens`, `src/design` reads `@/motion`).
 
 ```
 1. Tokens             src/design/styles/tokens/
@@ -53,27 +51,24 @@ them inline.
                       :root gives every variable its one value, derived from
                       the page colour, which follows the picture
 3. Foundations        src/design/tokens/
-                      type.ts, shape.ts, layout.ts: chosen values, plain tables
+                      type.ts, shape.ts, layout.ts, pages.ts: chosen values
                       colour.ts: the content ranks, solved and tested for contrast
                       deal.ts: rows dealt by width (PHI, fib, snap from harmony.ts)
-                      tones.ts: state answers and the chrome's layers; shape.ts also holds stacking
-4. Recipes           src/design/tokens/recipe.ts: recipe() and cn with the token families
-5. Components         src/design/primitives/: one file per component, its look and
-
-                      behaviour in one file
-6. Module themes      src/design/framework.theme.ts: dock, modal, menu, toast slots;
-                      src/design/provider.tsx hands the framework's modules
-                      Guffin's Button, Glyph, Spinner and FloatTip, and
-                      FRAMEWORK_ICONS (framework.theme.ts) names the icons they show
-7. Material + touch   liquid.css + liquid-glass.theme.ts: the glass vocabulary, touch, thumbs
+                      tones.ts: state answers and the chrome's layers
+                      shape.ts also holds stacking (Z_INDEX)
+4. Recipes            src/design/tokens/recipe.ts: recipe() and cn
+5. Components         src/design/primitives/, src/design/dock/: one file per
+                      component, its look and behaviour together
+6. Module themes      src/design/framework.theme.ts: dock, modal, menu, toast
+                      slots and FRAMEWORK_ICONS; src/design/provider.tsx hands
+                      the modules Guffin's Button, Glyph, Spinner and FloatTip
+7. Material + touch   liquid.css + liquid-glass.theme.ts: glass, touch, thumbs
 8. Page choreography  src/<area>/<page>/theme.tsx → defineStage()
 ```
 
-The framework (`@omerdlw/base-framework`, 4.0) ships behaviour only: no UI
-components, CSS, colours, durations, z-indexes or icon names. Its modules draw
-their buttons, icons, spinners and tips with the components Guffin passes to
-`ThemeProvider` (`components`, `icons`). Everything visual is Guffin's and lives in
-`src/design`.
+The framework (`@omerdlw/base-framework`, 4.0) ships behaviour only; its
+modules draw with the components and icons Guffin passes to `ThemeProvider`.
+Everything visual lives in `src/design`.
 
 ## Quick reference
 
@@ -81,13 +76,12 @@ their buttons, icons, spinners and tips with the components Guffin passes to
 | --------------------- | ----------------------------------------------------------------------- |
 | Text colour           | `text-content` · `-secondary` · `-tertiary` · `-quaternary`             |
 | A surface at rest     | `bg-fill ring-1 ring-border ring-inset`, or `FILL` / `TONES.neutral`    |
-| Chosen                | `TONE.chosen` / `intent="chosen"` (accent 15% fill, accent-tinted ring) |
+| Chosen                | `TONE.accent` / `intent="accent"` (accent 15% fill, accent-tinted ring) |
 | The one submit action | `<Button intent="primary">`                                             |
-| Floating chrome       | `SHELL` (layer), `FLOAT` (dock control), `TIP` (tooltip): liquid glass  |
+| Floating chrome       | Liquid glass: `TONE.glass`, or a named layer (section 8.2)              |
 | A control in the dock | `WELL` + `WELL_HOVER`: a fill, never glass on glass                     |
 | Type                  | `text-caption` … `text-display-xl`, `headlineClass()`                   |
 | Radius                | `rounded-mark/thumb/inset/tile/card/panel/sheet/shell/full`             |
 | Control height        | `h-control-xs/sm/md/lg` (24/32/40/48)                                   |
-| Stacking              | `Z_INDEX` from `@/design/tokens`                                        |
-| Merge classes         | `cn` from `@/design/tokens`                                             |
+| Stacking, merging     | `Z_INDEX`, `cn` from `@/design/tokens`                                  |
 | Motion                | The page's `theme.tsx` (`defineStage`); components only name roles      |

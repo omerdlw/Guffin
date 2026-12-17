@@ -8,139 +8,109 @@ all is in the [README](README.md).
 
 ```
 src/app/globals.css        imports Tailwind and src/design/styles/index.css
-src/app/layout.tsx         fonts (Geist → --font-geist, Newsreader → --font-newsreader,
-                           Zuume → --font-zuume, Ultra → --font-rating)
-src/app/providers.tsx      mounts DesignProvider, GlassEngine, LiquidTouch,
-                           Keyboard, TipHost, DockHover, SurfaceStyle,
-                           BackdropPreloader, ActionArrival, Cursor,
-                           the dock registry
+src/app/layout.tsx         the four fonts (chapter 4)
+src/app/providers.tsx      DesignProvider, the framework's modules, the dock
+                           registry; mounts Keyboard, DockHover, SurfaceStyle,
+                           BackdropPreloader, Cursor, GlassEngine, LiquidTouch,
+                           TipHost
 
 src/design/
-  primitives/<name>.tsx    a component, imported from its own file
-  dock/<name>.tsx          a dock piece or surface helper, likewise
-  provider.tsx             DesignProvider, GlassEngine, LiquidTouch, Keyboard
-                           (the app's providers only)
-  tokens/                  no React; index.ts is @/design/tokens (with cn,
-                           recipe)
-    harmony.ts               PHI, fib(), snap(), fixed(): only where they
-                             generate output (deal.ts, the rim and grade)
-    type.ts                  the type scale: chosen values, one per step
-    colour.ts                OKLab, APCA, the content ranks, RIM; colours for
-                             places a class cannot reach
-    shape.ts                 RADIUS, CONTROL (px tables), CONTROL_BOX,
-                             nested(), Z_INDEX (the only stacking values)
-    layout.ts                page frame, columns, headline and prose classes
-    deal.ts                  DEAL: rows dealt by their own width, dealCss()
-    pages.ts                 class sets more than one feature reads: MOVIE_HERO,
-                             PERSON_HERO, DETAIL … (a set one feature reads
-                             lives in that feature's classes.ts)
-    tones.ts                 TONES, STATE, FILL, WELL, WELL_HOVER, TONE,
-                             PRIMARY, INLINE_LINK, ACTION_TONE; SHELL, FLOAT, TIP, BACKDROP,
-                             DIM, CHOSEN: the one glass vocabulary
+  provider.tsx             DesignProvider (module themes and motion, the Button,
+                           Glyph, Spinner and FloatTip the framework draws with,
+                           tip timing), GlassEngine, LiquidTouch, Keyboard
+  framework.theme.ts       the framework modules' themes, FRAMEWORK_ICONS
+  liquid-glass.theme.ts    the glass vocabulary (chapter 9)
+  specimen.tsx             the /design page (development only): every colour,
+                           type step, radius and control
+  tokens/                  no React; index.ts is @/design/tokens
+    harmony.ts               PHI, fib(), snap(), fixed() for colour, deal, pace
+    type.ts                  TYPE, LEADING, TRACKING
+    colour.ts                OKLab, contrast, the content ranks, the signals,
+                             RIM, colours for places a class cannot reach
+    shape.ts                 RADIUS, CONTROL, CONTROL_BOX, SHADOW, ASPECT,
+                             MEASURE, SCROLL, nested(), Z_INDEX
+    layout.ts                page frame, columns, headlines, prose
+    deal.ts                  DEAL: rows dealt by their own width
+    pages.ts                 class sets more than one feature reads (MOVIE_HERO,
+                             PERSON_HERO, DETAIL …); a set one feature reads
+                             lives in that feature's classes.ts
+    tones.ts                 TONES, TONE, STATE, FILL, WELL, ACTION_TONE …; the
+                             glass layers SHELL, FLOAT, TIP, BACKDROP, DIM (used
+                             inside src/design only)
+    interaction.ts           SOFT_PROPERTIES, CONTROL_SELECTOR
     motion.ts                module motion vocabulary
-    recipe.ts                MERGE (cn vocabulary), cn, recipe(): a Guffin recipe
+    recipe.ts                cn (knows every token family), recipe()
+    generate.ts              what npm run tokens writes
   styles/                  index.css imports, in this order:
-    tokens/                @theme: type.css, colour.css, shape.css, motion.css
-                           (type scale, radii, control heights, scroll heights,
-                           the pan time; every colour token mapped to a CSS
-                           variable); Tailwind's own palette, sizes, radii,
-                           shadows and easings are off. type.css, shape.css
-                           and motion.css are generated (npm run tokens)
-    themes/                the values: one dark theme on :root, by family:
-                           page.css (surface, light), surfaces.css (raised
-                           and overlay surfaces, fills, borders), accent.css
-                           (accent, its fill, border and text), glass.css
-                           (glass tint, light, shadow), palette.css (action,
-                           status colours), content.css (the four text
-                           ranks, one formula for every context; generated),
-                           contexts.css (the fills and borders a context
-                           changes: glass, on-media, more contrast, the
-                           reticle and dock cards)
-    base.css               the page ground and light fall, the focus look, no
-                           scrollbars
-    utilities.css          center, lift, scrollbar-none, stars, ui-sheen
-    deal.css               deal-*, generated from DEAL (dealCss())
-    loading.css            ui-skeleton(-soft, -solid, -text), ui-dots/ui-dot, the
-                           loading ghost
-    soft.css               the soft transition on every control (generated:
-                           SOFT_PROPERTIES, CONTROL_SELECTOR, --soft-time)
+    tokens/                @theme: type, colour, shape, motion, registry
+                           (@property); Tailwind's palette, sizes, radii,
+                           shadows and easings are off
+    themes/                the one dark theme on :root: page, surfaces, accent,
+                           glass, palette (action, signals), content (the
+                           ranks), contexts (glass, on-media, more contrast)
+    base.css               page ground, light fall, focus look, skip link
+    utilities.css          center, scrollbar-none, stars, ui-sheen
+    deal.css               deal-*
+    loading.css            ui-skeleton*, ui-dots, the loading ghost
+    soft.css               the soft transition on every control
     interaction.css        ui-pop (a Base UI popup), ui-thumb
-    liquid.css             the glass material (chapter 9); modal-panel
-    dock.css               the dock's arrival, fold, hover and ghost cards
-    tip.css                the floating tip's words and glide; ui-tooltip motion
-    cinema.css             cut-whole, ui-slide; [data-cinematic] selection, cine-lens,
-                           cine-card
-    cast.css               cast-*: the cast's seats and shelf
-  specimen.tsx             the specimen page at /design (development only):
-                           every colour, type step, radius and control on
-                           three page colours; not exported from @/design
-  provider.tsx             DesignProvider: module themes and motion, the
-                           components and icons the framework's modules draw
-                           with (Button, Glyph, Spinner, FloatTip), tip timing,
-                           Keyboard (the skip link)
-  framework.theme.ts       the framework modules' themes: FRAMEWORK_ICONS,
-                           themes, modal, context menu, notification, ambient,
-                           controls and error
-  liquid-glass.theme.ts   the glass vocabulary (chapter 9): materials, engine
-                           options, touch feel, thumb springs
-  dock/                    theme.ts (dock slots), motion.ts (dock motion),
-                           control.tsx (DockClear, useDockCommands, DockHover), surface.tsx (SurfaceStage, SurfacePart,
-                           DockAction, SURFACE_*, rowVariants, SurfaceProse),
-                           define.ts (defineSurface, lazySurface)
-  dock/action.tsx          ActionIcon, ActionLabel, ActionArrival
-  dock/link.tsx            DockLink, FactLink
-  dock/progress-icon.tsx   ProgressIcon: a poster with a series' watched share
-  primitives/<component>   one global component per file, named after it:
-                           button (+ Link, ExternalLink, TextButton,
-                           linkVariants), input, select, switch, segmented,
-                           highlight, icon (+ icons.json, the LOGO svg),
-                           tooltip, image, avatar, carousel,
-                           media-card, backdrop, loader, skeleton (the
-                           atoms; each page's own skeleton.tsx lives with the
-                           page), tip.ts (TOOLTIP, tipProps, accountTip),
-                           series-tag.ts (useSeriesTag)
+    liquid.css             the glass material (chapter 9)
+    dock.css, tip.css      the dock's cards and hover; the floating tip
+    cinema.css             cut-whole, ui-slide, cine-lens, cine-card,
+                           [data-cinematic] selection
+    home.css, cast.css     home's drawn links and reel iris; the cast's shelf
+  primitives/<name>.tsx    one global component per file, named after it
+  dock/<name>.tsx          the dock's slots, motion and surface pieces
   fonts/                   Zuume
 
 src/motion/                the motion engine (chapter 6), imported as @/motion;
-                           choreography/pace.ts is the shared timing vocabulary,
+                           choreography/pace.ts is the timing vocabulary,
                            choreography/stage.tsx the page's light (section 3.1)
 src/<area>/<page>/theme.tsx  a page's choreography
+public/icons.json          the icon bundle (npm run icons)
 ```
+
+`npm run tokens` writes `type.css`, `shape.css`, `motion.css`, `content.css`,
+`soft.css`, `deal.css` and the marked tables in these docs from the TypeScript;
+never edit them by hand. `npm run tokens:check` fails when one is stale.
 
 ## 1.2 Where a component comes from
 
-Every component is Guffin's (`src/design/primitives/<name>.tsx` or
-`src/design/dock/<name>.tsx`, imported from that file): its behaviour and
-its look live in its own file, the look as `recipe()` groups (`BUTTON`, `INPUT`,
-`IMAGE`…) that callers may also call directly. The framework ships no UI
-components to import.
+Every component is Guffin's, imported from its own file under
+`@/design/primitives/` or `@/design/dock/`. Its behaviour and its look live in
+that file, the look as `recipe()` groups (`BUTTON`, `INPUT` …) that callers may
+also call. The framework ships no UI components. Which component fits which
+job, and its props, is section 8.1.
 
-| Component                                                                                                                         | Import from                           | Notes                                                                                                                                    |
-| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`                                                                                                                          | `@/design/primitives/button`          | `BUTTON`; `intent size shape icon width loading`                                                                                         |
-| `Input`                                                                                                                           | `@/design/primitives/input`           | `INPUT.field` (the shell), `INPUT.control`; `size="md"` by default; `icon`, `start`, `end` slots                                         |
-| `Textarea`                                                                                                                        | `@/design/primitives/input`           | `INPUT.area`, `INPUT.areaControl`                                                                                                        |
-| `Switch`                                                                                                                          | `@/design/primitives/switch`          | Guffin's own: a knob that turns to glass                                                                                                 |
-| `Segmented`                                                                                                                       | `@/design/primitives/segmented`       | Guffin's own: an indicator that turns to glass; `SurfaceSegmented` for the dock's shelf                                                  |
-| `Select`                                                                                                                          | `@/design/primitives/select`          | Guffin's own, drawn by `SELECT`; opens centred on the chosen option                                                                      |
-| `Tooltip`, `TipHost`                                                                                                              | `@/design/primitives/tooltip`         | CSS-anchored tip; `TipHost` draws the `data-tip` ones                                                                                    |
-| `TOOLTIP`, `tipProps`, `accountTip`                                                                                               | `@/design/primitives/tip`             | The tip's classes for hand-drawn tips, and the `data-tip` attributes                                                                     |
-| `Icon`                                                                                                                            | `@/design/primitives/icon`            | `center`, 20px; Iconify names, `solar:` set first; `Glyph` is the raw icon                                                               |
-| `Carousel`                                                                                                                        | `@/design/primitives/carousel`        | Arrows on the picture, pans with the stage's `glide`; `deal` (section 5.4)                                                               |
-| `Image`, `Avatar`                                                                                                                 | `@/design/primitives/image`, `avatar` | `Image layout fit`; never a bare `<img>`                                                                                                 |
-| `Loader`, `Spinner`                                                                                                               | `@/design/primitives/loader`          | `LOADER`                                                                                                                                 |
-| `HighlightGroup`, `useHighlight`                                                                                                  | `primitives/highlight`                | One shared hover fill for a list                                                                                                         |
-| `SkeletonBlock`, `SkeletonLines`, `SkeletonText`, `SkeletonCircle`, `SkeletonButton`, `SKELETON`                                  | `@/design/primitives/skeleton`        | The skeleton atoms                                                                                                                       |
-| `Link`, `DockLink`, `ExternalLink`, `TextButton`, `FactLink`, `linkVariants`                                                      | `button`, `dock/link`                 | `variant`: `inline reveal hairline label quiet`                                                                                          |
-| `MediaCard`, `MoviePosterLink`, `MoviePosterPlaceholder`                                                                          | `@/design/primitives/media-card`      | A picture that is a target; `aspect framed`; `data-kind="media"`. A card that leads to a series names its year and season count on hover |
-| `ProgressIcon`                                                                                                                    | `@/design/dock/progress-icon`         | A series' progress on the dock's icon: `percent`, `done`                                                                                 |
-| `DockClear`, `useDockCommands`, `DockHover`                                                                                       | `@/design/dock/control`               | Room under the dock, a page's dock actions, the commands' shared hover                                                                   |
-| `ActionLabel`, `ActionIcon`, `ActionArrival`                                                                                      | `@/design/dock/action`                | What a dock action shows, and how it changes                                                                                             |
-| `SurfaceStage`, `SurfacePart`, `SurfaceSwap`, `SurfaceLoading`, `SurfaceStyle`, `DockAction`, `SurfaceSearch`, `useSurfaceSearch` | `@/design/dock/surface`               | Inside a dock surface (section 8.3)                                                                                                      |
-| `rowVariants`, `tileVariants`, `SURFACE_*`                                                                                        | `@/design/dock/surface`               | Rows, tiles and their anatomy                                                                                                            |
-| `SurfaceProse`                                                                                                                    | `@/design/dock/surface`               | Long text inside a surface                                                                                                               |
-| `Backdrop`, `BackdropProjection`, `BackdropSkeleton`, `BackdropPreloader`                                                         | `@/design/primitives/backdrop`        | The page's hero picture: one `size` (`default`, `short`, `tall`, `fill`) picks frame and mask                                            |
-| `Icon` with `svg={LOGO}`                                                                                                          | `icon`                                |                                                                                                                                          |
+| File                    | Exports                                                                                                                                                                                         |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `primitives/button`     | `Button`, `SkeletonButton`, `Link`, `ExternalLink`, `TextButton`, `BUTTON`, `linkVariants`                                                                                                      |
+| `primitives/toggle`     | `Toggle`: a `Button` that stays down                                                                                                                                                            |
+| `primitives/input`      | `Input`, `Textarea`, `INPUT`                                                                                                                                                                    |
+| `primitives/field`      | `Field`: a control's label, hint and error                                                                                                                                                      |
+| `primitives/otp-field`  | `OtpField`                                                                                                                                                                                      |
+| `primitives/combobox`   | `Combobox`, `ComboboxInput`, `ComboboxList`, `ComboboxItem`                                                                                                                                     |
+| `primitives/select`     | `Select`, `SELECT`                                                                                                                                                                              |
+| `primitives/switch`     | `Switch`                                                                                                                                                                                        |
+| `primitives/segmented`  | `Segmented`, `SurfaceSegmented`, `SegmentedSkeleton`                                                                                                                                            |
+| `primitives/rating`     | `Rating`, `STAR_PATH`                                                                                                                                                                           |
+| `primitives/tooltip`    | `Tooltip`, `TipHost` (draws the `data-tip` ones), `FloatTip`                                                                                                                                    |
+| `primitives/tip`        | `TOOLTIP`, `tipProps`, `accountTip`: classes for a hand-drawn tip, the `data-tip` attributes                                                                                                    |
+| `primitives/icon`       | `Icon` (`center`, 20px, Iconify names, `solar:` first), `Glyph` (the raw icon), `LOGO`                                                                                                          |
+| `primitives/image`      | `Image`, `IMAGE`; never a bare `<img>`                                                                                                                                                          |
+| `primitives/avatar`     | `Avatar`                                                                                                                                                                                        |
+| `primitives/media-card` | `MediaCard`, `MoviePosterLink`, `MoviePosterPlaceholder`                                                                                                                                        |
+| `primitives/carousel`   | `Carousel`, `CAROUSEL`                                                                                                                                                                          |
+| `primitives/backdrop`   | `Backdrop`, `BackdropProjection`, `BackdropSkeleton`, `BackdropPreloader`                                                                                                                       |
+| `primitives/skeleton`   | `SkeletonBlock`, `SkeletonLines`, `SkeletonText`, `SkeletonCircle`, `SKELETON`                                                                                                                  |
+| `primitives/…`          | `Loader`/`Spinner` (`loader`), `HighlightGroup` (`highlight`), `PosterScrim` (`poster-scrim`), `ProgressRing` (`progress-ring`), `useSeriesTag` (`series-tag`), `useGlassThumb` (`glass-thumb`) |
+| `dock/surface`          | `SurfaceStage`, `SurfacePart`, `SurfaceSwap`, `SurfaceLoading`, `DockAction`, `SurfaceSearch`, `rowVariants`, `tileVariants`, `SURFACE_*` … (section 8.3)                                       |
+| `dock/header`           | `SurfaceHeader`, `SurfaceHeaderPane`, `SurfaceHeaderAction`, `SurfaceHeaderFrame`                                                                                                               |
+| `dock/define`           | `defineSurface`, `lazySurface` (section 8.7)                                                                                                                                                    |
+| `dock/control`          | `DockClear`, `useDockCommands`, `DockHover`                                                                                                                                                     |
+| `dock/action`           | `ActionIcon`, `ActionLabel`                                                                                                                                                                     |
+| `dock/link`             | `DockLink`, `FactLink`                                                                                                                                                                          |
+| `dock/progress-icon`    | `ProgressIcon`                                                                                                                                                                                  |
 
 | Something else                              | Where                                      |
 | ------------------------------------------- | ------------------------------------------ |
@@ -149,26 +119,30 @@ components to import.
 | Page choreography                           | `src/{discover,screen,social}/*/theme.tsx` |
 | Framework slots: dock, modal, menu, toast   | `src/design/framework.theme.ts`            |
 
+Pages take a component from its file, tokens from `@/design/tokens` and motion
+from `@/motion`; ESLint rejects any other file inside `src/design`.
+
 ## 1.3 Workflow for a UI change
 
 1. **Look for an existing component or recipe** (sections 1.2 and 8.1) before
-   writing classes. Most surfaces are one tone (`TONES.*`, `TONE.*`), one layer
-   (`SHELL`, `FLOAT`, `TIP`) or one component with props.
+   writing classes. Most surfaces are one tone (`TONES.*`, `TONE.*`), one glass
+   class (chapter 9) or one component with props.
 2. **Compose from roles:** colour in chapter 3, type in 4, shape in 5, states
    in 7.
-3. **If a value has no role, add one** in the same change: the variable in
-   `styles/themes/`, its token in `styles/tokens/`, the TypeScript mirror if one exists
-   (`RADIUS`, `Z_INDEX`), the `recipe.ts` merge list for a new token family member,
-   and a row in these docs. Never an arbitrary value.
-4. **Merge classes with `cn` from `@/design/tokens`.** It knows every custom family,
-   so a later `text-footnote` replaces `text-body` and `rounded-full` replaces
-   `rounded-card`. A `cn` that does not know them keeps both.
+3. **If a value has no role, add one** in the same change, never an arbitrary
+   value. A type, radius, control or motion value goes in its TypeScript table
+   (`TYPE`, `RADIUS`, `CONTROL` …), then `npm run tokens`; `cn` learns the key
+   by itself. A colour is a variable in `styles/themes/` registered in
+   `styles/tokens/colour.css`. A new token family also needs an entry in
+   `recipe.ts`. Add its doc row and run `npm run manifest`.
+4. **Merge classes with `cn` from `@/design/tokens`.** It knows every custom
+   family, so a later `text-footnote` replaces `text-body` and `rounded-full`
+   replaces `rounded-card`; a plain merge keeps both.
 5. **Put movement in the page's `theme.tsx`**, never in the component (chapter
    6).
-6. **Write every class in Tailwind's canonical form**, the one the Tailwind
-   language server suggests: `wrap-anywhere`, not `[overflow-wrap:anywhere]`;
-   `h-lh`, not `h-[1lh]`; `z-150`, not `z-[150]`. `npm run tailwind:fix`
-   rewrites them (`scripts/tailwind-canonical.mjs`).
+6. **Write every class in Tailwind's canonical form:** `wrap-anywhere`, not
+   `[overflow-wrap:anywhere]`; `h-lh`, not `h-[1lh]`; `z-150`, not `z-[150]`.
+   `npm run tailwind:fix` rewrites them (`scripts/tailwind-canonical.mjs`).
 7. **Look at it on a quiet page and on a strongly coloured one**, then run the
    checklist (section 11.2).
 
@@ -176,16 +150,17 @@ components to import.
 
 1. **Colour comes from roles.** Tailwind's palette is off.
 2. **Opacity moves in 5% steps.** No `/[0.07]`.
-3. **Type is a step.** `text-caption` … `text-display-xl` carry size, line, tracking and weight; no other `text-*` size.
+3. **Type is a step.** `text-caption` … `text-display-xl` carry size, line,
+   tracking and weight; no other `text-*` size.
 4. **Controls sit on the ladder:** xs 24, sm 32, md 40, lg 48.
 5. **Radius is a named token.** A frame nested in a frame uses `nested()`.
 6. **Stacking comes from `Z_INDEX`** (`src/design/tokens/shape.ts`).
-7. **Depth is glass, ring and `shadow-raised`.** Tailwind's shadows are off; a shadow is
-   a shadow token or nothing. No bare `<img>`: use `Image`.
+7. **Depth is glass, ring and `shadow-raised`.** Tailwind's shadows are off; a
+   shadow is a shadow token or nothing. No bare `<img>`: use `Image`.
 8. **Motion belongs to the page.** Timing comes from `pace.ts`; components only
    name roles (`data-part`, `data-section`, `data-kind`).
-9. **A glass surface is one element with one glass class.** Never blur or fade a
-   glass ancestor; no new refraction or mask system.
+9. **A glass surface is one element with one glass class.** Never blur or fade
+   a glass ancestor; no new refraction or mask system.
 10. **`primary` is the submit action and nothing else.** A control rests at
     `content-secondary` or brighter and rises to `content`; a chosen control is
     never primary.

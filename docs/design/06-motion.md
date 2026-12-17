@@ -1,22 +1,20 @@
 # 6. Motion
 
-There is one way to move. A page's content is there as soon as it is drawn:
-nothing enters, nothing is held back for a cue, and no page keeps a rhythm of
-its own. Only two things move: the picture behind a page, which comes up once
-it has loaded and drifts as the page scrolls, and what a hand touches, which
-answers on a named spring.
+There is one way to move. No page keeps a rhythm of its own: its content racks
+into focus once, as one, and then holds still. After that only two things
+move: the picture behind a page, which comes up once it has loaded and drifts
+as the page scrolls, and what a hand touches, which answers on a named spring.
 
 **Source of truth:** `src/motion/choreography/pace.ts` (the springs, the two
-curves, the picture's entrances), `src/motion/motion.ts` (what a hand does to
-the things every page shares, `HAND`), `src/motion/choreography/stage.tsx`
+curves, the picture's entrances), `src/motion/motion.ts` (`HAND`: what a hand
+does to the things every page shares), `src/motion/choreography/stage.tsx`
 (`defineStage`), `src/design/tokens/motion.ts` (the same springs for modules).
+Section 6.13 maps every file in `src/motion`.
 
 No `transition-*`, `duration-*`, `ease-*` or `animate-*` class exists
-(`--ease-*: initial`). CSS reads the vocabulary as tokens
-(`styles/tokens/motion.css`, generated from `pace.ts` by `npm run tokens`):
-`--spring-touch` / `-snappy` / `-smooth` / `-heavy` with their `-time`,
-`--curve-light`, `--curve-exit`, `--stagger` and `--pan-time`; the softness
-tokens `--soft-time` and `--soft-ease` (section 6.11) point at them.
+(ESLint). CSS reads the vocabulary from `styles/tokens/motion.css`, generated
+from `pace.ts`: `--spring-touch` / `-snappy` / `-smooth` / `-heavy` with their
+`-time`, `--curve-light`, `--curve-exit`, `--stagger`, `--pan-time`.
 
 ## 6.1 The contract
 
@@ -26,17 +24,17 @@ tokens `--soft-time` and `--soft-ease` (section 6.11) point at them.
 - **A page names its roles in its own `theme.tsx`** with `defineStage`
   (`src/motion/choreography/stage.tsx`; types in
   `src/motion/choreography/choreo.ts`). A role with no moves renders still.
-- **The stage compiles to CSS, not JavaScript.** One stylesheet per scope,
-  scoped to `[data-choreo=scope]` and hoisted into the server-rendered head as
-  a React 19 `<style href precedence>`. JavaScript sets no frame.
+- **The stage compiles to CSS.** One stylesheet per scope, scoped to
+  `[data-choreo=scope]`, hoisted into the server-rendered head as a React 19
+  `<style href precedence>`. JavaScript sets no frame.
 - **Every page shares the same hand** (`HAND`, `motion.ts`): media cards,
-  buttons, segmented tabs and carousel arrows press and rest the same way on
-  every stage. A stage may add what a hand does to its own parts (`hover`,
-  `press`, `rest`, `follow`); any entrance it writes on a part other than the
-  picture is ignored.
-- **Reduced motion** is the one global rule: under
-  `prefers-reduced-motion: reduce` every role keeps opacity only, an entrance
-  lasts at most 0.3s and a scroll drift is dropped.
+  buttons, segmented tabs and carousel arrows press and rest alike on every
+  stage; a stage's own `kinds` are ignored. A stage may add `hover`, `press`,
+  `rest` and `follow` to its own parts. `enter` and `scroll` are dropped on
+  every part but the picture (`PICTURE`: `backdrop`, `iris`).
+- **Reduced motion** is the one global rule: every role keeps opacity only,
+  an entrance lasts at most 0.3s, a touch beat at most 0.2s, and a drift is
+  dropped.
 
 <!-- tokens:stages -->
 
@@ -58,7 +56,8 @@ tokens `--soft-time` and `--soft-ease` (section 6.11) point at them.
 
 ## 6.2 `defineStage`
 
-A page with a picture has this shape; copy it for a new one:
+A new page with a picture copies this shape (or
+`src/screen/company/theme.tsx`):
 
 ```tsx
 "use client";
@@ -104,15 +103,16 @@ The page renders the stage's components, which only name roles:
 | `motion`            | `parts`: the picture's moves (`backdrop`, `iris`) and a hand's moves   |
 | `handoff`           | How a picture picked up on the page before flies into this page's dock |
 
-It returns the stage's typed components:
+It returns typed components:
 
 | Export          | What                                                                                                                                                              |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `StageRoot`     | Wraps the page; `light` is the picture that lights it (section 3.1): a URL, `null` for neutral, left out to keep the current light; `lightLinger`, `lightPalette` |
-| `SurfaceRoot`   | The same stylesheet inside the dock, with no light                                                                                                                |
-| `Part`          | `name`, `index`, `as`                                                                                                                                             |
+| `SurfaceRoot`   | The same stylesheet inside the dock, with no light and no entrance                                                                                                |
+| `Style`         | The stylesheet alone, to load it ahead of what uses it                                                                                                            |
+| `Part`          | `name`, `index` (the entrance order, `--i`), `as`                                                                                                                 |
 | `Section`       | `cue`, `as`                                                                                                                                                       |
-| `Text`, `Bloom` | Text in a part, split into words for the parts that style words                                                                                                   |
+| `Text`, `Bloom` | A string rendered as a part                                                                                                                                       |
 | `Expose`        | Like `Text`, inline-block, and can `truncate`                                                                                                                     |
 | `Header`        | A section heading: `title`, `actions`, `progress`; a rule only when actions or a meter stand across from the title                                                |
 | `Count`         | A number among the facts: `value`, `format`                                                                                                                       |
@@ -123,30 +123,28 @@ It returns the stage's typed components:
 
 ## 6.3 `Moves`: what a role does
 
-| Key      | Type                 | Meaning                                                               |
-| -------- | -------------------- | --------------------------------------------------------------------- |
-| `enter`  | `Enter`              | The picture's entrance, once it is ready (section 6.5); picture only  |
-| `scroll` | `Drift`              | The one scrubbed motion: `{ to, from?, range, on: "page" \| "view" }` |
-| `hover`  | `Beat`               | A look + `duration` + `ease`, inside `(hover: hover)`                 |
-| `press`  | `Beat`               | On `:active`, not disabled                                            |
-| `rest`   | `{ duration, ease }` | Return to rest; default: the hover's curve, 1.5× slower               |
-| `origin` | string               | `transform-origin`                                                    |
-| `follow` | `Follow`             | Glide properties something else sets: `{ of: [...], duration, ease }` |
-| `slots`  | per slot             | The same moves for pieces inside, answering the role's own touch      |
+| Key      | Type                 | Meaning                                                                             |
+| -------- | -------------------- | ----------------------------------------------------------------------------------- |
+| `enter`  | `Enter`              | The picture's entrance, once it is ready (section 6.5); picture only                |
+| `scroll` | `Drift`              | The one scrubbed motion: `{ to, from?, range, on: "page" \| "view" }`; picture only |
+| `hover`  | `Beat`               | A look + `duration` + `ease`, inside `(hover: hover)`                               |
+| `press`  | `Beat`               | On `:active`, not disabled                                                          |
+| `rest`   | `{ duration, ease }` | Return to rest; default: the hover's curve, 1.5× slower                             |
+| `origin` | string               | `transform-origin`                                                                  |
+| `follow` | `Follow`             | Glide properties something else sets: `{ of: [...], duration, ease }`               |
+| `slots`  | per slot             | The same moves for pieces inside, answering the role's own touch                    |
 
 A **Look** is `x`, `y` (px or CSS length), `scale` (number, string or
-`[x, y]`), `rotate`, `opacity`, and `bright` and `saturate` (filters). A beat's
-`duration` and `ease` come from a named spring: `...spring("touch")`.
+`[x, y]`), `rotate`, `opacity`, and `bright` and `saturate` (filters). A beat
+takes its `duration` and `ease` from a named spring: `...spring("touch")`.
 
-Touch states transition only `translate`, `scale`, `rotate`, `opacity` and
-`filter`, as individual properties. A hover that uncovers something (it sets
-`opacity`) uncovers it for keyboard focus within too. Cascade: rest < hover <
-press. There is no focus beat: focus draws the one focus look (section 7.2).
-
-`follow.of` may be `color`, `background-color`, `transform`, `translate`,
-`scale`, `opacity`, `filter`, `width`, `height`, `flex-grow`, `visibility`,
-`grid-template-rows`. Guffin's components carry no follow motion of their own
-(the highlight fill jumps), so they move only through `follow`.
+- Touch states transition only `translate`, `scale`, `rotate`, `opacity` and
+  `filter`, as individual properties. Cascade: rest < hover < press.
+- A hover that sets `opacity` also uncovers its part for keyboard focus within.
+- No focus beat: focus draws the one focus look (section 7.2).
+- `follow.of` takes the `Followed` properties in `choreo.ts`. Components carry
+  no follow motion of their own (the highlight fill jumps); they move only
+  through `follow`.
 
 ## 6.4 Kinds and slots
 
@@ -168,36 +166,39 @@ press. There is no focus beat: focus draws the one focus look (section 7.2).
 | `folder`, `leaf`            | `[data-slot=…]`                                          | The cast stack (detail): seat and posters             |
 | `spine`, `shade`            | `[data-slot=…]`                                          | A line and a shade a part moves on a hover            |
 
-A new slot or kind is added to `KINDS` / `SLOTS` in `choreography/choreo.ts`.
+A new kind or slot is added to `KINDS` / `SLOTS` in `choreography/choreo.ts`.
 
 ## 6.5 The picture
 
-A page's content comes in once, racking into focus: a fade over most of the
-move and a blur over the whole (`page-focus`, `page-fade` in
-`interaction.css`, on each child of the stage root's `data-entrance`; dials
-`--enter-*`). It waits for the backdrop's picture, and behind a hand-off for
-the poster's light to start going down (`html[data-hand-light]`). The picture behind it has its own entrance. `backdrop(entrance)`
-(`pace.ts`) gives a stage's `backdrop` part its whole motion: the entrance,
-played once the picture has loaded (`on: "ready"`, the nearest `data-ready`, a
-2.5s fallback), and the drift, which carries the picture down 13% and closes
-in (`screen` scale 1.055) over the first screen of scroll.
+**The content's entrance.** Inside a `StageRoot` (`data-entrance`) every
+top-level part but the backdrop racks into focus once: a fade and a blur
+(`page-focus`, `page-fade` in `interaction.css`; dials `--enter-*`; order by
+`index`). A page with no parts fades its `main`. It waits for the backdrop's
+picture, and behind a hand-off for the poster's light to start going down
+(`html[data-hand-light]`). Reduced motion skips it.
+
+**The picture's entrance.** `backdrop(entrance)` (`pace.ts`) gives a stage's
+`backdrop` part its whole motion: the entrance, played once the picture has
+loaded (`on: "ready"`: the nearest `data-ready`, with a 2.5s fallback), and the
+drift, which carries the picture down 13% and closes in (`screen` scale 1.055)
+over the first screen of scroll.
 
 | Entrance     | What it is                                                                              | Pages                               |
 | ------------ | --------------------------------------------------------------------------------------- | ----------------------------------- |
 | `premiere()` | The picture's layer fades in; the projector brings up its light; the spill follows      | Home, film, series, person, profile |
 | `expose()`   | Dark and slightly close, the picture lights up while it pulls back (no projector light) | Company                             |
 
-The projector's own premiere (`PROJECTION_PREMIERE` in `webgl/projector.ts`)
-lights a picture's brightest areas first, far out of focus, then racks to
-sharp; a browser without WebGL sees only the CSS fade. A picture that was
-already on screen does not play it again. Home adds the reel's iris, a scroll
-drift on its own `iris` part, and lets the picture fade as it drifts.
+The projector's premiere (`PROJECTION_PREMIERE`, `webgl/projector.ts`) lights
+the brightest areas first, far out of focus, then racks to sharp; without
+WebGL only the CSS fade plays, and a picture already on screen does not play
+it again. Home adds the reel's `iris` drift and fades the picture as it
+drifts.
 
 ## 6.6 Springs
 
-Every spring is the pair SwiftUI uses, `{ duration, bounce }`, so a value
-carries to the iOS app. Nothing writes a stiffness, damping or mass, and
-nothing else writes a duration or a curve for a move.
+Every spring is SwiftUI's pair, `{ duration, bounce }`, so a value carries to
+the iOS app. Nothing else writes a duration, curve, stiffness, damping or
+mass for a move.
 
 <!-- tokens:springs -->
 
@@ -210,50 +211,50 @@ nothing else writes a duration or a curve for a move.
 
 <!-- /tokens:springs -->
 
-`spring(name)` gives a stage the sampled `linear()` curve and the time the
-spring takes to rest; `tokens/motion.ts` gives modules the same pair as a
-framer spring. `exit(name)` is the way out: 60% of the arrival on
-`--curve-exit`, never bouncing. `EASE_LIGHT` is light and colour coming up on
-a picture. `STAGGER` is 40ms. Press is `scale: 0.96` on `touch` (0.97 for a
-media card).
+- `spring(name)` gives a stage the sampled `linear()` curve and the time the
+  spring takes to rest; `tokens/motion.ts` gives modules the same pair as a
+  framer spring.
+- `exit(name)` is the way out: 60% of the arrival on `--curve-exit`, never
+  bouncing.
+- `EASE_LIGHT` is light and colour coming up on a picture. `STAGGER` is 40ms.
+- Press is `scale: 0.96` on `touch` (0.97 for a media card).
 
 **Following a hand** is not a transition. The glass touch and thumbs, the
-cursor and the projector each keep springs of their own,
-written as the same `{ duration, bounce }` pair and turned into stiffness and
-damping by `feel()` (`src/motion/core/math.ts`), then solved exactly over each
-frame by `oscillate()`, whatever the frame rate. `npm test` rejects a
-stiffness, damping or mass written by hand, and a beat in `HAND` that is not a
-named spring.
+cursor and the projector write their own springs as the same pair; `feel()`
+(`src/motion/core/math.ts`) turns it into stiffness and damping and
+`oscillate()` solves it exactly per frame at any frame rate. `npm test`
+rejects a hand-written stiffness, damping or mass, and a `HAND` beat that is
+not a named spring.
 
 ## 6.7 Do and don't
 
 - **Pick a named spring, not numbers.** A new need goes into `pace.ts` first.
 - A size (width, height, `grid-template-rows`, a layout move) never
-  overshoots: `size(name)`. A size that swings past its mark lays its content
-  out twice and the glass around it is refitted twice; it shakes.
-- Inside the dock, content snaps to its new size and the dock's own height
-  spring does the reveal. Content that grows on its own spring gives the dock
-  a new size every frame, measured a frame late, and it stutters after it.
+  overshoots: `size(name)`. Swinging past its mark lays out and refits the
+  glass twice; it shakes.
+- Inside the dock, content snaps to its new size and the dock's height spring
+  does the reveal; content on its own spring makes the dock chase it a frame
+  late.
 - A Web Animation (`hand-off.ts`) moves one transform per element and never
-  composites (`composite: "add"`) onto another: nest a box per move. Animate
-  `clip-path` on its own animation, never in the same keyframes as a
-  transform, or the transform leaves the compositor with it. Land on whole
-  device pixels where it hands over to a picture the page draws.
-- Never animate a filter that covers the screen: blur it once, small (a
-  canvas), and move or fade the result.
-- Never animate blur.
+  composites (`composite: "add"`): nest a box per move. Give `clip-path` its
+  own animation, or the transform leaves the compositor. Land on whole device
+  pixels where it hands over to a picture the page draws.
+- Never animate a full-screen filter: blur once, small (a canvas), and move
+  or fade the result.
+- No blur in a stage's move, a hover or a drift (`npm test`). The content's
+  entrance (section 6.5) is the one animated blur.
 - Never scale the canvas inside the masked hero picture (a pixel seam at the
   foot): move the `screen` slot.
-- `scroll` drift composes with `enter`; keep them on different properties.
+- A `scroll` drift composes with `enter`; keep them on different properties.
 - No `requestAnimationFrame` loop or smooth-scroll library of your own: use
-  `mountScene` (`src/motion/core/scene.ts`), the engine
+  `mountScene` (`src/motion/core/scene.ts`), the engine's clock
   (`src/motion/core/engine.ts`) or `drive` (`liquid-glass.theme.ts`). ESLint
-  rejects one outside the files listed in `ANIMATION_LOOPS`
+  rejects a loop outside the files in `ANIMATION_LOOPS`
   (`scripts/design-rules.mjs`).
-- CSS writes no duration or curve of its own: stylelint rejects one that is
-  not a token (`var(--spring-snappy-time)`, `var(--spring-snappy)`; `0s` is
-  free). Only the engine's own effects under `src/motion` keep their timing.
-- The animation library is imported only through `@/motion/index` (ESLint).
+- CSS times nothing by hand: stylelint rejects a duration or curve that is
+  not a token (`var(--spring-snappy-time)`; `0s` is free). Only CSS under
+  `src/motion` and the content's entrance keep their own timing.
+- The animation library is imported only through `@/motion` (ESLint).
 - Leave a page with `useDockActions().navigate` (or `DockLink`), not
   `router.push`.
 - After editing a stage file, dev SSR may serve the old module for a minute
@@ -261,129 +262,177 @@ named spring.
 
 ## 6.8 Modules
 
-| Module        | Motion                                                                                                                                                                                                                                                                                                                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dock          | `src/design/dock/motion.ts` (on a slower tempo, `PACE` 1.3x every spring; cards on `smooth`, sizes on `size("snappy")`, controls on `snappy`, words and opacity quick; the deck never scales, and its content keeps its end width and rides the top edge by a translate, not by layout; the deck's size runs on one spring (`DECK`) through a surface's open and close) + `styles/dock.css` |
-| Dock surfaces | the `surface` stage: the glass grows out of what opened it; rows press like buttons                                                                                                                                                                                                                                                                                                         |
-| Dock actions  | `dock/action.tsx` (section 7.1)                                                                                                                                                                                                                                                                                                                                                             |
-| Modal         | `framework.theme.ts` (modal): the frame travels on `smooth` and never fades, so its glass keeps the page; header, body, footer follow 40ms apart; leaves quicker                                                                                                                                                                                                                            |
-| Context menu  | `framework.theme.ts` (context menu): blooms from its corner on `snappy`, rows 40ms apart; a pressed row gives to 0.98                                                                                                                                                                                                                                                                       |
-| Toast         | `framework.theme.ts` (notification): rises from under the dock on `snappy`, leaves lifting 5px                                                                                                                                                                                                                                                                                              |
-| Select menu   | `select.tsx` (`ui-pop`): Base UI marks its first and last frame and it scales from 0.95 where it opened, on `touch`                                                                                                                                                                                                                                                                         |
+| Module        | Motion                                                                                                                                                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dock          | `src/design/dock/motion.ts` + `styles/dock.css`: every spring 1.3× slower (`PACE`); cards on `smooth`, sizes on `size("snappy")`, controls on `snappy`. The deck never scales; its size runs on one spring (`DECK`) |
+| Dock surfaces | The `surface` stage: rows fan their leaves, tiles glow; the dock's height spring reveals them                                                                                                                       |
+| Dock actions  | `dock/action.tsx` (section 7.1)                                                                                                                                                                                     |
+| Modal         | `framework.theme.ts`: the frame travels on `smooth` and never fades, so its glass keeps the page; header, body, footer follow 40ms apart                                                                            |
+| Context menu  | `framework.theme.ts`: blooms from its corner on `snappy`, rows 40ms apart; a pressed row gives to 0.98                                                                                                              |
+| Toast         | `framework.theme.ts`: rises from under the dock on `snappy`, leaves lifting 5px                                                                                                                                     |
+| Select menu   | `select.tsx` (`ui-pop`): scales from 0.95 where it opened, on `touch`                                                                                                                                               |
 
-`moduleMotion` follows the visitor's reduced-motion setting
-(`reducedMotion: "user"`): reduced, every module transition is instant.
-Modules import from `tokens/motion.ts`: `spring(name)`, `size(name)` (a
-width, height or layout move: the spring's time, never overshooting),
-`leave(name)`, `cover()` (the opacity beside a move), `light()` (a backdrop), `TRAVEL`,
-`STAGGER`, `at`, `away`, `here`. Pages compile their stage to CSS, while
-modules animate through the framework's motion API, which wants tween and
-spring objects: `pace.ts` holds the values and `tokens/motion.ts` only puts
-them in that shape. A module's glass is the element that moves: never fade or
-scale an ancestor of it. A glass reads the page through its nearest ancestor
-that is not fully opaque, so a fading wrapper shows it as bare tint until the
-fade ends, then it snaps to glass. Where the framework fades a wrapper, the
-wrapper fades a number and the glass fades itself: the dock's controls fade
-`--dock-controls` and `--dock-control`, which `.dock-controls` in
-`styles/dock.css` turns into each control's own opacity.
+Modules animate through the framework's motion API, which wants tween and
+spring objects; `tokens/motion.ts` puts `pace.ts`'s values in that shape:
+`spring(name)`, `size(name)` (never overshooting), `leave(name)`, `cover()`
+(the opacity beside a move), `light()` (a backdrop), `TRAVEL`, `STAGGER`,
+`at`, `away`, `here`. `moduleMotion` (`reducedMotion: "user"`) makes every
+module transition instant under reduced motion.
+
+**A module's glass is the element that moves:** never fade or scale its
+ancestor. A glass reads the page through its nearest ancestor that is not
+fully opaque, so under a fading wrapper it shows bare tint, then snaps to
+glass. Where the framework fades a wrapper, the wrapper fades a number and the
+glass fades itself: `.dock-controls` (`styles/dock.css`) turns
+`--dock-controls` and `--dock-control` into each control's own opacity.
 
 ## 6.9 Pieces with their own time
 
-Isolated from the page contract; they keep their own clocks:
+Isolated from the page contract, on their own clocks; their curves come from
+`bezier()` (`src/motion/core/math.ts`).
 
-- The cursor and reticle (`src/motion/cursor/`). Four parts, each with one
-  job: `resolve.ts` says what is under the hand, asked only when that can
-  change (the pointer crossed into another element, the page scrolled, a
-  cursor attribute changed), never on a timer; its answer's `measure` reads
-  the target's box every running frame, so the glass follows a target that
-  moves; `physics.ts` holds the mechanics, pure and tested
-  (`tests/cursor.test.ts`); `cursor.tsx` draws. The glass is four edges on
-  exact springs: free, they follow the hand (`FOLLOW`), aiming a little ahead
-  of it by its measured speed; wrapping a target, an edge going out leads
-  (`LEAD`) and one coming in trails (`TRAIL`), so the glass reaches for the
-  next target and draws in after. The hand's speed is read from every
-  coalesced pointer event over a fixed time constant and fades by itself when
-  the events stop. A free drop stretches along its travel and squashes
-  across it by the same factor (one 2×2 matrix, the area kept), settling
-  with one wobble (`JELLY`); a wrapped glass never stretches, and on a small
-  control leans at most 3px toward the hand. Stepping off a target into the
-  gap round it (a carousel's gutter) keeps it until the hand is 14px past
-  it: the hold is spatial, not timed. The free drop is a refracting lens laid
-  out once at 32px and only scaled; the wrapping glass is laid out in coarse
-  steps while it moves (`quantise`) and exactly once it rests, so its
-  refraction is rebuilt a few times per move rather than every frame. The
-  loop stops at rest. The glass is fitted to what is painted (`findShape`):
-  a round avatar in a bare link is a circle, a pill a pill; over a target too
-  large to wrap it stays a drop, a little fuller. Pages speak to it only
+- **The cursor and reticle** (`src/motion/cursor/`). Pages speak to it only
   through `cursorProps()` (`src/motion/cursor/props.ts`): never spell a
   `data-cursor-*` or `data-reticle-*` attribute by hand.
-- Glass touch and glass thumbs (`src/design/liquid-glass.theme.ts`).
-- WebGL: the backdrop projection (`webgl/projection.tsx`, `webgl/projector.ts`,
-  `webgl/gl.ts`; textures capped at 2560px, decoded off-thread) and the
-  Top 100 wall's scene (`core/scene.ts`). Resting, the projector's camera
-  breathes (a slow hand-held sway and a hair of roll), the dolly parallaxes by
-  depth, and the grade splits the picture by its own mood (`GRADE`).
-- The cursor's words roll in `cursor.css` (`ticker-in` / `-out`), and a card's
-  glass lens waits until the cursor's frame is nearly on it.
-- The home reel's clock (`useReelClock` in `src/discover/home/reel.tsx`): a Web
-  Animation with no target that holds each picture for `REEL_HOLD` and stops
-  while the reel is out of view, the tab is hidden, the programme is pointed at
-  or focused, or the reader pressed pause.
-- The idle `Intermission` (`src/screen/detail/intermission.tsx`).
-- Nothing leans toward the pointer: cards and posters stay flat, and no
-  sheen follows the hand across a picture. The cursor alone answers the
-  pointer, so its glass always wraps a still box.
-- Film grain (`effects/grain.tsx`, `grain.css`): one fixed layer of monochrome
-  noise, only its transform moving. A page doses it: `projection` on the home
-  page, `titles` on a film or series, `fine` on a person. Still under reduced
-  motion; off on a coarse pointer or a narrow screen. It sits at
-  `Z_INDEX.GRAIN`.
-- Reading light (`effects/read.tsx`, `read.css`): `Read text={…}` lights a
-  paragraph word by word as it crosses the screen (a view timeline, opacity
-  only). Without scroll timelines or under reduced motion the words are simply
-  there.
-
-Curves for these come from `bezier()` in `src/motion/core/math.ts`.
+  - `resolve.ts` finds what is under the hand only when that can change
+    (pointer crossed an element, page scrolled, a cursor attribute changed),
+    never on a timer; its `measure` reads the target's box every running
+    frame. `findShape` fits the glass to what is painted: a circle round an
+    avatar, a pill round a pill, a fuller drop over a target too large to
+    wrap.
+  - `physics.ts` holds the mechanics, pure and tested
+    (`tests/cursor.test.ts`); `cursor.tsx` draws.
+  - The glass is four edges on exact springs. Free, they follow the hand
+    (`FOLLOW`), aiming a little ahead by its speed; wrapping, an edge going
+    out leads (`LEAD`) and one coming in trails (`TRAIL`).
+  - A free drop stretches along its travel, area kept, and settles with one
+    wobble (`JELLY`); a wrapped glass never stretches and leans at most 3px
+    toward the hand. Stepping off a target keeps it until the hand is 14px
+    past: the hold is spatial, not timed.
+  - The free drop is a 32px lens, only scaled; the wrapping glass is laid out
+    in coarse steps while moving (`quantise`) and exactly at rest. The loop
+    stops at rest.
+  - Its words roll in `cursor.css` (`ticker-in` / `-out`); a card's glass lens
+    waits until the cursor's frame is nearly on it.
+- **Nothing else follows the pointer:** cards and posters stay flat and no
+  sheen tracks the hand, so the cursor always wraps a still box.
+- **Glass touch and glass thumbs** (`src/design/liquid-glass.theme.ts`).
+- **WebGL:** the backdrop projection (`webgl/projection.tsx`,
+  `webgl/projector.ts`, `webgl/gl.ts`; textures capped at 3840px, decoded off
+  the main thread) and the Top 100 wall's scene (`mountScene`). At rest the
+  camera breathes (a slow sway, a hair of roll), the dolly parallaxes by
+  depth, and the grade splits the picture by its mood (`GRADE`).
+- **The home reel's clock** (`useReelClock`, `src/discover/home/reel.tsx`): a
+  targetless Web Animation that holds each picture for `REEL_HOLD`, paused
+  while the reel is out of view, the tab hidden, the programme pointed at or
+  focused, or the reader pressed pause.
+- **The idle `Intermission`** (`src/screen/detail/intermission.tsx`).
+- **Reading light** (`effects/read.tsx`): `Read text={…}` lights a paragraph
+  word by word as it crosses the screen (a view timeline, opacity only).
+  Without scroll timelines or under reduced motion the words are just there.
+- **Film grain** (`effects/grain.tsx`) does not move: one fixed layer of
+  noise at `Z_INDEX.GRAIN`, dosed `projection` (home), `titles` (film,
+  series) or `fine` (person), off on a coarse pointer or a narrow screen.
 
 ## 6.10 Verifying motion
 
-Check motion with timed screenshots or a CDP screencast in a real browser, not
-by counting animations; check every page that shares a stage or the dock
-before calling it done.
+Check motion with timed screenshots or a CDP screencast in a real browser,
+not by counting animations, on every page that shares the stage or the dock.
 
 ## 6.11 Softness: nothing changes in one frame
 
-`styles/soft.css`, written by `npm run tokens` from
-`src/design/tokens/interaction.ts`, gives every control (`CONTROL_SELECTOR`),
-and every element carrying a `hover:` class, a transition on the soft
-properties (`SOFT_PROPERTIES`: colour, background, border, decoration,
-`fill`/`stroke` and box-shadow), plus opacity where a class swaps it
-(`hover:opacity-*`). It takes `--soft-time` on `--soft-ease`, the `touch`
-spring, both ways. It sits in `@layer base` under `:where()`, so any rule of a
-component's own wins.
+`styles/soft.css` (generated from `src/design/tokens/interaction.ts`) gives
+every control (`CONTROL_SELECTOR`) and every element with a `hover:` class a
+transition on `SOFT_PROPERTIES` (colour, background, border, decoration,
+`fill`/`stroke`, box-shadow), plus opacity where `hover:opacity-*` swaps it.
+It runs on `--soft-time` / `--soft-ease` (the `touch` spring) both ways, in
+`@layer base` under `:where()`, so a component's own rule wins.
 
-- A stage role with touch moves keeps the softness: `choreography/choreo.ts`
-  appends the same `SOFT_PROPERTIES` to its `transition-property`, and the
-  cursor answers the same `CONTROL_TAGS` and `CONTROL_ROLES`.
-- The focus outline is not soft: it springs in on its own (chapter 7).
-- Transforms are never in it: they belong to the stages.
-- Opacity is only softened where a class swaps it, so springs that write
-  opacity per frame are never held back.
-- Never add a `transition-*` utility to undo it on a control; a snap is a bug.
+- A stage role with touch moves keeps it: `choreography/choreo.ts` appends
+  `SOFT_PROPERTIES` to its `transition-property`. The cursor answers the same
+  `CONTROL_TAGS` and `CONTROL_ROLES`.
+- Not in it: the focus outline (it springs on its own, section 7.2),
+  transforms (the stages'), and opacity a spring writes per frame.
+- Never undo it on a control with a `transition-*` utility; a snap is a bug.
 
 ## 6.12 Scroll and the wheel
 
 **While the page scrolls, the main thread stays free.** Scrolling writes no
-React state and reads no layout from script; anything a scroll listener does
-beyond recording a number waits for an observer callback, one rAF or rest.
-The only scrubbed motion is a `scroll` drift, a scroll timeline on the
-compositor (`transform`, `opacity`).
+React state and reads no layout from script; a scroll listener records a
+number and leaves the rest to an observer callback, one frame or rest. The
+wheel is the browser's own, and the only scrubbed motion is a `scroll` drift,
+a scroll timeline on the compositor (`transform`, `opacity`).
 
-**The wheel** is the browser's own: the page scrolls natively and no script
-takes over scrolling.
+**Measure** on `next build && next start`, never dev: record a performance
+trace while scrolling a fresh load and look for dropped frames and long
+animation frames.
 
-**Measuring** is done on `next build && next start`, never dev. Paste
-`scripts/scroll-probe.js` into the page and run
-`await __scrollProbe({ speed: 1400 })` on a fresh load: it reports frames,
-dropped frames (> 1.5 × the median) and long animation frames with their
-scripts.
+## 6.13 Map of `src/motion`
+
+Four layers, read from the bottom up. A page's `theme.tsx` only names its
+roles and its picture's moves; everything under it is here.
+
+```text
+        page (theme.tsx)  ── names its roles and its picture's moves
+              │
+ ┌────────────▼─────────────┐
+ │ 2  choreography/         │  vocabulary + compiler: roles → CSS
+ └────────────┬─────────────┘
+ ┌────────────▼─────────────┐   ┌──────────────────────────────────┐
+ │ 1  core/                 │   │ 3  cursor/, effects/ (own clock) │
+ │ clock, physics, scene    │◄──┤ 4  webgl/            (own clock) │
+ └──────────────────────────┘   └──────────────────────────────────┘
+```
+
+`src/motion/index.ts` (`@/motion`) is the only door to the animation library
+for the rest of the app; it also gives `useReducedMotion` and `FINE_POINTER`.
+
+**1. `core/`: the engine**
+
+| File        | What                                                                                                                                          |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `engine.ts` | `sharedEngine()`: one `Engine` with `clock`, `scroll`, `viewport`, `pointer`, `reduced`; `afterPaint`, `REDUCED_MOTION_QUERY`, `FINE_POINTER` |
+| `react.tsx` | `useEngine`, `useReducedMotion`                                                                                                               |
+| `scene.ts`  | `mountScene`: the loop for a canvas, stopped while it is out of view                                                                          |
+| `math.ts`   | `feel({ duration, bounce })` → stiffness and damping, `oscillate()` (the exact spring), `bezier()`, `clamp`                                   |
+
+**2. `choreography/`: the vocabulary and its compiler**
+
+| File          | What                                                                                                                                                                  |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pace.ts`     | `SPRINGS`, `spring()`, `exit()`, `EASE_LIGHT`, `EASE_EXIT`, `STAGGER`, `PAN_TIME`; the picture's entrances `premiere()`, `expose()` and its whole motion `backdrop()` |
+| `stage.tsx`   | `defineStage` (section 6.2), `useStageLight` (the page's light), `useWall`                                                                                            |
+| `choreo.ts`   | The types (`Moves`, `Enter`, `Look`), `KINDS` / `SLOTS`, and `compile`, which writes the stylesheet                                                                   |
+| `hand-off.ts` | A poster's flight from the page into the dock (Web Animations): `listenForHand`, `landHand`                                                                           |
+| `motion.ts`   | (one level up, `src/motion/motion.ts`) `HAND`, the touch every page shares, and `PICTURE`, the parts that may enter and drift                                         |
+
+The stage files are listed in section 6.1.
+
+**3. `cursor/` and `effects/`: small pieces on their own clock**
+
+| File                | What                                                                 |
+| ------------------- | -------------------------------------------------------------------- |
+| `cursor/cursor.tsx` | The cursor and reticle (`Cursor`); its glass fits the target's shape |
+| `cursor/resolve.ts` | What is under the hand, and its shape (`resolve`, `findShape`)       |
+| `cursor/physics.ts` | Springs, speed, stretch: pure and tested                             |
+| `cursor/props.ts`   | `cursorProps()` and `CursorMode`: the only way a page speaks to it   |
+| `effects/grain.tsx` | Film grain (`Grain`, dose `projection` / `titles` / `fine`)          |
+| `effects/read.tsx`  | `Read`: lights a paragraph word by word as it scrolls                |
+
+**4. `webgl/`: the backdrop projector**
+
+| File             | What                                                                                         |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| `projection.tsx` | The React wrapper (`Projection`, `useScrollY`)                                               |
+| `projector.ts`   | The shader (`project`): the opening focus pull, the camera's breath, depth parallax, `GRADE` |
+| `gl.ts`          | Program and texture helpers, exposure                                                        |
+
+**Which layer takes a request:**
+
+| Request                             | Layer                                                         |
+| ----------------------------------- | ------------------------------------------------------------- |
+| A part's hover or press             | 2: the stage's `theme.tsx`, on a named spring                 |
+| The picture's entrance              | 2: `pace.ts` (`premiere`, `expose`)                           |
+| Something that follows the hand     | 3: `cursor/` or `effects/`, on `{ duration, bounce }` springs |
+| The picture's light, camera, shader | 4: `webgl/projector.ts`                                       |
+| A new loop or canvas scene          | 1: `mountScene`, `engine.clock`                               |

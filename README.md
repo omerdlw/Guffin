@@ -21,11 +21,15 @@ src/
 └── lib/       shared helpers
 scripts/       dev server, token and icon generators, lint rules, db migrations
 tests/         vitest
+docs/          architecture and design system
 ```
 
 Layers only import downward:
 `app → discover → screen → social → design → motion → lib`, with `server`
 under every page. ESLint enforces this.
+
+See `docs/architecture.md` for how the code is laid out and
+`docs/design/README.md` for the design system.
 
 ## Getting started
 
@@ -47,8 +51,8 @@ npm run dev
 | `npm run typecheck`           | TypeScript                     |
 | `npm run lint`                | ESLint                         |
 | `npm run audit:design`        | Stylelint and design rules     |
-| `npm test`                    | Vitest                         |
-| `npm run tokens`              | Regenerate token stylesheets   |
+| `npm test`                    | Doc checks and Vitest          |
+| `npm run tokens`              | Regenerate token CSS and docs  |
 | `npm run icons`               | Regenerate `public/icons.json` |
 | `npm run db:migrate`          | Apply SQL migrations           |
 | `npm run db:new <name>`       | Create an empty migration      |

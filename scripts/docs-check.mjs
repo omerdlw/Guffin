@@ -114,7 +114,7 @@ const DOCS = [
     .filter((f) => f.endsWith(".md"))
     .sort()
     .map((f) => `docs/design/${f}`),
-  "docs/framework.md",
+  "docs/architecture.md",
 ];
 for (const path of DOCS) {
   const file = path.replace(/^docs\/(design\/)?/, "");
