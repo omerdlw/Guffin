@@ -28,8 +28,8 @@ html[data-keyboard] [data-cursor="drag"]:focus-within {
   outline: none;
 }
 
-/* A text field matches :focus-visible under a mouse too, so its shell asks
-   the keyboard first. */
+/* A text field matches :focus-visible under a mouse too, so it asks the
+   keyboard first: a shelled one on its shell, a bare one on itself. */
 .liquid-field :focus-visible {
   outline: none;
 }
@@ -40,7 +40,7 @@ html[data-keyboard] .liquid-field:focus-within {
   outline-offset: 2px;
 }
 
-html:not([data-keyboard]) .otp-box:focus-visible {
+html:not([data-keyboard]) :is(input, textarea):focus-visible {
   outline: none;
 }
 

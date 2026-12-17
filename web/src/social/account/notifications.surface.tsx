@@ -16,11 +16,7 @@ import { useToast } from "@omerdlw/base-framework/notification";
 import { toUserMessage } from "@omerdlw/base-framework/utils";
 import { cn, MASK_KEEP, SWELL_CLIP, TONE } from "@/design/tokens";
 import { useAuth } from "@/social/account/auth/provider";
-import {
-  AccountAvatarImage,
-  AvatarTile,
-  StatusTile,
-} from "@/social/follows/tiles";
+import { AccountAvatarImage, AvatarTile } from "@/social/follows/tiles";
 import { SOCIAL_EVENTS } from "@/social/follows/model";
 import { DAY_MS, parseDate } from "@/lib/format";
 import { accountHref } from "@/lib/site";
@@ -48,6 +44,7 @@ import {
   SURFACE_TILE_INNER,
   SURFACE_TITLE,
   SurfaceLoading,
+  SurfaceNote,
   SurfacePart,
   SurfaceSearch,
   SurfaceStage,
@@ -56,7 +53,12 @@ import {
 } from "@/design/dock/surface";
 import { HighlightGroup, useHighlight } from "@/design/primitives/highlight";
 import { Icon } from "@/design/primitives/icon";
-import { SurfaceSegmented } from "@/design/primitives/segmented";
+import {
+  SurfaceHeader,
+  SurfaceHeaderAction,
+  SurfaceHeaderPane,
+} from "@/design/dock/header";
+import { Segmented } from "@/design/primitives/segmented";
 
 type NotificationFilter = "all" | "unread";
 
@@ -491,7 +493,7 @@ function NotificationList({
   if (status === "failed") {
     return (
       <SurfacePart name="note">
-        <StatusTile
+        <SurfaceNote
           description="Please try again in a moment"
           icon="solar:danger-bold"
           title="Couldn't load notifications"
@@ -503,7 +505,7 @@ function NotificationList({
   if (notifications.length === 0 && query) {
     return (
       <SurfacePart name="note">
-        <StatusTile
+        <SurfaceNote
           description={`Nothing matches “${query}”`}
           icon="solar:magnifer-linear"
           title="No results"
@@ -516,7 +518,7 @@ function NotificationList({
     const unreadOnly = filter === "unread";
     return (
       <SurfacePart name="note">
-        <StatusTile
+        <SurfaceNote
           description={
             unreadOnly
               ? "You are all caught up"
@@ -601,53 +603,45 @@ function AccountNotificationsSurface({ close }: { close?: () => void }) {
 
   return (
     <SurfaceStage className={`flex flex-col ${SWELL_CLIP}`}>
-      <SurfaceSegmented
-        ariaLabel="Filter notifications"
-        items={[
-          { count: feed.items.length, key: "all", label: "All" },
-          { count: unreadCount, key: "unread", label: "Unread" },
-        ]}
-        onChange={setFilter}
-        trailing={
-          feed.items.length > 0 ? (
-            <>
-              <Button
-                aria-label="Mark all as read"
-                disabled={unreadCount === 0}
-                icon
-                intent="neutral"
-                onClick={markAllRead}
-                shape="pill"
-                size="sm"
-                title="Mark all as read"
-              >
-                <Icon icon="solar:check-bold" size={16} />
-              </Button>
-              <Button
-                aria-label="Clear all notifications"
-                icon
-                intent="neutral"
-                onClick={removeAll}
-                shape="pill"
-                size="sm"
-                title="Clear all"
-              >
-                <Icon icon="solar:trash-bin-trash-bold" size={16} />
-              </Button>
-            </>
-          ) : null
-        }
-        value={filter}
-      />
-      {search.enabled && feed.status === "ready" ? (
-        <SurfacePart className="mb-2.5" name="item">
-          <SurfaceSearch
-            label="Search notifications"
-            onChange={search.setQuery}
-            value={search.query}
+      <SurfaceHeader>
+        {feed.items.length > 0 ? (
+          <SurfaceHeaderAction
+            disabled={unreadCount === 0}
+            icon="solar:check-read-bold"
+            label="Mark all as read"
+            onClick={markAllRead}
           />
-        </SurfacePart>
-      ) : null}
+        ) : null}
+        <SurfaceHeaderPane>
+          <Segmented
+            ariaLabel="Filter notifications"
+            items={[
+              { count: feed.items.length, key: "all", label: "All" },
+              { count: unreadCount, key: "unread", label: "Unread" },
+            ]}
+            onChange={setFilter}
+            value={filter}
+          />
+        </SurfaceHeaderPane>
+        {feed.items.length > 0 ? (
+          <SurfaceHeaderAction
+            icon="solar:trash-bin-trash-bold"
+            label="Clear all notifications"
+            onClick={removeAll}
+          />
+        ) : null}
+        {search.enabled && feed.status === "ready" ? (
+          <SurfaceHeaderPane wide>
+            <SurfaceSearch
+              className="w-full"
+              label="Search notifications"
+              onChange={search.setQuery}
+              size="sm"
+              value={search.query}
+            />
+          </SurfaceHeaderPane>
+        ) : null}
+      </SurfaceHeader>
       <SurfaceSwap cue="items" id={view}>
         <NotificationList
           filter={filter}

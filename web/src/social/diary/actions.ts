@@ -136,10 +136,12 @@ export const saveMovieLogAction = writeAction(
     }
 
     if (log.watchedOn) {
+      const before = await readLibraryState(session, userId, tmdbId);
       try {
         await session.db.insert(accountDiary).values({
           accountId: userId,
           ...snapshot,
+          isRewatch: before.watched,
           tmdbId,
           watchedOn: log.watchedOn,
         });

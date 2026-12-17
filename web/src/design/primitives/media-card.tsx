@@ -10,7 +10,7 @@ import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { movieHref } from "@/lib/site";
 import { readable } from "@/motion/webgl/gl";
 import { useSeriesTag } from "./series-tag";
-import { cursorProps } from "@/motion/effects/cursor-props";
+import { cursorProps } from "@/motion/cursor/props";
 
 const ASPECT = {
   free: "",

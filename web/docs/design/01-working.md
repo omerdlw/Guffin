@@ -12,7 +12,7 @@ src/app/layout.tsx         fonts (Geist → --font-geist, Newsreader → --font-
                            Zuume → --font-zuume, Ultra → --font-rating)
 src/app/providers.tsx      mounts DesignProvider, GlassEngine, LiquidTouch,
                            Keyboard, TipHost, DockHover, SurfaceStyle,
-                           BackdropPreloader, CardTilt, ActionArrival, Cursor,
+                           BackdropPreloader, ActionArrival, Cursor,
                            the dock registry
 
 src/design/
@@ -135,7 +135,6 @@ components to import.
 | `MediaCard`, `MoviePosterLink`, `MoviePosterPlaceholder`                                                                          | `@/design/primitives/media-card`      | A picture that is a target; `aspect framed`; `data-kind="media"`. A card that leads to a series names its year and season count on hover |
 | `ProgressIcon`                                                                                                                    | `@/design/dock/progress-icon`         | A series' progress on the dock's icon: `percent`, `done`                                                                                 |
 | `DockClear`, `useDockCommands`, `DockHover`                                                                                       | `@/design/dock/control`               | Room under the dock, a page's dock actions, the commands' shared hover                                                                   |
-| `CardTilt`                                                                                                                        | `@/motion/effects/tilt`               | Media cards lean toward the pointer; mounted once                                                                                        |
 | `ActionLabel`, `ActionIcon`, `ActionArrival`                                                                                      | `@/design/dock/action`                | What a dock action shows, and how it changes                                                                                             |
 | `SurfaceStage`, `SurfacePart`, `SurfaceSwap`, `SurfaceLoading`, `SurfaceStyle`, `DockAction`, `SurfaceSearch`, `useSurfaceSearch` | `@/design/dock/surface`               | Inside a dock surface (section 8.3)                                                                                                      |
 | `rowVariants`, `tileVariants`, `SURFACE_*`                                                                                        | `@/design/dock/surface`               | Rows, tiles and their anatomy                                                                                                            |

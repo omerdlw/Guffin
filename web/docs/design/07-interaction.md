@@ -42,7 +42,7 @@ picker's list cards and toggle tiles, filter chips, and the small icon buttons
 and links of the page (diary month, diary flags and delete, a friend's review
 link). Left out: a control whose own motion writes `transform` (a toast, a
 context-menu item, which presses at 0.98), the switch (its knob is the glass:
-section below), and an image card (`cine-card`, which tilts; a `data-slot="dim"` scrim in its
+section below), and an image card (`cine-card`; a `data-slot="dim"` scrim in its
 overlay rests over the picture and clears on hover, so the card dims without
 fading its glass lens). A field
 (`liquid-field`: a text shell, a select's trigger) swells and lights but never
@@ -114,7 +114,8 @@ answer to rest and hover, written against roles only. `STATE.disabled` and
   switch it off with a utility; the rule is unlayered so you cannot.
 - A field draws it on its shell, and only after the keyboard was used
   (`html[data-keyboard]`, set by `<Keyboard />`): a text input matches
-  `:focus-visible` under a mouse too.
+  `:focus-visible` under a mouse too. A bare field follows the same rule on
+  itself, and arrows typed in a field do not count as using the keyboard.
 - Rows of a select draw it inside the row, where the list cannot clip it.
 - A finger gets 44px wherever a control is drawn smaller: `.hit` (every
   `Button`, ghosts included, and the switch) grows an invisible target on a

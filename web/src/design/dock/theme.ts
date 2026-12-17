@@ -104,10 +104,16 @@ export const dockThemeConfig = defineTheme(dockTheme, {
     surfaceBody: `@container w-full ${SWELL_CLIP} ${INNER}`,
 
     controls:
-      "pointer-events-none absolute inset-x-0 bottom-[calc(100%+12px)] select-none flex items-center justify-center gap-1",
-    controlAction: "pointer-events-auto flex shrink-0 items-center",
-    controlBack: "pointer-events-auto shrink-0",
-    controlClose: "pointer-events-auto shrink-0",
+      "dock-controls pointer-events-none absolute inset-x-0 bottom-[calc(100%+12px)] select-none flex items-center justify-center gap-1",
+    controlAction:
+      "pointer-events-none flex min-w-0 flex-1 items-start justify-center rounded-none!",
+    // A step's way back is drawn by its stage, in the header's centred
+    // group (SurfaceHeaderFrame), not off at the card's edge.
+    controlBack: "hidden",
+    // A click outside, a swipe or Escape closes a surface, so the button is
+    // drawn only for a keyboard that reaches it; a screen reader still has it.
+    controlClose:
+      "pointer-events-auto shrink-0 sr-only focus-within:not-sr-only",
     controlButton: CONTROL_BUTTON,
     controlBackIcon: "rtl:rotate-180",
     controlHeaderButton: `pointer-events-auto ${CONTROL_BUTTON} disabled:opacity-50 disabled:pointer-events-none ${CHROME.text} data-[text=true]:w-auto data-[text=true]:px-4 data-[text=true]:text-body data-[text=true]:font-medium data-[text=true]:whitespace-nowrap`,

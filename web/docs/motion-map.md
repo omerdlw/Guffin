@@ -46,13 +46,11 @@ Sahne dosyaları: chapter 6.1'deki tablo.
 
 ## 3. `effects/` — kendi saati olan küçük etkiler
 
-| Dosya                                                     | Ne yapar                                                                            |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [`cursor.tsx`](../src/motion/effects/cursor.tsx) / `.css` | İmleç ve reticle, cam şekle uyar; sayfalar ona yalnızca `cursorProps()` ile konuşur |
-| [`tilt.tsx`](../src/motion/effects/tilt.tsx)              | Kartlarda tek dinleyiciyle eğilme (`.cine-card`); `Tilt` tek nesne için             |
-| [`lean.tsx`](../src/motion/effects/lean.tsx)              | Home posterlerinde imleç konumu (`--tx/--ty`)                                       |
-| [`grain.tsx`](../src/motion/effects/grain.tsx)            | Film greni (`projection` / `titles` / `fine`)                                       |
-| [`read.tsx`](../src/motion/effects/read.tsx)              | `Read`: paragrafı kaydırırken kelime kelime aydınlatır                              |
+| Dosya                                          | Ne yapar                                                                            |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [`cursor/`](../src/motion/cursor/cursor.tsx)   | İmleç ve reticle, cam şekle uyar; sayfalar ona yalnızca `cursorProps()` ile konuşur |
+| [`grain.tsx`](../src/motion/effects/grain.tsx) | Film greni (`projection` / `titles` / `fine`)                                       |
+| [`read.tsx`](../src/motion/effects/read.tsx)   | `Read`: paragrafı kaydırırken kelime kelime aydınlatır                              |
 
 ## 4. `webgl/` — arka plan projektörü
 

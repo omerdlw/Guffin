@@ -7,7 +7,7 @@ import { movieHref } from "@/lib/site";
 import type { PersonFilm } from "./model";
 import { PersonPart, PersonSection } from "./theme";
 import { DockLink } from "@/design/dock/link";
-import { cursorProps } from "@/motion/effects/cursor-props";
+import { cursorProps } from "@/motion/cursor/props";
 
 const MIN_BAR = 0.12;
 

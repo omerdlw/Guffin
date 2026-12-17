@@ -2,7 +2,7 @@
 
 import { type JSX, useEffect, useState } from "react";
 import { report } from "@omerdlw/base-framework/utils";
-import { cn, TONE } from "@/design/tokens";
+import { cn } from "@/design/tokens";
 import { formatCompact } from "@/lib/format";
 import { accountHref, listHref } from "@/lib/site";
 import { loadListPreview } from "./actions";
@@ -17,6 +17,7 @@ import {
 import { Avatar } from "@/design/primitives/avatar";
 import { defineSurface } from "@/design/dock/define";
 import { DockLink } from "@/design/dock/link";
+import { SurfaceHeader, SurfaceHeaderAction } from "@/design/dock/header";
 import { Icon } from "@/design/primitives/icon";
 import { MoviePosterLink } from "@/design/primitives/media-card";
 import {
@@ -24,6 +25,7 @@ import {
   SURFACE_PANEL,
   SURFACE_TITLE,
   SurfaceLoading,
+  SurfaceNote,
   SurfacePart,
   SurfaceStage,
   SurfaceSwap,
@@ -79,22 +81,36 @@ function Posters({
   if (entries.status === "loading") return <SurfaceLoading />;
   if (entries.status === "error") {
     return (
-      <p className="py-6 text-center text-body text-content-tertiary">
-        This list could not be loaded
-      </p>
+      <SurfacePart name="note">
+        <SurfaceNote
+          description="Please try again in a moment"
+          icon="solar:danger-bold"
+          title="Couldn't load this list"
+        />
+      </SurfacePart>
     );
   }
   if (entries.items.length === 0) {
     return (
-      <p className="py-6 text-center text-body text-content-tertiary">
-        This list is empty
-      </p>
+      <SurfacePart name="note">
+        <SurfaceNote icon="solar:list-bold" title="This list is empty" />
+      </SurfacePart>
     );
   }
+  /*
+   * Six to a row on a wide card, three on a narrow one; a short row is
+   * centred, so a list of four does not lean to one side.
+   */
   return (
-    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+    <ul className="flex flex-wrap justify-center gap-2">
       {entries.items.map((entry, index) => (
-        <SurfacePart as="li" index={index} key={entry.tmdbId} name="row">
+        <SurfacePart
+          as="li"
+          className="min-w-0 basis-[calc((100%-1rem)/3)] @md:basis-[calc((100%-2.5rem)/6)]"
+          index={index}
+          key={entry.tmdbId}
+          name="row"
+        >
           <Poster entry={entry} kind={kind} onNavigate={onNavigate} />
         </SurfacePart>
       ))}
@@ -136,6 +152,19 @@ function ListPreviewSurface({
 
   return (
     <SurfaceStage>
+      <SurfaceHeader>
+        <SurfaceHeaderAction
+          href={href}
+          icon="solar:list-bold"
+          label={
+            hasMore
+              ? `${LIST_KINDS[data.kind].all} · ${formatCompact(data.itemsCount)}`
+              : "Open list"
+          }
+          onNavigated={close}
+          text
+        />
+      </SurfaceHeader>
       <SurfacePart name="item">
         <article className={cn(SURFACE_PANEL, "flex flex-col gap-4 p-4")}>
           <header className="flex items-center gap-3">
@@ -190,17 +219,6 @@ function ListPreviewSurface({
           <SurfaceSwap cue="rows" id={entries.status}>
             <Posters entries={entries} kind={data.kind} onNavigate={close} />
           </SurfaceSwap>
-
-          <footer className="flex items-center justify-between gap-3">
-            <span className={cn(SURFACE_META, "pl-1")}>
-              {hasMore
-                ? `Showing ${LIST_PREVIEW_SHOWN} of ${data.itemsCount}`
-                : ""}
-            </span>
-            <DockLink className={TONE.link} href={href} onNavigated={close}>
-              {hasMore ? LIST_KINDS[data.kind].all : "Open list"}
-            </DockLink>
-          </footer>
         </article>
       </SurfacePart>
     </SurfaceStage>

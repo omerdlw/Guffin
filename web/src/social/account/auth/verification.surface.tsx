@@ -1,10 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  DockSurfaceAction,
-  DockSurfaceHeaderButton,
-} from "@omerdlw/base-framework/dock";
 import { globalEvents } from "@omerdlw/base-framework/events";
 import { useToast } from "@omerdlw/base-framework/notification";
 import { motion, useReducedMotion } from "@/motion";
@@ -18,7 +14,7 @@ import {
 import { AUTH_EVENTS, getAuthErrorMessage, sanitizeNextPath } from "./model";
 import { defineSurface } from "@/design/dock/define";
 import { OtpField } from "@/design/primitives/otp-field";
-import { Loader } from "@/design/primitives/loader";
+import { SurfaceHeader, SurfaceHeaderAction } from "@/design/dock/header";
 import {
   SurfacePart,
   SurfaceStage,
@@ -200,54 +196,54 @@ function VerificationSurface({ close, data }: VerificationSurfaceProps) {
   };
 
   const resendLabel = cooldown.canResend
-    ? "Resend"
-    : `${cooldown.remainingSeconds}s`;
+    ? "Send a new code"
+    : `New code in ${cooldown.remainingSeconds}s`;
 
   return (
-    <>
-      <DockSurfaceAction>
-        <DockSurfaceHeaderButton
+    <SurfaceStage className="px-3.5 py-1.5">
+      <SurfaceHeader>
+        <SurfaceHeaderAction
           disabled={Boolean(busy) || !cooldown.canResend}
+          icon="solar:refresh-bold"
+          label={resendLabel}
+          loading={busy === "resending"}
           onClick={resendCode}
-        >
-          {busy === "resending" ? <Loader>Resend</Loader> : resendLabel}
-        </DockSurfaceHeaderButton>
-      </DockSurfaceAction>
+          text
+        />
+      </SurfaceHeader>
 
-      <SurfaceStage className="px-3.5 py-1.5">
-        <form
-          aria-busy={Boolean(busy)}
-          className="flex flex-col"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void completeVerification(otp.code);
-          }}
-        >
-          <SurfacePart name="item">
-            <motion.div
-              animate={
-                otp.invalid && !shouldReduceMotion
-                  ? {
-                      x: [0, -8, 8, -5, 5, -2, 2, 0],
-                      transition: { duration: 0.38, ease: "easeInOut" },
-                    }
-                  : { x: 0 }
-              }
-            >
-              <OtpField
-                boxProps={row}
-                disabled={Boolean(busy)}
-                firstRef={inputRef}
-                invalid={otp.invalid}
-                label="Verification code"
-                length={OTP_LENGTH}
-                onValueChange={changeCode}
-                value={otp.code}
-              />
-            </motion.div>
-          </SurfacePart>
-        </form>
-      </SurfaceStage>
-    </>
+      <form
+        aria-busy={Boolean(busy)}
+        className="flex flex-col"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void completeVerification(otp.code);
+        }}
+      >
+        <SurfacePart name="item">
+          <motion.div
+            animate={
+              otp.invalid && !shouldReduceMotion
+                ? {
+                    x: [0, -8, 8, -5, 5, -2, 2, 0],
+                    transition: { duration: 0.38, ease: "easeInOut" },
+                  }
+                : { x: 0 }
+            }
+          >
+            <OtpField
+              boxProps={row}
+              disabled={Boolean(busy)}
+              firstRef={inputRef}
+              invalid={otp.invalid}
+              label="Verification code"
+              length={OTP_LENGTH}
+              onValueChange={changeCode}
+              value={otp.code}
+            />
+          </motion.div>
+        </SurfacePart>
+      </form>
+    </SurfaceStage>
   );
 }

@@ -31,7 +31,8 @@ import {
 } from "@/design/dock/surface";
 import { HighlightGroup, useHighlight } from "@/design/primitives/highlight";
 import { Icon } from "@/design/primitives/icon";
-import { SurfaceSegmented } from "@/design/primitives/segmented";
+import { SurfaceHeader, SurfaceHeaderPane } from "@/design/dock/header";
+import { Segmented } from "@/design/primitives/segmented";
 
 type ProofTab = "all" | "watched" | "liked" | "watchlist" | "reviews";
 
@@ -393,13 +394,16 @@ function SocialProofSurface({
     <SurfaceStage className={SURFACE_STACK}>
       <ProofPulse proof={data.proof} />
       {tabs.length > 2 ? (
-        <SurfaceSegmented
-          ariaLabel="Filter by what they did"
-          items={tabs}
-          onChange={setTab}
-          stacked
-          value={tab}
-        />
+        <SurfaceHeader>
+          <SurfaceHeaderPane>
+            <Segmented
+              ariaLabel="Filter by what they did"
+              items={tabs}
+              onChange={setTab}
+              value={tab}
+            />
+          </SurfaceHeaderPane>
+        </SurfaceHeader>
       ) : null}
 
       <SurfaceSwap cue="rows" id={tab}>

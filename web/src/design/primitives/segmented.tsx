@@ -32,7 +32,7 @@ import { cn } from "@/design/tokens/recipe";
 import { SKELETON } from "@/design/primitives/skeleton";
 import { SurfaceToolbar } from "@/design/dock/surface";
 import { clamp } from "@/motion/core/math";
-import { cursorProps } from "@/motion/effects/cursor-props";
+import { cursorProps } from "@/motion/cursor/props";
 
 interface SegmentedItem<K extends string> {
   count?: number;
@@ -435,29 +435,14 @@ export function Segmented<K extends string>({
   );
 }
 
+/** A value a surface's form asks for, in its card. */
 export function SurfaceSegmented<K extends string>({
   className,
-  items,
-  stacked,
-  trailing,
   ...props
-}: Omit<SegmentedProps<K>, "width"> & {
-  stacked?: boolean;
-  trailing?: ReactNode;
-}) {
+}: Omit<SegmentedProps<K>, "width">) {
   return (
-    <SurfaceToolbar stacked={stacked}>
-      <div className="flex w-full min-w-0 items-center gap-1.5">
-        <Segmented
-          className={cn("min-w-0 flex-1", className)}
-          items={items.map(({ icon: _icon, ...item }) => item)}
-          width="fill"
-          {...props}
-        />
-        {trailing ? (
-          <div className="flex shrink-0 items-center gap-1.5">{trailing}</div>
-        ) : null}
-      </div>
+    <SurfaceToolbar>
+      <Segmented className={cn("min-w-0", className)} width="fill" {...props} />
     </SurfaceToolbar>
   );
 }

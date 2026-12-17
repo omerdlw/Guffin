@@ -6,7 +6,6 @@ import type { Choreography } from "@/motion/choreography/choreo";
 import { backdrop, premiere } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 import { ambientImage } from "./model";
-import { Lean } from "@/motion/effects/lean";
 import { Grain } from "@/motion/effects/grain";
 import { Z_INDEX } from "@/design/tokens";
 
@@ -130,7 +129,6 @@ export function HomeStage({
 }) {
   return (
     <HomeStageRoot light={ambientImage(backdrop)} lightPalette={palette}>
-      <Lean />
       <Grain dose="projection" layer={Z_INDEX.GRAIN} />
       {children}
     </HomeStageRoot>

@@ -9,7 +9,7 @@ import { FOLLOW_BUTTON, FOLLOW_BUTTON_GHOST } from "@/social/follows/classes";
 import { useAuth } from "@/social/account/auth/provider";
 import { accountHref } from "@/lib/site";
 import { fetchFollowPage } from "./api";
-import { AccountAvatarImage, AvatarTile, StatusTile } from "./tiles";
+import { AccountAvatarImage, AvatarTile } from "./tiles";
 import {
   loadRequests,
   useCollection,
@@ -36,6 +36,7 @@ import {
   SURFACE_TILE_INNER,
   SURFACE_TITLE,
   SurfaceLoading,
+  SurfaceNote,
   SurfacePart,
   SurfaceSearch,
   SurfaceStage,
@@ -44,7 +45,8 @@ import {
 } from "@/design/dock/surface";
 import { HighlightGroup, useHighlight } from "@/design/primitives/highlight";
 import { SKELETON } from "@/design/primitives/skeleton";
-import { SurfaceSegmented } from "@/design/primitives/segmented";
+import { SurfaceHeader, SurfaceHeaderPane } from "@/design/dock/header";
+import { Segmented } from "@/design/primitives/segmented";
 
 type SocialTab = "followers" | "following" | "inbox";
 
@@ -289,7 +291,7 @@ function SocialTabStatus({
 
   if (query) {
     return (
-      <StatusTile
+      <SurfaceNote
         description={`Nothing in ${tab} matches “${query}”`}
         icon="solar:magnifer-linear"
         title="No results"
@@ -299,7 +301,7 @@ function SocialTabStatus({
 
   if (collection.error) {
     return (
-      <StatusTile
+      <SurfaceNote
         description={socialErrorMessage(collection.error, tab)}
         icon="solar:danger-bold"
         title={`Couldn't load ${tab}`}
@@ -307,7 +309,7 @@ function SocialTabStatus({
     );
   }
   return (
-    <StatusTile
+    <SurfaceNote
       description={
         isInbox
           ? "Incoming follow requests will appear here"
@@ -489,21 +491,27 @@ function AccountSocialSurface({
 
   return (
     <SurfaceStage className={`flex flex-col ${SWELL_CLIP}`}>
-      <SurfaceSegmented
-        ariaLabel="Followers and following"
-        items={tabs}
-        onChange={changeTab}
-        value={tab}
-      />
-      {search.enabled ? (
-        <SurfacePart className="mb-2.5" name="item">
-          <SurfaceSearch
-            label={`Search ${tab}`}
-            onChange={search.setQuery}
-            value={search.query}
+      <SurfaceHeader>
+        <SurfaceHeaderPane>
+          <Segmented
+            ariaLabel="Followers and following"
+            items={tabs}
+            onChange={changeTab}
+            value={tab}
           />
-        </SurfacePart>
-      ) : null}
+        </SurfaceHeaderPane>
+        {search.enabled ? (
+          <SurfaceHeaderPane wide>
+            <SurfaceSearch
+              className="w-full"
+              label={`Search ${tab}`}
+              onChange={search.setQuery}
+              size="sm"
+              value={search.query}
+            />
+          </SurfaceHeaderPane>
+        ) : null}
+      </SurfaceHeader>
       <SurfaceSwap cue="items" id={`${tab}-${view}`}>
         {body}
       </SurfaceSwap>

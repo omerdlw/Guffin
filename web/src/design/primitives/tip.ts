@@ -1,6 +1,6 @@
 import { TIP } from "@/design/tokens/tones";
 import { recipe } from "@/design/tokens/recipe";
-import { cursorProps } from "@/motion/effects/cursor-props";
+import { cursorProps } from "@/motion/cursor/props";
 
 export const TOOLTIP_PARTS = {
   content: recipe({

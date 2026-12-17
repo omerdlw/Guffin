@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { cn, TONES } from "@/design/tokens";
 import { DockLink } from "@/design/dock/link";
 import { Button } from "@/design/primitives/button";
-import { cursorProps } from "@/motion/effects/cursor-props";
+import { cursorProps } from "@/motion/cursor/props";
 
 const SHAPE = "rounded-full px-5 h-control-sm text-body font-medium";
 

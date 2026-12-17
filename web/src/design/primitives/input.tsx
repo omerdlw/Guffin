@@ -10,7 +10,7 @@ import { splitVariants } from "@omerdlw/base-framework/recipes";
 import { cn, recipe, type RecipeProps } from "@/design/tokens/recipe";
 import { Icon } from "@/design/primitives/icon";
 import { CONTROL_BOX, type ControlSize } from "@/design/tokens/shape";
-import { cursorProps } from "@/motion/effects/cursor-props";
+import { cursorProps } from "@/motion/cursor/props";
 
 const box = (size: ControlSize) => {
   const { height, px, gap, text } = CONTROL_BOX[size];
@@ -150,11 +150,16 @@ export function Textarea({
     Omit<typeof props, keyof InputVariants>,
   ];
   const sizing = { maxHeight, minHeight };
+  // A textarea has no size of its own, so the size table gives it no radius.
+  const radius = variants.shape === "pill" ? "" : CONTROL_BOX.md.radius;
   if (variants.appearance === "bare") {
     return (
       <textarea
         ref={ref}
-        className={INPUT.field({ ...variants, className })}
+        className={INPUT.field({
+          ...variants,
+          className: [radius, className],
+        })}
         style={{ ...sizing, ...style }}
         {...rest}
       />
@@ -165,7 +170,7 @@ export function Textarea({
       aria-disabled={rest.disabled || undefined}
       className={INPUT.field({
         ...variants,
-        className: [INPUT.area(), className],
+        className: [INPUT.area(), radius, className],
       })}
       {...cursorProps({ mode: "text" })}
       style={style}

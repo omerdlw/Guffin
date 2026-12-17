@@ -806,7 +806,7 @@ test("pages speak to the cursor only through cursorProps()", () => {
   const spelled = walk("src").filter(
     (path) =>
       /\.tsx?$/.test(path) &&
-      !/src\/motion\/effects\/cursor(-props)?\.tsx?$/.test(path) &&
+      !/src\/motion\/cursor\//.test(path) &&
       /data-(cursor|reticle)[\w-]*(=|"\s*:)/.test(read(path)),
   );
   expect(spelled).toEqual([]);
@@ -1525,7 +1525,7 @@ describe("a page control is fill and rim", () => {
 test.each([
   "src/screen/movie/log-actions.tsx",
   "src/screen/series/log-actions.tsx",
-  "src/screen/series/progress-picker.tsx",
+  "src/design/dock/header.tsx",
 ])("every pill button in %s says its intent", (path) => {
   const buttons = read(path).match(/<Button\n[\s\S]*?\n\s*>\n/g) ?? [];
   const bare = buttons.filter(
@@ -1552,6 +1552,9 @@ describe("keyboard and focus", () => {
   test("a field draws it on its shell, and only under the keyboard", () => {
     expect(css).toContain("html[data-keyboard] .liquid-field:focus-within");
     expect(css).toContain(".liquid-field :focus-visible { outline: none;");
+    expect(css).toContain(
+      "html:not([data-keyboard]) :is(input, textarea):focus-visible",
+    );
   });
 
   test.each([
@@ -1559,6 +1562,14 @@ describe("keyboard and focus", () => {
     [{ type: "keydown", key: "ArrowDown" }, true],
     [{ type: "keydown", key: "a" }, null],
     [{ type: "pointerdown" }, false],
+    [
+      {
+        type: "keydown",
+        key: "ArrowLeft",
+        target: { tagName: "TEXTAREA" } as unknown as EventTarget,
+      },
+      null,
+    ],
   ])("%o puts the keyboard %s", (event, expected) => {
     expect(keyboardAfter(event)).toBe(expected);
   });

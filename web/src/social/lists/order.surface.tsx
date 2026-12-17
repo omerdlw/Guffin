@@ -17,14 +17,15 @@ import { Icon } from "@/design/primitives/icon";
 import { Image } from "@/design/primitives/image";
 import {
   SURFACE_META,
-  SURFACE_PANEL,
   SURFACE_POSTER,
   SURFACE_SCROLL,
   SURFACE_STACK,
   SURFACE_TEXT,
   SURFACE_TILE_INNER,
   SURFACE_TITLE,
+  SurfaceActions,
   SurfaceLoading,
+  SurfaceNote,
   SurfacePart,
   SurfaceStage,
   tileVariants,
@@ -245,14 +246,20 @@ function ListOrderSurface({ data }: { data: ListOrderData }): JSX.Element {
   }
 
   if (status !== "ready" || saved === null) {
-    return status === "failed" ? (
-      <div className={cn(SURFACE_PANEL, "center min-h-28 flex-col gap-2 p-4")}>
-        <p className="text-body text-content-secondary">
-          This list could not be loaded
-        </p>
-      </div>
-    ) : (
-      <SurfaceLoading />
+    return (
+      <SurfaceStage>
+        {status === "failed" ? (
+          <SurfacePart name="note">
+            <SurfaceNote
+              description="Please try again in a moment"
+              icon="solar:danger-bold"
+              title="Couldn't load this list"
+            />
+          </SurfacePart>
+        ) : (
+          <SurfaceLoading />
+        )}
+      </SurfaceStage>
     );
   }
 
@@ -283,26 +290,24 @@ function ListOrderSurface({ data }: { data: ListOrderData }): JSX.Element {
             </Reorder.Group>
           </HighlightGroup>
         </SurfacePart>
-        <SurfacePart className="flex items-center gap-2.5" name="item">
+        <SurfaceActions>
           <Button
             intent="neutral"
-            width="fill"
             disabled={!changed || saving}
             onClick={() => setOrder(saved)}
           >
-            <Icon icon="solar:restart-bold" size={15} />
+            <Icon icon="solar:restart-bold" size={16} />
             Undo changes
           </Button>
           <Button
             intent="primary"
-            width="fill"
             disabled={!changed || saving}
             loading={saving}
             onClick={() => void save()}
           >
             Save order
           </Button>
-        </SurfacePart>
+        </SurfaceActions>
       </div>
     </SurfaceStage>
   );

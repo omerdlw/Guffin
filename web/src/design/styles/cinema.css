@@ -1,19 +1,4 @@
 /*
- * The poster tilt is written on the frame alone and read by the frame alone:
- * kept from inheriting, a pointer move restyles one node, not its subtree.
- */
-@property --tilt-x {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
-@property --tilt-y {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
-
-/*
  * Cuts a rounded box's corners once, from the finished stack. Cut layer by
  * layer, the picture bleeds a pale line past the shade lying over it.
  */
@@ -74,14 +59,6 @@
   html.reticle .cine-card[data-reticle-wait] .cine-lens {
     opacity: 0;
     visibility: hidden;
-  }
-
-  .cine-card [data-slot="frame"] {
-    transition: transform var(--spring-snappy-time) var(--spring-snappy);
-  }
-  .cine-card:hover [data-slot="frame"] {
-    transform: perspective(900px) rotateX(calc(var(--tilt-y, 0) * -6deg))
-      rotateY(calc(var(--tilt-x, 0) * 6deg));
   }
 
   .cine-card [data-slot="dim"] {

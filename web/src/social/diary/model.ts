@@ -51,11 +51,22 @@ export interface MovieLibraryState {
   watchlist: boolean;
 }
 
+export interface MovieWatch {
+  id: string;
+  isRewatch: boolean;
+  watchedOn: string;
+}
+
 export interface MovieLog {
-  diaryCount: number;
   lastWatchedOn: string | null;
   library: MovieLibraryState;
   review: ReviewInput | null;
+  watches: MovieWatch[];
+}
+
+export function watchCount(log: MovieLog): number {
+  if (!log.library.watched) return 0;
+  return 1 + log.watches.filter((watch) => watch.isRewatch).length;
 }
 
 export const MOVIE_LIBRARY_KINDS = ["liked", "watched", "watchlist"] as const;
@@ -67,10 +78,10 @@ export const EMPTY_MOVIE_LIBRARY: MovieLibraryState = Object.freeze({
 });
 
 export const EMPTY_MOVIE_LOG: MovieLog = Object.freeze({
-  diaryCount: 0,
   lastWatchedOn: null,
   library: EMPTY_MOVIE_LIBRARY,
   review: null,
+  watches: [],
 });
 
 export function applyMovieLibraryChange(

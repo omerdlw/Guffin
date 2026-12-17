@@ -4,7 +4,8 @@
     --glass-rim-width: 1.5px;
   }
 
-  .dock-card {
+  .dock-card,
+  [data-header-pane] {
     --glass-bend: 1.25;
   }
 }

@@ -172,10 +172,11 @@ A new slot or kind is added to `KINDS` / `SLOTS` in `choreography/choreo.ts`.
 
 ## 6.5 The picture
 
-A page's content comes in once, racking into focus: a fade over the first half
-and a blur over the whole (`page-focus`, `page-fade` in
+A page's content comes in once, racking into focus: a fade over most of the
+move and a blur over the whole (`page-focus`, `page-fade` in
 `interaction.css`, on each child of the stage root's `data-entrance`; dials
-`--enter-*`). The picture behind it has its own entrance. `backdrop(entrance)`
+`--enter-*`). It waits for the backdrop's picture, and behind a hand-off for
+the poster's light to start going down (`html[data-hand-light]`). The picture behind it has its own entrance. `backdrop(entrance)`
 (`pace.ts`) gives a stage's `backdrop` part its whole motion: the entrance,
 played once the picture has loaded (`on: "ready"`, the nearest `data-ready`, a
 2.5s fallback), and the drift, which carries the picture down 13% and closes
@@ -217,7 +218,7 @@ a picture. `STAGGER` is 40ms. Press is `scale: 0.96` on `touch` (0.97 for a
 media card).
 
 **Following a hand** is not a transition. The glass touch and thumbs, the
-cursor, the card tilt and the projector each keep springs of their own,
+cursor and the projector each keep springs of their own,
 written as the same `{ duration, bounce }` pair and turned into stiffness and
 damping by `feel()` (`src/motion/core/math.ts`), then solved exactly over each
 frame by `oscillate()`, whatever the frame rate. `npm test` rejects a
@@ -227,6 +228,19 @@ named spring.
 ## 6.7 Do and don't
 
 - **Pick a named spring, not numbers.** A new need goes into `pace.ts` first.
+- A size (width, height, `grid-template-rows`, a layout move) never
+  overshoots: `size(name)`. A size that swings past its mark lays its content
+  out twice and the glass around it is refitted twice; it shakes.
+- Inside the dock, content snaps to its new size and the dock's own height
+  spring does the reveal. Content that grows on its own spring gives the dock
+  a new size every frame, measured a frame late, and it stutters after it.
+- A Web Animation (`hand-off.ts`) moves one transform per element and never
+  composites (`composite: "add"`) onto another: nest a box per move. Animate
+  `clip-path` on its own animation, never in the same keyframes as a
+  transform, or the transform leaves the compositor with it. Land on whole
+  device pixels where it hands over to a picture the page draws.
+- Never animate a filter that covers the screen: blur it once, small (a
+  canvas), and move or fade the result.
 - Never animate blur.
 - Never scale the canvas inside the masked hero picture (a pixel seam at the
   foot): move the `screen` slot.
@@ -247,35 +261,61 @@ named spring.
 
 ## 6.8 Modules
 
-| Module        | Motion                                                                                                                                                            |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dock          | `src/design/dock/motion.ts` (frame and deck on `heavy`, controls on `snappy`, words and opacity quick) + `styles/dock.css`                                        |
-| Dock surfaces | the `surface` stage: the glass grows out of what opened it; rows press like buttons                                                                               |
-| Dock actions  | `dock/action.tsx` (section 7.1)                                                                                                                                   |
-| Modal         | `framework.theme.ts` (modal): the frame travels on `smooth` and never fades; its glass is `--modal-glass`; header, body, footer follow 40ms apart; leaves quicker |
-| Context menu  | `framework.theme.ts` (context menu): blooms from its corner on `snappy`, rows 40ms apart; a pressed row gives to 0.98                                             |
-| Toast         | `framework.theme.ts` (notification): rises from under the dock on `snappy`, leaves lifting 5px                                                                    |
-| Select menu   | `select.tsx` (`ui-pop`): Base UI marks its first and last frame and it scales from 0.95 where it opened, on `touch`                                               |
+| Module        | Motion                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dock          | `src/design/dock/motion.ts` (on a slower tempo, `PACE` 1.3x every spring; cards on `smooth`, sizes on `size("snappy")`, controls on `snappy`, words and opacity quick; the deck never scales, and its content keeps its end width and rides the top edge by a translate, not by layout; the deck's size runs on one spring (`DECK`) through a surface's open and close) + `styles/dock.css` |
+| Dock surfaces | the `surface` stage: the glass grows out of what opened it; rows press like buttons                                                                                                                                                                                                                                                                                                         |
+| Dock actions  | `dock/action.tsx` (section 7.1)                                                                                                                                                                                                                                                                                                                                                             |
+| Modal         | `framework.theme.ts` (modal): the frame travels on `smooth` and never fades, so its glass keeps the page; header, body, footer follow 40ms apart; leaves quicker                                                                                                                                                                                                                            |
+| Context menu  | `framework.theme.ts` (context menu): blooms from its corner on `snappy`, rows 40ms apart; a pressed row gives to 0.98                                                                                                                                                                                                                                                                       |
+| Toast         | `framework.theme.ts` (notification): rises from under the dock on `snappy`, leaves lifting 5px                                                                                                                                                                                                                                                                                              |
+| Select menu   | `select.tsx` (`ui-pop`): Base UI marks its first and last frame and it scales from 0.95 where it opened, on `touch`                                                                                                                                                                                                                                                                         |
 
 `moduleMotion` follows the visitor's reduced-motion setting
 (`reducedMotion: "user"`): reduced, every module transition is instant.
-Modules import from `tokens/motion.ts`: `spring(name)`, `leave(name)`,
-`cover()` (the opacity beside a move), `light()` (a backdrop), `TRAVEL`,
+Modules import from `tokens/motion.ts`: `spring(name)`, `size(name)` (a
+width, height or layout move: the spring's time, never overshooting),
+`leave(name)`, `cover()` (the opacity beside a move), `light()` (a backdrop), `TRAVEL`,
 `STAGGER`, `at`, `away`, `here`. Pages compile their stage to CSS, while
 modules animate through the framework's motion API, which wants tween and
 spring objects: `pace.ts` holds the values and `tokens/motion.ts` only puts
 them in that shape. A module's glass is the element that moves: never fade or
-scale an ancestor of it (the modal's frame is one, hence `--modal-glass`).
+scale an ancestor of it. A glass reads the page through its nearest ancestor
+that is not fully opaque, so a fading wrapper shows it as bare tint until the
+fade ends, then it snaps to glass. Where the framework fades a wrapper, the
+wrapper fades a number and the glass fades itself: the dock's controls fade
+`--dock-controls` and `--dock-control`, which `.dock-controls` in
+`styles/dock.css` turns into each control's own opacity.
 
 ## 6.9 Pieces with their own time
 
 Isolated from the page contract; they keep their own clocks:
 
-- The cursor and reticle (`src/motion/effects/cursor.tsx`, `cursor.css`). The
-  cursor's glass is fitted to what is painted (`shapeOf`): a round avatar in a
-  bare link is a circle, a pill a pill; over a target too large to wrap it
-  stays a drop, a little fuller. Pages speak to it only through
-  `cursorProps()` (`src/motion/effects/cursor-props.ts`): never spell a
+- The cursor and reticle (`src/motion/cursor/`). Four parts, each with one
+  job: `resolve.ts` says what is under the hand, asked only when that can
+  change (the pointer crossed into another element, the page scrolled, a
+  cursor attribute changed), never on a timer; its answer's `measure` reads
+  the target's box every running frame, so the glass follows a target that
+  moves; `physics.ts` holds the mechanics, pure and tested
+  (`tests/cursor.test.ts`); `cursor.tsx` draws. The glass is four edges on
+  exact springs: free, they follow the hand (`FOLLOW`), aiming a little ahead
+  of it by its measured speed; wrapping a target, an edge going out leads
+  (`LEAD`) and one coming in trails (`TRAIL`), so the glass reaches for the
+  next target and draws in after. The hand's speed is read from every
+  coalesced pointer event over a fixed time constant and fades by itself when
+  the events stop. A free drop stretches along its travel and squashes
+  across it by the same factor (one 2×2 matrix, the area kept), settling
+  with one wobble (`JELLY`); a wrapped glass never stretches, and on a small
+  control leans at most 3px toward the hand. Stepping off a target into the
+  gap round it (a carousel's gutter) keeps it until the hand is 14px past
+  it: the hold is spatial, not timed. The free drop is a refracting lens laid
+  out once at 32px and only scaled; the wrapping glass is laid out in coarse
+  steps while it moves (`quantise`) and exactly once it rests, so its
+  refraction is rebuilt a few times per move rather than every frame. The
+  loop stops at rest. The glass is fitted to what is painted (`findShape`):
+  a round avatar in a bare link is a circle, a pill a pill; over a target too
+  large to wrap it stays a drop, a little fuller. Pages speak to it only
+  through `cursorProps()` (`src/motion/cursor/props.ts`): never spell a
   `data-cursor-*` or `data-reticle-*` attribute by hand.
 - Glass touch and glass thumbs (`src/design/liquid-glass.theme.ts`).
 - WebGL: the backdrop projection (`webgl/projection.tsx`, `webgl/projector.ts`,
@@ -290,12 +330,9 @@ Isolated from the page contract; they keep their own clocks:
   while the reel is out of view, the tab is hidden, the programme is pointed at
   or focused, or the reader pressed pause.
 - The idle `Intermission` (`src/screen/detail/intermission.tsx`).
-- Leaning toward the pointer, in two mechanisms on purpose: media cards
-  (`src/motion/effects/tilt.tsx`, `CardTilt`, one listener for the whole app,
-  writes `--tilt-x` / `--tilt-y` on the hovered `.cine-card` frame and
-  `cinema.css` eases it) and single objects (`Tilt`, a spring lean plus glare;
-  never on a grid). Home's posters lean through `Lean`
-  (`src/motion/effects/lean.tsx`).
+- Nothing leans toward the pointer: cards and posters stay flat, and no
+  sheen follows the hand across a picture. The cursor alone answers the
+  pointer, so its glass always wraps a still box.
 - Film grain (`effects/grain.tsx`, `grain.css`): one fixed layer of monochrome
   noise, only its transform moving. A page doses it: `projection` on the home
   page, `titles` on a film or series, `fine` on a person. Still under reduced

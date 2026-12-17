@@ -240,7 +240,7 @@
     "[data-reticle]": {
       "--glass-rim-width": "1.5px"
     },
-    ".dock-card": {
+    ".dock-card, [data-header-pane]": {
       "--glass-bend": "1.25"
     },
     "@media (prefers-contrast: more) { :root, [data-page-scope], .dock-root, .glass, .glass-sheer, .glass-lens, .on-media }": {
@@ -493,9 +493,7 @@
     "src/lib/frame-watch.ts",
     "src/motion/choreography/hand-off.ts",
     "src/motion/core/engine.ts",
-    "src/motion/effects/cursor.tsx",
-    "src/motion/effects/lean.tsx",
-    "src/motion/effects/tilt.tsx",
+    "src/motion/cursor/cursor.tsx",
     "src/motion/webgl/projector.ts",
     "src/social/account/settings/panel.tsx"
   ]

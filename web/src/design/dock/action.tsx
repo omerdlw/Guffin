@@ -56,6 +56,12 @@ const cut = {
   exit: { opacity: 0, transition: { duration: 0 } },
 };
 
+/*
+ * An icon swaps only when the glyph does: a class that changes with it (a
+ * colour) is carried to the glyph in place, so the same glyph is never faded
+ * out and back in, and a press that toggles quickly cannot leave two glyphs
+ * crossing over each other.
+ */
 export function ActionIcon({ size = 16, ...props }: IconProps) {
   const moves = useReducedMotion() ? cut : swap;
   return (
@@ -63,7 +69,7 @@ export function ActionIcon({ size = 16, ...props }: IconProps) {
       <AnimatePresence initial={false} mode="popLayout">
         <motion.span
           className="center"
-          key={`${props.icon}|${props.className ?? ""}`}
+          key={typeof props.icon === "string" ? props.icon : props.icon?.body}
           {...moves}
         >
           <Icon size={size} {...props} />
@@ -81,9 +87,15 @@ export function ActionLabel({
   className?: string;
 }) {
   const moves = useReducedMotion() ? cut : roll;
+  /*
+   * The new label takes its place at once and the old one fades over it. A
+   * label that waited for the old one to leave changed the button's width
+   * twice, through an empty frame, and one changed again before that ended
+   * was dropped.
+   */
   return (
     <span className={cn("relative overflow-hidden", className)}>
-      <AnimatePresence initial={false} mode="wait">
+      <AnimatePresence initial={false} mode="popLayout">
         <motion.span
           className="inline-block whitespace-pre"
           key={shapeOf(children)}

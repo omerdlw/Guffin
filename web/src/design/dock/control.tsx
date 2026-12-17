@@ -11,11 +11,17 @@ import {
 /*
  * A page keeps its clearance at the dock's resting height. What opens on the
  * dock (a search, a surface, the card stack) grows it far past what any
- * resting card needs, and the page must not move for that: a height well above
- * the last resting one is the dock opening, not a new resting height.
+ * resting card needs, and the page must not move for that. Opening is read from
+ * what is open, never guessed from the height: resting cards differ by more
+ * than any threshold from one page to the next.
  */
-const OPENING = 48;
 let resting = 0;
+let searching = false;
+
+/** The search opens on the dock as a plain card, so it has to say so itself. */
+export function markDockSearch(open: boolean): void {
+  searching = open;
+}
 
 export function DockClear({
   edge = "padding",
@@ -26,15 +32,25 @@ export function DockClear({
 }): JSX.Element {
   const ref = useRef<HTMLSpanElement>(null);
   const height = useDockSelector((state) => state.dockHeight);
+  const opened = useDockSelector(
+    (state) => state.isSurfaceOpen || state.expanded || state.isHudActive,
+  );
+  const openedRef = useRef(opened);
+
+  // Closing must not apply the height of what is still closing, so only a new
+  // height moves the page: `opened` is kept in a ref, not a dependency below.
+  useLayoutEffect(() => {
+    openedRef.current = opened;
+  }, [opened]);
 
   useLayoutEffect(() => {
     const parent = ref.current?.parentElement;
     if (!parent || height <= 0) return;
-    const opening = resting > 0 && height > resting + OPENING;
+    const opening = searching || openedRef.current;
     if (!opening) resting = height;
     parent.style.setProperty(
       edge === "padding" ? "padding-bottom" : "bottom",
-      `calc(${Math.round(opening ? resting : height)}px + ${extra})`,
+      `calc(${Math.round(opening && resting ? resting : height)}px + ${extra})`,
     );
   }, [edge, extra, height]);
 

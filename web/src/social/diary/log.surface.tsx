@@ -23,6 +23,7 @@ import {
   type MovieLog,
   WATCHED_DAYS,
   type WatchedDay,
+  watchCount,
   watchedOnFor,
 } from "./model";
 import { Button } from "@/design/primitives/button";
@@ -34,6 +35,7 @@ import {
   SURFACE_ROW,
   SURFACE_ROW_LABEL,
   SURFACE_ROWS,
+  SurfaceActions,
   SurfacePart,
   SurfaceStage,
 } from "@/design/dock/surface";
@@ -89,7 +91,10 @@ export const movieLogSurface = defineSurface<{ data: MovieLogData }>({
   component: MovieLogSurface,
   description: ({ data }) => data.title,
   icon: LOG_ICON,
-  title: ({ data }) => (data.log?.library.watched ? "Watched" : "Log"),
+  title: ({ data }) => {
+    const times = data.log ? watchCount(data.log) : 0;
+    return times > 1 ? `${times}x Watched` : times ? "Watched" : "Log";
+  },
   width: LOG_SURFACE_WIDTH,
 });
 
@@ -223,6 +228,30 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
               value={rating}
             />
           </SurfacePart>
+
+          {log && watchCount(log) > 1 ? (
+            <SurfacePart className={SURFACE_ROWS} name="item">
+              {log.watches.map((watch) => (
+                <div className={SURFACE_ROW} key={watch.id}>
+                  <span className={SURFACE_ROW_LABEL}>
+                    <Icon
+                      className="text-content-tertiary"
+                      icon={
+                        watch.isRewatch
+                          ? "solar:restart-linear"
+                          : "solar:eye-linear"
+                      }
+                      size={18}
+                    />
+                    {watch.isRewatch ? "Rewatched" : "Watched"}
+                  </span>
+                  <span className="pr-2 text-body text-content-secondary tabular-nums">
+                    {formatDay(watch.watchedOn) ?? watch.watchedOn}
+                  </span>
+                </div>
+              ))}
+            </SurfacePart>
+          ) : null}
 
           <SurfacePart className={SURFACE_ROWS} name="item">
             {watched ? (
@@ -365,27 +394,23 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
             </div>
           </SurfacePart>
 
-          <SurfacePart className="flex w-full gap-2.5" name="item">
+          <SurfaceActions>
             {watched ? (
-              <>
-                <Button
-                  aria-label="Remove from Watched"
-                  disabled={locked}
-                  icon
-                  intent="danger"
-                  loading={task.busy("remove")}
-                  onClick={() => void remove()}
-                >
-                  <Icon icon="solar:trash-bin-minimalistic-linear" size={18} />
-                </Button>
-              </>
+              <Button
+                disabled={locked}
+                intent="neutral"
+                loading={task.busy("remove")}
+                onClick={() => void remove()}
+              >
+                <Icon icon="solar:trash-bin-minimalistic-bold" size={16} />
+                Remove
+              </Button>
             ) : null}
             <Button
               disabled={disabled || Boolean(problem)}
               intent="primary"
               loading={task.busy("save")}
               type="submit"
-              width="fill"
             >
               {!released
                 ? `Out ${formatDay(releaseDate) ?? releaseDate}`
@@ -395,7 +420,7 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
                     ? "Log Rewatch"
                     : "Save"}
             </Button>
-          </SurfacePart>
+          </SurfaceActions>
         </div>
       </form>
     </SurfaceStage>

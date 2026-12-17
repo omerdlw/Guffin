@@ -17,7 +17,7 @@ import { useGlassThumb } from "@/design/primitives/glass-thumb";
 import { cn } from "@/design/tokens/recipe";
 import { CONTROL, CONTROL_BOX } from "@/design/tokens/shape";
 import { clamp } from "@/motion/core/math";
-import { cursorProps } from "@/motion/effects/cursor-props";
+import { cursorProps } from "@/motion/cursor/props";
 
 interface SwitchProps {
   "aria-label"?: string;

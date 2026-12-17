@@ -19,14 +19,22 @@ import { afterPaint, REDUCED_MOTION_QUERY } from "@/motion/core/engine";
  * It is handled as a thing with weight, not a picture sliding about: picked
  * up, it leans a little away from where it is going and a light passes once
  * across its face; let fall, it leans again and draws out along its fall, and
- * is flat and true by the time it touches; where it touches, the dock's glass
- * catches the light for a moment.
+ * is flat and true by the time it touches.
  *
  * Every move is a transform or an opacity on the compositor (the Web
  * Animations API): the page arriving underneath may hold the main thread for
  * whole frames, and the poster must not stutter while it does. It is not a
  * view transition: the dock is drawn by the framework, and the page streams
  * in after the navigation commits, so a shared-element pair would rarely form.
+ *
+ * So that the compositor can run all of it, each box carries one transform
+ * animation of its own and nothing is laid over it (`composite: "add"` keeps a
+ * transform on the main thread). The cut is a separate animation from the
+ * scale: an animation that moves a transform and a clip together runs whole
+ * on the main thread, and the card shook against the boxes around it whenever
+ * the arriving page held that thread. The light behind it is blurred once,
+ * small, on a canvas: a full-screen blur filter redrawn every frame of the
+ * flight cost frames of its own.
  */
 
 export interface HandOff {
@@ -41,6 +49,8 @@ export interface HandOff {
 interface Pickup {
   path: string;
   src: string;
+  /** The picture the hand picked up, already loaded and decoded. */
+  image: HTMLImageElement;
   rect: DOMRect;
   radius: number;
   /** A person's picture: it is held up as a round portrait. */
@@ -112,12 +122,11 @@ const SHEEN_SLANT = -16;
 const SHEEN_FROM = 0.22;
 const SHEEN_TIME = 1.25;
 const SHEEN_EASE = "cubic-bezier(0.45, 0.05, 0.25, 1)";
-/* The light caught in the dock's glass where it touches. */
-const CATCH = 1.1;
-const CATCH_GLOW = 0.7;
-const CATCH_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
-const CATCH_IN = "cubic-bezier(0.2, 0, 0, 1)";
-const CATCH_FADE = "cubic-bezier(0.4, 0, 0.6, 1)";
+/* The poster's light: how soft, how dim and how rich, and the width it is blurred at. */
+const WASH_BLUR = 36;
+const WASH_BRIGHT = 0.5;
+const WASH_SATURATE = 1.35;
+const WASH_SIDE = 96;
 
 interface Flight {
   path: string;
@@ -164,6 +173,7 @@ function remember(event: MouseEvent) {
   flight = lift({
     path: url.pathname,
     src,
+    image,
     rect,
     radius: cornerOf(image, link),
     portrait: PORTRAIT_ROUTE.test(url.pathname),
@@ -246,6 +256,12 @@ function findPicture(
   return null;
 }
 
+/** A length on the screen's own pixels. */
+const snap = (value: number) => {
+  const density = window.devicePixelRatio || 1;
+  return Math.round(value * density) / density;
+};
+
 const curve = (points: readonly number[]) =>
   `cubic-bezier(${points.join(", ")})`;
 
@@ -266,13 +282,61 @@ const shape = ({ cut = [0, 0], radius, scale }: Spot) =>
   `inset(${cut[0]}px ${cut[1]}px round ${radius / scale}px)`;
 
 /**
- * The poster in flight: three boxes, so the path can bend. The outer moves
- * across, the middle up or down on its own curve, the inner scales.
+ * The poster's light, filling the screen: the picture covering the screen's
+ * shape, dimmed, enriched and blurred once, at a small size the screen then
+ * stretches. Blurred that small, stretched, it is the same soft light the
+ * full-size filter gave, with nothing left to redraw while it moves.
+ */
+function washOf(from: Pickup): HTMLElement {
+  const vw = innerWidth;
+  const vh = innerHeight;
+  const width = WASH_SIDE;
+  const height = Math.max(1, Math.round((WASH_SIDE * vh) / vw));
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  const { naturalWidth: iw, naturalHeight: ih } = from.image;
+  const filter = `blur(${((WASH_BLUR * width) / vw).toFixed(2)}px) brightness(${WASH_BRIGHT}) saturate(${WASH_SATURATE})`;
+  if (context && iw > 0 && ih > 0 && typeof context.filter === "string") {
+    try {
+      /* Cover: the picture's middle, cut to the screen's shape. */
+      const fit = Math.max(width / iw, height / ih);
+      const w = iw * fit;
+      const h = ih * fit;
+      context.filter = filter;
+      context.drawImage(from.image, (width - w) / 2, (height - h) / 2, w, h);
+      Object.assign(canvas.style, { width: "100%", height: "100%" });
+      return canvas;
+    } catch {
+      /* A picture that cannot be drawn falls back to the filter. */
+    }
+  }
+  const light = document.createElement("img");
+  light.alt = "";
+  light.src = from.src;
+  Object.assign(light.style, {
+    objectFit: "cover",
+    width: "100%",
+    height: "100%",
+    filter: `blur(${WASH_BLUR}px) brightness(${WASH_BRIGHT}) saturate(${WASH_SATURATE})`,
+  });
+  return light;
+}
+
+/**
+ * The poster in flight, a box for each move so none is laid over another:
+ * `across` moves across and `down` up or down on its own curve, so the path
+ * can bend; `hover` drifts it closer while it is held; `card` scales from its
+ * corner; `body` leans about its own middle and is cut to the poster's shape,
+ * so the cut leans with it.
  */
 function build(from: Pickup, width: number, height: number) {
   const across = document.createElement("div");
   const down = document.createElement("div");
+  const hover = document.createElement("div");
   const card = document.createElement("div");
+  const body = document.createElement("div");
   const face = document.createElement("img");
   const sheen = document.createElement("div");
   across.setAttribute("aria-hidden", "true");
@@ -283,14 +347,25 @@ function build(from: Pickup, width: number, height: number) {
     /* Over the dock: it lands in it. */
     zIndex: String(Z_INDEX.TOOLTIP + 1),
     pointerEvents: "none",
-    willChange: "transform",
+    willChange: "transform, opacity",
   });
   Object.assign(down.style, { willChange: "transform" });
+  Object.assign(hover.style, {
+    transformOrigin: `${width / 2}px ${height / 2}px`,
+    willChange: "transform",
+  });
   Object.assign(card.style, {
-    position: "relative",
     width: `${width}px`,
     height: `${height}px`,
     transformOrigin: "0 0",
+    willChange: "transform",
+  });
+  Object.assign(body.style, {
+    position: "relative",
+    width: "100%",
+    height: "100%",
+    overflow: "hidden",
+    transformOrigin: "50% 50%",
     willChange: "transform",
   });
   face.alt = "";
@@ -314,8 +389,10 @@ function build(from: Pickup, width: number, height: number) {
     opacity: "0",
     willChange: "transform, opacity",
   });
-  card.append(face, sheen);
-  down.append(card);
+  body.append(face, sheen);
+  card.append(body);
+  hover.append(card);
+  down.append(hover);
   across.append(down);
 
   /* The poster's own light, filling the screen: drawn once, then only faded. */
@@ -331,22 +408,17 @@ function build(from: Pickup, width: number, height: number) {
     opacity: "0",
     willChange: "opacity",
   });
-  const light = document.createElement("img");
-  light.alt = "";
-  light.src = from.src;
+  const light = washOf(from);
   Object.assign(light.style, {
     position: "absolute",
     inset: "0",
-    width: "100%",
-    height: "100%",
-    objectFit: "cover",
-    filter: "blur(36px) brightness(0.5) saturate(1.35)",
+    display: "block",
     transform: "scale(1.2)",
     willChange: "transform",
   });
   wash.append(light);
   document.body.append(wash, across);
-  return { across, down, card, sheen, wash, light };
+  return { across, down, hover, card, body, sheen, wash, light };
 }
 
 /** Lift what the hand picked up; its page claims it, to light and seat it. */
@@ -369,7 +441,11 @@ function lift(from: Pickup): Flight {
       : round
     : Math.min(vh * STAGE_SHARE, STAGE_MAX);
   const width = from.portrait && aspect < 1 ? round : height * aspect;
-  const { across, down, card, sheen, wash, light } = build(from, width, height);
+  const { across, down, hover, card, body, sheen, wash, light } = build(
+    from,
+    width,
+    height,
+  );
 
   const start: Spot = {
     x: from.rect.left,
@@ -427,20 +503,22 @@ function lift(from: Pickup): Flight {
       seconds,
       y,
     );
-    /* The shape is cut before the scale: it is given in the card's own size. */
+    /*
+     * The shape is cut inside the scale, in the card's own size, and on its
+     * own animation: the scale stays on the compositor however long the cut
+     * takes to draw.
+     */
+    run(body, [{ clipPath: shape(a) }, { clipPath: shape(b) }], seconds, x);
     return run(
       card,
-      [
-        { transform: `scale(${a.scale})`, clipPath: shape(a) },
-        { transform: `scale(${b.scale})`, clipPath: shape(b) },
-      ],
+      [{ transform: `scale(${a.scale})` }, { transform: `scale(${b.scale})` }],
       seconds,
       x,
     );
   };
 
   /*
-   * The lean, laid over the card's scale about its own middle: in its own
+   * The lean, inside the card's scale, about its own middle: in its own
    * pixels, so it is the same lean however small the card is drawn.
    */
   const reach = vw / 2;
@@ -455,11 +533,9 @@ function lift(from: Pickup): Flight {
     const along = Math.abs(dy) / distance;
     const sx = 1 + draw * (1 - along) - draw * 0.5 * along;
     const sy = 1 + draw * along - draw * 0.5 * (1 - along);
-    const about = (inner: string) =>
-      `translate(${width / 2}px, ${height / 2}px) ${inner} translate(${-width / 2}px, ${-height / 2}px)`;
     return {
-      rest: about("rotate(0deg) scale(1, 1)"),
-      most: about(`rotate(${lean(dx)}deg) scale(${sx}, ${sy})`),
+      rest: "rotate(0deg) scale(1, 1)",
+      most: `rotate(${lean(dx)}deg) scale(${sx}, ${sy})`,
     };
   };
   const lean = (
@@ -471,7 +547,7 @@ function lift(from: Pickup): Flight {
     draw = 0,
   ) => {
     const { rest, most: full } = tilt(a, b, most, draw);
-    const animation = card.animate(
+    const animation = body.animate(
       [
         { transform: rest, easing: "cubic-bezier(0.3, 0, 0.3, 1)" },
         {
@@ -481,7 +557,7 @@ function lift(from: Pickup): Flight {
         },
         { transform: rest },
       ],
-      { duration: seconds * 1000, fill: "forwards", composite: "add" },
+      { duration: seconds * 1000, fill: "forwards" },
     );
     running.push(animation);
   };
@@ -521,10 +597,9 @@ function lift(from: Pickup): Flight {
   /*
    * hold: the picture is never still while its page is on its way. As the
    * rise settles it keeps coming slowly closer, so a wait reads as a held
-   * shot, not a hang. It is laid over the rise, about the picture's middle.
+   * shot, not a hang. Its own box, inside the rise, about the picture's middle.
    */
-  down.style.transformOrigin = `${width / 2}px ${height / 2}px`;
-  const drift = down.animate(
+  const drift = hover.animate(
     [
       { transform: "translateY(0px) scale(1)" },
       { transform: `translateY(${-DRIFT_RISE}px) scale(${DRIFT_SCALE})` },
@@ -534,19 +609,23 @@ function lift(from: Pickup): Flight {
       delay: LIFT * DRIFT_FROM * 1000,
       easing: DRIFT_EASE,
       fill: "both",
-      composite: "add",
     },
   );
   running.push(drift);
 
-  /** Where the held picture is now: the drift folded into a spot, and stopped. */
+  /**
+   * Where the held picture is now: the drift folded into a spot, and stopped.
+   * Read from the drift's own timing, not the computed style: no layout, and
+   * no frame of difference between what is read and what the compositor drew.
+   */
   const holding = (): Spot => {
-    const matrix = new DOMMatrixReadOnly(getComputedStyle(down).transform);
+    /* Its progress already carries the drift's curve. */
+    const eased = drift.effect?.getComputedTiming().progress ?? 0;
     drift.cancel();
-    const scale = matrix.a;
+    const scale = 1 + (DRIFT_SCALE - 1) * eased;
     return {
       x: middle.x + (1 - scale) * (width / 2),
-      y: matrix.f + (1 - scale) * (height / 2),
+      y: middle.y - DRIFT_RISE * eased + (1 - scale) * (height / 2),
       scale,
       radius: middle.radius * scale,
       cut: middle.cut,
@@ -570,6 +649,7 @@ function lift(from: Pickup): Flight {
 
   const clear = () => {
     free();
+    reveal();
     for (const animation of running) animation.cancel();
     across.remove();
     wash.remove();
@@ -587,6 +667,10 @@ function lift(from: Pickup): Flight {
   const dock = () => document.querySelector<HTMLElement>(".dock-root");
   const hold = () => dock()?.setAttribute("data-hand", "");
   const free = () => dock()?.removeAttribute("data-hand");
+  /* The page under the light holds its entrance until the light goes down. */
+  const root = document.documentElement;
+  const reveal = () => root.removeAttribute("data-hand-light");
+  root.setAttribute("data-hand-light", "");
   const halt = () => {
     cancelAnimationFrame(frame);
     stopSampling();
@@ -600,6 +684,7 @@ function lift(from: Pickup): Flight {
     halt();
     show();
     free();
+    reveal();
     run(wash, [{ opacity: 1 }, { opacity: 0 }], DIM, GLOW_DOWN);
     const out = run(across, [{ opacity: 1 }, { opacity: 0 }], 0.5, LET_GO);
     void out.finished.then(clear, clear);
@@ -621,103 +706,18 @@ function lift(from: Pickup): Flight {
     const cut: readonly [number, number] = tall
       ? [(height - width / ratio) / 2, 0]
       : [0, (width - height * ratio) / 2];
+    /*
+     * The dock draws its picture on whole device pixels; the poster lands on
+     * the same ones, or the two shimmer half a pixel apart while one gives
+     * way to the other.
+     */
     return {
-      x: rect.left - cut[1] * scale,
-      y: rect.top - cut[0] * scale,
+      x: snap(rect.left) - cut[1] * scale,
+      y: snap(rect.top) - cut[0] * scale,
       scale,
       radius,
       cut,
     };
-  };
-
-  /*
-   * Where the poster touches, the dock's glass catches its light: a soft
-   * bloom under the picture and one ring of light going out across the
-   * glass, both inside the dock's own shape, and gone in under a second.
-   */
-  const touch = (at: HTMLElement) => {
-    const glass = (at.closest(".dock-card") ??
-      at.closest(".dock-root")?.firstElementChild ??
-      null) as HTMLElement | null;
-    if (!glass) return;
-    const box = glass.getBoundingClientRect();
-    const spot = at.getBoundingClientRect();
-    if (box.width === 0 || spot.width === 0) return;
-    const cx = spot.left + spot.width / 2 - box.left;
-    const cy = spot.top + spot.height / 2 - box.top;
-    const span =
-      2 *
-      Math.max(
-        Math.hypot(cx, cy),
-        Math.hypot(box.width - cx, cy),
-        Math.hypot(cx, box.height - cy),
-        Math.hypot(box.width - cx, box.height - cy),
-      );
-    const frame = document.createElement("div");
-    frame.setAttribute("aria-hidden", "true");
-    Object.assign(frame.style, {
-      position: "fixed",
-      left: `${box.left}px`,
-      top: `${box.top}px`,
-      width: `${box.width}px`,
-      height: `${box.height}px`,
-      borderRadius: getComputedStyle(glass).borderRadius,
-      overflow: "hidden",
-      /* Over the dock, under the poster still giving way. */
-      zIndex: String(Z_INDEX.TOOLTIP),
-      pointerEvents: "none",
-      contain: "strict",
-    });
-    const disc = (size: number, fill: string) => {
-      const node = document.createElement("div");
-      Object.assign(node.style, {
-        position: "absolute",
-        left: `${cx - size / 2}px`,
-        top: `${cy - size / 2}px`,
-        width: `${size}px`,
-        height: `${size}px`,
-        borderRadius: "50%",
-        background: fill,
-        opacity: "0",
-        willChange: "transform, opacity",
-      });
-      frame.append(node);
-      return node;
-    };
-    const glowSize = Math.max(spot.width, spot.height) * 3;
-    const glow = disc(
-      glowSize,
-      `radial-gradient(closest-side, ${glare(0.2)}, ${glare(0.07)} 45%, ${glare(0)})`,
-    );
-    const ring = disc(
-      span,
-      `radial-gradient(closest-side, ${glare(0)} 80%, ${glare(0.07)} 92%, ${glare(0.16)} 97%, ${glare(0)} 100%)`,
-    );
-    document.body.append(frame);
-    /* The scale runs on one curve, the light on another: up quick, down slow. */
-    const play = (
-      node: HTMLElement,
-      from: number,
-      seconds: number,
-      peak: number,
-    ) => {
-      node.animate(
-        [{ transform: `scale(${from})` }, { transform: "scale(1)" }],
-        { duration: seconds * 1000, easing: CATCH_OUT, fill: "forwards" },
-      );
-      return node.animate(
-        [
-          { opacity: 0, easing: CATCH_IN },
-          { opacity: 1, offset: peak, easing: CATCH_FADE },
-          { opacity: 0 },
-        ],
-        { duration: seconds * 1000, fill: "forwards" },
-      );
-    };
-    play(glow, 0.6, CATCH_GLOW, 0.22);
-    const out = play(ring, (spot.width * 0.5) / span, CATCH, 0.14);
-    const remove = () => frame.remove();
-    void out.finished.then(remove, remove);
   };
 
   const seat = (to: HTMLElement, how: HandOff) => {
@@ -725,6 +725,7 @@ function lift(from: Pickup): Flight {
     halt();
     const end = spotOf(to);
     /* light: the poster's glow goes down onto the page's own picture */
+    reveal();
     run(wash, [{ opacity: 1 }, { opacity: 0 }], DIM, GLOW_DOWN);
     /* seat: across fast, down late, so the path bends into the dock */
     const from = holding();
@@ -750,7 +751,6 @@ function lift(from: Pickup): Flight {
       /* Or swapped its picture for another node: land on that one. */
       const landing = to.isConnected ? to : dockPicture(file, before);
       const now = landing ? spotOf(landing) : end;
-      if (landing) touch(landing);
       const off = Math.max(
         Math.abs(now.x - end.x),
         Math.abs(now.y - end.y),

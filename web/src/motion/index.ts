@@ -11,4 +11,4 @@ export {
 } from "motion/react";
 export { useReducedMotion } from "./core/react";
 export { FINE_POINTER, REDUCED_MOTION_QUERY } from "./core/engine";
-export { cursorProps, type CursorMode } from "./effects/cursor-props";
+export { cursorProps, type CursorMode } from "./cursor/props";

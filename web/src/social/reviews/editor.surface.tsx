@@ -15,10 +15,12 @@ import {
 import { Button } from "@/design/primitives/button";
 import { defineSurface } from "@/design/dock/define";
 import {
+  SURFACE_ROWS,
   SURFACE_STACK,
   SurfacePart,
   SurfaceStage,
 } from "@/design/dock/surface";
+import { cn } from "@/design/tokens";
 import { Textarea } from "@/design/primitives/input";
 
 interface CommentEditorData {
@@ -90,12 +92,16 @@ function CommentEditorSurface({
         <div className={SURFACE_STACK}>
           <SurfacePart className="w-full" name="item">
             <label
-              className={`flex w-full cursor-text flex-col rounded-card ring-1 ring-border-strong ring-inset hover:bg-fill focus-within:ring-border-control${saving ? " opacity-50" : ""}`}
+              className={cn(
+                SURFACE_ROWS,
+                "cursor-text",
+                saving && "opacity-50",
+              )}
             >
               <Textarea
                 appearance="bare"
                 aria-label="Comment"
-                className="field-sizing-content resize-none bg-transparent px-4 pt-3.5 pb-0 text-content scrollbar-none placeholder:text-content-tertiary"
+                className="field-sizing-content resize-none bg-transparent px-4 pt-4 pb-2 text-content scrollbar-none placeholder:text-content-tertiary"
                 disabled={saving}
                 maxHeight={240}
                 maxLength={REVIEW_MAX_LENGTH}
@@ -104,7 +110,7 @@ function CommentEditorSurface({
                 placeholder={`Share your thoughts on ${data.title}`}
                 value={content}
               />
-              <span className="flex h-9 items-center justify-end px-4 text-footnote font-medium text-content-tertiary tabular-nums select-none">
+              <span className="flex h-7 items-center justify-end px-4 pb-2 text-caption text-content-tertiary tabular-nums select-none">
                 {problem && text ? (
                   <span className="font-semibold text-danger">{problem}</span>
                 ) : text ? (

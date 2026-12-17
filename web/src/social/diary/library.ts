@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, eq, inArray, max } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { type Session } from "@/server/db/client";
 import {
@@ -159,7 +159,7 @@ export async function readMovieLog(
   accountId: string,
   tmdbId: number,
 ): Promise<MovieLog> {
-  const [library, [review], [diary]] = await Promise.all([
+  const [library, [review], watches] = await Promise.all([
     readLibraryState(session, accountId, tmdbId),
     session.db
       .select({
@@ -171,18 +171,22 @@ export async function readMovieLog(
       .where(and(eq(reviews.accountId, accountId), eq(reviews.tmdbId, tmdbId)))
       .limit(1),
     session.db
-      .select({ days: count(), last: max(accountDiary.watchedOn) })
+      .select({
+        id: accountDiary.id,
+        isRewatch: accountDiary.isRewatch,
+        watchedOn: accountDiary.watchedOn,
+      })
       .from(accountDiary)
       .where(
         and(
           eq(accountDiary.accountId, accountId),
           eq(accountDiary.tmdbId, tmdbId),
         ),
-      ),
+      )
+      .orderBy(desc(accountDiary.watchedOn), desc(accountDiary.watchedAt)),
   ]);
   return {
-    diaryCount: diary?.days ?? 0,
-    lastWatchedOn: diary?.last ?? null,
+    lastWatchedOn: watches[0]?.watchedOn ?? null,
     library,
     review: review
       ? {
@@ -191,6 +195,7 @@ export async function readMovieLog(
           rating: review.rating === null ? null : Number(review.rating),
         }
       : null,
+    watches,
   };
 }
 

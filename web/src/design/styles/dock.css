@@ -47,6 +47,36 @@
     }
   }
 
+  /*
+   * The controls above the deck are glass, and fade themselves: their
+   * wrappers fade a number (dock/motion.ts), never their own opacity, which
+   * would cut the glass off from the page behind it until the fade ended.
+   */
+  /*
+   * A surface's header holds several panes, each its own glass: they fade one
+   * by one, so none is cut off from the page by a fading row around it.
+   */
+  .dock-controls > * > :has([data-header-pane]) {
+    opacity: 1;
+  }
+
+  .dock-controls [data-header-pane] {
+    opacity: calc(var(--dock-controls, 1) * var(--dock-control, 1));
+  }
+
+  /* The pane is the one edge: a control inside draws no second one. */
+  [data-header-pane] .glass-control:not(:hover, :focus-within) {
+    background-color: transparent;
+  }
+
+  [data-header-pane] .glass-control:not(:focus-within)::after {
+    display: none;
+  }
+
+  .dock-controls > * > * {
+    opacity: calc(var(--dock-controls, 1) * var(--dock-control, 1));
+  }
+
   /* A poster handed off from the page before is on its way to this place. */
   .dock-root[data-hand] .dock-picture {
     opacity: 0;

@@ -1,7 +1,6 @@
 import type { ReactNode, SyntheticEvent } from "react";
 import { trimToNull } from "@omerdlw/base-framework/utils";
 import { AVATAR_INK, AVATAR_PLATE } from "@/design/tokens";
-import { Icon } from "@/design/primitives/icon";
 import { Image } from "@/design/primitives/image";
 
 interface AvatarSource {
@@ -60,29 +59,5 @@ export function AccountAvatarImage({
       src={getUserAvatarUrl(account)}
       wrapperClassName="size-full rounded-[inherit]"
     />
-  );
-}
-
-export function StatusTile({
-  description,
-  icon,
-  title,
-}: {
-  description: string;
-  icon: string;
-  title: string;
-}) {
-  return (
-    <div className="flex min-h-44 w-full flex-col items-center justify-center gap-3 px-6 py-8 text-center">
-      <div className="center size-12 rounded-full bg-fill text-content-tertiary ring-1 ring-border ring-inset">
-        <Icon icon={icon} size={22} />
-      </div>
-      <div className="flex flex-col gap-0.5">
-        <p className="text-body font-semibold text-content">{title}</p>
-        <p className="text-footnote text-content-tertiary text-balance">
-          {description}
-        </p>
-      </div>
-    </div>
   );
 }

@@ -40,7 +40,7 @@
    */
   @keyframes page-focus {
     from {
-      filter: blur(var(--enter-blur, 8px));
+      filter: blur(var(--enter-blur, 12px));
     }
   }
   @keyframes page-fade {
@@ -62,21 +62,31 @@
     [data-part]:not([data-part="backdrop"]):not([data-part] [data-part]),
   [data-enter] {
     animation:
-      page-focus var(--enter-duration, 1.9s)
-        var(--enter-ease, cubic-bezier(0.2, 0.62, 0.18, 1))
-        calc(var(--enter-delay, 0.35s) + var(--i, 0) * var(--enter-step, 0.06s))
+      page-focus var(--enter-duration, 2.8s)
+        var(--enter-ease, cubic-bezier(0.35, 0.35, 0.2, 1))
+        calc(var(--enter-delay, 0.35s) + var(--i, 0) * var(--enter-step, 0.09s))
         backwards,
-      page-fade var(--enter-fade, 1.3s)
+      page-fade var(--enter-fade, 2.2s)
         var(--enter-fade-ease, cubic-bezier(0.4, 0, 0.2, 1))
-        calc(var(--enter-delay, 0.35s) + var(--i, 0) * var(--enter-step, 0.06s))
+        calc(var(--enter-delay, 0.35s) + var(--i, 0) * var(--enter-step, 0.09s))
         backwards;
   }
   [data-entrance] > main:not(:has([data-part])) {
-    animation: page-fade var(--enter-fade, 1.3s)
+    animation: page-fade var(--enter-fade, 2.2s)
       var(--enter-fade-ease, cubic-bezier(0.4, 0, 0.2, 1))
       var(--enter-delay, 0.35s) backwards;
   }
   /* stylelint-enable declaration-property-value-disallowed-list */
+  /* While a handed-off poster's light covers the page (`hand-off.ts`) the
+     page waits too: it would otherwise come in unseen, and be there at once
+     when the light went down. */
+  html[data-hand-light]
+    [data-entrance]
+    [data-part]:not([data-part="backdrop"]):not([data-part] [data-part]),
+  html[data-hand-light] [data-entrance] > main:not(:has([data-part])) {
+    animation: none;
+    opacity: 0;
+  }
   [data-entrance]:has([data-backdrop]:not([data-ready]))
     [data-part]:not([data-part="backdrop"]):not([data-part] [data-part]) {
     animation: none;

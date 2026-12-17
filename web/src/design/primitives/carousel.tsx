@@ -17,7 +17,7 @@ import { afterPaint } from "@/motion/core/engine";
 import { useReducedMotion } from "@/motion";
 import { Button } from "@/design/primitives/button";
 import { Glyph } from "@/design/primitives/icon";
-import { cursorProps } from "@/motion/effects/cursor-props";
+import { cursorProps } from "@/motion/cursor/props";
 
 export const CAROUSEL = {
   root: recipe({ base: "relative w-full" }),
@@ -174,6 +174,8 @@ function useDragScroll(ref: { current: HTMLElement | null }): void {
     };
     const onMove = (event: PointerEvent) => {
       if (!pressed) return;
+      /* The button came up where no pointerup reached us (off the window). */
+      if ((event.buttons & 1) === 0) return onUp();
       const delta = event.clientX - startX;
       if (!dragged && Math.abs(delta) > DRAG_THRESHOLD) {
         dragged = true;
@@ -208,7 +210,11 @@ function useDragScroll(ref: { current: HTMLElement | null }): void {
     window.addEventListener("click", onClickCapture, true);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    window.addEventListener("blur", onUp);
     return () => {
+      window.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("blur", onUp);
       track.removeEventListener("pointerdown", onDown);
       window.removeEventListener("click", onClickCapture, true);
       window.removeEventListener("pointermove", onMove);

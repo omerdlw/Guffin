@@ -111,14 +111,45 @@ choreographed (section 6.8).
     list of rows**: `SURFACE_ROWS` splits `SURFACE_ROW`s by hairlines, each a
     `SURFACE_ROW_LABEL` (glyph and name) with its control at the end (a
     `Switch`, a small pill `Select`). Every row is `control-lg` tall and its
-    end control sits concentric: as far in from the end as from the top. The
-    one action closes the surface as a full-width primary button; a
-    destructive one sits beside it as an icon.
-  - _One choice among a few that switches a view_ is a `<SurfaceSegmented>`
-    on the dock's shelf.
+    end control sits concentric: as far in from the end as from the top.
+  - _One choice among a few that switches a view_ is a
+    `<Segmented>` in the surface's header (below). A value a form asks for
+    (what a list holds) is a `<SurfaceSegmented>` in the card. A surface
+    draws no close button: a click outside, a swipe or Escape closes it.
   - _Things with pictures_ (lists) are **cards with covers** in a two-column
     grid; chosen wears the accent ring and a check on the cover.
-  - _Empty or failed_ is a centred note (`StatusTile`), never a row.
+  - _Empty or failed_ is a centred note (`SurfaceNote`: a glyph in a ring,
+    a title, a line), staged as a `note` part, never a row or a bare line.
+- **A surface is symmetric about its middle.** It reads top to bottom as
+  header, lead, body, action bar, and every one of them is centred or runs
+  edge to edge:
+  - _The header_ (`<SurfaceHeader>`, `@/design/dock/header`) stands 12px
+    above the card, as far as the card's padding, and is centred on it. It
+    holds what acts on the whole surface, never on one row: the view switch
+    in the middle, a tool on each side of it when there are two (mark all
+    read, clear all), a link out (`All reviews`, `Open list`) or a step to a
+    sibling surface (`Film order`), each a `<SurfaceHeaderAction>` in a pane
+    of its own. A search field is a `<SurfaceHeaderPane wide>`: a row of its
+    own, as wide as the card, after the controls. Every control in a pane is
+    `sm`, so the pane (36px, 2px in) stays concentric; the pane is the edge,
+    so a button inside is `ghost`.
+  - _The lead_ (a rating, a progress ring, the logo) is centred.
+  - _The body_ fills the card. A grid of tiles balances its rows: three
+    across, or two where three would leave one alone, and a short last row
+    centred (`flex-wrap justify-center` with a basis), never left-hanging.
+  - _The action bar_ (`<SurfaceActions>`) is one primary across the card, or
+    two or three equal parts with the primary last (Remove, Watch again,
+    Save). A destructive action is a word with its glyph at the same width,
+    never an icon beside a wide button.
+- **A surface that asks more than one thing goes in steps.** Each step is a
+  surface opened from the one before (`surface.open(openSurface, …)`): the
+  dock stacks it, and its stage (`SurfaceHeaderFrame`) puts the way back
+  first in the header's centred group, a pane like the others, never off at
+  the card's edge. The header row stays up from step to step, so a step swaps
+  what it holds in place. A step shows one thing (the seasons, one
+  season's episodes); a pick moves on. Only the last step writes, and its
+  Save closes every step (`closeAllSurfaces`). The series log is the model:
+  seasons, then episodes, then the day, the ratings and the review.
 - **Text in a tile** is a title over a meta line with no gap (`SURFACE_TEXT`).
 - **Radius inside a tile:** buttons and icon tiles are `rounded-inset`.
 - **A list of rows shares one hover.** `HighlightGroup` and `useHighlight` slide
@@ -196,7 +227,7 @@ its own content.
   or a `cast-*` / `ui-*` rule in its component's file (`cast.css`, `cinema.css`); a property a state rule
   changes keeps its resting value beside that rule, in the same layer, or the
   state cannot win. The motion engine's own effects keep their CSS beside them
-  (`src/motion/effects/cursor.css`): their timing is their own.
+  (`src/motion/cursor/cursor.css`): their timing is their own.
 - **Inline** (Tailwind in the recipe or the element): everything else.
 
 ## 8.6 Module themes

@@ -6,36 +6,67 @@ import { gpuTransform } from "@omerdlw/base-framework/utils";
 import {
   at,
   away,
-  cover,
+  cover as baseCover,
+  EASE_EXIT,
   here,
-  leave,
+  leave as baseLeave,
   light,
-  spring,
+  size as baseSize,
+  spring as baseSpring,
   SPRINGS,
   STAGGER,
+  tween,
 } from "../tokens/motion";
+import type { SpringName } from "@/motion/choreography/pace";
 import { feel } from "@/motion/core/math";
 
 const DOCK_WIDTH = 520;
 
 const DOCK_PADDING = 12;
 
+/*
+ * The dock's tempo: every move in it takes this much longer than the named
+ * spring it is on, so the deck, its cards and its controls read as one
+ * unhurried piece. The phase timings below are on the same tempo, so the
+ * choreography's steps still meet the moves they wait for.
+ */
+const PACE = 1.3;
+const paced = (seconds: number) => Math.round(seconds * PACE * 1000) / 1000;
+
+const spring = (name: SpringName, delay = 0) => ({
+  ...baseSpring(name, delay),
+  visualDuration: paced(SPRINGS[name].duration),
+});
+const size = (name: SpringName, delay = 0) => ({
+  ...baseSize(name, delay),
+  visualDuration: paced(SPRINGS[name].duration),
+});
+const leave = (name: SpringName) => {
+  const { duration } = baseLeave(name);
+  return tween(paced(duration), EASE_EXIT);
+};
+const cover = (delay = 0) => {
+  const { duration, ease } = baseCover(delay);
+  return tween(paced(duration), ease, delay);
+};
+
 /** A card or the deck sliding to its new place. */
 const SLIDE = spring("smooth");
 const FAN = spring("smooth");
-const NUDGE = spring("snappy");
+/*
+ * A size: the deck's width and height, a slot opening, a layout move. On the
+ * snappy spring's time but never past its mark: the deck's size is laid out
+ * every frame, and a swing past the mark laid the card's text and glass out
+ * twice, so the dock shook as it settled.
+ */
+const NUDGE = size("snappy");
 
-/* A longer way takes longer, between a snappy and a heavy arrival. */
-const resize = (distancePx: number) => ({
-  ...spring("smooth"),
-  visualDuration: Math.min(
-    SPRINGS.smooth.duration,
-    Math.max(
-      SPRINGS.snappy.duration,
-      SPRINGS.smooth.duration * Math.sqrt(Math.max(distancePx, 0) / 233),
-    ),
-  ),
-});
+/*
+ * The deck's size through a surface's whole open and close: one spring, so
+ * the phases of the choreography move the deck's mark but never change how it
+ * travels, and the open reads as one movement.
+ */
+const DECK = size("smooth");
 
 /* Things come in as one: a fade, no travel, no wait for a neighbour. */
 const fade = (enter = spring("snappy")) => ({
@@ -58,12 +89,21 @@ const REST_PHASE: DockSurfacePhaseMotion = {
   headerReturn: null,
 };
 
-const INHALE = 0.985;
+/*
+ * The controls above the deck are glass. A glass reads the page through its
+ * nearest ancestor that is not fully opaque, so a wrapper fading around one
+ * cut it off from the page: it showed bare tint until the fade ended, then
+ * snapped to glass. The wrappers fade a number instead (`--dock-control`,
+ * `--dock-controls`) and each control fades itself (`.dock-controls` in
+ * styles/dock.css).
+ */
+const CONTROL = "--dock-control";
+const CONTROLS = "--dock-controls";
 
 const controlSlot = {
-  hidden: { opacity: 0, width: 0, marginRight: -2, transform: at(0, 0.6) },
+  hidden: { [CONTROL]: 0, width: 0, marginRight: -2, transform: at(0, 0.6) },
   visible: {
-    opacity: 1,
+    [CONTROL]: 1,
     width: "auto",
     marginRight: 0,
     transform: at(),
@@ -71,26 +111,46 @@ const controlSlot = {
       width: NUDGE,
       marginRight: NUDGE,
       transform: spring("snappy"),
-      opacity: cover(),
+      [CONTROL]: cover(),
     },
   },
   exit: {
-    opacity: 0,
+    [CONTROL]: 0,
     width: 0,
     marginRight: -2,
     transform: at(0, 0.6),
     transition: {
-      opacity: leave("touch"),
-      width: spring("snappy"),
-      marginRight: spring("snappy"),
+      [CONTROL]: leave("touch"),
+      width: NUDGE,
+      marginRight: NUDGE,
       transform: leave("touch"),
     },
   },
 };
 
+/*
+ * A surface's header rises out of the card's edge on the deck's own spring,
+ * and rides that edge as the deck grows. It moves by transform alone: a height
+ * of its own stepped a pixel at a time and stalled whenever the surface was
+ * busy drawing its rows.
+ */
+const headerSlot = {
+  hidden: { [CONTROL]: 0, transform: at(12, 0.96) },
+  visible: {
+    [CONTROL]: 1,
+    transform: at(),
+    transition: { transform: DECK, [CONTROL]: cover() },
+  },
+  exit: {
+    [CONTROL]: 0,
+    transform: at(12, 0.96),
+    transition: { transform: DECK, [CONTROL]: leave("touch") },
+  },
+};
+
 export const dockMotion: DockMotion = {
   transitions: {
-    stack: spring("snappy"),
+    stack: NUDGE,
     expand: SLIDE,
     surfaceExit: SURFACE_OUT,
     layout: NUDGE,
@@ -187,38 +247,39 @@ export const dockMotion: DockMotion = {
     },
     controlsContainer: {
       hidden: (y: unknown = 0) => ({
-        opacity: 0,
-        transform: at(Number(y) || 0, 0.92),
+        [CONTROLS]: 0,
+        transform: at(Number(y) || 0),
       }),
       visible: (y: unknown = 0) => ({
-        opacity: 1,
+        [CONTROLS]: 1,
         transform: at(Number(y) || 0),
         transition: {
-          opacity: cover(),
+          [CONTROLS]: cover(),
           transform: spring("snappy"),
         },
       }),
       exit: (y: unknown = 0) => ({
-        opacity: 0,
+        [CONTROLS]: 0,
         transform: at(Number(y) || 0, 0.96),
         transition: {
-          opacity: leave("touch"),
+          [CONTROLS]: leave("touch"),
           transform: leave("touch"),
         },
       }),
     },
-    controlsAction: controlSlot,
+    controlsAction: headerSlot,
     controlsBack: controlSlot,
     controlsClose: {
-      hidden: away(0, 0.6),
+      hidden: { [CONTROL]: 0, transform: at(0, 0.6) },
       visible: {
-        ...here(),
+        [CONTROL]: 1,
+        transform: at(),
         transition: {
           transform: spring("snappy"),
-          opacity: cover(),
+          [CONTROL]: cover(),
         },
       },
-      exit: { ...away(0, 0.6), transition: leave("touch") },
+      exit: { [CONTROL]: 0, transform: at(0, 0.6), transition: leave("touch") },
     },
     press: { idle: {}, hover: {}, tap: {} },
     mediaVolumeThumb: {
@@ -230,34 +291,37 @@ export const dockMotion: DockMotion = {
       visible: { opacity: 1 },
     },
   },
+  /*
+   * The deck never scales: it holds the dock's glass, and glass under a
+   * scaling ancestor is refitted and redrawn every frame of the scale.
+   */
   phases: {
     idle: REST_PHASE,
     dismissAction: {
       ...REST_PHASE,
+      deck: DECK,
       transform: spring("touch"),
-      scale: INHALE,
       header: leave("touch"),
     },
     expandBody: {
       ...REST_PHASE,
-      deck: spring("smooth"),
+      deck: DECK,
       transform: spring("smooth"),
       body: SURFACE_IN,
     },
-    open: { ...REST_PHASE, deck: resize },
+    open: { ...REST_PHASE, deck: DECK },
     anticipation: {
       ...REST_PHASE,
-      deck: resize,
+      deck: DECK,
       transform: spring("touch"),
-      scale: INHALE,
     },
     collapseBody: {
       ...REST_PHASE,
-      deck: SLIDE,
+      deck: DECK,
       transform: spring("smooth"),
       headerReturn: HEADER_RETURN,
     },
-    restoreHeader: { ...REST_PHASE, deck: SLIDE },
+    restoreHeader: { ...REST_PHASE, deck: DECK },
   },
   deck: {
     elevation: {
@@ -300,16 +364,16 @@ export const dockMotion: DockMotion = {
   },
   skeleton: "",
   timings: {
-    dismissAction: SPRINGS.touch.duration,
-    anticipation: STAGGER * 3,
-    expandBody: SPRINGS.snappy.duration,
-    collapseBody: SPRINGS.touch.duration,
-    restoreHeader: SPRINGS.touch.duration,
+    dismissAction: paced(SPRINGS.touch.duration),
+    anticipation: paced(STAGGER * 3),
+    expandBody: paced(SPRINGS.snappy.duration),
+    collapseBody: paced(SPRINGS.touch.duration),
+    restoreHeader: paced(SPRINGS.touch.duration),
     expandStagger: 0,
     expandStaggerCap: 0,
     peekStagger: 0,
     peekStaggerCap: 0,
     staggerExponent: 1,
-    pendingSkeleton: STAGGER * 3,
+    pendingSkeleton: paced(STAGGER * 3),
   },
 };

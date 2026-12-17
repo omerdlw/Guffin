@@ -1,5 +1,6 @@
 "use client";
 
+import type { ControlSize } from "@/design/tokens/shape";
 import { WELL, WELL_HOVER } from "@/design/tokens/tones";
 import { cn, recipe } from "@/design/tokens/recipe";
 import { type ReactNode, useState } from "react";
@@ -12,6 +13,7 @@ import { defineStage } from "@/motion/choreography/stage";
 import { Icon } from "@/design/primitives/icon";
 import { Input } from "@/design/primitives/input";
 import { SWELL_REACH } from "@/design/liquid-glass.theme";
+import { SurfaceHeaderFrame } from "@/design/dock/header";
 
 export const SURFACE_STACK = "flex w-full flex-col gap-2.5";
 export const SURFACE_TILE_INNER = "rounded-inset";
@@ -145,6 +147,52 @@ export function SurfaceLoading({ className }: { className?: string }) {
   );
 }
 
+/**
+ * What a surface says when it has nothing to show, or could not load: one
+ * centred note, never a row. A caller stages it (`SurfacePart name="note"`).
+ */
+export function SurfaceNote({
+  description,
+  icon,
+  title,
+}: {
+  description?: ReactNode;
+  icon: string;
+  title: ReactNode;
+}) {
+  return (
+    <div className="flex min-h-44 w-full flex-col items-center justify-center gap-3 px-6 py-8 text-center">
+      <span className="center size-12 shrink-0 rounded-full bg-fill text-content-tertiary ring-1 ring-border ring-inset">
+        <Icon icon={icon} size={22} />
+      </span>
+      <span className="flex max-w-80 flex-col gap-0.5">
+        <span className="text-body font-semibold text-content">{title}</span>
+        {description ? (
+          <span className="text-footnote text-balance text-content-tertiary">
+            {description}
+          </span>
+        ) : null}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * The bar a surface ends on: one primary action across the card, or two or
+ * three that share it in equal parts, the primary last. Never an icon beside
+ * a wide button: the bar stays symmetric.
+ */
+export function SurfaceActions({ children }: { children: ReactNode }) {
+  return (
+    <SurfacePart
+      className="grid w-full auto-cols-fr grid-flow-col gap-2.5"
+      name="item"
+    >
+      {children}
+    </SurfacePart>
+  );
+}
+
 export function SurfaceStyle() {
   return useAheadOfOpen() ? <SURFACE.Style /> : null;
 }
@@ -161,13 +209,15 @@ export function SurfaceStage({
 }) {
   return (
     <SurfaceRoot>
-      <div
-        className={cn("dock-surface ui-scene flow-root w-full", className)}
-        data-cinematic=""
-      >
-        <SurfaceAnchor />
-        {children}
-      </div>
+      <SurfaceHeaderFrame>
+        <div
+          className={cn("dock-surface ui-scene flow-root w-full", className)}
+          data-cinematic=""
+        >
+          <SurfaceAnchor />
+          {children}
+        </div>
+      </SurfaceHeaderFrame>
     </SurfaceRoot>
   );
 }
@@ -248,11 +298,13 @@ export function SurfaceSearch({
   className,
   label,
   onChange,
+  size,
   value,
 }: {
   className?: string;
   label: string;
   onChange: (value: string) => void;
+  size?: ControlSize;
   value: string;
 }) {
   return (
@@ -287,6 +339,8 @@ export function SurfaceSearch({
         }
       }}
       placeholder={label}
+      shape={size === "sm" ? "pill" : undefined}
+      size={size}
       spellCheck={false}
       value={value}
     />

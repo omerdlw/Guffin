@@ -4,7 +4,7 @@ import { type ReactNode, Suspense, use } from "react";
 import { cn, PERSON_HERO, personNameClass } from "@/design/tokens";
 import { useSeen } from "@/social/diary/hooks";
 import { Figure, Part } from "@/motion/choreography/stage";
-import { Tilt } from "@/motion/effects/tilt";
+import { cursorProps } from "@/motion/cursor/props";
 import { type Awards, type PersonDetails, tmdbImageUrl } from "@/lib/tmdb";
 import type { LifeFacts, SocialLink } from "./model";
 import { PersonPart, PersonText } from "./theme";
@@ -264,11 +264,16 @@ function ArtworkPrint({
   src: string | null;
 }) {
   return (
-    <Tilt
-      className={className}
-      frameClassName={`overflow-hidden ${frameClassName}`}
+    <div
+      className={cn("rounded-sheet", className)}
+      {...cursorProps({ mode: "card", label: "" })}
     >
-      {() => (
+      <div
+        className={cn(
+          "relative w-full overflow-hidden rounded-sheet",
+          frameClassName,
+        )}
+      >
         <Part
           className="absolute inset-0 overflow-hidden rounded-[inherit]"
           name={part}
@@ -289,7 +294,7 @@ function ArtworkPrint({
             />
           </div>
         </Part>
-      )}
-    </Tilt>
+      </div>
+    </div>
   );
 }

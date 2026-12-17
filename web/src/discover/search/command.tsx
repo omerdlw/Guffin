@@ -1,6 +1,12 @@
 "use client";
 
-import { type ComponentType, type ReactNode, useEffect, useState } from "react";
+import {
+  type ComponentType,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useState,
+} from "react";
 import { usePathname } from "next/navigation";
 import {
   useDockRegistration,
@@ -12,7 +18,7 @@ import {
 } from "@omerdlw/base-framework/kernel";
 import { report } from "@omerdlw/base-framework/utils";
 import { preloadOnIntent, useAheadOfOpen } from "@/design/dock/define";
-import { useDockCommands } from "@/design/dock/control";
+import { markDockSearch, useDockCommands } from "@/design/dock/control";
 
 type SearchActionComponent = ComponentType<{
   onClose?: () => void;
@@ -58,6 +64,8 @@ export function SearchDockCommand(): ReactNode {
   const SearchAction = loaded?.SearchAction ?? null;
   const open = openPath === pathname && SearchAction !== null;
   const frontPath = useDockSelector((state) => state.activeItem?.path ?? null);
+
+  useLayoutEffect(() => markDockSearch(open), [open]);
 
   useEffect(
     () =>

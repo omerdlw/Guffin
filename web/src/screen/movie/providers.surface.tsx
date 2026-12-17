@@ -1,6 +1,6 @@
 "use client";
 
-import { type JSX, type ReactNode, useState } from "react";
+import { type JSX, useState } from "react";
 import { cn, RADIUS, WELL, WELL_HOVER } from "@/design/tokens";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { useLoad } from "@/lib/hooks";
@@ -23,11 +23,13 @@ import {
   SURFACE_TEXT,
   SURFACE_TITLE,
   SurfaceLoading,
+  SurfaceNote,
   SurfacePart,
   SurfaceStage,
   SurfaceSwap,
 } from "@/design/dock/surface";
-import { SurfaceSegmented } from "@/design/primitives/segmented";
+import { SurfaceHeader, SurfaceHeaderPane } from "@/design/dock/header";
+import { Segmented } from "@/design/primitives/segmented";
 
 interface WatchProvidersData {
   kind?: "movie" | "series";
@@ -70,7 +72,19 @@ const PROVIDER_SEARCH_URLS: readonly [RegExp, (q: string) => string][] = [
   [/crunchyroll/i, (q) => `https://www.crunchyroll.com/search?q=${q}`],
 ];
 
-const PROVIDER_GRID = ["grid-cols-1", "grid-cols-2", "grid-cols-3"] as const;
+/*
+ * Tiles sit in rows of three, or two when that leaves no tile alone (two,
+ * four), and a short last row is centred under the full ones: the grid stays
+ * symmetric about the card's middle whatever the count.
+ */
+const PROVIDER_ROW = {
+  2: "basis-[calc((100%-0.625rem)/2)]",
+  3: "basis-[calc((100%-1.25rem)/3)]",
+} as const;
+
+function providerColumns(count: number): keyof typeof PROVIDER_ROW {
+  return count === 2 || count === 4 ? 2 : 3;
+}
 
 const PROVIDER_TILE =
   "group/tile relative flex min-w-0 rounded-card text-content-secondary hover:text-content";
@@ -220,15 +234,12 @@ function ProviderTile({
           {provider.name}
         </span>
       )}
-      {href ? (
+      {href && hero ? (
         <Icon
-          className={cn(
-            "center text-content-quaternary",
-            !hero && "absolute top-2.5 right-2.5",
-          )}
+          className="center text-content-quaternary"
           data-slot="icon"
           icon="solar:arrow-right-up-linear"
-          size={hero ? 16 : 13}
+          size={16}
         />
       ) : null}
     </>
@@ -263,16 +274,14 @@ function countProviders(region: RegionProviders | null) {
   return { ...counts, total: Object.values(counts).reduce((a, b) => a + b, 0) };
 }
 
-function WatchProvidersNote({
-  children,
-  className = "min-h-40",
-}: {
-  children: ReactNode;
-  className?: string;
+function WatchProvidersNote(props: {
+  description?: string;
+  icon: string;
+  title: string;
 }): JSX.Element {
   return (
-    <SurfacePart className={`center ${className}`} name="note">
-      {children}
+    <SurfacePart name="note">
+      <SurfaceNote {...props} />
     </SurfacePart>
   );
 }
@@ -311,41 +320,43 @@ function WatchProvidersSurface({
 
   return (
     <SurfaceStage>
-      <SurfaceSegmented
-        ariaLabel="Kind of availability"
-        items={visibleCategories.map((category) => ({
-          count: counts[category.key],
-          key: category.key,
-          label: category.label,
-        }))}
-        onChange={setChosenCategory}
-        trailing={
+      <SurfaceHeader>
+        <SurfaceHeaderPane>
+          <Segmented
+            ariaLabel="Kind of availability"
+            items={visibleCategories.map((category) => ({
+              count: counts[category.key],
+              key: category.key,
+              label: category.label,
+            }))}
+            onChange={setChosenCategory}
+            value={activeCategory}
+          />
+        </SurfaceHeaderPane>
+        <SurfaceHeaderPane>
           <RegionSelect
             codes={codes}
             onChange={pickRegion}
             value={selectedRegion}
           />
-        }
-        value={activeCategory}
-      />
+        </SurfaceHeaderPane>
+      </SurfaceHeader>
 
       <SurfaceSwap className={SURFACE_STACK} cue="items" id={status}>
         {source.status === "error" ? (
-          <WatchProvidersNote>
-            <p className="text-body text-content-secondary">{source.error}</p>
-          </WatchProvidersNote>
+          <WatchProvidersNote
+            description={source.error}
+            icon="solar:danger-bold"
+            title="Couldn't load where to watch"
+          />
         ) : source.status === "loading" ? (
           <SurfaceLoading />
         ) : !region || status === "empty" ? (
-          <WatchProvidersNote className="min-h-40 flex-col gap-1.5 text-center">
-            <p className="text-body font-medium text-content-secondary">
-              Not available
-            </p>
-            <p className="text-body text-content-secondary">
-              No service lists this {kind === "series" ? "series" : "movie"}{" "}
-              right now
-            </p>
-          </WatchProvidersNote>
+          <WatchProvidersNote
+            description={`No service lists this ${kind === "series" ? "series" : "movie"} right now`}
+            icon="solar:tv-bold"
+            title="Not available"
+          />
         ) : (
           <>
             <SurfacePart name="item">
@@ -354,16 +365,20 @@ function WatchProvidersSurface({
               >
                 {activeProviders.length > 0 ? (
                   <SurfaceSwap
-                    className={cn(
-                      "grid gap-2.5",
-                      PROVIDER_GRID[Math.min(activeProviders.length, 3) - 1],
-                    )}
+                    className="flex flex-wrap justify-center gap-2.5"
                     cue="rows"
                     id={`${selectedRegion}-${activeCategory}`}
                   >
                     {activeProviders.map((provider, index) => (
                       <SurfacePart
-                        className={`rounded-card ${WELL} ${WELL_HOVER}`}
+                        className={cn(
+                          `min-w-0 grow-0 rounded-card ${WELL} ${WELL_HOVER}`,
+                          activeProviders.length === 1
+                            ? "basis-full"
+                            : PROVIDER_ROW[
+                                providerColumns(activeProviders.length)
+                              ],
+                        )}
                         index={index}
                         key={provider.id}
                         name="tile"
@@ -384,9 +399,11 @@ function WatchProvidersSurface({
                     ))}
                   </SurfaceSwap>
                 ) : (
-                  <p className="py-6 text-center text-footnote text-content-tertiary">
-                    No {activeCategory} options available in this region
-                  </p>
+                  <SurfaceNote
+                    description="Try another way to watch, or another region"
+                    icon="solar:global-bold"
+                    title={`Not in ${regionName(selectedRegion)}`}
+                  />
                 )}
               </div>
             </SurfacePart>

@@ -13,8 +13,7 @@ export type CursorMode =
   | "inside"
   | "none"
   | "point"
-  | "text"
-  | "wrap";
+  | "text";
 
 export interface CursorOptions {
   /** What the cursor becomes over this element. */

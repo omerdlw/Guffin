@@ -56,9 +56,15 @@ const KEYS = new Set([
 // true: the keyboard is in use; false: a pointer is; null: no change.
 export function keyboardAfter(event: {
   key?: string;
+  target?: EventTarget | null;
   type: string;
 }): boolean | null {
   if (event.type === "pointerdown") return false;
+  // Arrows in a text field move the caret, not the focus.
+  const tag = (event.target as Element | null | undefined)?.tagName;
+  if (event.key?.startsWith("Arrow") && /^(INPUT|TEXTAREA)$/.test(tag ?? "")) {
+    return null;
+  }
   return event.key && KEYS.has(event.key) ? true : null;
 }
 

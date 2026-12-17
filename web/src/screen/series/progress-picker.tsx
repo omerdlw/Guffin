@@ -1,66 +1,62 @@
 "use client";
 
-import { type JSX, useState } from "react";
+import type { JSX } from "react";
 import { cn, RADIUS } from "@/design/tokens";
 import { tmdbImageUrl } from "@/lib/tmdb";
-import type { ProgressRequest, SeasonCard } from "./log-model";
+import { episodeKey, type SeasonCard, type SeriesLog } from "./log-model";
 import { type Cursor, isWatched } from "./progress";
-import { Button } from "@/design/primitives/button";
 import { Icon } from "@/design/primitives/icon";
 import { MediaCard } from "@/design/primitives/media-card";
+import { SURFACE_SCROLL, SurfacePart } from "@/design/dock/surface";
 
-const GRID = "grid grid-cols-3 gap-2";
-const VIEWPORT = "max-h-80 overflow-y-auto scrollbar-none";
+/*
+ * Three to a row and a short last row centred, so the grid stays symmetric
+ * about the card's middle whatever the count.
+ */
+const GRID = "flex flex-wrap justify-center gap-2";
+const CELL = "min-w-0 basis-[calc((100%-1rem)/3)]";
 
-/** Is this episode watched, or about to be if `selection` is saved? */
-function covered(
-  cursor: Cursor,
-  selection: ProgressRequest | null,
-  season: number,
-  episode: number,
-): boolean {
-  const watched = isWatched(cursor, season, episode);
-  if (!selection) return watched;
-  switch (selection.kind) {
-    case "series":
-      return true;
-    case "season":
-      return watched || season <= selection.season;
-    case "episode":
-      return (
-        watched ||
-        season < selection.season ||
-        (season === selection.season && episode <= selection.episode)
-      );
-    case "unmark":
-      return (
-        watched &&
-        (season < selection.season ||
-          (season === selection.season && episode < selection.episode))
-      );
-  }
+type Ratings = SeriesLog["ratings"];
+
+/*
+ * Your own score, in the corner across from the check, so a glance down the
+ * grid reads both: what you have seen, and what you thought of it.
+ */
+function Score({ value }: { value: number }): JSX.Element {
+  const shown = value.toFixed(1);
+  return (
+    <span
+      aria-label={`Rated ${shown} of 5`}
+      className="pointer-events-none absolute top-1.5 inset-s-1.5 flex items-center gap-0.5 rounded-full bg-surface/75 py-0.5 ps-1 pe-1.5 text-caption font-semibold text-content tabular-nums"
+      role="img"
+    >
+      <Icon className="shrink-0 text-rated" icon="solar:star-bold" size={12} />
+      {shown}
+    </span>
+  );
 }
 
 function Tile({
   checked,
+  index,
   label,
   onClick,
-  picked,
+  rating,
   still,
   sub,
 }: {
   checked: boolean;
+  index: number;
   label: string;
   onClick: () => void;
-  picked: boolean;
+  rating: number | undefined;
   still: string | null;
   sub?: string;
 }): JSX.Element {
   return (
-    <li className="min-w-0">
+    <SurfacePart as="li" className={CELL} index={index} name="row">
       <MediaCard
         aspect="video"
-        aria-pressed={picked}
         fallbackIcon="solar:tv-bold"
         image={{
           sizes: "180px",
@@ -90,178 +86,90 @@ function Tile({
             {checked ? (
               <Icon
                 aria-label="Watched"
-                className="pointer-events-none absolute top-1.5 right-1.5 text-content"
+                className="pointer-events-none absolute top-1.5 inset-e-1.5 text-content"
                 icon="solar:check-bold"
                 size={18}
               />
             ) : null}
-            {picked ? (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-[inherit] ring-2 ring-content ring-inset"
-              />
-            ) : null}
+            {rating === undefined ? null : <Score value={rating} />}
           </>
         }
         radius={RADIUS.card}
         tooltip={label}
       />
-    </li>
+    </SurfacePart>
   );
 }
 
-/**
- * Season cards; a season opens into its episode cards. Choosing a card says
- * "watched through here" and everything before it is marked with it.
- */
-export function ProgressPicker({
+export function watchedIn(cursor: Cursor, card: SeasonCard): number {
+  return card.episodes.filter((episode) =>
+    isWatched(cursor, card.season, episode.number),
+  ).length;
+}
+
+/** The first step: every season, with how much of it has been seen. */
+export function SeasonGrid({
   cursor,
-  onSelect,
+  onOpen,
+  ratings,
   seasons,
-  selection,
-  start = null,
 }: {
   cursor: Cursor;
-  onSelect: (selection: ProgressRequest | null) => void;
+  onOpen: (season: SeasonCard) => void;
+  ratings: Ratings;
   seasons: readonly SeasonCard[];
-  selection: ProgressRequest | null;
-  /** Open straight into this season (the season page). */
-  start?: number | null;
-}): JSX.Element | null {
-  const [open, setOpen] = useState<number | null>(start);
-  const toggle = (next: ProgressRequest) =>
-    onSelect(JSON.stringify(selection) === JSON.stringify(next) ? null : next);
-
-  const current = seasons.find((entry) => entry.season === open) ?? null;
-
-  if (current) {
-    const watchedHere = current.episodes.some((episode) =>
-      isWatched(cursor, current.season, episode.number),
-    );
-    return (
-      <div className="flex w-full flex-col gap-3 p-3">
-        <div className="flex items-center gap-2">
-          {start === null ? (
-            <Button
-              aria-label="Back to seasons"
-              icon
-              intent="neutral"
-              onClick={() => setOpen(null)}
-              shape="pill"
-              size="sm"
-            >
-              <Icon icon="solar:alt-arrow-left-linear" size={16} />
-            </Button>
-          ) : null}
-          <span className="min-w-0 flex-1 truncate text-body font-semibold text-content">
-            {current.name}
-          </span>
-          {watchedHere ? (
-            <Button
-              intent={selection?.kind === "unmark" ? "accent" : "neutral"}
-              onClick={() =>
-                toggle({
-                  episode: current.episodes[0]!.number,
-                  kind: "unmark",
-                  season: current.season,
-                })
-              }
-              shape="pill"
-              size="sm"
-            >
-              Unwatch
-            </Button>
-          ) : null}
-          <Button
-            intent={
-              selection?.kind === "season" &&
-              selection.season === current.season
-                ? "accent"
-                : "neutral"
-            }
-            onClick={() => toggle({ kind: "season", season: current.season })}
-            shape="pill"
-            size="sm"
-          >
-            Whole season
-          </Button>
-        </div>
-        <div className={VIEWPORT}>
-          <ul className={GRID}>
-            {current.episodes.map((episode) => (
-              <Tile
-                checked={covered(
-                  cursor,
-                  selection,
-                  current.season,
-                  episode.number,
-                )}
-                key={episode.number}
-                label={`Episode ${episode.number}`}
-                onClick={() =>
-                  toggle({
-                    episode: episode.number,
-                    kind: "episode",
-                    season: current.season,
-                  })
-                }
-                picked={
-                  selection?.kind === "episode" &&
-                  selection.season === current.season &&
-                  selection.episode === episode.number
-                }
-                still={episode.still}
-                sub={episode.name}
-              />
-            ))}
-          </ul>
-        </div>
-      </div>
-    );
-  }
-
-  if (seasons.length === 0) return null;
+}): JSX.Element {
   return (
-    <div className="flex w-full flex-col gap-3 p-3">
-      <div className="flex items-center gap-2">
-        <span className="min-w-0 flex-1 truncate text-body font-semibold text-content">
-          Watched through
-        </span>
-        <Button
-          intent={selection?.kind === "series" ? "accent" : "neutral"}
-          onClick={() => toggle({ kind: "series" })}
-          shape="pill"
-          size="sm"
-        >
-          All seasons
-        </Button>
-      </div>
-      <div className={VIEWPORT}>
-        <ul className={GRID}>
-          {seasons.map((season) => {
-            const watched = season.episodes.filter((episode) =>
-              covered(cursor, selection, season.season, episode.number),
-            ).length;
-            const done = watched === season.episodes.length;
-            return (
-              <Tile
-                checked={done}
-                key={season.season}
-                label={season.name}
-                onClick={() => setOpen(season.season)}
-                picked={
-                  (selection?.kind === "season" &&
-                    selection.season === season.season) ||
-                  (selection?.kind === "episode" &&
-                    selection.season === season.season)
-                }
-                still={season.still}
-                sub={`${watched} / ${season.episodes.length} watched`}
-              />
-            );
-          })}
-        </ul>
-      </div>
+    <div className={cn(SURFACE_SCROLL, "max-h-scroll-lg")}>
+      <ul className={GRID}>
+        {seasons.map((season, index) => {
+          const watched = watchedIn(cursor, season);
+          return (
+            <Tile
+              checked={watched === season.episodes.length}
+              index={index}
+              key={season.season}
+              label={season.name}
+              onClick={() => onOpen(season)}
+              rating={ratings.season[season.season]}
+              still={season.still}
+              sub={`${watched} of ${season.episodes.length} watched`}
+            />
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** The second step: one season's episodes; a pick means "watched through here". */
+export function EpisodeGrid({
+  card,
+  cursor,
+  onPick,
+  ratings,
+}: {
+  card: SeasonCard;
+  cursor: Cursor;
+  ratings: Ratings;
+  onPick: (episode: number) => void;
+}): JSX.Element {
+  return (
+    <div className={cn(SURFACE_SCROLL, "max-h-scroll-lg")}>
+      <ul className={GRID}>
+        {card.episodes.map((episode, index) => (
+          <Tile
+            checked={isWatched(cursor, card.season, episode.number)}
+            index={index}
+            key={episode.number}
+            label={`Episode ${episode.number}`}
+            onClick={() => onPick(episode.number)}
+            rating={ratings.episode[episodeKey(card.season, episode.number)]}
+            still={episode.still}
+            sub={episode.name}
+          />
+        ))}
+      </ul>
     </div>
   );
 }

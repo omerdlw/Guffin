@@ -1,8 +1,7 @@
 /*
- * The home page answers the hand. Posters tilt a few degrees toward the
- * pointer and a sheen follows it; links draw their underline; an arrow nudges;
- * a row's arrows show while the row is being looked at. All of it waits for a
- * fine pointer and for motion to be welcome.
+ * The home page answers the hand. Links draw their underline; an arrow
+ * nudges; a row's arrows show while the row is being looked at. All of it
+ * waits for a fine pointer and for motion to be welcome.
  */
 
 [data-choreo="home"] .link-draw {
@@ -48,36 +47,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  [data-choreo="home"] [data-kind="media"] {
-    transform: perspective(900px) rotateX(calc(var(--ty, 0) * -3deg))
-      rotateY(calc(var(--tx, 0) * 3deg));
-    transition: transform var(--spring-smooth-time) var(--spring-smooth);
-  }
-
-  [data-choreo="home"] [data-kind="media"]:hover {
-    transition-duration: var(--spring-touch-time);
-    transition-timing-function: var(--spring-touch);
-  }
-
-  [data-choreo="home"] [data-kind="media"] [data-slot="frame"]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
-    background: radial-gradient(
-      60% 60% at calc(50% + var(--tx, 0) * 40%) calc(50% + var(--ty, 0) * 40%),
-      color-mix(in oklab, var(--color-content) 18%, transparent),
-      transparent
-    );
-    transition: opacity var(--spring-smooth-time) var(--spring-smooth);
-  }
-
-  [data-choreo="home"] [data-kind="media"]:hover [data-slot="frame"]::after {
-    opacity: 1;
-  }
-
   /* a row's arrows show while the row is looked at */
   [data-choreo="home"] [data-section="row"] .choreo-arrow {
     opacity: 0;

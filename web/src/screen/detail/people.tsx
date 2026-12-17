@@ -26,7 +26,7 @@ import { Image } from "@/design/primitives/image";
 import { tipProps } from "@/design/primitives/tip";
 import { Tooltip } from "@/design/primitives/tooltip";
 import { Button } from "@/design/primitives/button";
-import { cursorProps } from "@/motion/effects/cursor-props";
+import { cursorProps } from "@/motion/cursor/props";
 
 interface MoviePeopleProps {
   cast: PersonEntry[];

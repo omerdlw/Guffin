@@ -42,6 +42,16 @@ export const spring = (name: SpringName, delay = 0) => ({
   delay,
 });
 
+/**
+ * A size (width, height, a layout move) on a named spring's time, never
+ * overshooting: a size that swings past its mark lays its content out twice,
+ * and text and glass shake as it comes back.
+ */
+export const size = (name: SpringName, delay = 0) => ({
+  ...spring(name, delay),
+  bounce: 0,
+});
+
 export const leave = (name: SpringName) =>
   tween(exit(name).duration, EASE_EXIT);
 

@@ -21,31 +21,21 @@ import { Button } from "@/design/primitives/button";
 import { defineSurface, useSurfacePreload } from "@/design/dock/define";
 import {
   HighlightGroup,
-  useHighlight,
   useHighlightReset,
 } from "@/design/primitives/highlight";
 import { Icon } from "@/design/primitives/icon";
 import { Input, Textarea } from "@/design/primitives/input";
 import {
-  SURFACE_META,
   SURFACE_PANEL,
   SURFACE_STACK,
-  SURFACE_TEXT,
-  SURFACE_TILE_END,
-  SURFACE_TILE_INNER,
   SURFACE_TITLE,
+  SurfaceActions,
   SurfacePart,
   SurfaceStage,
-  tileVariants,
 } from "@/design/dock/surface";
 import { SurfaceSegmented } from "@/design/primitives/segmented";
+import { SurfaceHeader, SurfaceHeaderAction } from "@/design/dock/header";
 import { Switch } from "@/design/primitives/switch";
-const LIST_TILE_CLASS = cn(
-  tileVariants(),
-  SURFACE_TILE_END,
-  "group relative isolate select-none",
-);
-
 export const listFormSurface = defineSurface<{ data: ListFormData }>({
   component: ListFormSurface,
   description: ({ data }) =>
@@ -53,34 +43,6 @@ export const listFormSurface = defineSurface<{ data: ListFormData }>({
   icon: ({ data }) => (data.list ? "solar:pen-bold" : "solar:add-bold"),
   title: ({ data }) => (data.list ? "Edit List" : "New List"),
 });
-
-function TileMark({ icon }: { icon: string }): JSX.Element {
-  return (
-    <span
-      className={cn(
-        "center relative z-10 size-control-md shrink-0 bg-fill text-content-secondary group-hover:bg-fill-hover group-hover:text-content",
-        SURFACE_TILE_INNER,
-      )}
-    >
-      <Icon className="ui-glyph center" icon={icon} size={18} />
-    </span>
-  );
-}
-
-function TileText({
-  description,
-  label,
-}: {
-  description: string;
-  label: string;
-}): JSX.Element {
-  return (
-    <span className={cn(SURFACE_TEXT, "relative z-10")}>
-      <span className={SURFACE_TITLE}>{label}</span>
-      <span className={SURFACE_META}>{description}</span>
-    </span>
-  );
-}
 
 function Option({
   checked,
@@ -163,43 +125,6 @@ function KindChoice({
   );
 }
 
-function OrderLink({
-  disabled,
-  kind,
-  onOpen,
-}: {
-  disabled: boolean;
-  kind: ListKind;
-  onOpen: () => void;
-}): JSX.Element {
-  const highlight = useHighlight("film-order");
-
-  return (
-    <Button
-      className={cn(
-        LIST_TILE_CLASS,
-        "w-full cursor-pointer outline-none disabled:cursor-wait",
-      )}
-      disabled={disabled}
-      onClick={onOpen}
-      type="button"
-      {...highlight.props}
-    >
-      {highlight.node}
-      <TileMark icon="solar:sort-vertical-bold" />
-      <TileText
-        description={`Drag the ${LIST_KINDS[kind].nouns} into the order you keep them`}
-        label={kind === "series" ? "Series order" : "Film order"}
-      />
-      <Icon
-        className="center relative z-10 shrink-0 text-content-tertiary group-hover:translate-x-0.5"
-        icon="solar:alt-arrow-right-linear"
-        size={16}
-      />
-    </Button>
-  );
-}
-
 function ListFormSurface({ data }: { data: ListFormData }): JSX.Element {
   const router = useRouter();
   const { closeSurface, navigate, openSurface } = useDockActions();
@@ -258,6 +183,28 @@ function ListFormSurface({ data }: { data: ListFormData }): JSX.Element {
 
   return (
     <SurfaceStage>
+      {canOrder ? (
+        <SurfaceHeader>
+          <SurfaceHeaderAction
+            disabled={disabled}
+            icon="solar:sort-vertical-bold"
+            label={list.kind === "series" ? "Series order" : "Film order"}
+            onClick={() =>
+              void (
+                openSurface &&
+                listOrderSurface.open(openSurface, {
+                  data: {
+                    kind: list.kind,
+                    listId: list.id,
+                    title: list.title,
+                  },
+                })
+              )
+            }
+            text
+          />
+        </SurfaceHeader>
+      ) : null}
       <form onSubmit={save}>
         <HighlightGroup>
           <div className={SURFACE_STACK}>
@@ -324,44 +271,22 @@ function ListFormSurface({ data }: { data: ListFormData }): JSX.Element {
                 />
               </SurfacePart>
             </div>
-            {canOrder ? (
-              <SurfacePart name="item">
-                <OrderLink
-                  disabled={disabled}
-                  kind={list.kind}
-                  onOpen={() =>
-                    void (
-                      openSurface &&
-                      listOrderSurface.open(openSurface, {
-                        data: {
-                          kind: list.kind,
-                          listId: list.id,
-                          title: list.title,
-                        },
-                      })
-                    )
-                  }
-                />
-              </SurfacePart>
-            ) : null}
 
-            <SurfacePart className="flex items-center gap-2.5" name="item">
+            <SurfaceActions>
               {list ? (
                 <Button
                   intent="neutral"
-                  width="fill"
                   disabled={disabled}
                   loading={task.busy("delete")}
                   onClick={() => void remove()}
                   {...resetHighlight}
                 >
-                  <Icon icon="solar:trash-bin-trash-bold" size={15} />
+                  <Icon icon="solar:trash-bin-trash-bold" size={16} />
                   Delete
                 </Button>
               ) : null}
               <Button
                 intent="primary"
-                width="fill"
                 disabled={!draft.title.trim() || disabled}
                 loading={task.busy("save")}
                 type="submit"
@@ -369,7 +294,7 @@ function ListFormSurface({ data }: { data: ListFormData }): JSX.Element {
               >
                 {list ? "Save" : "Create list"}
               </Button>
-            </SurfacePart>
+            </SurfaceActions>
           </div>
         </HighlightGroup>
       </form>

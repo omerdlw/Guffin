@@ -16,6 +16,7 @@ import {
   applyMovieLibraryChange,
   EMPTY_MOVIE_LOG,
   type MovieLog,
+  watchCount,
 } from "@/social/diary/model";
 import { useLogPillRef, useMovieLogState } from "@/social/diary/hooks";
 import { movieLogSurface, listPickerSurface } from "@/social/surfaces";
@@ -254,13 +255,15 @@ export function MovieLogActions({
 function WatchedLabel({ log }: { log: MovieLog }): JSX.Element {
   const rating = log.review?.rating ?? null;
   const reviewed = Boolean(log.review?.content.trim());
-  const { watched } = log.library;
+  const times = watchCount(log);
+  const label = times > 1 ? `${times}x Watched` : "Watched";
 
-  if (!watched) return <ActionLabel>Watched…</ActionLabel>;
-  if (rating === null && !reviewed) return <ActionLabel>Watched…</ActionLabel>;
+  if (times === 0) return <ActionLabel>Watched…</ActionLabel>;
+  if (rating === null && !reviewed)
+    return <ActionLabel>{`${label}…`}</ActionLabel>;
   return (
     <span className="flex items-center gap-3">
-      <ActionLabel>Watched</ActionLabel>
+      <ActionLabel>{label}</ActionLabel>
       {rating === null ? null : <RatingStars rating={rating} size={12} />}
       {reviewed ? (
         <Icon aria-label="Reviewed" icon={REVIEW_ICON} size={14} />

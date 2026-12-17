@@ -17,7 +17,7 @@ import {
 import { useEngine } from "../core/react";
 import { readable } from "./gl";
 import type { Projector } from "./projector";
-import { cursorProps } from "@/motion/effects/cursor-props";
+import { cursorProps } from "@/motion/cursor/props";
 
 export const PORTRAIT_MEDIA = "(width < 40rem)";
 

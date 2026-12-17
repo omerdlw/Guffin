@@ -3,7 +3,7 @@
 import { type JSX, useState } from "react";
 import { globalEvents } from "@omerdlw/base-framework/events";
 import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
-import { cn, TONE } from "@/design/tokens";
+import { cn } from "@/design/tokens";
 import { SOCIAL_EVENTS } from "@/social/follows/model";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { formatShortDate } from "@/lib/format";
@@ -16,6 +16,7 @@ import { isRated, type MovieReview, REVIEW_EVENTS, REVIEW_ICON } from "./model";
 import { Avatar } from "@/design/primitives/avatar";
 import { defineSurface } from "@/design/dock/define";
 import { DockLink } from "@/design/dock/link";
+import { SurfaceHeader, SurfaceHeaderAction } from "@/design/dock/header";
 import { Icon } from "@/design/primitives/icon";
 import { Image } from "@/design/primitives/image";
 import {
@@ -29,6 +30,7 @@ import {
   SURFACE_TILE_INNER,
   SURFACE_TITLE,
   SurfaceLoading,
+  SurfaceNote,
   SurfacePart,
   SurfaceStage,
   SurfaceSwap,
@@ -71,10 +73,14 @@ function useMemberReview({ tmdbId, username }: ReviewTarget) {
   );
 }
 
-function Note({ children }: { children: JSX.Element }): JSX.Element {
+function Note(props: {
+  description?: string;
+  icon: string;
+  title: string;
+}): JSX.Element {
   return (
-    <SurfacePart className="center min-h-40 flex-col text-center" name="note">
-      {children}
+    <SurfacePart name="note">
+      <SurfaceNote {...props} />
     </SurfacePart>
   );
 }
@@ -188,7 +194,7 @@ function ReviewSheet({
         </div>
       ) : null}
 
-      <footer className="mt-2 flex items-center justify-between gap-3 px-2 pb-2">
+      <footer className="mt-2 flex items-center px-2 pb-2">
         <ReviewActions
           id={review.id}
           isOwner={isOwner}
@@ -198,12 +204,6 @@ function ReviewSheet({
           quietZero
           signedIn={viewerId !== null}
         />
-        <DockLink
-          className={cn(TONE.link, "pr-2")}
-          href={movieReviewsHref(target.tmdbId)}
-        >
-          All reviews
-        </DockLink>
       </footer>
     </article>
   );
@@ -218,11 +218,21 @@ function ReviewSurface({ target }: { target: ReviewTarget }): JSX.Element {
 
   return (
     <SurfaceStage>
+      <SurfaceHeader>
+        <SurfaceHeaderAction
+          href={movieReviewsHref(target.tmdbId)}
+          icon="solar:chat-round-line-bold"
+          label="All reviews"
+          text
+        />
+      </SurfaceHeader>
       <SurfaceSwap className={SURFACE_STACK} cue="items" id={status}>
         {source.status === "error" ? (
-          <Note>
-            <p className="text-body text-content-secondary">{source.error}</p>
-          </Note>
+          <Note
+            description={source.error}
+            icon="solar:danger-bold"
+            title="Couldn't load this review"
+          />
         ) : source.status === "loading" ? (
           <SurfaceLoading />
         ) : (
@@ -240,11 +250,11 @@ function ReviewSurface({ target }: { target: ReviewTarget }): JSX.Element {
                 />
               </SurfacePart>
             ) : (
-              <Note>
-                <p className="text-body text-content-secondary">
-                  This review isn&apos;t here anymore
-                </p>
-              </Note>
+              <Note
+                description="Its author may have taken it down"
+                icon={REVIEW_ICON}
+                title="This review isn't here anymore"
+              />
             )}
           </>
         )}

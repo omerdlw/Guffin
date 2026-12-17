@@ -28,7 +28,7 @@ import { Select } from "@/design/primitives/select";
 import { tipProps } from "@/design/primitives/tip";
 import { Toggle } from "@/design/primitives/toggle";
 import { Button } from "@/design/primitives/button";
-import { cursorProps } from "@/motion/effects/cursor-props";
+import { cursorProps } from "@/motion/cursor/props";
 
 export type AwardsGrouping = "board" | "organizations" | "timeline";
 
