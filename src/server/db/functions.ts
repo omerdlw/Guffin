@@ -55,6 +55,10 @@ export interface DbFunctions {
     args: { p_tmdb_id: number | null };
     returns: { watched: number; liked: number; listed: number }[];
   };
+  import_letterboxd: {
+    args: { p_films: unknown | null };
+    returns: unknown | null;
+  };
   prune_account_data: { args: Record<string, never>; returns: unknown | null };
   refresh_film_stats: { args: Record<string, never>; returns: null };
   refresh_home_pulse: { args: Record<string, never>; returns: null };
@@ -180,6 +184,7 @@ export const DB_FUNCTIONS = {
     ],
   },
   get_series_stats: { kind: "set", args: [["p_tmdb_id", "integer"]] },
+  import_letterboxd: { kind: "scalar", args: [["p_films", "jsonb"]] },
   prune_account_data: { kind: "scalar", args: [] },
   refresh_film_stats: { kind: "scalar", args: [] },
   refresh_home_pulse: { kind: "scalar", args: [] },

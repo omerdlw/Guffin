@@ -8,6 +8,7 @@ import { PasskeysPanel } from "./settings/passkeys";
 import { ProvidersPanel } from "./settings/providers";
 import { DeletePanel, EmailForm } from "./settings/security";
 import { SessionsPanel } from "./settings/sessions";
+import { LetterboxdPanel } from "@/social/letterboxd/panel";
 import { SafetyPeoplePanel } from "@/social/safety/people";
 import { Button } from "@/design/primitives/button";
 import { defineSurface } from "@/design/dock/define";
@@ -65,6 +66,11 @@ const SETTINGS_SECTIONS = {
     icon: "solar:forbidden-circle-bold",
     title: "Blocked & muted",
   },
+  letterboxd: {
+    description: "Bring your films in, or take them with you",
+    icon: "solar:clapperboard-play-bold",
+    title: "Letterboxd",
+  },
   delete: {
     description: "Remove your account for good",
     icon: "solar:trash-bin-trash-bold",
@@ -87,6 +93,7 @@ const OVERVIEW_GROUPS: readonly {
     sections: ["email", "providers", "passkeys", "sessions"],
   },
   { label: "Privacy", sections: ["blocked"] },
+  { label: "Your films", sections: ["letterboxd"] },
   { label: "Danger zone", sections: ["delete"] },
 ];
 
@@ -219,6 +226,8 @@ function Panel({
       );
     case "blocked":
       return <SafetyPeoplePanel />;
+    case "letterboxd":
+      return <LetterboxdPanel />;
     case "delete":
       return <DeletePanel />;
   }
