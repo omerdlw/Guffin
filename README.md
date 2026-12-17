@@ -19,6 +19,7 @@ src/
 ├── motion/    choreography, cursor, effects, webgl
 ├── server/    db, tmdb, auth, actions and routes (server only)
 └── lib/       shared helpers
+worker/        Cloudflare Worker entry and cron schedules
 scripts/       dev server, token and icon generators, lint rules, db migrations
 tests/         vitest
 docs/          architecture and design system

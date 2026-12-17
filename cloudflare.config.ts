@@ -1,12 +1,16 @@
-import { bindings, defineConfig, defineWorker } from "cf/config";
+import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
+import { CRON_JOBS } from "./worker/jobs";
 
 export default defineConfig({
   worker: defineWorker({
     name: "guffin",
-    entrypoint: "vinext/server/fetch-handler",
+    entrypoint: "./worker/index.ts",
     compatibilityDate: "2026-12-09",
     compatibilityFlags: ["nodejs_compat"],
     domains: ["guffin.fun", "www.guffin.fun"],
+    triggers: Object.keys(CRON_JOBS).map((schedule) =>
+      triggers.scheduled({ schedule }),
+    ),
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
@@ -25,6 +29,7 @@ export default defineConfig({
         "https://enjoyed-burro-288598.upstash.io",
       ),
       BETTER_AUTH_SECRET: bindings.secret(),
+      CRON_SECRET: bindings.secret(),
       DATABASE_URL: bindings.secret(),
       GITHUB_CLIENT_SECRET: bindings.secret(),
       GOOGLE_CLIENT_SECRET: bindings.secret(),

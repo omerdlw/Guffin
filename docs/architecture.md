@@ -9,7 +9,9 @@ design system (tokens, glass, motion, components) is in `docs/design/`.
   (`reactCompiler` in `next.config.mjs`, `compiler: true` in `vite.config.ts`).
   Components pass the `react-hooks` compiler rules.
 - **Deploy:** vinext builds the app for Cloudflare (`vite build`,
-  `cloudflare.config.ts`). `next build` still runs as a check.
+  `cloudflare.config.ts`). `next build` still runs as a check. The Worker entry
+  `worker/index.ts` hands requests to vinext and, on the schedules in
+  `worker/jobs.ts`, calls the `/api/cron` routes signed with `CRON_SECRET`.
 - **Data:** Postgres with row-level security through Drizzle, Better Auth,
   TMDB and MDBList, Sentry for errors.
 - **Framework:** `@omerdlw/base-framework` 4 supplies the page kernel, dock,
