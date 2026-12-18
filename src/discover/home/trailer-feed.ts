@@ -1,6 +1,7 @@
 import "server-only";
 import { getTitleVideos } from "@/server/tmdb/client";
 import type { HomeTitle, Trailer } from "./model";
+import { DAY_MS } from "@/lib/format";
 
 const TRAILER_LIMIT = 12;
 
@@ -51,7 +52,7 @@ export async function getTrailers(
   const trailers = found
     .filter((trailer): trailer is Trailer => trailer !== null)
     .sort((a, b) => stamp(b.publishedAt) - stamp(a.publishedAt));
-  const cutoff = Date.now() - RECENT_DAYS * 86_400_000;
+  const cutoff = Date.now() - RECENT_DAYS * DAY_MS;
   const recent = trailers.filter(
     (trailer) => stamp(trailer.publishedAt) >= cutoff,
   );

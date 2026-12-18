@@ -52,7 +52,7 @@ const entries = (prefix: string, table: Record<string, string | number>) =>
 const rem = (px: number) => `${px / 16}rem`;
 const px = (n: number) => `${n}px`;
 
-export function typeCss(): string {
+function typeCss(): string {
   return (
     block("@theme static", {
       "--font-*": "initial",
@@ -76,7 +76,7 @@ export function typeCss(): string {
   );
 }
 
-export function shapeCss(): string {
+function shapeCss(): string {
   return (
     block("@theme", {
       "--radius-*": "initial",
@@ -107,7 +107,7 @@ export function shapeCss(): string {
 const bezier = (curve: readonly number[]) =>
   `cubic-bezier(${curve.join(", ")})`;
 
-export function motionCss(): string {
+function motionCss(): string {
   const springs: Record<string, string> = {};
   for (const name of Object.keys(SPRINGS) as SpringName[]) {
     const { duration, ease } = spring(name);
@@ -126,7 +126,7 @@ export function motionCss(): string {
   );
 }
 
-export function softCss(): string {
+function softCss(): string {
   const list = SOFT_PROPERTIES.join(", ");
   return (
     `@layer base {\n` +
@@ -179,7 +179,7 @@ const lifted = (t: Record<ContentRank, Tone>) => ({
   "--color-content-tertiary": "var(--color-content-secondary)",
 });
 
-export function contentCss(): string {
+function contentCss(): string {
   const page = tones("page");
   const glass = tones("glass");
   for (const t of [page, glass]) {
@@ -245,7 +245,7 @@ export const STYLESHEETS: Record<string, () => string> = {
   "src/design/styles/deal.css": dealCss,
 };
 
-export interface DocTable {
+interface DocTable {
   doc: string;
   header: string[];
   align?: ("left" | "right")[];

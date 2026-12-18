@@ -81,7 +81,6 @@ function useExplore(first: ExploreFilters, initial: ExplorePage) {
     window.history.replaceState(window.history.state, "", exploreHref(next));
   };
 
-  /** Changes the filters and loads the first page they find. */
   const choose = (change: Partial<ExploreFilters>) => {
     if (loading) return;
     const next = { ...filters, ...change };
@@ -89,7 +88,6 @@ function useExplore(first: ExploreFilters, initial: ExplorePage) {
     void load(next, 1);
   };
 
-  /** A new region only changes the results when a platform is picked. */
   const chooseRegion = (region: string) => {
     if (filters.provider !== null) choose({ provider: null, region });
     else if (filters.region !== null) keep({ ...filters, region: null });

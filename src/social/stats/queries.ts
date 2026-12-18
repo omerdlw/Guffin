@@ -36,10 +36,8 @@ import {
   type YearStats,
 } from "./model";
 
-/** A year of diary rows is read whole up to this many entries. */
 const YEAR_LIMIT = 5_000;
 
-/** Films with no catalogued runtime are looked up on TMDB, this many at most. */
 const RUNTIME_LOOKUPS = 40;
 
 const LOOKUP_BATCH = 4;
@@ -64,7 +62,6 @@ function genreIds(payload: unknown): number[] {
     : [];
 }
 
-/** The first year this account logged anything, or the year it joined. */
 export async function getFirstStatsYear({
   accountId,
   joined,
@@ -174,7 +171,6 @@ async function filmFacts(
   return facts;
 }
 
-/** A member's year in film and series, read from their own diary. */
 export async function getYearStats({
   accountId,
   firstYear,

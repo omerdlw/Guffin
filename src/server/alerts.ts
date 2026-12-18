@@ -5,15 +5,11 @@ import { admin } from "@/server/db/client";
 import { type Digest, sendEmail, weeklyDigestEmail } from "@/server/email";
 import { getSeriesAiring } from "@/server/tmdb/client";
 import { SITE } from "@/lib/site";
+import { DAY_MS } from "@/lib/format";
 
-/** Series looked up on TMDB per run, which keeps each run's requests small. */
-export const SERIES_PER_RUN = 40;
-/** Weekly emails sent per run. Hourly runs stay under 100 emails a day. */
-export const DIGESTS_PER_RUN = 4;
-/** An episode older than this when first seen is old news, not an alert. */
-export const EPISODE_FRESH_DAYS = 3;
-
-const DAY_MS = 86_400_000;
+const SERIES_PER_RUN = 40;
+const DIGESTS_PER_RUN = 4;
+const EPISODE_FRESH_DAYS = 3;
 
 type SeriesToCheck = {
   checked: boolean;
@@ -29,13 +25,12 @@ type DueDigest = {
   name: string;
 };
 
-export function daysSince(day: string, now: Date): number {
+function daysSince(day: string, now: Date): number {
   const then = Date.parse(`${day}T00:00:00Z`);
   const today = Date.parse(`${now.toISOString().slice(0, 10)}T00:00:00Z`);
   return Math.round((today - then) / DAY_MS);
 }
 
-/** The words of a new episode alert, or null when nothing new aired. */
 export function episodeMessage(
   previous: { episode: number | null; season: number | null },
   last: { airDate: string | null; episode: number; season: number } | null,
@@ -54,7 +49,6 @@ export function episodeMessage(
     : `Season ${last.season}, episode ${last.episode} is out`;
 }
 
-/** The ISO week a date falls in, as 2026-W51. */
 export function isoWeek(now: Date): string {
   const day = new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),

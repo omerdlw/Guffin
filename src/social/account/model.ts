@@ -338,7 +338,6 @@ export function toActivityItem(
   };
 }
 
-/** What a member wants to hear about. Every alert is on until turned off. */
 export const ALERT_SETTINGS = {
   episodeAlerts: {
     description: "When a series you follow gets a new episode or season",

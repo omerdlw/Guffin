@@ -76,13 +76,11 @@ function rateLimitStorage(): NonNullable<
 
 const siteUrl = getSiteUrl();
 
-/** Browsers that signed in before, remembered so their sign-ins stay quiet. */
 const KNOWN_DEVICE_COOKIE = `${AUTH_COOKIE_PREFIX}.known_device`;
 const KNOWN_DEVICE_LIMIT = 5;
 const KNOWN_DEVICE_MAX_AGE = 365 * DAY;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-/** A brand-new account's first sign-ins send no alert. */
 const NEW_ACCOUNT_GRACE_MS = 10 * 60 * 1000;
 
 interface CreatedSession {
@@ -105,10 +103,6 @@ function background(task: () => Promise<void>): void {
   }
 }
 
-/**
- * Emails the account owner when a browser that hasn't signed in to this
- * account before does, so a stolen session or code doesn't go unseen.
- */
 async function noticeSignIn(
   session: CreatedSession,
   ctx: GenericEndpointContext | null,

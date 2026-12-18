@@ -41,11 +41,6 @@ const worker = {
   },
 };
 
-/**
- * On Workers, `Sentry.init()` in `src/instrumentation.ts` only sets the
- * release: the server SDK starts here, around the Worker entry, so errors in
- * requests and in the scheduled jobs reach Sentry. Without a DSN it stays off.
- */
 function sentryWorkerOptions(env: Env): CloudflareOptions | undefined {
   const dsn = (
     env.NEXT_PUBLIC_SENTRY_DSN ?? process.env.NEXT_PUBLIC_SENTRY_DSN

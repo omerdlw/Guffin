@@ -10,11 +10,6 @@ interface GlobalErrorProps {
   reset: () => void;
 }
 
-/**
- * Replaces the root layout when it throws, so the error boundary in
- * `error.tsx` can't catch it. It reports to Sentry by itself, since the report
- * sink lives in the providers the root layout failed to render.
- */
 export default function GlobalError({
   error,
   reset,

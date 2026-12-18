@@ -74,7 +74,7 @@ export function heroLabel(
 export const markedLabel = (season: number, episode: number): string =>
   `Marked through S${season}·E${episode}`;
 
-export interface EpisodeCard {
+interface EpisodeCard {
   name: string;
   number: number;
   still: string | null;

@@ -140,7 +140,7 @@ type TmdbImageSizes = {
   [K in keyof typeof TMDB_IMAGE_SIZES]: (typeof TMDB_IMAGE_SIZES)[K][number];
 };
 
-export type TmdbImageKind = keyof TmdbImageSizes;
+type TmdbImageKind = keyof TmdbImageSizes;
 
 const ORIGINAL_WIDTH: Record<TmdbImageKind, number> = {
   backdrop: 3840,

@@ -54,7 +54,7 @@ const DISCOVER_SORTS = [
   "vote_average.desc",
 ] as const;
 
-export type SeriesDiscoverSort = (typeof DISCOVER_SORTS)[number];
+type SeriesDiscoverSort = (typeof DISCOVER_SORTS)[number];
 
 export interface SeriesDiscoverOptions extends SeriesDetailsOptions {
   company?: number | null;

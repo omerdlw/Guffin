@@ -7,7 +7,7 @@ const REGION_CODE = /^[A-Z]{2}$/;
 
 export const FALLBACK_REGION = "US";
 
-export function deviceRegion(): string | null {
+function deviceRegion(): string | null {
   const language = typeof navigator === "undefined" ? "" : navigator.language;
   const own = language.split("-")[1]?.toUpperCase();
   return own && REGION_CODE.test(own) ? own : null;

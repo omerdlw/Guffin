@@ -30,8 +30,8 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export type SeriesList = (typeof SERIES_LISTS)[number];
 
-export type SeriesAiring = z.output<typeof seriesAiringSchema>;
-export type TitleVideo = z.output<typeof titleVideosSchema>[number];
+type SeriesAiring = z.output<typeof seriesAiringSchema>;
+type TitleVideo = z.output<typeof titleVideosSchema>[number];
 
 interface FeedOptions {
   page?: number;
@@ -40,7 +40,7 @@ interface FeedOptions {
 
 const DAILY_GENRES = "10767,10763,10766";
 
-export interface SeriesAiredOptions extends FeedOptions {
+interface SeriesAiredOptions extends FeedOptions {
   from: string;
   to: string;
 }

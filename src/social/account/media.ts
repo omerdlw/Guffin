@@ -1,15 +1,6 @@
-/**
- * Uploaded profile pictures: the avatar and the page background. The browser
- * shrinks a picture before it sends it (`settings/upload.ts`), the server
- * checks its bytes and keeps it in the `MEDIA` R2 bucket
- * (`src/server/media.ts`), and `/media/<key>` serves it back.
- */
-
 export const MEDIA_KINDS = {
   avatar: {
-    /** Encoded size the server accepts, after the browser has shrunk it. */
     maxBytes: 1024 * 1024,
-    /** Longest edge, in pixels. */
     maxEdge: 512,
     square: true,
   },
@@ -32,9 +23,8 @@ export const MEDIA_KIND_NAMES = Object.keys(MEDIA_KINDS) as [
 
 export const MEDIA_UPLOAD_URL = "/api/account/media";
 
-export const MEDIA_PATH = "/media/";
+const MEDIA_PATH = "/media/";
 
-/** What the file picker offers; the server sniffs the bytes as well. */
 export const MEDIA_ACCEPT = "image/jpeg,image/png,image/webp";
 
 const MEDIA_KEY = new RegExp(
@@ -49,7 +39,6 @@ export function mediaUrl(key: string): string {
   return `${MEDIA_PATH}${key}`;
 }
 
-/** The bucket key behind an uploaded picture's URL, or null for any other. */
 export function mediaKeyOf(url: string | null | undefined): string | null {
   if (!url?.startsWith(MEDIA_PATH)) return null;
   const key = url.slice(MEDIA_PATH.length);

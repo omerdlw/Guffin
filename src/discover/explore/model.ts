@@ -2,7 +2,7 @@ import { GENRE_NAMES } from "@/lib/tmdb";
 import { readParam, type SearchParams } from "@/lib/http";
 import type { CompanyFilm, CompanyPage } from "@/screen/company/model";
 
-export const EXPLORE_HREF = "/discover";
+const EXPLORE_HREF = "/discover";
 
 export const EXPLORE_ICON = "solar:widget-bold";
 
@@ -25,9 +25,8 @@ export type ExploreSort = (typeof EXPLORE_SORTS)[number]["key"];
 
 export const EXPLORE_RATINGS = [6, 7, 8] as const;
 
-export const EXPLORE_FIRST_DECADE = 1920;
+const EXPLORE_FIRST_DECADE = 1920;
 
-/** Series genres differ from film genres on TMDB. */
 const SERIES_GENRE_NAMES: Record<number, string> = {
   16: "Animation",
   18: "Drama",
@@ -57,7 +56,6 @@ export const EXPLORE_GENRES: Record<
   series: byName(SERIES_GENRE_NAMES),
 };
 
-/** Common watch regions, shown first; any two-letter code works. */
 export const EXPLORE_REGIONS = [
   "AU",
   "BR",
@@ -86,16 +84,6 @@ export interface ExploreFilters {
   region: string | null;
   sort: ExploreSort;
 }
-
-export const DEFAULT_EXPLORE_FILTERS: ExploreFilters = {
-  decade: null,
-  genre: null,
-  kind: "films",
-  provider: null,
-  rating: null,
-  region: null,
-  sort: "popular",
-};
 
 export type ExploreTitle = CompanyFilm;
 
@@ -136,7 +124,6 @@ function readKey<K extends string>(
   return options.find((option) => option.key === value)?.key ?? fallback;
 }
 
-/** Reads the filters a /discover address carries, dropping any that don't fit. */
 export function readExploreFilters(query: SearchParams): ExploreFilters {
   const kind = readKey(query, "kind", EXPLORE_KINDS, "films");
   const genre = readId(query, "genre");
@@ -164,7 +151,6 @@ export function readExploreFilters(query: SearchParams): ExploreFilters {
   };
 }
 
-/** The address for a set of filters, leaving out what is at its default. */
 export function exploreHref(filters: ExploreFilters): string {
   const params = new URLSearchParams();
   if (filters.kind !== "films") params.set("kind", filters.kind);

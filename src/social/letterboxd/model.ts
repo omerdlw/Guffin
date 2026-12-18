@@ -1,7 +1,7 @@
 import { REVIEW_MAX_LENGTH } from "@/social/reviews/model";
 import { readCsvRecords } from "./csv";
 
-export const LETTERBOXD_FILES = [
+const LETTERBOXD_FILES = [
   "diary",
   "likes",
   "ratings",
@@ -31,7 +31,7 @@ export const EXPORT_LISTS = {
 
 export type ExportList = keyof typeof EXPORT_LISTS;
 
-export interface DiaryWatch {
+interface DiaryWatch {
   rewatch: boolean;
   watchedOn: string;
 }

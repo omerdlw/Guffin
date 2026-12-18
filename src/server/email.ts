@@ -5,7 +5,7 @@ import nodemailer, { type Transporter } from "nodemailer";
 import { Resend } from "resend";
 import { describeUserAgent } from "@/lib/device";
 
-export interface Message {
+interface Message {
   idempotencyKey?: string;
   subject: string;
   text: string;
@@ -91,7 +91,7 @@ const SIGN_IN_TIME_FORMAT = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
-export interface SignIn {
+interface SignIn {
   country: string | null;
   createdAt: Date;
   ipAddress: string | null;
@@ -99,7 +99,6 @@ export interface SignIn {
   userAgent: string | null;
 }
 
-/** Tells someone their account was opened from a browser it hasn't seen. */
 export function newSignInEmail(
   to: string,
   siteUrl: string,
@@ -127,7 +126,7 @@ export function newSignInEmail(
   };
 }
 
-export interface DigestTitle {
+interface DigestTitle {
   kind: "movie" | "series";
   names: string[];
   people: number;
@@ -155,10 +154,6 @@ function digestLine(siteUrl: string, entry: DigestTitle): string {
   return `- ${entry.title}${year}, watched by ${who}\n  ${siteUrl}${path}`;
 }
 
-/**
- * The weekly email: what the people someone follows watched and how many
- * notifications wait for them. Returns null when there is nothing to say.
- */
 export function weeklyDigestEmail(
   to: string,
   name: string,

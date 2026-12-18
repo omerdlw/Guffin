@@ -25,6 +25,7 @@ import {
   networkDetailsSchema,
 } from "@/server/tmdb/schemas";
 import { isTmdbId, tmdbErrors } from "@/server/tmdb/transport";
+import { DAY_MS } from "@/lib/format";
 
 export const COMPANY_MAX_PAGE = 500;
 
@@ -102,7 +103,7 @@ function shelfQueries(
   popularVotes: number,
 ): Record<FilmShelfKey, { options: ShelfOptions; title: string }> {
   const today = new Date();
-  const tomorrow = new Date(today.getTime() + 86_400_000);
+  const tomorrow = new Date(today.getTime() + DAY_MS);
   return {
     popular: {
       options: { minVotes: popularVotes, sort: "popularity.desc" },
