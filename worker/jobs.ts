@@ -2,6 +2,7 @@ export const CRON_JOBS = {
   "*/20 * * * *": "/api/cron/home",
   "0 * * * *": "/api/cron/taste",
   "30 3 * * *": "/api/cron/prune",
+  "15 * * * *": "/api/cron/alerts",
 } as const satisfies Record<string, `/api/cron/${string}`>;
 
 export type CronSchedule = keyof typeof CRON_JOBS;

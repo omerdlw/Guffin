@@ -53,6 +53,8 @@ export const accountDiary = pgTable("account_diary", {
     .default(DB_DEFAULT),
   watchedAt: timestamptz("watched_at").notNull().default(DB_DEFAULT),
   isRewatch: boolean("is_rewatch").notNull().default(DB_DEFAULT),
+  tags: text("tags").array().notNull().default(DB_DEFAULT),
+  watchedWith: text("watched_with").array().notNull().default(DB_DEFAULT),
   createdAt: timestamptz("created_at").notNull().default(DB_DEFAULT),
   updatedAt: timestamptz("updated_at").notNull().default(DB_DEFAULT),
 });
@@ -102,6 +104,15 @@ export const accountMutes = pgTable(
   },
   (table) => [primaryKey({ columns: [table.muterId, table.mutedId] })],
 );
+
+export const accountSettings = pgTable("account_settings", {
+  accountId: uuid("account_id").primaryKey(),
+  releaseAlerts: boolean("release_alerts").notNull().default(DB_DEFAULT),
+  episodeAlerts: boolean("episode_alerts").notNull().default(DB_DEFAULT),
+  weeklyDigest: boolean("weekly_digest").notNull().default(DB_DEFAULT),
+  digestSentAt: timestamptz("digest_sent_at"),
+  updatedAt: timestamptz("updated_at").notNull().default(DB_DEFAULT),
+});
 
 export const accountReports = pgTable("account_reports", {
   id: uuid("id").primaryKey().default(DB_DEFAULT),

@@ -6,15 +6,19 @@ import {
   OFFSET,
   oneOf,
   pageLoader,
+  readAction,
   TMDB_ID,
   writeAction,
 } from "@/server/action";
 import { pgErrorCode } from "@/server/db/client";
-import { accountFavorites } from "@/server/db/schema";
+import { accountFavorites, accountSettings } from "@/server/db/schema";
 import { type ActionResult, fail, ok } from "@/lib/result";
 import {
   ACTIVITY_GROUPS,
+  ALERT_SETTINGS,
+  type AlertSettings,
   type CurrentAccount,
+  DEFAULT_ALERT_SETTINGS,
   FAVORITES_MAX,
   LIBRARY_SORTS,
 } from "@/social/account/model";
@@ -148,3 +152,52 @@ export const loadLibraryPage = pageLoader(
 export async function resetRouterCache(): Promise<void> {
   revalidatePath("/", "layout");
 }
+
+export const getAlertSettingsAction = readAction(
+  {
+    fallback: "Couldn't load your notification settings. Please try again",
+    input: [],
+    name: "Alert settings read",
+  },
+  async (
+    _,
+    { session, userId },
+  ): Promise<ActionResult<{ settings: AlertSettings }>> => {
+    if (!userId) return ok({ settings: DEFAULT_ALERT_SETTINGS });
+    const [row] = await session.db
+      .select({
+        episodeAlerts: accountSettings.episodeAlerts,
+        releaseAlerts: accountSettings.releaseAlerts,
+        weeklyDigest: accountSettings.weeklyDigest,
+      })
+      .from(accountSettings)
+      .where(eq(accountSettings.accountId, userId))
+      .limit(1);
+    return ok({ settings: row ?? DEFAULT_ALERT_SETTINGS });
+  },
+);
+
+export const setAlertSettingAction = writeAction(
+  {
+    fallback: "Couldn't save that setting. Please try again",
+    input: [
+      z.enum(Object.keys(ALERT_SETTINGS) as [keyof typeof ALERT_SETTINGS]),
+      z.boolean(),
+    ],
+    name: "Alert setting change",
+  },
+  async (
+    [setting, on],
+    { session, userId },
+  ): Promise<ActionResult<{ on: boolean }>> => {
+    const change: Partial<AlertSettings> & { updatedAt: string } = {
+      updatedAt: new Date().toISOString(),
+    };
+    change[setting] = on;
+    await session.db
+      .insert(accountSettings)
+      .values({ accountId: userId, ...change })
+      .onConflictDoUpdate({ set: change, target: accountSettings.accountId });
+    return ok({ on });
+  },
+);

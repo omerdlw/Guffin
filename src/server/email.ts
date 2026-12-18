@@ -126,3 +126,69 @@ export function newSignInEmail(
     to,
   };
 }
+
+export interface DigestTitle {
+  kind: "movie" | "series";
+  names: string[];
+  people: number;
+  title: string;
+  tmdbId: number;
+  year: number | null;
+}
+
+export interface Digest {
+  titles: DigestTitle[];
+  unread: number;
+}
+
+function digestLine(siteUrl: string, entry: DigestTitle): string {
+  const others = entry.people - entry.names.length;
+  const who =
+    others > 0
+      ? `${entry.names.join(", ")} and ${others} more`
+      : entry.names.join(" and ");
+  const year = entry.year ? ` (${entry.year})` : "";
+  const path =
+    entry.kind === "series"
+      ? `/series/${entry.tmdbId}`
+      : `/movie/${entry.tmdbId}`;
+  return `- ${entry.title}${year}, watched by ${who}\n  ${siteUrl}${path}`;
+}
+
+/**
+ * The weekly email: what the people someone follows watched and how many
+ * notifications wait for them. Returns null when there is nothing to say.
+ */
+export function weeklyDigestEmail(
+  to: string,
+  name: string,
+  siteUrl: string,
+  week: string,
+  digest: Digest,
+): Message | null {
+  if (digest.titles.length === 0 && digest.unread === 0) return null;
+  const sections = [name ? `Hi ${name},` : "Hi,"];
+  if (digest.titles.length > 0) {
+    sections.push(
+      "Here's what the people you follow watched this week:",
+      digest.titles.map((entry) => digestLine(siteUrl, entry)).join("\n"),
+    );
+  }
+  if (digest.unread > 0) {
+    sections.push(
+      `You have ${digest.unread} unread ${digest.unread === 1 ? "notification" : "notifications"} waiting at ${siteUrl}`,
+    );
+  }
+  sections.push(
+    "You get this once a week. To stop it, open Account settings > Notifications and turn off the weekly email.",
+  );
+  return {
+    idempotencyKey: `digest/${createHash("sha256").update(`${to}:${week}`).digest("hex")}`,
+    subject:
+      digest.titles.length > 0
+        ? "This week on Guffin: what your friends watched"
+        : "This week on Guffin",
+    text: sections.join("\n\n"),
+    to,
+  };
+}
