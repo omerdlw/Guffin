@@ -18,10 +18,9 @@ and `var(--color-content)` are one colour. Names that start with an underscore
 
 ### Where the colours come from
 
-The default theme is **dark** (`color-scheme: dark`), built from one colour:
-**the page**, which follows the picture on screen. A light theme re-declares
-the same roles (section "The light theme" below); text over a picture keeps
-one value in both.
+There is one theme, **dark** (`color-scheme: dark`), built from one colour:
+**the page**, which follows the picture on screen. There is no light mode, no
+`data-theme` and no second value for text over a picture.
 
 ```
 picture ──► framework ambient, ground "dark" (configureAmbient in src/app/providers.tsx)
@@ -311,27 +310,6 @@ a picture whose mean light is over the key (0.3) is printed down toward it by a
 square root, never below 0.8 gain; highlights roll off on a shoulder from 0.72
 instead of clipping. The spill takes the same gain. Behind a tall hero's words
 a scrim centred 70% down the frame takes up to 24% of the light (`TALL_SCRIM`).
-
-### The light theme
-
-`styles/themes/light.css` is hand-written (not `npm run tokens`) and applies
-when `<html>` carries `data-theme="light"`. `THEME_SCRIPT`
-(`src/lib/appearance.ts`) sets it before paint from the visitor's choice in
-Account settings > Appearance (System, Light, Dark; stored in `localStorage`),
-and System follows `prefers-color-scheme`. With no script the page is dark.
-
-- **The page** keeps the picture's hue: L 0.975, chroma ×0.5 of
-  `--ambient-page`, at most 0.018. `--_light-white` turns into ink (L 0.2), so
-  fills and borders darken the ground instead of lightening it; raised and
-  overlay surfaces sit a step lighter.
-- **Content** is ink: L 0.2 / 0.36 / 0.45 / 0.54 on the page, 0.2 / 0.34 /
-  0.40 / 0.48 on glass. `tests/contrast.test.ts` holds both to the same
-  ratios as the dark theme.
-- **Accent and signals** go darker (accent L 0.5; signals at APCA Lc 70 on
-  the page) so they read on a light ground.
-- **Glass** is a light tint (84%) with a brighter frost and softer shadows.
-- **`.on-media`** stays light: text laid on a picture keeps its dark-theme
-  values.
 
 ## 3.2 Opacity
 

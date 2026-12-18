@@ -4,7 +4,6 @@ import { Geist, Newsreader, Ultra } from "next/font/google";
 import localFont from "next/font/local";
 import { connection } from "next/server";
 import { LOADING_HANDOFF_SCRIPT } from "@/app/_route/handoff";
-import { THEME_SCRIPT } from "@/lib/appearance";
 import { TMDB_IMAGE_BASE_URL } from "@/lib/tmdb";
 import { SITE } from "@/lib/site";
 import { Providers } from "./providers";
@@ -61,7 +60,6 @@ export default async function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <link href={IMAGE_ORIGIN} rel="preconnect" />
         <link crossOrigin="anonymous" href={IMAGE_ORIGIN} rel="preconnect" />
       </head>

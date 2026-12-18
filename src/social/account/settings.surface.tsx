@@ -2,7 +2,6 @@
 
 import { useDockActions } from "@omerdlw/base-framework/dock";
 import { cn, TONE } from "@/design/tokens";
-import { AppearancePanel } from "./settings/appearance";
 import { MediaForm, AccountForm } from "./settings/identity";
 import { Mark, useSecurity } from "./settings/panel";
 import { PasskeysPanel } from "./settings/passkeys";
@@ -36,11 +35,6 @@ const SETTINGS_SECTIONS = {
     description: "Photo and page background",
     icon: "solar:gallery-bold",
     title: "Avatar & Background",
-  },
-  appearance: {
-    description: "Light, dark or your device's setting",
-    icon: "solar:monitor-bold",
-    title: "Appearance",
   },
   account: {
     description: "Name, username, bio and privacy",
@@ -94,7 +88,6 @@ const OVERVIEW_GROUPS: readonly {
   sections: readonly SettingsSection[];
 }[] = [
   { label: "Profile", sections: ["account", "avatar-background"] },
-  { label: "Display", sections: ["appearance"] },
   {
     label: "Sign-in",
     sections: ["email", "providers", "passkeys", "sessions"],
@@ -206,8 +199,6 @@ function Panel({
       return <AccountForm onSaved={done} />;
     case "avatar-background":
       return <MediaForm onSaved={done} />;
-    case "appearance":
-      return <AppearancePanel />;
     case "email":
       return <EmailForm />;
     case "providers":
