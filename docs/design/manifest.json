@@ -468,6 +468,10 @@
       "file": "src/social/reviews/review.surface.tsx",
       "lazy": "src/social/surfaces.ts"
     },
+    "safetySurface": {
+      "file": "src/social/safety/safety.surface.tsx",
+      "lazy": "src/social/surfaces.ts"
+    },
     "seriesLogSurface": {
       "file": "src/screen/series/log.surface.tsx",
       "lazy": "src/screen/surfaces.ts"
