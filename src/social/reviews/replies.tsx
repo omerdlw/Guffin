@@ -68,7 +68,7 @@ function ReplyRow({
             {formatShortDate(reply.createdAt)}
           </time>
         </span>
-        <p className="text-callout leading-6 whitespace-pre-line text-content-secondary select-text [overflow-wrap:anywhere]">
+        <p className="text-callout leading-6 whitespace-pre-line text-content-secondary select-text wrap-anywhere">
           <MentionText text={reply.content} />
         </p>
       </div>
