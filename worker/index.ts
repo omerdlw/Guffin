@@ -54,7 +54,6 @@ function sentryWorkerOptions(env: Env): CloudflareOptions | undefined {
   return {
     dsn,
     environment: "production",
-    sendDefaultPii: false,
     tracesSampleRate: 0.1,
   };
 }
