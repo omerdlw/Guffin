@@ -47,7 +47,7 @@ const SETTINGS_SECTIONS = {
     title: "Email sign-in",
   },
   providers: {
-    description: "Google, GitHub and X",
+    description: "Google or GitHub, on the same email",
     icon: "solar:link-bold",
     title: "Connected providers",
   },

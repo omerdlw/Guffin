@@ -1,5 +1,6 @@
 "use client";
 
+import { describeUserAgent } from "@/lib/device";
 import { requestJson } from "@/lib/http";
 import { Mark, PanelNotice, useSecurityTask } from "./panel";
 import { Button } from "@/design/primitives/button";
@@ -25,40 +26,10 @@ export interface AuthSession {
   user_agent: string | null;
 }
 
-const DEVICE_PATTERNS: [RegExp, string, "desktop" | "mobile" | "tablet"][] = [
-  [/iPhone/i, "iPhone", "mobile"],
-  [/iPad/i, "iPad", "tablet"],
-  [/Android.*Mobile/i, "Android", "mobile"],
-  [/Android/i, "Android tablet", "tablet"],
-  [/Macintosh|Mac OS X/i, "macOS", "desktop"],
-  [/Windows/i, "Windows", "desktop"],
-  [/CrOS/i, "Chromebook", "desktop"],
-  [/Linux/i, "Linux", "desktop"],
-];
-
 const DEVICE_ICONS: Readonly<Record<string, string>> = {
   mobile: "solar:smartphone-bold",
   tablet: "solar:tablet-bold",
 };
-
-const BROWSER_PATTERNS: [(userAgent: string) => boolean, string][] = [
-  [(ua) => /Arc\//i.test(ua), "Arc"],
-  [(ua) => /Edg\//i.test(ua), "Edge"],
-  [(ua) => /OPR\/|Opera/i.test(ua), "Opera"],
-  [(ua) => /Brave/i.test(ua), "Brave"],
-  [(ua) => /Vivaldi/i.test(ua), "Vivaldi"],
-  [(ua) => /SamsungBrowser/i.test(ua), "Samsung Internet"],
-  [(ua) => /CriOS\//i.test(ua), "Chrome"],
-  [(ua) => /FxiOS\//i.test(ua), "Firefox"],
-  [(ua) => /Chrome\//i.test(ua) && !/Chromium/i.test(ua), "Chrome"],
-  [(ua) => /Firefox\//i.test(ua), "Firefox"],
-  [
-    (ua) =>
-      /Version\/[0-9.]+.*Safari/i.test(ua) ||
-      (/Safari/i.test(ua) && /Apple/i.test(ua)),
-    "Safari",
-  ],
-];
 
 const LOCALHOST_ADDRESSES = new Set(["::1", "127.0.0.1", "::ffff:127.0.0.1"]);
 
@@ -74,12 +45,7 @@ function describeDevice(userAgent: string | null): {
   if (!userAgent) {
     return { icon: "solar:monitor-smartphone-bold", title: "Unknown session" };
   }
-  const [, label, kind] = DEVICE_PATTERNS.find(([pattern]) =>
-    pattern.test(userAgent),
-  ) ?? [null, "Desktop", "desktop"];
-  const browser =
-    BROWSER_PATTERNS.find(([matches]) => matches(userAgent))?.[1] ??
-    "Web browser";
+  const { browser, device: label, kind } = describeUserAgent(userAgent);
   const icon =
     DEVICE_ICONS[kind] ??
     (label === "Windows" || label === "Linux"

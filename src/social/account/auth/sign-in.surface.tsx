@@ -10,6 +10,7 @@ import {
   signInSeedAccount,
   signInWithOAuth,
   signInWithPasskey,
+  signInWithPasskeyAutofill,
 } from "./api";
 import {
   OAUTH_PROVIDERS,
@@ -231,6 +232,18 @@ function EmailSignInSurface({ data = {} }: SignInSurfaceProps) {
   const [email, setEmail] = useState(() => data.email?.trim() ?? "");
   const postAuthRedirect = usePostAuthRedirect(data.next);
 
+  useEffect(() => {
+    let mounted = true;
+    signInWithPasskeyAutofill()
+      .then((signedIn) => {
+        if (signedIn && mounted) window.location.replace(postAuthRedirect);
+      })
+      .catch(() => undefined);
+    return () => {
+      mounted = false;
+    };
+  }, [postAuthRedirect]);
+
   const [, submit, pending] = useActionState<null, FormData>(async () => {
     const target = email.trim();
     if (!target) {
@@ -262,7 +275,7 @@ function EmailSignInSurface({ data = {} }: SignInSurfaceProps) {
         <SurfacePart name="item">
           <Field hideLabel label="Email">
             <Input
-              autoComplete="email"
+              autoComplete="email webauthn"
               disabled={pending}
               name="email"
               onChange={(event) => setEmail(event.target.value)}

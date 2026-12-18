@@ -149,6 +149,26 @@ export async function signInWithPasskey(): Promise<void> {
   check(await authClient.signIn.passkey());
 }
 
+async function canAutofillPasskeys(): Promise<boolean> {
+  if (typeof PublicKeyCredential === "undefined") return false;
+  if (!("isConditionalMediationAvailable" in PublicKeyCredential)) return false;
+  return PublicKeyCredential.isConditionalMediationAvailable().catch(
+    () => false,
+  );
+}
+
+/**
+ * Offers saved passkeys in the autofill list of the field whose autocomplete
+ * ends in "webauthn". Resolves true once a passkey picked there has signed in,
+ * and false when the browser can't offer one or the request was cancelled,
+ * as it is when another passkey prompt starts.
+ */
+export async function signInWithPasskeyAutofill(): Promise<boolean> {
+  if (!(await canAutofillPasskeys())) return false;
+  const result = await authClient.signIn.passkey({ autoFill: true });
+  return !result.error;
+}
+
 export async function registerPasskey(): Promise<void> {
   check(await authClient.passkey.addPasskey());
 }

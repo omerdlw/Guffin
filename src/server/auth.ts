@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect, unstable_rethrow } from "next/navigation";
+import { after } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { passkey } from "@better-auth/passkey";
 import {
@@ -10,7 +11,11 @@ import {
   trimToNull,
   UserError,
 } from "@omerdlw/base-framework/utils";
-import { betterAuth, type BetterAuthOptions } from "better-auth";
+import {
+  betterAuth,
+  type BetterAuthOptions,
+  type GenericEndpointContext,
+} from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { emailOTP } from "better-auth/plugins";
@@ -22,7 +27,7 @@ import {
   authUsers,
   authVerifications,
 } from "@/server/db/schema";
-import { otpEmail, sendEmail } from "@/server/email";
+import { newSignInEmail, otpEmail, sendEmail } from "@/server/email";
 import { getRedisClient } from "@/server/security";
 import {
   AUTH_COOKIE_PREFIX,
@@ -71,10 +76,92 @@ function rateLimitStorage(): NonNullable<
 
 const siteUrl = getSiteUrl();
 
+/** Browsers that signed in before, remembered so their sign-ins stay quiet. */
+const KNOWN_DEVICE_COOKIE = `${AUTH_COOKIE_PREFIX}.known_device`;
+const KNOWN_DEVICE_LIMIT = 5;
+const KNOWN_DEVICE_MAX_AGE = 365 * DAY;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** A brand-new account's first sign-ins send no alert. */
+const NEW_ACCOUNT_GRACE_MS = 10 * 60 * 1000;
+
+interface CreatedSession {
+  createdAt: Date;
+  id: string;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+  userId: string;
+}
+
+function background(task: () => Promise<void>): void {
+  const run = () =>
+    task().catch((error: unknown) => {
+      report("New sign-in email", error, "warn");
+    });
+  try {
+    after(run);
+  } catch {
+    void run();
+  }
+}
+
+/**
+ * Emails the account owner when a browser that hasn't signed in to this
+ * account before does, so a stolen session or code doesn't go unseen.
+ */
+async function noticeSignIn(
+  session: CreatedSession,
+  ctx: GenericEndpointContext | null,
+): Promise<void> {
+  if (!ctx) return;
+  const secret = ctx.context.secret;
+  const stored = await ctx.getSignedCookie(KNOWN_DEVICE_COOKIE, secret);
+  const known = stored ? stored.split("_").filter((id) => UUID.test(id)) : [];
+  const seen = known.includes(session.userId);
+  await ctx.setSignedCookie(
+    KNOWN_DEVICE_COOKIE,
+    [session.userId, ...known.filter((id) => id !== session.userId)]
+      .slice(0, KNOWN_DEVICE_LIMIT)
+      .join("_"),
+    secret,
+    {
+      httpOnly: true,
+      maxAge: KNOWN_DEVICE_MAX_AGE,
+      path: "/",
+      sameSite: "lax",
+      secure: siteUrl.startsWith("https://"),
+    },
+  );
+  if (seen) return;
+
+  const [user] = await admin()
+    .db.select({
+      createdAt: authUsers.createdAt,
+      email: authUsers.email,
+      isSeed: authUsers.isSeed,
+    })
+    .from(authUsers)
+    .where(eq(authUsers.id, session.userId))
+    .limit(1);
+  if (!user || user.isSeed) return;
+  const age = session.createdAt.getTime() - user.createdAt.getTime();
+  if (age < NEW_ACCOUNT_GRACE_MS) return;
+
+  const headers = ctx.request?.headers ?? ctx.headers;
+  const message = newSignInEmail(user.email, siteUrl, {
+    country: trimToNull(headers?.get("cf-ipcountry")),
+    createdAt: session.createdAt,
+    ipAddress: trimToNull(session.ipAddress),
+    sessionId: session.id,
+    userAgent: trimToNull(session.userAgent),
+  });
+  background(() => sendEmail(message));
+}
+
 export const auth = betterAuth({
   account: {
     accountLinking: {
-      allowDifferentEmails: true,
+      allowDifferentEmails: false,
       allowUnlinkingAll: true,
       enabled: true,
       trustedProviders: ["google", "github"],
@@ -88,6 +175,19 @@ export const auth = betterAuth({
     },
   },
   baseURL: siteUrl,
+  databaseHooks: {
+    session: {
+      create: {
+        async after(session, ctx) {
+          try {
+            await noticeSignIn(session, ctx);
+          } catch (error) {
+            report("New sign-in check", error, "warn");
+          }
+        },
+      },
+    },
+  },
   database: drizzleAdapter(admin().db, {
     provider: "pg",
     schema: {

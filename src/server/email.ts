@@ -3,8 +3,9 @@ import { report, trimToNull } from "@omerdlw/base-framework/utils";
 import { createHash } from "node:crypto";
 import nodemailer, { type Transporter } from "nodemailer";
 import { Resend } from "resend";
+import { describeUserAgent } from "@/lib/device";
 
-interface Message {
+export interface Message {
   idempotencyKey?: string;
   subject: string;
   text: string;
@@ -80,6 +81,48 @@ export function otpEmail(
     idempotencyKey: `otp/${createHash("sha256").update(`${type}:${to}:${otp}`).digest("hex")}`,
     subject: `${otp} is your Guffin code`,
     text: `Use this code to ${purpose}:\n\n${otp}\n\nIt expires in 10 minutes. If you didn't ask for it, you can ignore this email.`,
+    to,
+  };
+}
+
+const SIGN_IN_TIME_FORMAT = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "long",
+  timeStyle: "short",
+  timeZone: "UTC",
+});
+
+export interface SignIn {
+  country: string | null;
+  createdAt: Date;
+  ipAddress: string | null;
+  sessionId: string;
+  userAgent: string | null;
+}
+
+/** Tells someone their account was opened from a browser it hasn't seen. */
+export function newSignInEmail(
+  to: string,
+  siteUrl: string,
+  signIn: SignIn,
+): Message {
+  const device = signIn.userAgent
+    ? describeUserAgent(signIn.userAgent)
+    : null;
+  const details = [
+    `When: ${SIGN_IN_TIME_FORMAT.format(signIn.createdAt)} UTC`,
+    `Browser: ${device ? `${device.browser} on ${device.device}` : "Unknown"}`,
+    signIn.ipAddress ? `IP address: ${signIn.ipAddress}` : null,
+    signIn.country ? `Country: ${signIn.country}` : null,
+  ].filter((line): line is string => line !== null);
+  return {
+    idempotencyKey: `sign-in/${signIn.sessionId}`,
+    subject: "New sign-in to your Guffin account",
+    text: [
+      "Your Guffin account was just signed in to from a browser we haven't seen before.",
+      details.join("\n"),
+      "If this was you, there's nothing to do.",
+      `If it wasn't, open ${siteUrl}, go to Account settings, sign out the session under Active sessions and remove any passkey you don't recognise. Then check that your email account is secure, since sign-in codes are sent there.`,
+    ].join("\n\n"),
     to,
   };
 }

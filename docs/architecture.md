@@ -12,6 +12,9 @@ design system (tokens, glass, motion, components) is in `docs/design/`.
   `cloudflare.config.ts`). `next build` still runs as a check. The Worker entry
   `worker/index.ts` hands requests to vinext and, on the schedules in
   `worker/jobs.ts`, calls the `/api/cron` routes signed with `CRON_SECRET`.
+  Each request runs in a scope (`worker/scope.ts`) that shares one small
+  database pool (`withPool` in `src/server/db/client.ts`) and closes it once
+  the response body has been sent.
 - **Data:** Postgres with row-level security through Drizzle, Better Auth,
   TMDB and MDBList, Sentry for errors.
 - **Framework:** `@omerdlw/base-framework` 4 supplies the page kernel, dock,
@@ -33,11 +36,11 @@ design system (tokens, glass, motion, components) is in `docs/design/`.
 src/app        Routes: page, layout, loading, error. Parse params, hand off.
 src/discover   Pages to browse from: home, search, top-100
 src/screen     TMDB pages: detail (shared anatomy), movie, series, person, company
-src/social     What members do: account, diary, reviews, lists, follows, safety, letterboxd
+src/social     What members do: account, diary, stats, reviews, lists, follows, safety, letterboxd
 src/design     The design system: tokens, styles, glass, dock, primitives
 src/motion     The motion engine: core, choreography, cursor, effects, webgl
 src/server     Server-only code: db, tmdb, mdblist, auth, action and route factories
-src/lib        Neutral helpers: result, http, format, site, stores, hooks
+src/lib        Neutral helpers: result, http, format, site, device, stores, hooks
 ```
 
 ```text
