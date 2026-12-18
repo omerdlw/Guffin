@@ -45,6 +45,15 @@ function poster(path: string | null, sizes: string) {
   };
 }
 
+function entryMeta({ tags, watchedWith }: DiaryEntry): string {
+  return [
+    tags.map((tag) => `#${tag}`).join(" "),
+    watchedWith.length ? `with ${watchedWith.join(", ")}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 function entryHref(entry: DiaryEntry, username: string): string {
   if (entry.hasReview) {
     return reviewHref(entry.tmdbId, username);
@@ -339,6 +348,7 @@ function Entry({
 }): JSX.Element {
   const href = entryHref(entry, username);
   const date = new Date(`${entry.watchedOn}T00:00:00Z`);
+  const meta = entryMeta(entry);
 
   return (
     <li
@@ -373,29 +383,36 @@ function Entry({
         radius={RADIUS.mark}
       />
 
-      <div className="flex min-w-0 items-baseline gap-2">
-        <DockLink className={cn(STRONG, "truncate text-body")} href={href}>
-          {entry.title}
-        </DockLink>
-        <span className="shrink-0 text-footnote text-content-tertiary tabular-nums">
-          {entry.year}
-        </span>
-        <span className="flex shrink-0 items-center self-center">
-          {entry.isRewatch ? (
-            <Flag
-              href={movieHref(entry.tmdbId)}
-              icon="solar:restart-bold"
-              label="Rewatch"
-            />
-          ) : null}
-          {entry.hasReview ? (
-            <Flag
-              href={reviewHref(entry.tmdbId, username)}
-              icon={REVIEW_ICON_LINEAR}
-              label="Read the review"
-            />
-          ) : null}
-        </span>
+      <div className="flex min-w-0 flex-col">
+        <div className="flex min-w-0 items-baseline gap-2">
+          <DockLink className={cn(STRONG, "truncate text-body")} href={href}>
+            {entry.title}
+          </DockLink>
+          <span className="shrink-0 text-footnote text-content-tertiary tabular-nums">
+            {entry.year}
+          </span>
+          <span className="flex shrink-0 items-center self-center">
+            {entry.isRewatch ? (
+              <Flag
+                href={movieHref(entry.tmdbId)}
+                icon="solar:restart-bold"
+                label="Rewatch"
+              />
+            ) : null}
+            {entry.hasReview ? (
+              <Flag
+                href={reviewHref(entry.tmdbId, username)}
+                icon={REVIEW_ICON_LINEAR}
+                label="Read the review"
+              />
+            ) : null}
+          </span>
+        </div>
+        {meta ? (
+          <span className="truncate text-footnote text-content-tertiary">
+            {meta}
+          </span>
+        ) : null}
       </div>
 
       <div className="flex items-center gap-1">
