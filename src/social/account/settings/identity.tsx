@@ -1,13 +1,15 @@
 "use client";
 
-import { type ReactNode, useActionState, useState } from "react";
+import { type ReactNode, useActionState, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@omerdlw/base-framework/notification";
 import { accountHref } from "@/lib/site";
 import { updateAccountAction } from "../actions";
+import { MEDIA_ACCEPT, type MediaKind } from "../media";
 import { getUsernameError, normalizeUsername } from "../model";
 import { useAccount } from "../provider";
 import { Mark } from "./panel";
+import { prepareImage, uploadImage } from "./upload";
 import { Button } from "@/design/primitives/button";
 import { Icon } from "@/design/primitives/icon";
 import { Image } from "@/design/primitives/image";
@@ -163,11 +165,13 @@ function Preview({ children }: { children: ReactNode }) {
 
 function UrlInput({
   disabled,
+  kind,
   onChange,
   placeholder,
   value,
 }: {
   disabled: boolean;
+  kind: MediaKind;
   onChange: (value: string) => void;
   placeholder: string;
   value: string;
@@ -176,25 +180,88 @@ function UrlInput({
     <Input
       disabled={disabled}
       end={
-        value ? (
-          <Button
-            aria-label="Clear input"
-            className="rounded-tile text-content-tertiary"
-            icon
-            intent="ghost"
-            size="sm"
-            disabled={disabled}
-            onClick={() => onChange("")}
-          >
-            <Icon icon="solar:close-bold" size={14} />
-          </Button>
-        ) : null
+        <>
+          {value ? (
+            <Button
+              aria-label="Clear input"
+              className="rounded-tile text-content-tertiary"
+              icon
+              intent="ghost"
+              size="sm"
+              disabled={disabled}
+              onClick={() => onChange("")}
+            >
+              <Icon icon="solar:close-bold" size={14} />
+            </Button>
+          ) : null}
+          <UploadButton disabled={disabled} kind={kind} onUploaded={onChange} />
+        </>
       }
       onChange={(event) => onChange(event.target.value)}
       placeholder={placeholder}
       type="url"
       value={value}
     />
+  );
+}
+
+const UPLOAD_LABEL: Record<MediaKind, string> = {
+  avatar: "Upload an avatar",
+  background: "Upload a page background",
+};
+
+function UploadButton({
+  disabled,
+  kind,
+  onUploaded,
+}: {
+  disabled: boolean;
+  kind: MediaKind;
+  onUploaded: (url: string) => void;
+}) {
+  const toast = useToast();
+  const picker = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  const send = async (file: File | undefined) => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      const result = await uploadImage(kind, await prepareImage(file, kind));
+      if ("error" in result) toast(result.error);
+      else onUploaded(result.url);
+    } catch {
+      toast("Couldn't read that image. Try another one");
+    } finally {
+      setBusy(false);
+      if (picker.current) picker.current.value = "";
+    }
+  };
+
+  return (
+    <>
+      <input
+        accept={MEDIA_ACCEPT}
+        aria-hidden
+        className="hidden"
+        onChange={(event) => void send(event.target.files?.[0])}
+        ref={picker}
+        tabIndex={-1}
+        type="file"
+      />
+      <Button
+        aria-label={UPLOAD_LABEL[kind]}
+        className="rounded-tile text-content-tertiary"
+        icon
+        intent="ghost"
+        size="sm"
+        disabled={disabled || busy}
+        loading={busy}
+        onClick={() => picker.current?.click()}
+      >
+        <Icon icon="solar:gallery-edit-bold" size={14} />
+      </Button>
+    </>
   );
 }
 
@@ -246,8 +313,9 @@ export function MediaForm({ onSaved }: { onSaved: () => void }) {
           </Preview>
           <UrlInput
             disabled={pending}
+            kind="avatar"
             onChange={setImage("avatarUrl")}
-            placeholder="Avatar image URL"
+            placeholder="Upload or paste an image URL"
             value={avatarUrl}
           />
         </div>
@@ -269,8 +337,9 @@ export function MediaForm({ onSaved }: { onSaved: () => void }) {
           </Preview>
           <UrlInput
             disabled={pending}
+            kind="background"
             onChange={setImage("backgroundUrl")}
-            placeholder="Page background URL"
+            placeholder="Upload or paste a background URL"
             value={backgroundUrl}
           />
         </div>

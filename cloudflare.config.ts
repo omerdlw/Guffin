@@ -1,6 +1,9 @@
 import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
 import { CRON_JOBS } from "./worker/jobs";
 
+/** Public: the browser bundle carries it too. Read from `.env` at deploy. */
+const SENTRY_DSN = process.env.NEXT_PUBLIC_SENTRY_DSN?.trim() || null;
+
 export default defineConfig({
   worker: defineWorker({
     name: "guffin",
@@ -18,12 +21,16 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      MEDIA: bindings.r2({ name: "guffin-media" }),
       EMAIL_FROM: bindings.text("Guffin <noreply@mail.guffin.fun>"),
       GITHUB_CLIENT_ID: bindings.text("Ov23liIOlwhPpOywTl8U"),
       GOOGLE_CLIENT_ID: bindings.text(
         "414120824522-47lvls37796amb0p1k4thms3mp6s0krt.apps.googleusercontent.com",
       ),
       MDBLIST_DEV: bindings.text("1"),
+      ...(SENTRY_DSN
+        ? { NEXT_PUBLIC_SENTRY_DSN: bindings.text(SENTRY_DSN) }
+        : {}),
       NEXT_PUBLIC_SITE_URL: bindings.text("https://guffin.fun"),
       UPSTASH_REDIS_REST_URL: bindings.text(
         "https://enjoyed-burro-288598.upstash.io",

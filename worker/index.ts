@@ -1,9 +1,11 @@
+import { type CloudflareOptions, withSentry } from "@sentry/nextjs/cloudflare";
 import handler from "vinext/server/fetch-handler";
 import { cronRequest } from "./jobs";
 import { withRequestScope } from "./scope";
 
 interface Env {
   CRON_SECRET?: string;
+  NEXT_PUBLIC_SENTRY_DSN?: string;
   NEXT_PUBLIC_SITE_URL?: string;
 }
 
@@ -12,7 +14,7 @@ interface Context {
   waitUntil(promise: Promise<unknown>): void;
 }
 
-export default {
+const worker = {
   fetch(request: Request, env: Env, ctx: Context): Promise<Response> {
     return withRequestScope(ctx, () => handler.fetch(request, env, ctx));
   },
@@ -38,3 +40,23 @@ export default {
     }
   },
 };
+
+/**
+ * On Workers, `Sentry.init()` in `src/instrumentation.ts` only sets the
+ * release: the server SDK starts here, around the Worker entry, so errors in
+ * requests and in the scheduled jobs reach Sentry. Without a DSN it stays off.
+ */
+function sentryWorkerOptions(env: Env): CloudflareOptions | undefined {
+  const dsn = (
+    env.NEXT_PUBLIC_SENTRY_DSN ?? process.env.NEXT_PUBLIC_SENTRY_DSN
+  )?.trim();
+  if (!dsn) return undefined;
+  return {
+    dsn,
+    environment: "production",
+    sendDefaultPii: false,
+    tracesSampleRate: 0.1,
+  };
+}
+
+export default withSentry(sentryWorkerOptions, worker);
