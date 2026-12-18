@@ -1,5 +1,5 @@
 import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
-import { CRON_JOBS } from "./worker/jobs";
+import { CRON_JOBS } from "./worker/jobs.ts";
 
 /** Public: the browser bundle carries it too. Read from `.env` at deploy. */
 const SENTRY_DSN = process.env.NEXT_PUBLIC_SENTRY_DSN?.trim() || null;
@@ -22,6 +22,7 @@ export default defineConfig({
     env: {
       ASSETS: bindings.assets(),
       MEDIA: bindings.r2({ name: "guffin-media" }),
+      VINEXT_KV_CACHE: bindings.kv({ id: "581c911152e54804ab40cd8098279608" }),
       EMAIL_FROM: bindings.text("Guffin <noreply@mail.guffin.fun>"),
       GITHUB_CLIENT_ID: bindings.text("Ov23liIOlwhPpOywTl8U"),
       GOOGLE_CLIENT_ID: bindings.text(
