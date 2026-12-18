@@ -34,13 +34,16 @@ design system (tokens, glass, motion, components) is in `docs/design/`.
 
 ```text
 src/app        Routes: page, layout, loading, error. Parse params, hand off.
-src/discover   Pages to browse from: home, search, top-100
+src/discover   Pages to browse from: home, explore, search, top-100
 src/screen     TMDB pages: detail (shared anatomy), movie, series, person, company
-src/social     What members do: account, diary, stats, reviews, lists, follows, safety, letterboxd
+src/social     What members do: account, library, diary, stats, reviews, lists,
+               follows, notifications, safety, letterboxd
 src/design     The design system: tokens, styles, glass, dock, primitives
 src/motion     The motion engine: core, choreography, cursor, effects, webgl
-src/server     Server-only code: db, tmdb, mdblist, auth, action and route factories
-src/lib        Neutral helpers: result, http, format, site, device, stores, hooks
+src/server     Server-only code: db, tmdb, mdblist, auth, email, media, alerts,
+               sitemap, action and route factories
+src/lib        Neutral helpers: result, http, format, array, site, device, stores,
+               hooks
 ```
 
 ```text
@@ -89,7 +92,11 @@ same role has the same file name everywhere:
   they use `@/`.
 - A piece used by one file lives in that file. Each name has one home: the
   review card, editor and queries all live in `src/social/reviews`, and the
-  account page only composes them.
+  account page only composes them. The same goes for shelves
+  (`src/social/library`) and notifications (`src/social/notifications`).
+- Small helpers that more than one module needs live in `src/lib`: names and
+  years in `src/lib/format.ts`, de-duplication in `src/lib/array.ts`. Look
+  there before writing one again.
 - Each area's lazy surface handles sit in one file: `src/screen/surfaces.ts`
   and `src/social/surfaces.ts`.
 - A file without `"use client"` that a server component imports for constants
@@ -135,6 +142,8 @@ fails.
 
 - Server-only files (database, TMDB and MDBList adapters, auth, factories,
   queries) begin with `import "server-only";`.
+- A view never queries the database itself. Reads live in the module's
+  `queries.ts`, and most `/api` routes only parse the request and call them.
 - Server Actions begin with `"use server";`, are built by `action`,
   `readAction` or `writeAction`, and return `ActionResult<T>` from
   `@/lib/result` (`ok()` or `fail()`). They never throw to the caller.
