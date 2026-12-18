@@ -25,6 +25,7 @@ import {
   tmdbErrors,
   type TmdbTransport,
 } from "./transport";
+import { checkWatchFilters, watchQuery } from "./discover";
 
 interface SeriesDetailsOptions {
   language?: string;
@@ -58,9 +59,13 @@ export type SeriesDiscoverSort = (typeof DISCOVER_SORTS)[number];
 export interface SeriesDiscoverOptions extends SeriesDetailsOptions {
   company?: number | null;
   from?: string | null;
+  genre?: number | null;
+  minRating?: number | null;
   minVotes?: number | null;
   network?: number | null;
   page?: number;
+  provider?: number | null;
+  region?: string | null;
   sort?: SeriesDiscoverSort;
   to?: string | null;
 }
@@ -131,16 +136,26 @@ export function createSeriesApi(transport: TmdbTransport): SeriesApi {
     async discover({
       company = null,
       from = null,
+      genre = null,
       language = TMDB_DEFAULT_LANGUAGE,
+      minRating = null,
       minVotes = null,
       network = null,
       page = 1,
+      provider = null,
+      region = null,
       signal,
       sort = "popularity.desc",
       to = null,
     } = {}) {
-      const invalid = checkLanguage(language) ?? checkPage(page);
+      const invalid =
+        checkLanguage(language) ??
+        checkPage(page) ??
+        checkWatchFilters({ minRating, provider, region });
       if (invalid) return err(invalid);
+      if (genre !== null && !Number.isSafeInteger(genre)) {
+        return err(tmdbErrors.invalidRequest("Genre must be an integer"));
+      }
       if (!DISCOVER_SORTS.includes(sort)) {
         return err(tmdbErrors.invalidRequest(`Unknown sort "${sort}"`));
       }
@@ -171,6 +186,7 @@ export function createSeriesApi(transport: TmdbTransport): SeriesApi {
           include_adult: false,
           sort_by: sort,
           with_companies: company ?? undefined,
+          with_genres: genre ?? undefined,
           with_networks: network ?? undefined,
           "first_air_date.gte": from ?? undefined,
           "first_air_date.lte":
@@ -179,6 +195,7 @@ export function createSeriesApi(transport: TmdbTransport): SeriesApi {
               ? new Date().toISOString().slice(0, 10)
               : undefined),
           "vote_count.gte": minVotes ?? OWNER_MIN_VOTES,
+          ...watchQuery({ minRating, provider, region }),
         },
         schema: seriesSearchPageSchema,
         revalidate: TMDB_REVALIDATE.feed,

@@ -281,6 +281,12 @@ const provider = z
     displayPriority: p.display_priority ?? Number.MAX_SAFE_INTEGER,
   }));
 
+export const watchProviderListSchema = z
+  .object({ results: lenientList(provider) })
+  .transform((r) =>
+    r.results.toSorted((a, b) => a.displayPriority - b.displayPriority),
+  );
+
 const regionalProviders = z
   .object({
     link: text,

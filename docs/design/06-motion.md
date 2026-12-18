@@ -43,6 +43,7 @@ from `pace.ts`: `--spring-touch` / `-snappy` / `-smooth` / `-heavy` with their
 | `account`   | `src/social/account/theme.tsx`       | The profile and every tab                    |
 | `company`   | `src/screen/company/theme.tsx`       | The company page; only its picture moves     |
 | `detail`    | `src/screen/detail/theme.tsx`        | Movie, series, season, reviews               |
+| `explore`   | `src/discover/explore/theme.tsx`     | Discover: filters and a grid, still          |
 | `feature`   | `src/screen/detail/feature.tsx`      | A film's page: the picture, then the rest    |
 | `home`      | `src/discover/home/theme.tsx`        | The home page; its reel's picture and iris   |
 | `legal`     | `src/app/(legal)/_content/theme.tsx` | Privacy and terms: roles only, still         |

@@ -184,6 +184,11 @@ export function discoverMovies(options?: DiscoverOptions) {
   return getTmdb().discover.discover(options);
 }
 
+export const getWatchProviders = cache(
+  (media: "movie" | "tv", region: string) =>
+    getTmdb().discover.watchProviders(media, region),
+);
+
 export function findMovieByImdb(imdbId: string, options?: ListOptions) {
   return getTmdb().discover.findByImdb(imdbId, options);
 }

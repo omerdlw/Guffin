@@ -69,6 +69,13 @@ const APP_REGISTRY_ENTRIES: readonly AppRegistryEntry[] = Object.freeze([
         title: "IMDb Top 100",
         path: "/top-100",
       },
+      "/discover": {
+        description: "Films and series by genre, year and platform",
+        icon: "solar:widget-bold",
+        name: "discover",
+        title: "Discover",
+        path: "/discover",
+      },
       "/account": {
         description: "Manage your account",
         icon: DEFAULT_ACCOUNT_ICON,
