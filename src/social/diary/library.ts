@@ -14,11 +14,14 @@ import { movieSnapshot } from "@/server/tmdb/client";
 import { type ActionResult } from "@/lib/result";
 import { getReviewValidationError } from "@/social/reviews/model";
 import {
+  DIARY_TAGS,
+  DIARY_WITH,
   EMPTY_MOVIE_LIBRARY,
   MOVIE_LIBRARY_KINDS,
   type MovieLibraryKind,
   type MovieLibraryState,
   type MovieLog,
+  parseDiaryList,
 } from "./model";
 
 export type MovieLibraryResult = ActionResult<{ state: MovieLibraryState }>;
@@ -207,11 +210,21 @@ export const MOVIE_LOG = z
       isSpoiler: z.boolean().default(false),
       rating: z.number().nullable().default(null),
     }),
+    tags: z
+      .string()
+      .max(400)
+      .default("")
+      .transform((text) => parseDiaryList(text, DIARY_TAGS, "tags")),
     watchedOn: z
       .string()
       .refine(isDiaryDate, "Pick a valid date")
       .nullable()
       .default(null),
+    watchedWith: z
+      .string()
+      .max(500)
+      .default("")
+      .transform((text) => parseDiaryList(text, DIARY_WITH, "names")),
   })
   .superRefine(({ review: { content, rating } }, context) => {
     if (!content && rating === null) return;

@@ -142,8 +142,10 @@ export const saveMovieLogAction = writeAction(
           accountId: userId,
           ...snapshot,
           isRewatch: before.watched,
+          tags: log.tags,
           tmdbId,
           watchedOn: log.watchedOn,
+          watchedWith: log.watchedWith,
         });
       } catch (error) {
         const message = pgError(error)?.message ?? "";

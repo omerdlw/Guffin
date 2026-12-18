@@ -529,3 +529,32 @@ export const LIBRARY_COPY: Record<LibraryKind, { empty: string; own: string }> =
   };
 
 export type Media = "movies" | "series";
+
+/** What a member wants to hear about. Every alert is on until turned off. */
+export const ALERT_SETTINGS = {
+  episodeAlerts: {
+    description: "When a series you follow gets a new episode or season",
+    icon: "solar:tv-bold",
+    title: "New episodes",
+  },
+  releaseAlerts: {
+    description: "When a film on your watchlist comes out",
+    icon: "solar:calendar-mark-bold",
+    title: "Release day",
+  },
+  weeklyDigest: {
+    description: "What the people you follow watched, once a week",
+    icon: "solar:letter-bold",
+    title: "Weekly email",
+  },
+} as const;
+
+export type AlertSetting = keyof typeof ALERT_SETTINGS;
+
+export type AlertSettings = Record<AlertSetting, boolean>;
+
+export const DEFAULT_ALERT_SETTINGS: AlertSettings = {
+  episodeAlerts: true,
+  releaseAlerts: true,
+  weeklyDigest: true,
+};

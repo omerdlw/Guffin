@@ -36,9 +36,11 @@ export async function getDiaryMonth({
       isRewatch: accountDiary.isRewatch,
       posterPath: accountDiary.posterPath,
       releaseDate: accountDiary.releaseDate,
+      tags: accountDiary.tags,
       title: accountDiary.title,
       tmdbId: accountDiary.tmdbId,
       watchedOn: accountDiary.watchedOn,
+      watchedWith: accountDiary.watchedWith,
     })
     .from(accountDiary)
     .where(
@@ -85,9 +87,11 @@ export async function getDiaryMonth({
           review?.rating === null || review?.rating === undefined
             ? null
             : Number(review.rating),
+        tags: row.tags,
         title: row.title,
         tmdbId: row.tmdbId,
         watchedOn: row.watchedOn,
+        watchedWith: row.watchedWith,
         year: row.releaseDate?.slice(0, 4) ?? null,
       };
     }),

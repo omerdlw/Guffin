@@ -63,12 +63,17 @@ const LOG_ICON = "solar:clapperboard-play-bold";
 
 const LOG_STACK = "flex w-full flex-col gap-4";
 
+const LOG_TEXT_FIELD =
+  "h-control-sm min-w-0 flex-1 pr-2 text-right text-body text-content placeholder:text-content-tertiary";
+
 interface Draft {
   chosen: string;
   day: WatchedDay;
   liked: boolean;
   rewatch: boolean;
   review: ReviewInput;
+  tags: string;
+  watchedWith: string;
 }
 
 const REWATCH_DAYS = WATCHED_DAYS.filter((day) => day.key !== "none");
@@ -84,6 +89,8 @@ function draftOf(log: MovieLog | null, today: string): Draft {
       isSpoiler: log?.review?.isSpoiler ?? false,
       rating: log?.review?.rating ?? null,
     },
+    tags: "",
+    watchedWith: "",
   };
 }
 
@@ -182,6 +189,7 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
             isSpoiler: text ? isSpoiler : false,
             rating,
           },
+          tags: dated ? draft.tags : "",
           watchedOn: dated
             ? watchedOnFor(draft.day, {
                 chosen: draft.chosen,
@@ -189,6 +197,7 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
                 today,
               })
             : null,
+          watchedWith: dated ? draft.watchedWith : "",
         }),
       { key: "save" },
     );
@@ -319,6 +328,52 @@ function MovieLogSurface({ data }: { data: MovieLogData }): JSX.Element {
                   onChange={(event) => update({ chosen: event.target.value })}
                   type="date"
                   value={draft.chosen}
+                />
+              </label>
+            ) : null}
+            {dated ? (
+              <label className={SURFACE_ROW}>
+                <span className={SURFACE_ROW_LABEL}>
+                  <Icon
+                    className="text-content-tertiary"
+                    icon="solar:notebook-linear"
+                    size={18}
+                  />
+                  Tags
+                </span>
+                <Input
+                  appearance="bare"
+                  aria-label="Tags, separated by commas"
+                  className={LOG_TEXT_FIELD}
+                  disabled={disabled}
+                  maxLength={400}
+                  onChange={(event) => update({ tags: event.target.value })}
+                  placeholder="cinema, halloween"
+                  value={draft.tags}
+                />
+              </label>
+            ) : null}
+            {dated ? (
+              <label className={SURFACE_ROW}>
+                <span className={SURFACE_ROW_LABEL}>
+                  <Icon
+                    className="text-content-tertiary"
+                    icon="solar:user-id-linear"
+                    size={18}
+                  />
+                  Watched with
+                </span>
+                <Input
+                  appearance="bare"
+                  aria-label="Watched with, separated by commas"
+                  className={LOG_TEXT_FIELD}
+                  disabled={disabled}
+                  maxLength={500}
+                  onChange={(event) =>
+                    update({ watchedWith: event.target.value })
+                  }
+                  placeholder="Names"
+                  value={draft.watchedWith}
                 />
               </label>
             ) : null}

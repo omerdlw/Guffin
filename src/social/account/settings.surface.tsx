@@ -3,6 +3,7 @@
 import { useDockActions } from "@omerdlw/base-framework/dock";
 import { cn, TONE } from "@/design/tokens";
 import { MediaForm, AccountForm } from "./settings/identity";
+import { NotificationsPanel } from "./settings/notifications";
 import { Mark, useSecurity } from "./settings/panel";
 import { PasskeysPanel } from "./settings/passkeys";
 import { ProvidersPanel } from "./settings/providers";
@@ -71,6 +72,11 @@ const SETTINGS_SECTIONS = {
     icon: "solar:clapperboard-play-bold",
     title: "Letterboxd",
   },
+  notifications: {
+    description: "Release days, new episodes and the weekly email",
+    icon: "solar:bell-bold",
+    title: "Notifications",
+  },
   delete: {
     description: "Remove your account for good",
     icon: "solar:trash-bin-trash-bold",
@@ -94,6 +100,7 @@ const OVERVIEW_GROUPS: readonly {
   },
   { label: "Privacy", sections: ["blocked"] },
   { label: "Your films", sections: ["letterboxd"] },
+  { label: "Alerts", sections: ["notifications"] },
   { label: "Danger zone", sections: ["delete"] },
 ];
 
@@ -228,6 +235,8 @@ function Panel({
       return <SafetyPeoplePanel />;
     case "letterboxd":
       return <LetterboxdPanel />;
+    case "notifications":
+      return <NotificationsPanel />;
     case "delete":
       return <DeletePanel />;
   }

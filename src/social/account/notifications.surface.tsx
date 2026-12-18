@@ -83,7 +83,9 @@ const NOTIFICATION_ICONS: Record<string, string> = {
   FOLLOW_ACCEPTED: "solar:user-check-bold",
   FOLLOW_REQUEST: "solar:user-plus-bold",
   MENTION: "solar:mention-circle-bold",
+  NEW_EPISODE: "solar:tv-bold",
   NEW_FOLLOWER: "solar:user-plus-bold",
+  RELEASE: "solar:calendar-mark-bold",
   SYSTEM_ANNOUNCEMENT: "solar:info-circle-bold",
 };
 
@@ -107,7 +109,12 @@ const NOTIFICATION_KINDS: Record<
   REVIEW_REPLY: { icon: "solar:chat-round-bold", tone: "talk" },
 };
 
-const OPENS_SUBJECT = new Set(["MENTION", "REVIEW_REPLY"]);
+const OPENS_SUBJECT = new Set([
+  "MENTION",
+  "NEW_EPISODE",
+  "RELEASE",
+  "REVIEW_REPLY",
+]);
 
 const AVATAR = 40;
 const BADGE = 20;
@@ -176,6 +183,10 @@ function notificationSummary({ payload, type }: NotificationItem): string {
       return "Started following you";
     case "MENTION":
       return subject ? `Mentioned you in ${subject}` : "Mentioned you";
+    case "NEW_EPISODE":
+      return payload?.message || "A new episode is out";
+    case "RELEASE":
+      return payload?.message || "Out today";
     case "SYSTEM_ANNOUNCEMENT":
       return payload?.message || "System announcement";
     default: {

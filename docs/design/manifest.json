@@ -351,6 +351,10 @@
           "backdrop"
         ]
       },
+      "explore": {
+        "file": "src/discover/explore/theme.tsx",
+        "parts": []
+      },
       "feature": {
         "file": "src/screen/detail/feature.tsx",
         "parts": [

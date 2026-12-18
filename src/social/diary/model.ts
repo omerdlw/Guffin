@@ -16,10 +16,41 @@ export interface DiaryEntry {
   isRewatch: boolean;
   posterPath: string | null;
   rating: number | null;
+  tags: string[];
   title: string;
   tmdbId: number;
   watchedOn: string;
+  watchedWith: string[];
   year: string | null;
+}
+
+/** How many tags and companions a diary entry keeps, and how long each is. */
+export const DIARY_TAGS = { count: 10, length: 30 } as const;
+export const DIARY_WITH = { count: 10, length: 40 } as const;
+
+/**
+ * Turns "Horror, #cinema , horror" into ["horror", "cinema"]. Tags are lower
+ * case without a leading #; names keep their case. Repeats, blanks and the
+ * part of an entry past its length are dropped.
+ */
+export function parseDiaryList(
+  text: string,
+  { count, length }: { count: number; length: number },
+  kind: "names" | "tags",
+): string[] {
+  const seen = new Set<string>();
+  const values: string[] = [];
+  for (const part of text.split(",")) {
+    let value = part.trim().replace(/\s+/g, " ");
+    if (kind === "tags") value = value.replace(/^#+/, "").trim().toLowerCase();
+    value = value.slice(0, length).trim();
+    const key = value.toLowerCase();
+    if (!value || seen.has(key)) continue;
+    seen.add(key);
+    values.push(value);
+    if (values.length === count) break;
+  }
+  return values;
 }
 
 export interface DiaryMonth {
