@@ -1,7 +1,6 @@
 import "server-only";
 import { report, trimToNull } from "@omerdlw/base-framework/utils";
 import { createHash } from "node:crypto";
-import nodemailer, { type Transporter } from "nodemailer";
 import { Resend } from "resend";
 import { describeUserAgent } from "@/lib/device";
 
@@ -15,7 +14,6 @@ interface Message {
 const DEFAULT_FROM = "Guffin <onboarding@resend.dev>";
 
 let resend: Resend | null = null;
-let smtp: Transporter | null = null;
 
 function sender(): string {
   return trimToNull(process.env.EMAIL_FROM) ?? DEFAULT_FROM;
@@ -37,35 +35,15 @@ async function sendWithResend(key: string, message: Message): Promise<void> {
   if (error) throw new Error(`Resend: ${error.name}: ${error.message}`);
 }
 
-async function sendWithSmtp(url: string, message: Message): Promise<void> {
-  smtp ??= nodemailer.createTransport(url);
-  await smtp.sendMail({
-    from: sender(),
-    subject: message.subject,
-    text: message.text,
-    to: message.to,
-  });
-}
-
 export async function sendEmail(message: Message): Promise<void> {
   const key = trimToNull(process.env.RESEND_API_KEY);
-  const url = trimToNull(process.env.SMTP_URL);
+  if (!key) throw new Error("No mail transport: set RESEND_API_KEY");
   try {
-    if (key) return await sendWithResend(key, message);
-    if (url) return await sendWithSmtp(url, message);
+    await sendWithResend(key, message);
   } catch (error) {
     report("Send email", error);
     throw error;
   }
-  if (process.env.NODE_ENV === "development") {
-    console.info(
-      `[email] to ${message.to}: ${message.subject}\n${message.text}`,
-    );
-    return;
-  }
-  throw new Error(
-    "No mail transport: set RESEND_API_KEY (or SMTP_URL locally)",
-  );
 }
 
 export function otpEmail(
@@ -104,9 +82,7 @@ export function newSignInEmail(
   siteUrl: string,
   signIn: SignIn,
 ): Message {
-  const device = signIn.userAgent
-    ? describeUserAgent(signIn.userAgent)
-    : null;
+  const device = signIn.userAgent ? describeUserAgent(signIn.userAgent) : null;
   const details = [
     `When: ${SIGN_IN_TIME_FORMAT.format(signIn.createdAt)} UTC`,
     `Browser: ${device ? `${device.browser} on ${device.device}` : "Unknown"}`,

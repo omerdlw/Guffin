@@ -1,22 +1,41 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { CRON_JOBS, cronRequest } from "../worker/jobs";
+import { CRON_JOBS, dueJobs } from "../scripts/cron-jobs.mjs";
+
+const CRON_DIR = "src/app/api/cron";
+const routes = readdirSync(CRON_DIR, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => `/api/cron/${entry.name}`);
 
 describe("cron jobs", () => {
-  test("every schedule points at a cron route", () => {
+  test("every job points at a signed POST route", () => {
     for (const path of Object.values(CRON_JOBS)) {
-      expect(existsSync(`src/app${path}/route.ts`)).toBe(true);
+      const file = `src/app${path}/route.ts`;
+      expect(existsSync(file)).toBe(true);
+      const source = readFileSync(file, "utf8");
+      expect(source).toContain("export const POST");
+      expect(source).toContain('caller: "cron"');
     }
   });
 
-  test("builds a signed POST to the site", () => {
-    const request = cronRequest("0 * * * *", "https://guffin.fun", "s3cret");
-    expect(request?.method).toBe("POST");
-    expect(request?.url).toBe("https://guffin.fun/api/cron/taste");
-    expect(request?.headers.get("authorization")).toBe("Bearer s3cret");
+  test("every cron route is scheduled", () => {
+    expect([...routes].sort()).toEqual(Object.values(CRON_JOBS).sort());
   });
 
-  test("ignores an unknown schedule", () => {
-    expect(cronRequest("* * * * *", "https://guffin.fun", "s3cret")).toBeNull();
+  test("picks the jobs due at a given minute", () => {
+    expect(dueJobs(new Date("2026-12-18T03:30:00Z"))).toEqual([
+      "/api/cron/prune",
+    ]);
+    expect(dueJobs(new Date("2026-12-18T03:40:00Z"))).toEqual([
+      "/api/cron/home",
+    ]);
+    expect(dueJobs(new Date("2026-12-18T10:15:00Z"))).toEqual([
+      "/api/cron/alerts",
+    ]);
+    expect(dueJobs(new Date("2026-12-18T10:00:00Z"))).toEqual([
+      "/api/cron/home",
+      "/api/cron/taste",
+    ]);
+    expect(dueJobs(new Date("2026-12-18T10:07:00Z"))).toEqual([]);
   });
 });

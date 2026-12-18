@@ -4,8 +4,7 @@ A film and series diary: log what you watch, rate and review it, build lists
 and follow friends.
 
 Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Postgres with
-Row Level Security, Drizzle, Better Auth and TMDB, deployed to Cloudflare with
-vinext.
+Row Level Security, Drizzle, Better Auth and TMDB.
 
 ## Structure
 
@@ -21,8 +20,7 @@ src/
 ├── server/    db, tmdb, auth, email, media, alerts, actions and routes
 │              (server only)
 └── lib/       shared helpers
-worker/        Cloudflare Worker entry and cron schedules
-scripts/       dev server, token and icon generators, lint rules, db migrations
+scripts/       dev and start runner with cron scheduler, token and icon generators, lint rules, db migrations
 tests/         vitest
 docs/          architecture and design system
 ```
@@ -49,7 +47,7 @@ npm run dev
 
 | Script                        | What it does                   |
 | ----------------------------- | ------------------------------ |
-| `npm run dev`                 | Dev server                     |
+| `npm run dev`                 | Dev server and cron scheduler  |
 | `npm run build` / `npm start` | Production build and server    |
 | `npm run typecheck`           | TypeScript                     |
 | `npm run lint`                | ESLint                         |
@@ -59,4 +57,3 @@ npm run dev
 | `npm run icons`               | Regenerate `public/icons.json` |
 | `npm run db:migrate`          | Apply SQL migrations           |
 | `npm run db:new <name>`       | Create an empty migration      |
-| `npm run deploy:prod`         | Build and deploy to Cloudflare |

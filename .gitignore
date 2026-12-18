@@ -22,11 +22,8 @@ next-env.d.ts
 /.agentsroom/
 .codebase-memory/
 .mcp.json
-.vercel
 
 /dist/
-.vinext/
-.cloudflare/
 
 graphify-out/
 .superpowers/

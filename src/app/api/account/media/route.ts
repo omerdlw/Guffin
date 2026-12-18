@@ -13,7 +13,6 @@ import {
   mediaUrl,
 } from "@/social/account/media";
 
-const UNAVAILABLE = "Uploads aren't available right now";
 const TOO_LARGE = "That image is too large. Try a smaller one";
 
 export const POST = route(
@@ -26,7 +25,6 @@ export const POST = route(
   },
   async ({ query: { kind }, request, user }) => {
     const bucket = await mediaBucket();
-    if (!bucket) throw new UserError(UNAVAILABLE, 503);
 
     const { maxBytes } = MEDIA_KINDS[kind];
     const declared = Number(request.headers.get("content-length"));
@@ -55,7 +53,6 @@ async function pruneUnsaved(
   fresh: string,
 ): Promise<void> {
   const bucket = await mediaBucket();
-  if (!bucket) return;
   const [row] = await viewer(userId)
     .db.select({
       avatarUrl: accounts.avatarUrl,

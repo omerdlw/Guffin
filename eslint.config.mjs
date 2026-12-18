@@ -213,8 +213,6 @@ const eslintConfig = defineConfig([
     },
   },
   globalIgnores([
-    ".cloudflare/**",
-    ".vinext/**",
     "dist/**",
     ".next/**",
     "out/**",

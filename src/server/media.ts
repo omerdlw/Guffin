@@ -1,4 +1,13 @@
 import "server-only";
+import {
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
+import { dirname, join } from "node:path";
 
 interface MediaObject {
   body: ReadableStream;
@@ -21,22 +30,11 @@ interface MediaBucket {
   ): Promise<unknown>;
 }
 
-const WORKERS_MODULE = "cloudflare:workers";
+let bucket: MediaBucket | undefined;
 
-let bucket: Promise<MediaBucket | null> | undefined;
-
-export function mediaBucket(): Promise<MediaBucket | null> {
-  bucket ??= import(/* webpackIgnore: true */ WORKERS_MODULE)
-    .then(
-      (module: { env?: { MEDIA?: MediaBucket } }) => module.env?.MEDIA ?? null,
-    )
-    .catch(() => null)
-    .then(
-      (binding) =>
-        binding ??
-        (process.env.NODE_ENV === "development" ? localBucket() : null),
-    );
-  return bucket;
+export function mediaBucket(): Promise<MediaBucket> {
+  bucket ??= localBucket();
+  return Promise.resolve(bucket);
 }
 
 const LOCAL_DIR = ".media";
@@ -47,11 +45,7 @@ const LOCAL_TYPES: Record<string, string> = {
   webp: "image/webp",
 };
 
-async function localBucket(): Promise<MediaBucket> {
-  const { mkdir, readdir, readFile, rm, stat, writeFile } = await import(
-    "node:fs/promises"
-  );
-  const { dirname, join } = await import("node:path");
+function localBucket(): MediaBucket {
   const root = join(process.cwd(), LOCAL_DIR);
   const pathOf = (key: string) => join(root, ...key.split("/"));
   return {

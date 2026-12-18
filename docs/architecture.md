@@ -6,15 +6,16 @@ design system (tokens, glass, motion, components) is in `docs/design/`.
 ## 1. Stack
 
 - **Next.js 16** (App Router) and **React 19**, with the React Compiler on
-  (`reactCompiler` in `next.config.mjs`, `compiler: true` in `vite.config.ts`).
+  (`reactCompiler` in `next.config.mjs`).
   Components pass the `react-hooks` compiler rules.
-- **Deploy:** vinext builds the app for Cloudflare (`vite build`,
-  `cloudflare.config.ts`). `next build` still runs as a check. The Worker entry
-  `worker/index.ts` hands requests to vinext and, on the schedules in
-  `worker/jobs.ts`, calls the `/api/cron` routes signed with `CRON_SECRET`.
-  Each request runs in a scope (`worker/scope.ts`) that shares one small
-  database pool (`withPool` in `src/server/db/client.ts`) and closes it once
-  the response body has been sent.
+- **Runtime:** local only for now, run as if it were production. `npm run dev`
+  and `npm start` go through `scripts/run.mjs`, which starts Next and a small
+  scheduler that posts to the `/api/cron` routes on the schedules in
+  `scripts/cron-jobs.mjs`, signed with `CRON_SECRET`. Database access goes
+  through one shared `pg` pool (`src/server/db/client.ts`). Mail always goes
+  through Resend (`RESEND_API_KEY`, `EMAIL_FROM`). Uploaded avatars and
+  backgrounds are written to the local `.media/` folder and served through
+  `/media`.
 - **Data:** Postgres with row-level security through Drizzle, Better Auth,
   TMDB and MDBList, Sentry for errors.
 - **Framework:** `@omerdlw/base-framework` 4 supplies the page kernel, dock,

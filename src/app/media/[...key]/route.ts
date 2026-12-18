@@ -18,7 +18,7 @@ export const GET = route(
     const path = key.join("/");
     if (!isMediaKey(path)) return notFound();
     const bucket = await mediaBucket();
-    const object = await bucket?.get(path);
+    const object = await bucket.get(path);
     if (!object) return notFound();
     return new Response(object.body, {
       headers: {
