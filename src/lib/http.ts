@@ -97,3 +97,8 @@ export const isKeyOf = <T extends object>(
   value: unknown,
 ): value is keyof T & string =>
   typeof value === "string" && Object.hasOwn(table, value);
+
+export function shareInFlight<T>(load: () => Promise<T>): () => Promise<T> {
+  let inFlight: Promise<T> | null = null;
+  return () => (inFlight ??= load().finally(() => (inFlight = null)));
+}

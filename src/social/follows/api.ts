@@ -1,4 +1,4 @@
-import { requestJson, sendJson } from "@/lib/http";
+import { requestJson, sendJson, shareInFlight } from "@/lib/http";
 import { BAD_REQUEST } from "@/lib/result";
 import { FOLLOWS_URL, type FollowUser, SILENT_UNAUTHORIZED } from "./model";
 
@@ -73,3 +73,11 @@ export async function fetchFollowPage(
   }>(`${FOLLOWS_URL}?${query}`, SILENT_READ);
   return { items: response.data, next: response.next, total: response.total };
 }
+
+export const fetchInboxCount = shareInFlight(async () => {
+  const response = await requestJson<{ count?: number }>(
+    `${FOLLOWS_URL}?resource=inbox-count`,
+    SILENT_UNAUTHORIZED,
+  ).catch(() => ({ count: 0 }));
+  return Number(response.count) || 0;
+});

@@ -601,7 +601,7 @@ function groupByDay(items: readonly NotificationItem[]) {
 const notificationText = (item: NotificationItem) =>
   `${notificationHeadline(item)} ${notificationSummary(item)} ${item.actor?.username ?? ""}`;
 
-function AccountNotificationsSurface({ close }: { close?: () => void }) {
+function NotificationsSurface({ close }: { close?: () => void }) {
   const auth = useAuth();
   const signedIn = auth.isReady && auth.isAuthenticated;
   const [filter, setFilter] = useState<NotificationFilter>("all");
@@ -679,8 +679,8 @@ function AccountNotificationsSurface({ close }: { close?: () => void }) {
   );
 }
 
-export const accountNotificationsSurface = defineSurface({
-  component: AccountNotificationsSurface,
+export const notificationsSurface = defineSurface({
+  component: NotificationsSurface,
   description: "Recent activity and alerts",
   icon: NOTIFICATIONS_ICON,
   title: NOTIFICATIONS_TITLE,

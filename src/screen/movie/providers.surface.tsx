@@ -4,12 +4,12 @@ import { type JSX, useState } from "react";
 import { cn, RADIUS, WELL, WELL_HOVER } from "@/design/tokens";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { useLoad } from "@/lib/hooks";
-import { createStore } from "@/lib/store";
-import { useStore } from "@/lib/use-store";
+import { regionName } from "@/lib/format";
 import {
   getSeriesWatchProvidersAction,
   getWatchProvidersAction,
 } from "./actions";
+import { saveWatchRegion, useWatchRegion } from "./region";
 import type { ProviderEntry, RegionProviders } from "./model";
 import { defineSurface } from "@/design/dock/define";
 import { ExternalLink } from "@/design/primitives/button";
@@ -330,7 +330,7 @@ function WatchProvidersSurface({
         <SurfaceHeaderPane>
           <RegionSelect
             codes={codes}
-            onChange={pickRegion}
+            onChange={saveWatchRegion}
             value={selectedRegion}
           />
         </SurfaceHeaderPane>
@@ -408,48 +408,7 @@ function WatchProvidersSurface({
   );
 }
 
-const FALLBACK_REGION = "US";
-const REGION_KEY = "guffin:watch-region";
-
-let regionNames: Intl.DisplayNames | undefined;
-
-const regionName = (code: string): string => {
-  try {
-    regionNames ??= new Intl.DisplayNames(["en"], { type: "region" });
-    return regionNames.of(code) ?? code;
-  } catch {
-    return code;
-  }
-};
-
 const flagOf = (code: string): string =>
   String.fromCodePoint(
     ...code.split("").map((char) => 127397 + char.charCodeAt(0)),
   );
-
-const picked = createStore<string | null>(
-  () => {
-    try {
-      return localStorage.getItem(REGION_KEY);
-    } catch {
-      return null;
-    }
-  },
-  { server: null },
-);
-
-function pickRegion(code: string): void {
-  picked.set(code);
-  try {
-    localStorage.setItem(REGION_KEY, code);
-  } catch {}
-}
-
-function useWatchRegion(codes: readonly string[]): string {
-  const chosen = useStore(picked);
-  if (chosen && codes.includes(chosen)) return chosen;
-  const language = typeof navigator === "undefined" ? "" : navigator.language;
-  const own = language.split("-")[1]?.toUpperCase();
-  if (own && codes.includes(own)) return own;
-  return codes.includes(FALLBACK_REGION) ? FALLBACK_REGION : (codes[0] ?? "");
-}

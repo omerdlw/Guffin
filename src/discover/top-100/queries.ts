@@ -1,3 +1,4 @@
+import "server-only";
 import { cache } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { after } from "next/server";

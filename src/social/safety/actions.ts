@@ -1,6 +1,5 @@
 "use server";
 import "server-only";
-import { revalidatePath } from "next/cache";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { ID, readAction, writeAction } from "@/server/action";
@@ -14,7 +13,7 @@ import {
   reviews,
 } from "@/server/db/schema";
 import { type ActionResult, BAD_REQUEST, fail, ok } from "@/lib/result";
-import { accountHref } from "@/lib/site";
+import { revalidateAccount } from "@/social/account/queries";
 import { toPerson } from "@/social/follows/model";
 import {
   REPORT_DETAILS_MAX,
@@ -34,11 +33,6 @@ const REPORT = z.object({
   reason: z.enum(Object.keys(REPORT_REASONS) as [ReportReason]),
   reviewId: ID.nullish(),
 });
-
-function revalidateAccount(username?: string): void {
-  if (username) revalidatePath(accountHref(username));
-  revalidatePath("/account");
-}
 
 export const getSafetyStateAction = readAction(
   {

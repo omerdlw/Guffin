@@ -1,3 +1,4 @@
+import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import { report } from "@omerdlw/base-framework/utils";
 import type { MovieImages, PersonDetails, SeriesDetails } from "@/lib/tmdb";

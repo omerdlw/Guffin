@@ -1,5 +1,5 @@
 import type { MovieDetails } from "@/lib/tmdb";
-import { uniqueById } from "@/screen/detail/model";
+import { uniqueById } from "@/lib/array";
 
 export interface FilmStats {
   average: number | null;

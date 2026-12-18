@@ -37,31 +37,7 @@ interface KnownAccount {
   username: string | null;
 }
 
-export interface NotificationItem {
-  actor: {
-    avatar_url: string | null;
-    display_name: string | null;
-    id: string;
-    username: string | null;
-  } | null;
-  created_at: string;
-  id: string;
-  payload: {
-    message?: string;
-    subjectHref?: string;
-    subjectTitle?: string;
-    targetTitle?: string;
-    title?: string;
-  } | null;
-  read: boolean;
-  type: string;
-}
-
 export const DEFAULT_ACCOUNT_ICON = "solar:user-circle-bold";
-
-export const NOTIFICATIONS_ICON = "solar:bell-bold";
-
-export const NOTIFICATIONS_TITLE = "Notifications";
 
 const LAST_ACCOUNT_STORAGE_KEY = "GUFFIN_LAST_ACCOUNT";
 

@@ -26,20 +26,24 @@ import { useAuth } from "@/social/account/auth/provider";
 import {
   signInSurface,
   followsSurface,
-  accountNotificationsSurface,
+  notificationsSurface,
   accountSetupSurface,
   movieLogSurface,
 } from "@/social/surfaces";
 import { SOCIAL_EVENTS } from "@/social/follows/model";
 import { accountHref } from "@/lib/site";
-import { fetchCurrentAccount, fetchInboxCount, fetchUnreadCount } from "./api";
+import { fetchCurrentAccount } from "./api";
+import { fetchInboxCount } from "@/social/follows/api";
+import { fetchUnreadCount } from "@/social/notifications/api";
+import {
+  NOTIFICATIONS_ICON,
+  NOTIFICATIONS_TITLE,
+} from "@/social/notifications/model";
 import {
   accountMeta,
   clearLastKnownAccount,
   type CurrentAccount,
   DEFAULT_ACCOUNT_ICON,
-  NOTIFICATIONS_ICON,
-  NOTIFICATIONS_TITLE,
   saveLastKnownAccount,
   signedInStatus,
 } from "./model";
@@ -303,12 +307,12 @@ function AccountDockActions(): null {
   const auth = useAuth();
   const router = useRouter();
   const { closeSurface, openSurface } = useDockActions();
-  useSurfacePreload(accountNotificationsSurface);
+  useSurfacePreload(notificationsSurface);
   useGlobalEvent(SOCIAL_EVENTS.OPEN_MOVIE_LOG, (data) => {
     void movieLogSurface.open(openSurface, { data });
   });
   const notificationsOpen = useDockSelector((state) =>
-    accountNotificationsSurface.shows(state.activeSurfaceEntry?.component),
+    notificationsSurface.shows(state.activeSurfaceEntry?.component),
   );
   const signedIn = auth.isReady && auth.isAuthenticated;
   const unreadCount = useRemoteCount(
@@ -327,7 +331,7 @@ function AccountDockActions(): null {
       closeSurface();
       return;
     }
-    void accountNotificationsSurface.open(openSurface);
+    void notificationsSurface.open(openSurface);
   };
 
   const signOut = async () => {

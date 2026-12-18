@@ -6,6 +6,7 @@ import {
   isSeriesActingCredit,
   isSeriesCrewCredit,
 } from "./rules";
+import { yearOf } from "@/lib/format";
 
 const text = z
   .string()
@@ -21,10 +22,6 @@ const calendarDate = z
   .transform((value) =>
     value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null,
   );
-
-function yearOf(date: string | null): number | null {
-  return date ? Number(date.slice(0, 4)) : null;
-}
 
 const timestamp = z
   .string()

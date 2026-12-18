@@ -38,7 +38,6 @@ import {
   titleClass,
   toFactName,
   toPersonEntries,
-  uniqueById,
 } from "@/screen/detail/model";
 import {
   DetailBloom,
@@ -64,8 +63,14 @@ import {
   getMovieDetails,
   getMovieImages,
 } from "@/server/tmdb/client";
-import { formatCompact, formatDay, formatPremiere } from "@/lib/format";
+import {
+  formatCompact,
+  formatDay,
+  formatPremiere,
+  pluralLabel,
+} from "@/lib/format";
 import { movieHref } from "@/lib/site";
+import { uniqueById } from "@/lib/array";
 import {
   artworkOf,
   type FilmStats,
@@ -179,10 +184,6 @@ async function MovieAwardsAction({
 }): Promise<JSX.Element | null> {
   if (!hasAwards(await awards)) return null;
   return <AwardsAction />;
-}
-
-function pluralLabel(count: number, one: string, many: string): string {
-  return count > 1 ? many : one;
 }
 
 function buildFacts(movie: MovieDetails): Fact[] {

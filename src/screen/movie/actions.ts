@@ -3,6 +3,7 @@ import "server-only";
 import { action, TMDB_ID } from "@/server/action";
 import { getMovieDetails, getSeriesDetails } from "@/server/tmdb/client";
 import { type ActionResult, fail, ok } from "@/lib/result";
+import { uniqueBy } from "@/lib/array";
 import type { ProviderEntry, RegionProviders } from "./model";
 
 type WatchProvidersResult = ActionResult<{
@@ -26,12 +27,14 @@ const sanitizeProviderLink = (value: string | null | undefined) =>
 const providerEntries = (
   ...groups: readonly (readonly Provider[])[]
 ): ProviderEntry[] => {
-  const seen = new Set<number>();
-  return groups
+  const sorted = groups
     .flat()
-    .sort((a, b) => a.displayPriority - b.displayPriority)
-    .filter((p) => !seen.has(p.providerId) && seen.add(p.providerId))
-    .map((p) => ({ id: p.providerId, logoPath: p.logoPath, name: p.name }));
+    .sort((a, b) => a.displayPriority - b.displayPriority);
+  return uniqueBy(sorted, (p) => p.providerId).map((p) => ({
+    id: p.providerId,
+    logoPath: p.logoPath,
+    name: p.name,
+  }));
 };
 
 type RegionalSource = Record<

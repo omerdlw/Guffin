@@ -156,3 +156,29 @@ export function localDiaryDate(now = new Date()): string {
 export function isReleased(releaseDate: string | null, today: string): boolean {
   return !releaseDate || releaseDate <= today;
 }
+
+export function yearOf(date: string | null | undefined): number | null {
+  const year = Number(date?.slice(0, 4));
+  return Number.isFinite(year) && year > 0 ? year : null;
+}
+
+export function pluralLabel(count: number, one: string, many: string): string {
+  return count > 1 ? many : one;
+}
+
+const REGION_NAMES = new Intl.DisplayNames("en", { type: "region" });
+
+const LANGUAGE_NAMES = new Intl.DisplayNames("en", { type: "language" });
+
+function displayName(names: Intl.DisplayNames, code: string): string {
+  try {
+    return names.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+export const regionName = (code: string) => displayName(REGION_NAMES, code);
+
+export const languageName = (code: string | null) =>
+  code ? displayName(LANGUAGE_NAMES, code) : null;
