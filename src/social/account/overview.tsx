@@ -416,7 +416,7 @@ const MORE = cn(
 
 const ASIDE = cn(TONE.label, "text-content-tertiary tabular-nums");
 
-function AccountHeading({
+export function AccountHeading({
   aside,
   href,
   more,

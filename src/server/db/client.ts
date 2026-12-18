@@ -66,8 +66,47 @@ function getPool(): pg.Pool {
   return globalPool.guffinPool;
 }
 
+/**
+ * The Worker entry runs every request inside a scope (`worker/scope.ts`) and
+ * closes it once the response has been sent. Workers can't share a socket
+ * between requests, so on Hyperdrive each request gets one small pool of its
+ * own: every query of that request reuses its connections, instead of opening
+ * a new one per query.
+ */
+interface RequestScope {
+  cleanups: (() => Promise<unknown>)[];
+  closed: boolean;
+  values: Map<string, unknown>;
+}
+
+const SCOPE_KEY = "__guffinRequestScope";
+
+const REQUEST_POOL = "db.pool";
+
+const REQUEST_POOL_SIZE = 5;
+
+function requestScope(): RequestScope | undefined {
+  const holder = globalThis as typeof globalThis & {
+    [SCOPE_KEY]?: { getStore(): RequestScope | undefined };
+  };
+  return holder[SCOPE_KEY]?.getStore();
+}
+
+function requestPool(): pg.Pool | null {
+  const scope = requestScope();
+  if (!scope || scope.closed) return null;
+  const kept = scope.values.get(REQUEST_POOL);
+  if (kept instanceof pg.Pool) return kept;
+  const pool = createPool(REQUEST_POOL_SIZE);
+  scope.values.set(REQUEST_POOL, pool);
+  scope.cleanups.push(() => pool.end().catch(() => undefined));
+  return pool;
+}
+
 async function withPool<T>(work: (pool: pg.Pool) => Promise<T>): Promise<T> {
   if (hyperdriveUrl === null) return work(getPool());
+  const shared = requestPool();
+  if (shared) return work(shared);
   const pool = createPool(1);
   try {
     return await work(pool);

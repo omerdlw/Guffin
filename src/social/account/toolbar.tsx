@@ -118,6 +118,7 @@ const SECTIONS = [
   { key: "watchlist", label: "Watchlist" },
   { key: "lists", label: "Lists" },
   { key: "likes", label: "Likes" },
+  { key: "stats", label: "Stats" },
 ] as const;
 
 export function AccountTabs({ username }: { username: string }): JSX.Element {

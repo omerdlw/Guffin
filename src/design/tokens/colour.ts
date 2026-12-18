@@ -260,3 +260,18 @@ export const glare = (alpha: number): string => `rgb(255 255 255 / ${alpha})`;
 
 export const channels = ([r, g, b]: readonly number[], alpha: number): string =>
   `rgb(${r} ${g} ${b} / ${alpha})`;
+
+/**
+ * Colours of the share images (`opengraph-image`, `twitter-image`). They are
+ * drawn to a PNG outside the page, so they can't read the CSS roles.
+ */
+export const SHARE_CARD = Object.freeze({
+  ground: "#0a0a0b",
+  ink: "#fcfcfb",
+  line: glare(0.14),
+  muted: glare(0.72),
+  faint: glare(0.5),
+  plate: glare(0.08),
+  scrim: `linear-gradient(90deg, ${shade(0.94)} 0%, ${shade(0.82)} 46%, ${shade(0.42)} 100%)`,
+  star: "#f5c84c",
+});

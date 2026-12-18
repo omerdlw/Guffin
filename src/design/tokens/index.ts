@@ -40,6 +40,7 @@ export {
   ICON_PLATE,
   PAGE_NEUTRAL,
   shade,
+  SHARE_CARD,
 } from "@/design/tokens/colour";
 export {
   ACTION_TONE,

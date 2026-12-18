@@ -38,6 +38,7 @@ const TABS = [
   "Watchlist",
   "Lists",
   "Likes",
+  "Stats",
 ];
 
 function StarsSkeleton({ size }: { size: number }): JSX.Element {
@@ -818,6 +819,62 @@ function AccountPostersSkeleton({ title }: { title: string }): JSX.Element {
           ))}
         </div>
       </div>
+    </section>
+  );
+}
+
+export function StatsSkeleton(): JSX.Element {
+  return (
+    <section aria-hidden="true" className="flex flex-col gap-10">
+      <header className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-3">
+          <SkeletonText
+            as="h2"
+            className="font-zuume text-figure uppercase"
+            text="2026 in review"
+          />
+          <div className="flex gap-1">
+            <span className="center size-control-sm">
+              <SkeletonBlock className="size-4 rounded-full" />
+            </span>
+            <span className="center size-control-sm">
+              <SkeletonBlock className="size-4 rounded-full" />
+            </span>
+          </div>
+        </div>
+        <SkeletonText
+          as="p"
+          className="text-footnote tabular-nums"
+          text="84 films · 6 rewatches · 4 series"
+        />
+      </header>
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+        {range(4).map((index) => (
+          <li
+            className="flex flex-col gap-1 rounded-card bg-fill p-4"
+            key={index}
+          >
+            <SkeletonText
+              className="font-zuume text-figure leading-none"
+              text="128"
+            />
+            <SkeletonText className="text-footnote" text="Films watched" />
+          </li>
+        ))}
+      </ul>
+      <section className="flex w-full flex-col">
+        <AccountHeadingSkeleton title="Month by month" />
+        <div className="flex h-40 items-end gap-1 sm:gap-2">
+          {range(12).map((index) => (
+            <SkeletonBlock
+              className="flex-1 rounded-t-mark"
+              key={index}
+              style={{ height: `${30 + ((index * 37) % 60)}%` }}
+            />
+          ))}
+        </div>
+      </section>
+      <AccountPostersSkeleton title="Highest rated" />
     </section>
   );
 }

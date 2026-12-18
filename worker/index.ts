@@ -1,5 +1,6 @@
 import handler from "vinext/server/fetch-handler";
 import { cronRequest } from "./jobs";
+import { withRequestScope } from "./scope";
 
 interface Env {
   CRON_SECRET?: string;
@@ -13,7 +14,7 @@ interface Context {
 
 export default {
   fetch(request: Request, env: Env, ctx: Context): Promise<Response> {
-    return handler.fetch(request, env, ctx);
+    return withRequestScope(ctx, () => handler.fetch(request, env, ctx));
   },
 
   async scheduled(
@@ -26,7 +27,10 @@ export default {
     if (!secret || !site) throw new Error("CRON_SECRET or site URL missing");
     const request = cronRequest(controller.cron, site, secret);
     if (!request) throw new Error(`No job for schedule ${controller.cron}`);
-    const response = await handler.fetch(request, env, ctx);
+    const response = await withRequestScope(ctx, () =>
+      handler.fetch(request, env, ctx),
+    );
+    await response.text().catch(() => "");
     if (!response.ok) {
       throw new Error(
         `${new URL(request.url).pathname} answered ${response.status}`,
