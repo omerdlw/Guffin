@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { PanelNotice } from "@/social/account/settings/panel";
 import type { SocialPerson } from "@/social/follows/model";
 import { useLoad, useTask } from "@/lib/hooks";
+import type { ActionResult } from "@/lib/result";
 import { accountHref } from "@/lib/site";
 import { Avatar } from "@/design/primitives/avatar";
 import { Button } from "@/design/primitives/button";
@@ -115,7 +116,7 @@ export function SafetyPeoplePanel(): JSX.Element {
     );
 
   const undo = async (kind: Kind, person: SocialPerson) => {
-    const result = await task.run(
+    const result = await task.run<ActionResult>(
       () => KINDS[kind].undo(person.id, false, person.username),
       {
         key: `${kind}:${person.id}`,
