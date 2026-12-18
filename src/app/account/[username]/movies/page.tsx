@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { LibraryView } from "@/social/account/library";
+import { LibraryView } from "@/social/library/view";
 import type { SearchParams } from "@/lib/http";
 
 export default async function AccountWatchedPage({

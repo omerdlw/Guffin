@@ -21,8 +21,8 @@ import {
   type LibraryItem,
   type LibraryKind,
   type LibraryPage,
-  LOAD_MORE_FAILED,
 } from "./model";
+import { LOAD_MORE_FAILED } from "@/social/account/model";
 import { ShowMore } from "@/social/pagination";
 import { Button } from "@/design/primitives/button";
 import { Icon } from "@/design/primitives/icon";

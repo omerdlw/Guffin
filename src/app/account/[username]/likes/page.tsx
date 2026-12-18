@@ -1,7 +1,7 @@
 import type { JSX } from "react";
-import { LibraryView } from "@/social/account/library";
-import { readMedia } from "@/social/account/series-activity";
-import { SeriesShelfView } from "@/social/account/series-shelf";
+import { LibraryView } from "@/social/library/view";
+import { readMedia } from "@/social/library/model";
+import { SeriesShelfView } from "@/social/library/series";
 import type { SearchParams } from "@/lib/http";
 
 export default async function AccountLikesPage({

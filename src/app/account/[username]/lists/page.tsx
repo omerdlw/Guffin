@@ -1,11 +1,15 @@
 import type { JSX } from "react";
-import { ListsToolbar } from "@/social/account/toolbar";
+import { ListsToolbar } from "@/social/library/toolbar";
 import { ListsShelf } from "@/social/lists/shelf";
 import { LIST_SORTS } from "@/social/lists/model";
 import { getListsPage } from "@/social/lists/queries";
-import { readQuery, readSort, sortField } from "@/social/account/model";
 import { loadAccountPage } from "@/social/account/queries";
-import { readMedia } from "@/social/account/series-activity";
+import {
+  readMedia,
+  readQuery,
+  readSort,
+  sortField,
+} from "@/social/library/model";
 import type { SearchParams } from "@/lib/http";
 import { accountHref } from "@/lib/site";
 

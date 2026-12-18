@@ -14,7 +14,7 @@ import {
 import { ACCOUNT_HERO, BACK_ICON_GHOST } from "@/social/account/classes";
 import { PosterStackSkeleton } from "@/social/lists/skeleton";
 import { STAR_GAP } from "@/social/reviews/model";
-import { LIBRARY_PAGE_SIZE } from "./model";
+import { LIBRARY_PAGE_SIZE } from "@/social/library/model";
 import { REVIEWS_PAGE_SIZE } from "@/social/reviews/model";
 import { BackdropSkeleton } from "@/design/primitives/backdrop";
 import { DockClear } from "@/design/dock/control";

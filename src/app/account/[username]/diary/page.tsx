@@ -3,7 +3,8 @@ import { DiaryMonthView } from "@/social/diary/months";
 import { DIARY_PARAM, readDiaryMonth, shiftMonth } from "@/social/diary/model";
 import { getDiaryMonth } from "@/social/diary/queries";
 import { loadAccountPage } from "@/social/account/queries";
-import { readMedia, SeriesDiaryList } from "@/social/account/series-activity";
+import { readMedia } from "@/social/library/model";
+import { SeriesDiaryList } from "@/social/library/series";
 import type { SearchParams } from "@/lib/http";
 import { accountHref } from "@/lib/site";
 

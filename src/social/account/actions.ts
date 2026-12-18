@@ -21,14 +21,11 @@ import {
   type CurrentAccount,
   DEFAULT_ALERT_SETTINGS,
   FAVORITES_MAX,
-  LIBRARY_SORTS,
 } from "@/social/account/model";
 import {
   getActivityPage,
-  getLibraryPage,
   loadAccountPage,
   revalidateAccount,
-  TITLE_FILTERS,
   updateAccount,
 } from "@/social/account/queries";
 import { revalidatePath } from "next/cache";
@@ -125,28 +122,6 @@ export const loadActivityPage = pageLoader(
   async ({ group, offset, username }) => {
     const { account, session } = await loadAccountPage(username);
     return getActivityPage({ account, group, offset, session });
-  },
-);
-
-export const loadLibraryPage = pageLoader(
-  z.object({
-    filters: z.object({
-      ...TITLE_FILTERS,
-      sort: oneOf(LIBRARY_SORTS, "added_desc"),
-    }),
-    kind: z.enum(["likes", "watched", "watchlist"]),
-    offset: OFFSET,
-    username: z.string(),
-  }),
-  async ({ filters, kind, offset, username }) => {
-    const { account, session } = await loadAccountPage(username);
-    return getLibraryPage({
-      accountId: account.id,
-      filters,
-      kind,
-      offset,
-      session,
-    });
   },
 );
 

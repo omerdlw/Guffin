@@ -8,12 +8,8 @@ import {
   useDockSelector,
 } from "@omerdlw/base-framework/dock";
 import { REGISTRY_SOURCES } from "@omerdlw/base-framework/kernel";
-import {
-  accountMeta,
-  DEFAULT_ACCOUNT_ICON,
-  type Media,
-  type PublicAccount,
-} from "./model";
+import { accountMeta, DEFAULT_ACCOUNT_ICON, type PublicAccount } from "./model";
+import type { Media } from "@/social/library/model";
 import { type Inbox, useAccount, useInbox } from "./provider";
 import { accountSettingsSurface, followsSurface } from "@/social/surfaces";
 import { accountHref } from "@/lib/site";

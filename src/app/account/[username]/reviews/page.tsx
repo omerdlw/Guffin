@@ -11,7 +11,8 @@ import {
   REVIEW_KINDS,
 } from "@/social/reviews/model";
 import { getReviewsPage, getReviewSummary } from "@/social/reviews/queries";
-import { readMedia, SeriesReviewsList } from "@/social/account/series-activity";
+import { readMedia } from "@/social/library/model";
+import { SeriesReviewsList } from "@/social/library/series";
 import type { SearchParams } from "@/lib/http";
 import { accountHref } from "@/lib/site";
 
