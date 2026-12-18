@@ -6,9 +6,11 @@ it.
 - **The picture leads.** Guffin is a projection room: the chrome recedes so the
   film's own image carries the page. One colour, read from the picture, gives
   the page its mood, and the accent is that hue made vivid.
-- **One theme, in the dark.** A dark page in the picture's hue with near-white
-  ink. Components name roles and `styles/themes/` gives each role its one
-  value: no light mode, no theme switch, never a second value for a role.
+- **Dark first, light by choice.** A dark page in the picture's hue with
+  near-white ink is the default. A visitor can pick light (or follow the
+  device) in Account settings; `styles/themes/light.css` re-declares the same
+  roles under `data-theme="light"`. Components name roles and never branch on
+  the theme themselves.
 - **One material for what floats.** The dock, modals, menus, tooltips, toasts
   and controls over a picture are liquid glass: a thin tint, refraction at the
   bezel, frost behind. Never glass on glass: a control inside glass is a fill

@@ -22,7 +22,7 @@ are enforced.
 | A link that dims to `content-secondary` on hover                        | Rest at `content` or `content-secondary`, rise to `content`                                                 |
 | A white chosen tab or an accent submit button                           | Chosen: `intent="accent"`. Submit: `intent="primary"`                                                       |
 | `bg-white text-black`, `bg-black/70`                                    | `bg-action text-content-inverse`, `bg-surface-overlay`                                                      |
-| A second theme, a `data-theme` branch or a `prefers-color-scheme` query | One role, one value in `styles/themes/`                                                                     |
+| A `data-theme` branch or a `prefers-color-scheme` query in a component | A role; the light values live only in `styles/themes/light.css` |
 | `${a} ${on ? "x" : "y"}` class strings                                  | A variant: `<Button intent={on ? "accent" : "neutral"}>`                                                    |
 | A component's keyframes in `globals.css`, or a file for a few lines     | The component's file in `styles/` (or `utilities.css` for a utility)                                        |
 | `h-9` / `h-11` on a control                                             | A rung of the ladder: `h-control-md`, `h-control-lg`                                                        |
