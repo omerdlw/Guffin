@@ -1,5 +1,6 @@
 "use server";
 
+import "server-only";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import {
@@ -31,7 +32,8 @@ import {
   LIST_SORTS,
 } from "./model";
 import { readListPreviews, getListEntries, getListsPage } from "./queries";
-import { loadAccountPage, TITLE_FILTERS } from "@/social/account/queries";
+import { loadAccountPage } from "@/social/account/queries";
+import { TITLE_FILTERS } from "@/social/library/queries";
 import { getViewerSession } from "@/server/auth";
 type TitleListsResult = ActionResult<{
   lists: MovieListSummary[];

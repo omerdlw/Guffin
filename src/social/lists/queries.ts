@@ -1,3 +1,4 @@
+import "server-only";
 import { report } from "@omerdlw/base-framework/utils";
 import {
   and,
@@ -24,7 +25,7 @@ import {
   reviews,
 } from "@/server/db/schema";
 import type { PopularList } from "@/social/lists/model";
-import { type TitleFacets } from "@/social/account/model";
+import { type TitleFacets } from "@/social/library/model";
 import { unhidden } from "@/social/safety/queries";
 import {
   type EntryFilters,
@@ -44,7 +45,7 @@ import {
   genreIds,
   titleConditions,
   toFacets,
-} from "@/social/account/queries";
+} from "@/social/library/queries";
 
 interface PopularListRow {
   description: string | null;

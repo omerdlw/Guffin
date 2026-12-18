@@ -3,7 +3,7 @@ import { FILM_CONTAINER_CLASS, PAGE_CLASS } from "@/design/tokens";
 import { AccountDock } from "@/social/account/dock";
 import { AccountHero } from "@/social/account/hero";
 import { AccountHeadSkeleton } from "@/social/account/skeleton";
-import { AccountTabs } from "@/social/account/toolbar";
+import { AccountTabs } from "@/social/account/tabs";
 import { profileBackdrop, profileSwatch } from "@/social/account/model";
 import { AccountStageRoot } from "@/social/account/theme";
 import { loadAccountPage } from "@/social/account/queries";

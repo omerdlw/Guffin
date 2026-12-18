@@ -12,8 +12,9 @@ import {
   titleFields,
   WATCHED_SORTS,
 } from "./model";
-import { getLibraryFacets, getLibraryPage, loadAccountPage } from "./queries";
-import { LibraryShelf } from "./library-shelf";
+import { getLibraryFacets, getLibraryPage } from "./queries";
+import { LibraryShelf } from "./shelf";
+import { loadAccountPage } from "@/social/account/queries";
 
 export async function LibraryView({
   kind,

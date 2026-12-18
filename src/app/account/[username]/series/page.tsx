@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { SeriesLibraryView } from "@/social/account/series-library";
+import { SeriesLibraryView } from "@/social/library/series";
 import type { SearchParams } from "@/lib/http";
 
 export default async function AccountSeriesPage({

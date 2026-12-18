@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { notFound } from "next/navigation";
-import { ListsToolbar } from "@/social/account/toolbar";
+import { ListsToolbar } from "@/social/library/toolbar";
 import {
   ListComments,
   ListDock,
@@ -19,7 +19,7 @@ import {
   readSort,
   readTitleFilters,
   titleFields,
-} from "@/social/account/model";
+} from "@/social/library/model";
 import { loadAccountPage } from "@/social/account/queries";
 import type { SearchParams } from "@/lib/http";
 import { listHref } from "@/lib/site";

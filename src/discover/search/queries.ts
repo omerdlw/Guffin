@@ -31,6 +31,7 @@ import {
   type SearchType,
   type UserSearchResponse,
 } from "./model";
+import { uniqueById } from "@/lib/array";
 
 interface FilmCandidate {
   id: number;
@@ -530,11 +531,9 @@ async function standoutCredits(
             (department !== "Directing" || credit.job === "Director"),
         );
 
-  const seen = new Set<number>();
-  const films = [...work]
-    .sort((a, b) => b.voteCount - a.voteCount)
-    .filter((film) => !seen.has(film.id) && Boolean(seen.add(film.id)))
-    .slice(0, CREDIT_FILMS);
+  const films = uniqueById(
+    [...work].sort((a, b) => b.voteCount - a.voteCount),
+  ).slice(0, CREDIT_FILMS);
   return {
     films,
     score: bestMatch([first.name], query) + renown(first, RENOWN_WEIGHT.person),

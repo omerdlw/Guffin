@@ -1,7 +1,6 @@
 import { isImageIconSource, trimToNull } from "@omerdlw/base-framework/utils";
 import type { AuthUser } from "@/social/account/auth/provider";
 import { formatShortDate, parseDate } from "@/lib/format";
-import type { ToolbarField } from "@/social/account/toolbar";
 import { TMDB_IMAGE_BASE_URL } from "@/lib/tmdb";
 import { isKeyOf, readParam, type SearchParams } from "@/lib/http";
 
@@ -37,31 +36,7 @@ interface KnownAccount {
   username: string | null;
 }
 
-export interface NotificationItem {
-  actor: {
-    avatar_url: string | null;
-    display_name: string | null;
-    id: string;
-    username: string | null;
-  } | null;
-  created_at: string;
-  id: string;
-  payload: {
-    message?: string;
-    subjectHref?: string;
-    subjectTitle?: string;
-    targetTitle?: string;
-    title?: string;
-  } | null;
-  read: boolean;
-  type: string;
-}
-
 export const DEFAULT_ACCOUNT_ICON = "solar:user-circle-bold";
-
-export const NOTIFICATIONS_ICON = "solar:bell-bold";
-
-export const NOTIFICATIONS_TITLE = "Notifications";
 
 const LAST_ACCOUNT_STORAGE_KEY = "GUFFIN_LAST_ACCOUNT";
 
@@ -236,119 +211,7 @@ export function getUsernameError(username: string): string | null {
 
 export const SORT_PARAM = "sort";
 
-export const QUERY_PARAM = "q";
-
-const GENRE_PARAM = "genre";
-
-const DECADE_PARAM = "decade";
-
-const ANY = "any";
-
 export const LOAD_MORE_FAILED = "Couldn't load more. Please try again";
-
-export const QUERY_MAX = 100;
-
-export interface TitleFilters {
-  decade: number | null;
-  genre: number | null;
-  query: string;
-}
-
-export interface TitleFacets {
-  decades: number[];
-  genres: { id: number; label: string }[];
-}
-
-export function readQuery(query: SearchParams): string {
-  return readParam(query, QUERY_PARAM).slice(0, QUERY_MAX);
-}
-
-export function readSort<S extends string>(
-  query: SearchParams,
-  sorts: Record<S, string>,
-  fallback: S,
-): S {
-  const value = readParam(query, SORT_PARAM);
-  return isKeyOf(sorts, value) ? (value as S) : fallback;
-}
-
-function readNumber(query: SearchParams, key: string): number | null {
-  const value = Number(readParam(query, key));
-  return Number.isInteger(value) && value > 0 ? value : null;
-}
-
-export function readTitleFilters(query: SearchParams): TitleFilters {
-  const decade = readNumber(query, DECADE_PARAM);
-  return {
-    decade: decade !== null && decade % 10 === 0 ? decade : null,
-    genre: readNumber(query, GENRE_PARAM),
-    query: readQuery(query),
-  };
-}
-
-export const isNarrowed = (filters: TitleFilters): boolean =>
-  filters.query !== "" || filters.genre !== null || filters.decade !== null;
-
-export function titleFields<S extends string>({
-  facets,
-  fallback,
-  filters,
-  sort,
-  sorts,
-}: {
-  facets: TitleFacets;
-  fallback: S;
-  filters: TitleFilters;
-  sort: S;
-  sorts: Record<S, string>;
-}): ToolbarField[] {
-  return [
-    {
-      fallback: ANY,
-      key: GENRE_PARAM,
-      label: "Genre",
-      options: [
-        { label: "Any genre", value: ANY },
-        ...facets.genres.map((genre) => ({
-          label: genre.label,
-          value: String(genre.id),
-        })),
-      ],
-      value: filters.genre === null ? ANY : String(filters.genre),
-    },
-    {
-      fallback: ANY,
-      key: DECADE_PARAM,
-      label: "Decade",
-      options: [
-        { label: "Any decade", value: ANY },
-        ...facets.decades.map((decade) => ({
-          label: `${decade}s`,
-          value: String(decade),
-        })),
-      ],
-      value: filters.decade === null ? ANY : String(filters.decade),
-    },
-    sortField(sorts, sort, fallback),
-  ];
-}
-
-export function sortField<S extends string>(
-  sorts: Record<S, string>,
-  sort: S,
-  fallback: S,
-): ToolbarField {
-  return {
-    fallback,
-    key: SORT_PARAM,
-    label: "Order",
-    options: (Object.keys(sorts) as S[]).map((value) => ({
-      label: sorts[value],
-      value,
-    })),
-    value: sort,
-  };
-}
 
 export function profileBackdrop(url: string | null | undefined): string | null {
   const value = url?.trim() ?? "";
@@ -475,62 +338,6 @@ export function toActivityItem(
   };
 }
 
-export const LIBRARY_PAGE_SIZE = 36;
-
-export type LibraryKind = "likes" | "watched" | "watchlist";
-
-export const LIBRARY_SORTS = {
-  added_desc: "Recently added",
-  added_asc: "Added first",
-  release_desc: "Newest release",
-  release_asc: "Oldest release",
-  title: "A–Z",
-} as const;
-
-export type LibrarySort = keyof typeof LIBRARY_SORTS;
-
-export const WATCHED_SORTS = {
-  ...LIBRARY_SORTS,
-  added_desc: "Recently watched",
-  added_asc: "Watched first",
-} as const satisfies Record<LibrarySort, string>;
-
-export interface LibraryFilters extends TitleFilters {
-  sort: LibrarySort;
-}
-
-export interface LibraryItem {
-  pinned: boolean;
-  posterPath: string | null;
-  title: string;
-  tmdbId: number;
-  year: string | null;
-}
-
-export interface LibraryPage {
-  items: LibraryItem[];
-  next: number | null;
-}
-
-export const LIBRARY_COPY: Record<LibraryKind, { empty: string; own: string }> =
-  {
-    likes: {
-      empty: "No liked films yet",
-      own: "Films you like show up here. Pin up to five as favorites.",
-    },
-    watched: {
-      empty: "No watched films yet",
-      own: "Films you mark as watched show up here",
-    },
-    watchlist: {
-      empty: "The watchlist is empty",
-      own: "Films you save for later show up here",
-    },
-  };
-
-export type Media = "movies" | "series";
-
-/** What a member wants to hear about. Every alert is on until turned off. */
 export const ALERT_SETTINGS = {
   episodeAlerts: {
     description: "When a series you follow gets a new episode or season",

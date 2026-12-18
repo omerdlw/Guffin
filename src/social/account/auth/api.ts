@@ -157,12 +157,6 @@ async function canAutofillPasskeys(): Promise<boolean> {
   );
 }
 
-/**
- * Offers saved passkeys in the autofill list of the field whose autocomplete
- * ends in "webauthn". Resolves true once a passkey picked there has signed in,
- * and false when the browser can't offer one or the request was cancelled,
- * as it is when another passkey prompt starts.
- */
 export async function signInWithPasskeyAutofill(): Promise<boolean> {
   if (!(await canAutofillPasskeys())) return false;
   const result = await authClient.signIn.passkey({ autoFill: true });

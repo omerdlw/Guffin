@@ -12,12 +12,14 @@ vinext.
 ```
 src/
 ├── app/       routes
-├── discover/  home, search, top-100
+├── discover/  home, explore, search, top-100
 ├── screen/    movie, series, person, company and their shared detail parts
-├── social/    account, diary, reviews, lists, follows, safety, letterboxd
+├── social/    account, library, diary, stats, reviews, lists, follows,
+│              notifications, safety, letterboxd
 ├── design/    tokens, styles, primitives, dock
 ├── motion/    choreography, cursor, effects, webgl
-├── server/    db, tmdb, auth, actions and routes (server only)
+├── server/    db, tmdb, auth, email, media, alerts, actions and routes
+│              (server only)
 └── lib/       shared helpers
 worker/        Cloudflare Worker entry and cron schedules
 scripts/       dev server, token and icon generators, lint rules, db migrations

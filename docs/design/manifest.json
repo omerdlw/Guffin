@@ -428,10 +428,6 @@
       "file": "src/social/account/bio.surface.tsx",
       "lazy": "src/social/surfaces.ts"
     },
-    "accountNotificationsSurface": {
-      "file": "src/social/account/notifications.surface.tsx",
-      "lazy": "src/social/surfaces.ts"
-    },
     "accountSettingsSurface": {
       "file": "src/social/account/settings.surface.tsx",
       "lazy": "src/social/surfaces.ts"
@@ -462,6 +458,10 @@
     },
     "movieLogSurface": {
       "file": "src/social/diary/log.surface.tsx",
+      "lazy": "src/social/surfaces.ts"
+    },
+    "notificationsSurface": {
+      "file": "src/social/notifications/notifications.surface.tsx",
       "lazy": "src/social/surfaces.ts"
     },
     "reviewEditorSurface": {

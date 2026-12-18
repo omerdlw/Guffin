@@ -43,7 +43,6 @@ import {
   runtimeLabel,
   toFactName,
   toPersonEntries,
-  uniqueById,
 } from "@/screen/detail/model";
 import {
   type Awards,
@@ -51,6 +50,8 @@ import {
   type SeriesDetails,
   tmdbImageUrl,
 } from "@/lib/tmdb";
+import { uniqueById } from "@/lib/array";
+import { languageName, pluralLabel, regionName } from "@/lib/format";
 import {
   getAmbientPalette,
   getSeriesAwards,
@@ -77,31 +78,6 @@ import {
 } from "./queries";
 
 const MAX_VISIBLE_PEOPLE = 2;
-
-const LANGUAGE_NAMES = new Intl.DisplayNames("en", { type: "language" });
-
-function languageName(code: string | null): string | null {
-  if (!code) return null;
-  try {
-    return LANGUAGE_NAMES.of(code) ?? code;
-  } catch {
-    return code;
-  }
-}
-
-function pluralLabel(count: number, one: string, many: string): string {
-  return count > 1 ? many : one;
-}
-
-const REGION_NAMES = new Intl.DisplayNames("en", { type: "region" });
-
-function regionName(code: string): string {
-  try {
-    return REGION_NAMES.of(code) ?? code;
-  } catch {
-    return code;
-  }
-}
 
 const FACT_COLUMNS = 3;
 

@@ -7,10 +7,9 @@ import {
   getTrendingSeries,
 } from "@/server/tmdb/client";
 import type { FreshEpisode, HomeTitle, ReturningShow } from "./model";
+import { DAY_MS } from "@/lib/format";
 
 type Summary = SeriesSearchPage["results"][number];
-
-const DAY_MS = 86_400_000;
 
 const FRESH_DAYS = 7;
 const FRESH_LOOKUPS = 30;

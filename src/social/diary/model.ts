@@ -24,15 +24,9 @@ export interface DiaryEntry {
   year: string | null;
 }
 
-/** How many tags and companions a diary entry keeps, and how long each is. */
 export const DIARY_TAGS = { count: 10, length: 30 } as const;
 export const DIARY_WITH = { count: 10, length: 40 } as const;
 
-/**
- * Turns "Horror, #cinema , horror" into ["horror", "cinema"]. Tags are lower
- * case without a leading #; names keep their case. Repeats, blanks and the
- * part of an entry past its length are dropped.
- */
 export function parseDiaryList(
   text: string,
   { count, length }: { count: number; length: number },
@@ -82,7 +76,7 @@ export interface MovieLibraryState {
   watchlist: boolean;
 }
 
-export interface MovieWatch {
+interface MovieWatch {
   id: string;
   isRewatch: boolean;
   watchedOn: string;

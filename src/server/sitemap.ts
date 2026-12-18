@@ -10,17 +10,17 @@ import {
   lists,
 } from "@/server/db/schema";
 
-export interface SitemapRow {
+interface SitemapRow {
   id: number;
   updatedAt: string | null;
 }
 
-export interface SitemapProfile {
+interface SitemapProfile {
   updatedAt: string | null;
   username: string;
 }
 
-export interface SitemapList {
+interface SitemapList {
   slug: string;
   updatedAt: string | null;
   username: string;
@@ -33,8 +33,7 @@ export interface SitemapSources {
   series: SitemapRow[];
 }
 
-/** One sitemap file holds 50,000 addresses; these keep the total under it. */
-export const SITEMAP_LIMITS = Object.freeze({
+const SITEMAP_LIMITS = Object.freeze({
   lists: 8_000,
   movies: 24_000,
   profiles: 8_000,
@@ -141,11 +140,6 @@ async function publicLists(): Promise<SitemapList[]> {
   );
 }
 
-/**
- * What the sitemap lists beyond the fixed pages: films and series that members
- * logged or that the catalogue tracks, and public profiles and lists of active,
- * non-test accounts. Private accounts and private lists never appear.
- */
 export async function getSitemapSources(): Promise<SitemapSources> {
   const [movieRows, seriesRows, profileRows, listRows] = await Promise.all([
     movies(),

@@ -66,13 +66,6 @@ function getPool(): pg.Pool {
   return globalPool.guffinPool;
 }
 
-/**
- * The Worker entry runs every request inside a scope (`worker/scope.ts`) and
- * closes it once the response has been sent. Workers can't share a socket
- * between requests, so on Hyperdrive each request gets one small pool of its
- * own: every query of that request reuses its connections, instead of opening
- * a new one per query.
- */
 interface RequestScope {
   cleanups: (() => Promise<unknown>)[];
   closed: boolean;

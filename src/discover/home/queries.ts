@@ -27,7 +27,7 @@ import {
 import type { TmdbError } from "@/server/tmdb/transport";
 import { getSeriesShelves } from "./series-feed";
 import { getTrailers } from "./trailer-feed";
-import { formatWhole, toLogline } from "@/lib/format";
+import { formatWhole, toLogline, yearOf } from "@/lib/format";
 import {
   type Action,
   type ActivityEntry,
@@ -250,11 +250,6 @@ function takeUnseen<T extends { id: number; media: Media }>(
   kept.forEach((item) => shown.add(keyOf(item.media, item.id)));
   return kept;
 }
-
-const yearOf = (date: string | null | undefined): number | null => {
-  const year = Number(date?.slice(0, 4));
-  return Number.isFinite(year) && year > 0 ? year : null;
-};
 
 const featureLogline = (overview: string | null | undefined) =>
   toLogline(overview, LOGLINE_LENGTH, LOGLINE_ENOUGH_LENGTH);

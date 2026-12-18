@@ -11,7 +11,7 @@ const SEASON_BATCH = 8;
 const TMDB_PATH = /^\/[A-Za-z0-9._-]{1,200}$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-export interface AiredEpisodeCard {
+interface AiredEpisodeCard {
   airDate: string;
   name: string;
   number: number;

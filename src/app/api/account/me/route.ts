@@ -1,10 +1,8 @@
-import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getCurrentAccount } from "@/social/account/queries";
 import { route } from "@/server/route";
-import { requireRecentAuthentication } from "@/server/auth";
-import { admin, viewer } from "@/server/db/client";
-import { authUsers } from "@/server/db/schema";
+import { deleteAccount, requireRecentAuthentication } from "@/server/auth";
+import { viewer } from "@/server/db/client";
 
 const DELETE_CONFIRMATION = "DELETE";
 
@@ -26,7 +24,7 @@ export const DELETE = route(
   },
   async () => {
     const user = await requireRecentAuthentication();
-    await admin().db.delete(authUsers).where(eq(authUsers.id, user.id));
+    await deleteAccount(user.id);
     return { deleted: true };
   },
 );

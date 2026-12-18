@@ -12,7 +12,6 @@ import {
 
 type Entry = MetadataRoute.Sitemap[number];
 
-/** Rebuilt at most every six hours; crawlers don't need it fresher. */
 export const revalidate = 21600;
 
 const PAGES: readonly [

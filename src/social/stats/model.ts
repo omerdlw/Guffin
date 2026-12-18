@@ -28,7 +28,6 @@ export const WEEKDAY_NAMES = [
   "Sunday",
 ] as const;
 
-/** Rating steps from half a star to five stars. */
 export const RATING_STEPS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5] as const;
 
 export interface StatsTitle {
@@ -57,7 +56,6 @@ export interface YearStats {
   firstYear: number;
   genres: Tally[];
   lastFilm: StatsTitle | null;
-  /** Minutes of film time, and how many diary entries had a known runtime. */
   minutes: { known: number; total: number };
   months: { episodes: number; films: number }[];
   ratingAverage: number | null;
@@ -76,7 +74,6 @@ export function currentYear(now = new Date()): number {
   return now.getUTCFullYear();
 }
 
-/** The year asked for in the address, kept between the first year and now. */
 export function readStatsYear(
   params: SearchParams,
   { first, last }: { first: number; last: number },
@@ -90,7 +87,6 @@ export function genreLabel(id: number): string | null {
   return GENRE_NAMES[id] ?? null;
 }
 
-/** Monday is 0, as the diary calendar counts. */
 export function weekdayOf(date: string): number {
   return (new Date(`${date}T12:00:00Z`).getUTCDay() + 6) % 7;
 }

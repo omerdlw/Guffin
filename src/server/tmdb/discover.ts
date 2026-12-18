@@ -73,14 +73,12 @@ export interface DiscoverOptions extends ListOptions {
   sort?: DiscoverSort;
 }
 
-export type WatchProviderList = z.output<typeof watchProviderListSchema>;
+type WatchProviderList = z.output<typeof watchProviderListSchema>;
 
-/** Streaming, free and ad-supported: where a title can be watched now. */
-export const STREAMING_TYPES = "flatrate|free|ads";
+const STREAMING_TYPES = "flatrate|free|ads";
 
 const REGION = /^[A-Z]{2}$/;
 
-/** Checks the filters both film and series discovery take. */
 export function checkWatchFilters({
   minRating,
   provider,
@@ -105,7 +103,6 @@ export function checkWatchFilters({
   return null;
 }
 
-/** The query a watch-provider and rating filter adds to a discover request. */
 export function watchQuery({
   minRating,
   provider,

@@ -6,10 +6,15 @@ import { usePage } from "@omerdlw/base-framework/kernel";
 import { cn, PAGE_CLASS, RADIUS } from "@/design/tokens";
 import { SeenMark, SeenProvider } from "@/social/diary/hooks";
 import { SeriesPosterLink } from "@/screen/series/poster";
-import { pluralize } from "@/lib/format";
+import {
+  FALLBACK_REGION,
+  saveWatchRegion,
+  watchRegion,
+} from "@/screen/movie/region";
+import { pluralize, regionName } from "@/lib/format";
 import { useLoad, useTask } from "@/lib/hooks";
-import { createStore } from "@/lib/store";
 import { useStore } from "@/lib/use-store";
+import { uniqueBy } from "@/lib/array";
 import { getExplorePageAction, getWatchPlatformsAction } from "./actions";
 import { EXPLORE } from "./classes";
 import {
@@ -39,51 +44,9 @@ import { Select } from "@/design/primitives/select";
 
 const INTRO = "Films and series by genre, decade, rating and where to watch.";
 
-/** Shared with the where-to-watch panel on a film page. */
-const REGION_KEY = "guffin:watch-region";
-
-const FALLBACK_REGION = "US";
-
 const ANY = "";
 
-let regionNames: Intl.DisplayNames | undefined;
-
-const regionName = (code: string): string => {
-  try {
-    regionNames ??= new Intl.DisplayNames(["en"], { type: "region" });
-    return regionNames.of(code) ?? code;
-  } catch {
-    return code;
-  }
-};
-
-const ownRegion = createStore<string | null>(
-  () => {
-    try {
-      const saved = localStorage.getItem(REGION_KEY);
-      if (saved && /^[A-Z]{2}$/.test(saved)) return saved;
-    } catch {}
-    const own = navigator.language.split("-")[1]?.toUpperCase();
-    return own && /^[A-Z]{2}$/.test(own) ? own : FALLBACK_REGION;
-  },
-  { server: null },
-);
-
-function keepRegion(code: string): void {
-  ownRegion.set(code);
-  try {
-    localStorage.setItem(REGION_KEY, code);
-  } catch {}
-}
-
 const keyOf = (title: ExploreTitle) => `${title.kind ?? "movie"}-${title.id}`;
-
-const unique = (titles: readonly ExploreTitle[]) => {
-  const seen = new Set<string>();
-  return titles.filter(
-    (title) => !seen.has(keyOf(title)) && seen.add(keyOf(title)),
-  );
-};
 
 const idOf = (value: string): number | null =>
   value === ANY ? null : Number(value);
@@ -118,7 +81,6 @@ function useExplore(first: ExploreFilters, initial: ExplorePage) {
     window.history.replaceState(window.history.state, "", exploreHref(next));
   };
 
-  /** Changes the filters and loads the first page they find. */
   const choose = (change: Partial<ExploreFilters>) => {
     if (loading) return;
     const next = { ...filters, ...change };
@@ -126,7 +88,6 @@ function useExplore(first: ExploreFilters, initial: ExplorePage) {
     void load(next, 1);
   };
 
-  /** A new region only changes the results when a platform is picked. */
   const chooseRegion = (region: string) => {
     if (filters.provider !== null) choose({ provider: null, region });
     else if (filters.region !== null) keep({ ...filters, region: null });
@@ -158,7 +119,7 @@ function useExplore(first: ExploreFilters, initial: ExplorePage) {
     loadingMore: busy("more"),
     loadMore,
     shelf,
-    titles: unique(shelf.films),
+    titles: uniqueBy(shelf.films, keyOf),
     watch,
   };
 }
@@ -309,7 +270,7 @@ function Filters({
         ariaLabel="Watch region"
         disabled={loading || region === null}
         onChange={(code) => {
-          keepRegion(code);
+          saveWatchRegion(code);
           chooseRegion(code);
         }}
         options={regions.map((code) => ({
@@ -390,7 +351,7 @@ export function ExploreView({
   const explore = useExplore(first, page);
   const { choose, filters, hasMore, inView, loading, shelf, titles, watch } =
     explore;
-  const own = useStore(ownRegion);
+  const own = useStore(watchRegion);
   const region = filters.region ?? own;
   const series = filters.kind === "series";
   const noun = series ? "series" : "films";

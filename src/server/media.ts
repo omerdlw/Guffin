@@ -1,9 +1,5 @@
 import "server-only";
 
-/**
- * The slice of R2's bucket binding the app uses. Typed here so the app needs
- * no Workers types; the binding is `MEDIA` in `cloudflare.config.ts`.
- */
 interface MediaObject {
   body: ReadableStream;
   httpEtag: string;
@@ -11,7 +7,7 @@ interface MediaObject {
   size: number;
 }
 
-export interface MediaBucket {
+interface MediaBucket {
   delete(keys: string | string[]): Promise<void>;
   get(key: string): Promise<MediaObject | null>;
   list(options: {
@@ -29,11 +25,6 @@ const WORKERS_MODULE = "cloudflare:workers";
 
 let bucket: Promise<MediaBucket | null> | undefined;
 
-/**
- * The bucket. In the Worker it is the `MEDIA` binding; under plain `next dev`
- * there is no binding, so files go to `.media/` in the project instead (never
- * in production, where a missing binding stays a 503).
- */
 export function mediaBucket(): Promise<MediaBucket | null> {
   bucket ??= import(/* webpackIgnore: true */ WORKERS_MODULE)
     .then(
@@ -56,7 +47,6 @@ const LOCAL_TYPES: Record<string, string> = {
   webp: "image/webp",
 };
 
-/** A folder that acts like the bucket, for local development only. */
 async function localBucket(): Promise<MediaBucket> {
   const { mkdir, readdir, readFile, rm, stat, writeFile } = await import(
     "node:fs/promises"
@@ -107,10 +97,6 @@ interface ImageType {
 const startsWith = (bytes: Uint8Array, signature: number[], at = 0) =>
   signature.every((byte, index) => bytes[at + index] === byte);
 
-/**
- * Reads the type from the bytes, never from the request's header, and only
- * takes raster formats a browser shows as an image (no SVG, no HTML).
- */
 export function sniffImage(bytes: Uint8Array): ImageType | null {
   if (startsWith(bytes, [0xff, 0xd8, 0xff])) {
     return { extension: "jpg", mime: "image/jpeg" };

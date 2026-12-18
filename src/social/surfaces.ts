@@ -8,9 +8,9 @@ export const accountBioSurface = lazySurface(() =>
   import("./account/bio.surface").then((m) => m.accountBioSurface),
 );
 
-export const accountNotificationsSurface = lazySurface(() =>
-  import("./account/notifications.surface").then(
-    (m) => m.accountNotificationsSurface,
+export const notificationsSurface = lazySurface(() =>
+  import("./notifications/notifications.surface").then(
+    (m) => m.notificationsSurface,
   ),
 );
 

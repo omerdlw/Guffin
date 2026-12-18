@@ -17,7 +17,6 @@ import type {
 
 export const EXPLORE_MAX_PAGE = 500;
 
-/** Platforms offered per region: the ones TMDB ranks first there. */
 const PLATFORM_LIMIT = 24;
 
 type FilmSort = NonNullable<Parameters<typeof discoverMovies>[0]>["sort"];

@@ -11,7 +11,6 @@ import { tmdbImageUrl } from "@/lib/tmdb";
 import { formatRuntime, formatWhole, pluralize } from "@/lib/format";
 import { SITE } from "@/lib/site";
 
-/** The size every social network crops a link preview to. */
 export const SHARE_IMAGE_SIZE = Object.freeze({ height: 630, width: 1200 });
 
 export const SHARE_IMAGE_TYPE = "image/png";
@@ -20,12 +19,10 @@ const TITLE_LIMIT = 70;
 
 const TAGLINE_LIMIT = 110;
 
-/** Guffin's own average shows once this many members have rated a film. */
 const RATINGS_SHOWN_FROM = 3;
 
 const POSTER = { height: 450, width: 300 };
 
-/** Drawn as a shape: the bundled share font has no star glyph. */
 const STAR_PATH =
   "M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z";
 
@@ -278,7 +275,6 @@ async function safely(
   }
 }
 
-/** The link preview of a film page: backdrop, poster, title and facts. */
 export async function movieShareImage({
   params,
 }: ShareImageProps): Promise<ImageResponse> {
@@ -286,7 +282,6 @@ export async function movieShareImage({
   return render(await safely(() => movieCard(id)));
 }
 
-/** The link preview of a series page. */
 export async function seriesShareImage({
   params,
 }: ShareImageProps): Promise<ImageResponse> {

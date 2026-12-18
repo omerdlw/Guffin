@@ -1,5 +1,6 @@
 "use server";
 
+import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { ID, readAction, TMDB_ID, writeAction } from "@/server/action";

@@ -1,5 +1,5 @@
 import { recipe, WELL, WELL_HOVER } from "@/design/tokens";
-import type { TitleFilters } from "@/social/account/model";
+import type { TitleFilters } from "@/social/library/model";
 import { pluralize } from "@/lib/format";
 import { movieHref, seriesHref } from "@/lib/site";
 

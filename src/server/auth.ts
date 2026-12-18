@@ -3,7 +3,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { after } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, gt, ne } from "drizzle-orm";
 import { passkey } from "@better-auth/passkey";
 import {
   getSiteUrl,
@@ -76,13 +76,11 @@ function rateLimitStorage(): NonNullable<
 
 const siteUrl = getSiteUrl();
 
-/** Browsers that signed in before, remembered so their sign-ins stay quiet. */
 const KNOWN_DEVICE_COOKIE = `${AUTH_COOKIE_PREFIX}.known_device`;
 const KNOWN_DEVICE_LIMIT = 5;
 const KNOWN_DEVICE_MAX_AGE = 365 * DAY;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-/** A brand-new account's first sign-ins send no alert. */
 const NEW_ACCOUNT_GRACE_MS = 10 * 60 * 1000;
 
 interface CreatedSession {
@@ -105,10 +103,6 @@ function background(task: () => Promise<void>): void {
   }
 }
 
-/**
- * Emails the account owner when a browser that hasn't signed in to this
- * account before does, so a stolen session or code doesn't go unseen.
- */
 async function noticeSignIn(
   session: CreatedSession,
   ctx: GenericEndpointContext | null,
@@ -314,4 +308,57 @@ export async function signInSeedAccount(value: unknown): Promise<string> {
     headers: await headers(),
   });
   return seed.id;
+}
+
+export async function listSessions(user: AuthUser) {
+  const rows = await admin()
+    .db.select({
+      createdAt: authSessions.createdAt,
+      id: authSessions.id,
+      ipAddress: authSessions.ipAddress,
+      updatedAt: authSessions.updatedAt,
+      userAgent: authSessions.userAgent,
+    })
+    .from(authSessions)
+    .where(
+      and(
+        eq(authSessions.userId, user.id),
+        gt(authSessions.expiresAt, new Date()),
+      ),
+    )
+    .orderBy(desc(authSessions.updatedAt));
+  return rows.map((session) => ({
+    created_at: session.createdAt.toISOString(),
+    ip_address: session.ipAddress,
+    is_current: session.id === user.sessionId,
+    last_seen_at: session.updatedAt.toISOString(),
+    session_id: session.id,
+    user_agent: session.userAgent,
+  }));
+}
+
+export async function revokeSession(
+  userId: string,
+  sessionId: string,
+): Promise<void> {
+  await admin()
+    .db.delete(authSessions)
+    .where(
+      and(eq(authSessions.id, sessionId), eq(authSessions.userId, userId)),
+    );
+}
+
+export async function revokeOtherSessions(user: AuthUser): Promise<void> {
+  await admin()
+    .db.delete(authSessions)
+    .where(
+      and(
+        eq(authSessions.userId, user.id),
+        ne(authSessions.id, user.sessionId),
+      ),
+    );
+}
+
+export async function deleteAccount(userId: string): Promise<void> {
+  await admin().db.delete(authUsers).where(eq(authUsers.id, userId));
 }

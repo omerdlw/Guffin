@@ -23,6 +23,7 @@ import { SeriesPosterLink } from "@/screen/series/poster";
 import { type CompanyDetails, type LogoInk, tmdbImageUrl } from "@/lib/tmdb";
 import { formatCompact, pluralize } from "@/lib/format";
 import { useTask } from "@/lib/hooks";
+import { uniqueBy } from "@/lib/array";
 import { getCompanyFilmsAction } from "./actions";
 import {
   COMPANY_DEFAULT_SORT,
@@ -53,13 +54,6 @@ import { Backdrop } from "@/design/primitives/backdrop";
 import { MoviePosterLink } from "@/design/primitives/media-card";
 
 const keyOf = (film: CompanyFilm) => `${film.kind ?? "movie"}-${film.id}`;
-
-const unique = (films: readonly CompanyFilm[]) => {
-  const seen = new Set<string>();
-  return films.filter(
-    (film) => !seen.has(keyOf(film)) && seen.add(keyOf(film)),
-  );
-};
 
 const isFilm = (film: CompanyFilm) => film.kind !== "series";
 
@@ -325,7 +319,7 @@ function useCatalogue(
   const [sort, setSort] = useState<CompanySort>(COMPANY_DEFAULT_SORT);
   const [scope, setScope] = useState<CompanyScope>(first);
   const [shelf, setShelf] = useState(initial);
-  const films = unique(shelf.films);
+  const films = uniqueBy(shelf.films, keyOf);
   const {
     busy,
     pending: loading,

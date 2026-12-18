@@ -1,9 +1,13 @@
-import { and, count, desc, eq, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { route } from "@/server/route";
 import { ID } from "@/server/action";
-import { pickAll, viewer } from "@/server/db/client";
-import { accounts, notifications } from "@/server/db/schema";
+import { viewer } from "@/server/db/client";
+import {
+  countUnread,
+  deleteNotifications,
+  getNotifications,
+  markNotificationsRead,
+} from "@/social/notifications/queries";
 
 const DONE = { success: true };
 
@@ -11,9 +15,6 @@ const LIMIT = z.coerce
   .number()
   .catch(50)
   .transform((limit) => Math.min(Math.max(1, limit || 50), 100));
-
-const mine = (userId: string, where?: SQL) =>
-  and(eq(notifications.userId, userId), where);
 
 export const GET = route(
   {
@@ -24,32 +25,11 @@ export const GET = route(
     }),
   },
   async ({ query, user }) => {
-    const { db } = viewer(user.id);
-
+    const session = viewer(user.id);
     if (query.resource === "unread-count") {
-      const [row] = await db
-        .select({ unread: count() })
-        .from(notifications)
-        .where(mine(user.id, eq(notifications.read, false)));
-      return { data: row?.unread ?? 0 };
+      return { data: await countUnread(session, user.id) };
     }
-
-    const data = await db
-      .select({
-        ...pickAll(notifications),
-        actor: {
-          id: accounts.id,
-          avatar_url: accounts.avatarUrl,
-          display_name: accounts.displayName,
-          username: accounts.username,
-        },
-      })
-      .from(notifications)
-      .leftJoin(accounts, eq(accounts.id, notifications.actorId))
-      .where(mine(user.id))
-      .orderBy(desc(notifications.createdAt))
-      .limit(query.limitCount);
-    return { data };
+    return { data: await getNotifications(session, user.id, query.limitCount) };
   },
 );
 
@@ -63,17 +43,8 @@ export const PATCH = route(
     limit: { perMinute: 60, scope: "notifications:patch" },
   },
   async ({ body, user }) => {
-    await viewer(user.id)
-      .db.update(notifications)
-      .set({ read: true, readAt: new Date().toISOString() })
-      .where(
-        mine(
-          user.id,
-          body.action === "mark-read"
-            ? eq(notifications.id, body.notificationId)
-            : eq(notifications.read, false),
-        ),
-      );
+    const id = body.action === "mark-read" ? body.notificationId : null;
+    await markNotificationsRead(viewer(user.id), user.id, id);
     return DONE;
   },
 );
@@ -88,16 +59,8 @@ export const DELETE = route(
     ]),
   },
   async ({ query, user }) => {
-    await viewer(user.id)
-      .db.delete(notifications)
-      .where(
-        mine(
-          user.id,
-          query.action === "delete"
-            ? eq(notifications.id, query.notificationId)
-            : undefined,
-        ),
-      );
+    const id = query.action === "delete" ? query.notificationId : null;
+    await deleteNotifications(viewer(user.id), user.id, id);
     return DONE;
   },
 );

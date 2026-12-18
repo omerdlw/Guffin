@@ -10,6 +10,7 @@ import {
 } from "@/lib/tmdb";
 import { personHref } from "@/lib/site";
 import { type MediaCardAspect } from "@/design/primitives/media-card";
+import { uniqueById } from "@/lib/array";
 export interface PersonEntry {
   id: number;
   name: string;
@@ -52,11 +53,6 @@ export const CAST_SEATS = [
 ] as const;
 
 export const titleClass = (title: string) => headlineClass(title, TITLE_LIMITS);
-
-export function uniqueById<T extends { id: number }>(items: readonly T[]): T[] {
-  const seen = new Set<number>();
-  return items.filter((item) => !seen.has(item.id) && !!seen.add(item.id));
-}
 
 export function getGalleryImages(images: MovieImages) {
   const clean = images.backdrops.filter((image) => !image.language);

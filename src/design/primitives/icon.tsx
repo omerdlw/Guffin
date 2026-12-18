@@ -8,7 +8,7 @@ import collections from "../../../public/icons.json";
 for (const collection of collections as unknown as IconifyJSON[])
   addCollection(collection);
 
-export interface SvgIcon {
+interface SvgIcon {
   path: string;
   viewBox: string;
 }

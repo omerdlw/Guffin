@@ -1,6 +1,6 @@
-export type DeviceKind = "desktop" | "mobile" | "tablet";
+type DeviceKind = "desktop" | "mobile" | "tablet";
 
-export interface DeviceDescription {
+interface DeviceDescription {
   browser: string;
   device: string;
   kind: DeviceKind;
@@ -36,7 +36,6 @@ const BROWSER_PATTERNS: [(userAgent: string) => boolean, string][] = [
   ],
 ];
 
-/** A rough browser and device name from a user agent, for people to read. */
 export function describeUserAgent(userAgent: string): DeviceDescription {
   const [, device, kind] = DEVICE_PATTERNS.find(([pattern]) =>
     pattern.test(userAgent),

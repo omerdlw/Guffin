@@ -1,14 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
-/**
- * Per-request state the app can lean on inside the Worker, such as one shared
- * database pool. Workers can't reuse a socket across requests, so whatever a
- * request opens lives here and is closed once its response has been sent.
- *
- * The storage sits on `globalThis` so the app's server bundles (rsc and ssr)
- * find the same instance the Worker entry created; see `requestScope()` in
- * `src/server/db/client.ts`.
- */
 export interface RequestScope {
   cleanups: (() => Promise<unknown>)[];
   closed: boolean;
@@ -78,7 +69,6 @@ function closeWhenSent(
   });
 }
 
-/** Runs one request inside a fresh scope and closes it after the response. */
 export async function withRequestScope(
   ctx: Waiter,
   run: () => Promise<Response>,

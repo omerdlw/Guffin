@@ -49,10 +49,6 @@ export const POST = route(
   },
 );
 
-/**
- * Keeps two pictures of a kind per account: the one just sent and the one
- * the profile shows. Pictures uploaded and never saved go.
- */
 async function pruneUnsaved(
   userId: string,
   kind: MediaKind,

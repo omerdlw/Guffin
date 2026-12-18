@@ -13,11 +13,6 @@ function encode(
   return new Promise((resolve) => canvas.toBlob(resolve, type, QUALITY));
 }
 
-/**
- * Shrinks a picture in the browser before it is sent: an avatar is cropped to
- * a centred square, and both are capped at the kind's longest edge and
- * re-encoded, which also drops the photo's location and camera data.
- */
 export async function prepareImage(file: File, kind: MediaKind): Promise<Blob> {
   const { maxEdge, square } = MEDIA_KINDS[kind];
   const bitmap = await createImageBitmap(file, {

@@ -134,7 +134,7 @@ export function getReplyValidationError(content: string): string | null {
   return null;
 }
 
-export type MentionPart = string | { username: string };
+type MentionPart = string | { username: string };
 
 const MENTION =
   /(^|[^a-z0-9_@-])@([a-z0-9][a-z0-9_-]{1,28}[a-z0-9])(?![a-z0-9_-])/gi;
