@@ -1,13 +1,16 @@
 "use client";
 
 import type { JSX } from "react";
-import { useDockActions } from "@omerdlw/base-framework/dock";
+import {
+  useDockActions,
+  useSurfacePreload,
+} from "@omerdlw/base-framework/dock";
+import { usePages } from "@omerdlw/base-framework/notification";
 import { ShowMore } from "@/social/pagination";
 import { PosterStack } from "./popular";
 import { ListPreviewTrigger } from "./preview.trigger";
 import { listFormSurface } from "@/social/surfaces";
 import { formatShortDate } from "@/lib/format";
-import { usePages } from "@/lib/hooks";
 import { LOAD_MORE_FAILED } from "@/social/account/model";
 import { loadListsPage } from "./actions";
 import {
@@ -20,7 +23,6 @@ import {
   type ListSort,
 } from "./model";
 import { Icon } from "@/design/primitives/icon";
-import { useSurfacePreload } from "@/design/dock/define";
 import { Button } from "@/design/primitives/button";
 import { cn } from "@/design/tokens";
 const STRONG =

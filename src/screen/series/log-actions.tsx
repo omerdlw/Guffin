@@ -2,7 +2,10 @@
 
 import type { JSX, MouseEvent, ReactNode } from "react";
 import { useContextMenuActions } from "@omerdlw/base-framework/context-menu";
-import { useDockActions } from "@omerdlw/base-framework/dock";
+import {
+  useDockActions,
+  useSurfacePreload,
+} from "@omerdlw/base-framework/dock";
 import { MOVIE_HERO } from "@/design/tokens";
 import { DetailPart } from "@/screen/detail/theme";
 import { RatingStars } from "@/social/reviews/rating";
@@ -15,7 +18,6 @@ import { useSeriesLog } from "./log-state";
 import { ProgressRing } from "@/design/primitives/progress-ring";
 import { ActionIcon, ActionLabel } from "@/design/dock/action";
 import { Button } from "@/design/primitives/button";
-import { useSurfacePreload } from "@/design/dock/define";
 
 export function SeriesLogActions({
   children,

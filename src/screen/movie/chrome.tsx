@@ -5,7 +5,10 @@ import {
   type AmbientPalette,
   useAmbientTheme,
 } from "@omerdlw/base-framework/ambient";
-import { useDockActions } from "@omerdlw/base-framework/dock";
+import {
+  useDockActions,
+  useSurfacePreload,
+} from "@omerdlw/base-framework/dock";
 import { usePage } from "@omerdlw/base-framework/kernel";
 import {
   useArrival,
@@ -32,7 +35,6 @@ import {
 } from "@/screen/detail/artwork";
 import { ActionIcon } from "@/design/dock/action";
 import { Button } from "@/design/primitives/button";
-import { useSurfacePreload } from "@/design/dock/define";
 const MOVIE_FALLBACK_ICON = "solar:clapperboard-play-bold";
 
 export function MovieStage({

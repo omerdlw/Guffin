@@ -1,6 +1,8 @@
 "use client";
 
 import { type JSX, useState } from "react";
+import { useLoad } from "@omerdlw/base-framework/hooks";
+import { useTask } from "@omerdlw/base-framework/notification";
 import {
   getAlertSettingsAction,
   setAlertSettingAction,
@@ -10,7 +12,6 @@ import {
   type AlertSetting,
   type AlertSettings,
 } from "@/social/account/model";
-import { useLoad, useTask } from "@/lib/hooks";
 import type { ActionResult } from "@/lib/result";
 import { Mark } from "./panel";
 import {

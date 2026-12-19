@@ -5,13 +5,15 @@ import {
   type AmbientPalette,
   useAmbientTheme,
 } from "@omerdlw/base-framework/ambient";
-import { useDockActions } from "@omerdlw/base-framework/dock";
+import {
+  useDockActions,
+  useSurfacePreload,
+} from "@omerdlw/base-framework/dock";
 import {
   useArrival,
   useNavigationPayload,
 } from "@omerdlw/base-framework/navigation";
 import { cn, FILM_CONTAINER_CLASS } from "@/design/tokens";
-import { useSurfacePreload } from "@/design/dock/define";
 import { DockLink } from "@/design/dock/link";
 import { Backdrop } from "@/design/primitives/backdrop";
 import { Button, ExternalLink } from "@/design/primitives/button";

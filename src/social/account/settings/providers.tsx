@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useToast } from "@omerdlw/base-framework/notification";
+import { useTask, useToast } from "@omerdlw/base-framework/notification";
 import {
   type LinkedIdentity,
   linkIdentity,
@@ -13,7 +13,6 @@ import {
 } from "@/social/account/auth/model";
 import { OAUTH_PROVIDERS, type OAuthProvider } from "@/lib/site";
 import { useAuth } from "@/social/account/auth/provider";
-import { useTask } from "@/lib/hooks";
 import { Mark } from "./panel";
 import { Button } from "@/design/primitives/button";
 import { HighlightGroup, useHighlight } from "@/design/primitives/highlight";

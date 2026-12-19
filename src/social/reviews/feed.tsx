@@ -2,6 +2,7 @@
 
 import { type CSSProperties, type JSX, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { usePages } from "@omerdlw/base-framework/notification";
 import {
   ACCOUNT_SHELF,
   ACCOUNT_SHELF_SIZES,
@@ -16,7 +17,6 @@ import { REVIEW_ROW, ReviewCard, ReviewMeta } from "@/social/reviews/card";
 import { ReviewActions } from "@/social/reviews/controls";
 import { isRated } from "@/social/reviews/model";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
-import { usePages } from "@/lib/hooks";
 import { Figure } from "@/motion/choreography/stage";
 import { reviewHref } from "@/lib/site";
 import { LOAD_MORE_FAILED, SORT_PARAM } from "@/social/account/model";

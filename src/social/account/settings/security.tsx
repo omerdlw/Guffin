@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useDockActions } from "@omerdlw/base-framework/dock";
-import { useToast } from "@omerdlw/base-framework/notification";
+import {
+  useDockActions,
+  useSurfacePreload,
+} from "@omerdlw/base-framework/dock";
+import { useTask, useToast } from "@omerdlw/base-framework/notification";
 import {
   requestEmailChange,
   requestEmailCode,
@@ -12,7 +15,6 @@ import { getAuthErrorMessage } from "@/social/account/auth/model";
 import { useAuth } from "@/social/account/auth/provider";
 import { verificationSurface } from "@/social/surfaces";
 import { requestJson } from "@/lib/http";
-import { useTask } from "@/lib/hooks";
 import { useAccount } from "../provider";
 import { Mark } from "./panel";
 import { Button } from "@/design/primitives/button";
@@ -25,7 +27,6 @@ import {
   SURFACE_TITLE,
   tileVariants,
 } from "@/design/dock/surface";
-import { useSurfacePreload } from "@/design/dock/define";
 import { Field } from "@/design/primitives/field";
 const DELETE_CONFIRMATION = "DELETE";
 

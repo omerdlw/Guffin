@@ -1,10 +1,12 @@
 "use client";
 
 import { type JSX, useLayoutEffect, useRef, useState } from "react";
-import { useDockActions } from "@omerdlw/base-framework/dock";
+import {
+  useDockActions,
+  useSurfacePreload,
+} from "@omerdlw/base-framework/dock";
 import { accountBioSurface } from "@/social/surfaces";
 import { TextButton } from "@/design/primitives/button";
-import { useSurfacePreload } from "@/design/dock/define";
 import { cn } from "@/design/tokens";
 const LINES = 3;
 const MORE = "read more";

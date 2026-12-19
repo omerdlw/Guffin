@@ -2,6 +2,7 @@
 
 import { type JSX, type ReactNode, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { usePages } from "@omerdlw/base-framework/notification";
 import { cn, RADIUS, TONES } from "@/design/tokens";
 import {
   ACTIVITY_GROUPS,
@@ -18,7 +19,6 @@ import { DAY_MS, formatShortDate, pluralize } from "@/lib/format";
 import { RatingStars } from "@/social/reviews/rating";
 import { REVIEW_ICON } from "@/social/reviews/model";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
-import { usePages } from "@/lib/hooks";
 import {
   accountHref,
   listHref,

@@ -3,7 +3,7 @@
 import { type FormEvent, type JSX, useEffect, useState } from "react";
 import { useDockActions } from "@omerdlw/base-framework/dock";
 import { globalEvents } from "@omerdlw/base-framework/events";
-import { useToast } from "@omerdlw/base-framework/notification";
+import { useTask, useToast } from "@omerdlw/base-framework/notification";
 import { report } from "@omerdlw/base-framework/utils";
 import { useConfirm } from "@/social/confirm";
 import {
@@ -17,7 +17,6 @@ import {
 } from "@/social/diary/model";
 import { localDiaryDate } from "@/lib/format";
 import type { ActionResult } from "@/lib/result";
-import { useTask } from "@/lib/hooks";
 import {
   getAiredSeasonsAction,
   getSeriesLogAction,

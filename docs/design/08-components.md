@@ -257,7 +257,7 @@ export const accountBioSurface = defineSurface<AccountBioData>({
 The lazy handle in `src/social/surfaces.ts`, the only import a page makes:
 
 ```tsx
-import { lazySurface } from "@/design/dock/define";
+import { lazySurface } from "@omerdlw/base-framework/dock";
 
 export const accountBioSurface = lazySurface(() =>
   import("./account/bio.surface").then((m) => m.accountBioSurface),
@@ -267,8 +267,10 @@ export const accountBioSurface = lazySurface(() =>
 Opening it, in `src/social/account/bio.tsx`:
 
 ```tsx
-import { useDockActions } from "@omerdlw/base-framework/dock";
-import { useSurfacePreload } from "@/design/dock/define";
+import {
+  useDockActions,
+  useSurfacePreload,
+} from "@omerdlw/base-framework/dock";
 import { accountBioSurface } from "@/social/surfaces";
 
 const { openSurface } = useDockActions();

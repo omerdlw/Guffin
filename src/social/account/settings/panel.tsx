@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState } from "react";
+import { type Task, useTask } from "@omerdlw/base-framework/notification";
 import {
   getUserIdentities,
   type LinkedIdentity,
@@ -10,7 +11,6 @@ import {
 import { getAuthErrorMessage } from "@/social/account/auth/model";
 import { useAuth } from "@/social/account/auth/provider";
 import { requestJson } from "@/lib/http";
-import { type Task, useTask } from "@/lib/hooks";
 import type { AuthSession } from "./sessions";
 import { Icon } from "@/design/primitives/icon";
 import { SURFACE_PANEL } from "@/design/dock/surface";

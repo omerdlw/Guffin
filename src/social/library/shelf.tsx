@@ -1,6 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
+import { usePages } from "@omerdlw/base-framework/notification";
 import { useConfirmedAction } from "@/social/confirm";
 import {
   ACCOUNT_SHELF,
@@ -14,7 +15,6 @@ import { setMovieLibraryAction } from "@/social/diary/actions";
 import { loadLibraryPage } from "./actions";
 import type { MovieLibraryKind } from "@/social/diary/model";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
-import { usePages } from "@/lib/hooks";
 import { movieHref } from "@/lib/site";
 import {
   type LibraryFilters,

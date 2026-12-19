@@ -9,6 +9,7 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import {
+  preloadOnIntent,
   useDockRegistration,
   useDockSelector,
 } from "@omerdlw/base-framework/dock";
@@ -17,7 +18,7 @@ import {
   type RegistryLifecycle,
 } from "@omerdlw/base-framework/kernel";
 import { report } from "@omerdlw/base-framework/utils";
-import { preloadOnIntent, useAheadOfOpen } from "@/design/dock/define";
+import { useAheadOfOpen } from "@/design/dock/define";
 import { markDockSearch, useDockCommands } from "@/design/dock/control";
 
 type SearchActionComponent = ComponentType<{

@@ -3,12 +3,11 @@
 import { type JSX, useState } from "react";
 import { useDockActions } from "@omerdlw/base-framework/dock";
 import { globalEvents } from "@omerdlw/base-framework/events";
-import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
+import { useGlobalEvent, useLoad } from "@omerdlw/base-framework/hooks";
 import { cn } from "@/design/tokens";
 import { SOCIAL_EVENTS } from "@/social/follows/model";
 import { tmdbImageUrl } from "@/lib/tmdb";
 import { formatShortDate } from "@/lib/format";
-import { useLoad } from "@/lib/hooks";
 import { accountHref, movieHref, movieReviewsHref } from "@/lib/site";
 import { safetySurface } from "@/social/surfaces";
 import { getMemberReviewAction } from "./actions";

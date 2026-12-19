@@ -109,20 +109,21 @@ same role has the same file name everywhere:
 
 A pattern that repeats is written once, and every use goes through it:
 
-| Pattern                            | Factory                                         | File                            |
-| :--------------------------------- | :---------------------------------------------- | :------------------------------ |
-| Server Action                      | `action`, `readAction`, `writeAction`           | `src/server/action.ts`          |
-| Paged loader of an account shelf   | `pageLoader` (`OFFSET`, `oneOf`)                | `src/server/action.ts`          |
-| `/api` route handler               | `route({ caller, limit, query, body, params })` | `src/server/route.ts`           |
-| Metadata of a TMDB entity page     | `entityMetadata`                                | `src/lib/site.ts`               |
-| Subscribable state (UI and motion) | `createStore`, read with `useStore`             | `src/lib/store.ts`              |
-| Counted "someone holds this" flag  | `createHold`                                    | `src/lib/use-store.ts`          |
-| A click that runs async work       | `useTask` (pending, toast, report)              | `src/lib/hooks.ts`              |
-| Data read when a component mounts  | `useLoad(key, load, { fallback, name })`        | `src/lib/hooks.ts`              |
-| A list that pages                  | `usePages`                                      | `src/lib/hooks.ts`              |
-| Dock surface                       | `defineSurface`, `lazySurface`                  | `src/design/dock/define.ts`     |
-| Page choreography                  | `defineStage`                                   | `@/motion/choreography/stage`   |
-| Modal                              | `defineModal`                                   | `@omerdlw/base-framework/modal` |
+| Pattern                            | Factory                                         | File                                   |
+| :--------------------------------- | :---------------------------------------------- | :------------------------------------- |
+| Server Action                      | `action`, `readAction`, `writeAction`           | `src/server/action.ts`                 |
+| Paged loader of an account shelf   | `pageLoader` (`OFFSET`, `oneOf`)                | `src/server/action.ts`                 |
+| `/api` route handler               | `route({ caller, limit, query, body, params })` | `src/server/route.ts`                  |
+| Metadata of a TMDB entity page     | `entityMetadata`                                | `src/lib/site.ts`                      |
+| Subscribable state (UI and motion) | `createStore`, read with `useStore`             | `src/lib/store.ts`                     |
+| Counted "someone holds this" flag  | `createHold`                                    | `@omerdlw/base-framework/hooks`        |
+| A click that runs async work       | `useTask` (pending, toast, report)              | `@omerdlw/base-framework/notification` |
+| Data read when a component mounts  | `useLoad(key, load, { fallback, name })`        | `@omerdlw/base-framework/hooks`        |
+| A list that pages                  | `usePages`                                      | `@omerdlw/base-framework/notification` |
+| Dock surface                       | `defineSurface`                                 | `src/design/dock/define.ts`            |
+| Surface that loads on first open   | `lazySurface`, `useSurfacePreload`              | `@omerdlw/base-framework/dock`         |
+| Page choreography                  | `defineStage`                                   | `@/motion/choreography/stage`          |
+| Modal                              | `defineModal`                                   | `@omerdlw/base-framework/modal`        |
 
 Classes are used only for long-lived imperative objects outside React (the
 Top 100 `Tunnel`, the cursor's springs) and for error types caught with
@@ -259,23 +260,23 @@ are configured once at the top of the file.
 
 Import from the exact subpath. These are the ones Guffin uses:
 
-| Subpath           | What Guffin takes from it                                                               |
-| :---------------- | :-------------------------------------------------------------------------------------- |
-| `/kernel`         | `usePage`, `Compose`, `AppRegistryEntry`                                                |
-| `/provider`       | `CoreProvider`                                                                          |
-| `/result`         | `ok`, `err`, `Result`                                                                   |
-| `/utils`          | `report`, `setReportSink`, `UserError`, `USER_MESSAGES`, `defineMotion`, `gpuTransform` |
-| `/events`         | `globalEvents`, `EVENT_TYPES`                                                           |
-| `/hooks`          | `useGlobalEvent`, `useScrollLock`                                                       |
-| `/recipes`        | `createCn`, `compileRecipe`, `splitVariants`                                            |
-| `/theme`          | `ThemeProvider`, `defineTheme`                                                          |
-| `/dock`           | `useDockActions`, `useDockRegistration`, `useSurfaceAction`, `defineSurface`            |
-| `/modal`          | `useModal`, `defineModal`, `ModalContainer`                                             |
-| `/notification`   | `useToast`                                                                              |
-| `/context-menu`   | `useContextMenu`, `useContextMenuActions`                                               |
-| `/navigation`     | `configureNavigation`, `useArrival`, `useDeparture`, `useNavigationPayload`             |
-| `/ambient`        | `useAmbientTheme`, `configureAmbient`, `extractPaletteFromImage`                        |
-| `/ambient/server` | `extractAmbientPalette`, `sharpDecoder`                                                 |
+| Subpath           | What Guffin takes from it                                                                                                           |
+| :---------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| `/kernel`         | `usePage`, `Compose`, `AppRegistryEntry`                                                                                            |
+| `/provider`       | `CoreProvider`                                                                                                                      |
+| `/result`         | `ok`, `err`, `Result`                                                                                                               |
+| `/utils`          | `report`, `setReportSink`, `UserError`, `USER_MESSAGES`, `defineMotion`, `gpuTransform`                                             |
+| `/events`         | `globalEvents`, `EVENT_TYPES`                                                                                                       |
+| `/hooks`          | `useGlobalEvent`, `useScrollLock`, `useLoad`, `createHold`                                                                          |
+| `/recipes`        | `createCn`, `compileRecipe`, `splitVariants`                                                                                        |
+| `/theme`          | `ThemeProvider`, `defineTheme`                                                                                                      |
+| `/dock`           | `useDockActions`, `useDockRegistration`, `useSurfaceAction`, `defineSurface`, `lazySurface`, `useSurfacePreload`, `preloadOnIntent` |
+| `/modal`          | `useModal`, `defineModal`, `ModalContainer`                                                                                         |
+| `/notification`   | `useToast`, `useTask`, `usePages`                                                                                                   |
+| `/context-menu`   | `useContextMenu`, `useContextMenuActions`                                                                                           |
+| `/navigation`     | `configureNavigation`, `useArrival`, `useDeparture`, `useNavigationPayload`                                                         |
+| `/ambient`        | `useAmbientTheme`, `configureAmbient`, `extractPaletteFromImage`                                                                    |
+| `/ambient/server` | `extractAmbientPalette`, `sharpDecoder`                                                                                             |
 
 Pages reach most of these through Guffin's own wrappers: `cn` and recipes
 through `@/design/tokens`, surfaces through `src/design/dock/define.ts`,

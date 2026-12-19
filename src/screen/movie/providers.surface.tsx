@@ -1,9 +1,9 @@
 "use client";
 
 import { type JSX, useState } from "react";
+import { useLoad } from "@omerdlw/base-framework/hooks";
 import { cn, RADIUS, WELL, WELL_HOVER } from "@/design/tokens";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
-import { useLoad } from "@/lib/hooks";
 import { regionName } from "@/lib/format";
 import {
   getSeriesWatchProvidersAction,

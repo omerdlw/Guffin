@@ -1,6 +1,6 @@
 "use client";
 
-import { createHold } from "@/lib/use-store";
+import { createHold } from "@omerdlw/base-framework/hooks";
 
 const DIM_LEVEL = 0.618;
 
