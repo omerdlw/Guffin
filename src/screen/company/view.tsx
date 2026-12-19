@@ -4,6 +4,7 @@ import { type JSX, type ReactNode, useState } from "react";
 import { useDockActionClass } from "@omerdlw/base-framework/dock";
 import { usePage } from "@omerdlw/base-framework/kernel";
 import { useDeparture } from "@omerdlw/base-framework/navigation";
+import { useTask } from "@omerdlw/base-framework/notification";
 import {
   cn,
   DEAL_ITEM,
@@ -22,7 +23,6 @@ import { SeenMark, SeenProvider, useSeen } from "@/social/diary/hooks";
 import { SeriesPosterLink } from "@/screen/series/poster";
 import { type CompanyDetails, type LogoInk, tmdbImageUrl } from "@/lib/tmdb";
 import { formatCompact, pluralize } from "@/lib/format";
-import { useTask } from "@/lib/hooks";
 import { uniqueBy } from "@/lib/array";
 import { getCompanyFilmsAction } from "./actions";
 import {

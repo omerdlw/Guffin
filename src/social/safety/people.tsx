@@ -2,9 +2,10 @@
 
 import { type JSX, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLoad } from "@omerdlw/base-framework/hooks";
+import { useTask } from "@omerdlw/base-framework/notification";
 import { PanelNotice } from "@/social/account/settings/panel";
 import type { SocialPerson } from "@/social/follows/model";
-import { useLoad, useTask } from "@/lib/hooks";
 import type { ActionResult } from "@/lib/result";
 import { accountHref } from "@/lib/site";
 import { Avatar } from "@/design/primitives/avatar";

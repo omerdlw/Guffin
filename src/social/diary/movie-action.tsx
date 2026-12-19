@@ -5,6 +5,7 @@ import {
   useDockActionClass,
   useDockActions,
   useDockTheme,
+  useSurfacePreload,
 } from "@omerdlw/base-framework/dock";
 import { useAuth } from "@/social/account/auth/provider";
 import { REVIEW_ICON } from "@/social/reviews/model";
@@ -15,7 +16,6 @@ import { movieLogSurface } from "@/social/surfaces";
 import { ActionIcon, ActionLabel } from "@/design/dock/action";
 import { Button } from "@/design/primitives/button";
 import { DockAction } from "@/design/dock/surface";
-import { useSurfacePreload } from "@/design/dock/define";
 export function MovieAction({
   extra = null,
   hasProviders,

@@ -2,7 +2,11 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { DOCK_EVENTS, useDockActions } from "@omerdlw/base-framework/dock";
+import {
+  DOCK_EVENTS,
+  useDockActions,
+  useSurfacePreload,
+} from "@omerdlw/base-framework/dock";
 import { globalEvents } from "@omerdlw/base-framework/events";
 import { useToast } from "@omerdlw/base-framework/notification";
 import {
@@ -24,7 +28,7 @@ import {
 } from "./model";
 import { verificationSurface } from "@/social/surfaces";
 import { Button, Link } from "@/design/primitives/button";
-import { defineSurface, useSurfacePreload } from "@/design/dock/define";
+import { defineSurface } from "@/design/dock/define";
 import { Icon } from "@/design/primitives/icon";
 import { Input } from "@/design/primitives/input";
 import { Spinner } from "@/design/primitives/loader";

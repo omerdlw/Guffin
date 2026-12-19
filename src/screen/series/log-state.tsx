@@ -1,14 +1,16 @@
 "use client";
 
 import { createContext, type JSX, type ReactNode, use, useEffect } from "react";
-import { useDockActions } from "@omerdlw/base-framework/dock";
+import {
+  useDockActions,
+  useSurfacePreload,
+} from "@omerdlw/base-framework/dock";
 import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
-import { useToast } from "@omerdlw/base-framework/notification";
+import { useTask, useToast } from "@omerdlw/base-framework/notification";
 import { report } from "@omerdlw/base-framework/utils";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
 import { createStore } from "@/lib/store";
 import { useStore } from "@/lib/use-store";
-import { useTask } from "@/lib/hooks";
 import { seriesLogSurface } from "@/screen/surfaces";
 import {
   getSeriesLogAction,
@@ -23,7 +25,6 @@ import {
   type RatingScope,
   type SeriesLog,
 } from "./log-model";
-import { useSurfacePreload } from "@/design/dock/define";
 import { Button } from "@/design/primitives/button";
 
 export const SERIES_LOG_CHANGE = "series-log:change";

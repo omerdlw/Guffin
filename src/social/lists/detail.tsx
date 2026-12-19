@@ -6,8 +6,10 @@ import {
   useDockActionClass,
   useDockActions,
   useDockRegistration,
+  useSurfacePreload,
 } from "@omerdlw/base-framework/dock";
 import { REGISTRY_SOURCES } from "@omerdlw/base-framework/kernel";
+import { usePages } from "@omerdlw/base-framework/notification";
 import { ShowMore } from "@/social/pagination";
 import {
   ACCOUNT_SHELF,
@@ -20,7 +22,6 @@ import { listFormSurface, reviewEditorSurface } from "@/social/surfaces";
 import { ReviewActions, ReviewBody } from "@/social/reviews/controls";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { formatShortDate } from "@/lib/format";
-import { usePages } from "@/lib/hooks";
 import { accountHref, listHref } from "@/lib/site";
 import { LOAD_MORE_FAILED } from "@/social/account/model";
 import { loadListEntries } from "./actions";
@@ -41,7 +42,6 @@ import { DockAction } from "@/design/dock/surface";
 import { DockLink } from "@/design/dock/link";
 import { Icon } from "@/design/primitives/icon";
 import { MediaCard } from "@/design/primitives/media-card";
-import { useSurfacePreload } from "@/design/dock/define";
 const STRONG =
   "font-medium text-content underline decoration-transparent underline-offset-2 hover:decoration-current";
 

@@ -10,13 +10,12 @@ import {
   useState,
 } from "react";
 import { globalEvents } from "@omerdlw/base-framework/events";
-import { useToast } from "@omerdlw/base-framework/notification";
+import { usePages, useToast } from "@omerdlw/base-framework/notification";
 import {
   report,
   toUserMessage,
   UserError,
 } from "@omerdlw/base-framework/utils";
-import { usePages } from "@/lib/hooks";
 import { followUserAction, unfollowUserAction } from "@/social/follows/actions";
 import {
   acceptFollowRequest,

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   useDockActionClass,
   useDockActions,
+  useSurfacePreload,
 } from "@omerdlw/base-framework/dock";
 import { useAuth, useOpenSignIn } from "@/social/account/auth/provider";
 import { useLikeToggle } from "@/social/reviews/controls";
@@ -13,7 +14,6 @@ import { reviewEditorSurface, safetySurface } from "@/social/surfaces";
 import { setListLikeAction } from "./actions";
 import { ActionIcon, ActionLabel } from "@/design/dock/action";
 import { Button } from "@/design/primitives/button";
-import { useSurfacePreload } from "@/design/dock/define";
 import { Toggle } from "@/design/primitives/toggle";
 interface ListCommentTarget {
   content: string | null;

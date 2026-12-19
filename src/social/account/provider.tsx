@@ -15,6 +15,7 @@ import {
   useDockActions,
   useDockRegistration,
   useDockSelector,
+  useSurfacePreload,
 } from "@omerdlw/base-framework/dock";
 import { globalEvents } from "@omerdlw/base-framework/events";
 import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
@@ -48,7 +49,6 @@ import {
   signedInStatus,
 } from "./model";
 import { useDockCommands } from "@/design/dock/control";
-import { useSurfacePreload } from "@/design/dock/define";
 interface AccountState {
   account: CurrentAccount | null;
   error: unknown;

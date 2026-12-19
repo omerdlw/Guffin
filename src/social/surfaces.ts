@@ -1,8 +1,8 @@
+import { lazySurface } from "@omerdlw/base-framework/dock";
 import type { MovieLogData } from "./diary/log.surface";
 import type { ListPreviewData } from "./lists/model";
 import type { ReviewTarget } from "./reviews/review.surface";
 import type { SafetyTarget } from "./safety/model";
-import { lazySurface } from "@/design/dock/define";
 
 export const accountBioSurface = lazySurface(() =>
   import("./account/bio.surface").then((m) => m.accountBioSurface),

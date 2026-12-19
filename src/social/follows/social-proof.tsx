@@ -2,12 +2,12 @@
 
 import { type CSSProperties, type JSX, useState } from "react";
 import { useDockActions } from "@omerdlw/base-framework/dock";
+import { useLoad } from "@omerdlw/base-framework/hooks";
 import { cn, MASK_KEEP, MOVIE_HERO, TONE } from "@/design/tokens";
 import { useAuth } from "@/social/account/auth/provider";
 import { RatingStars } from "@/social/reviews/rating";
 import { Part } from "@/motion/choreography/stage";
 import { pluralize } from "@/lib/format";
-import { useLoad } from "@/lib/hooks";
 import { accountHref, reviewHref } from "@/lib/site";
 import { getMovieSocialProofAction } from "./actions";
 import type { Friend, MovieSocialProof, SocialPerson } from "./model";

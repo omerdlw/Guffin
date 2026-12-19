@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, type ReactNode, use, useEffect, useState } from "react";
-import { useGlobalEvent } from "@omerdlw/base-framework/hooks";
+import { useGlobalEvent, useLoad } from "@omerdlw/base-framework/hooks";
 import { report } from "@omerdlw/base-framework/utils";
 import { useAuth } from "@/social/account/auth/provider";
 import { REVIEW_EVENTS } from "@/social/reviews/model";
@@ -12,7 +12,6 @@ import {
   getMovieLogAction,
 } from "@/social/diary/actions";
 import { EMPTY_MOVIE_LOG, type MovieLog } from "@/social/diary/model";
-import { useLoad } from "@/lib/hooks";
 import { Icon } from "@/design/primitives/icon";
 
 const FRESH_MS = 5000;

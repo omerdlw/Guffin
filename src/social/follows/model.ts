@@ -1,4 +1,4 @@
-import type { Pages } from "@/lib/hooks";
+import type { Pages } from "@omerdlw/base-framework/notification";
 import type { FollowCursor, FollowPage } from "./api";
 
 export interface SocialPerson {

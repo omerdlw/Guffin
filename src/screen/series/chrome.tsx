@@ -9,6 +9,7 @@ import {
   useDockActionClass,
   useDockActions,
   useDockTheme,
+  useSurfacePreload,
 } from "@omerdlw/base-framework/dock";
 import { usePage } from "@omerdlw/base-framework/kernel";
 import { watchProvidersSurface } from "@/screen/surfaces";
@@ -30,7 +31,6 @@ import {
 import { ActionIcon, ActionLabel } from "@/design/dock/action";
 import { Button } from "@/design/primitives/button";
 import { DockAction } from "@/design/dock/surface";
-import { useSurfacePreload } from "@/design/dock/define";
 
 export function SeriesPageChrome({
   aired,

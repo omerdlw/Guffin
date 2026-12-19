@@ -3,10 +3,11 @@
 import { type FormEvent, type JSX, useState } from "react";
 import { useRouter } from "next/navigation";
 import { globalEvents } from "@omerdlw/base-framework/events";
+import { useLoad } from "@omerdlw/base-framework/hooks";
+import { useTask } from "@omerdlw/base-framework/notification";
 import { useConfirm } from "@/social/confirm";
 import { Mark } from "@/social/account/settings/panel";
 import { SOCIAL_EVENTS } from "@/social/follows/model";
-import { useLoad, useTask } from "@/lib/hooks";
 import { Button } from "@/design/primitives/button";
 import { defineSurface } from "@/design/dock/define";
 import { HighlightGroup, useHighlight } from "@/design/primitives/highlight";
