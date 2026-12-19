@@ -478,6 +478,19 @@ export const accountSeriesReviews = pgTable(
   (table) => [primaryKey({ columns: [table.accountId, table.tmdbId] })],
 );
 
+export const accountSeriesReviewLikes = pgTable(
+  "account_series_review_likes",
+  {
+    authorId: uuid("author_id").notNull(),
+    tmdbId: integer("tmdb_id").notNull(),
+    accountId: uuid("account_id").notNull(),
+    createdAt: timestamptz("created_at").notNull().default(DB_DEFAULT),
+  },
+  (table) => [
+    primaryKey({ columns: [table.authorId, table.tmdbId, table.accountId] }),
+  ],
+);
+
 export const accountSeriesDiary = pgTable("account_series_diary", {
   id: uuid("id").primaryKey().default(DB_DEFAULT),
   accountId: uuid("account_id").notNull(),

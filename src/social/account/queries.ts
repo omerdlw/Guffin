@@ -30,7 +30,6 @@ import {
   accountLikes,
   accounts,
   accountSeries,
-  accountSeriesDiary,
   accountSeriesWatchlist,
   accountStats,
   accountWatched,
@@ -39,7 +38,6 @@ import {
   reviews,
 } from "@/server/db/schema";
 import { isUuid } from "@/lib/http";
-import { getSeriesProgress } from "@/social/library/queries";
 import { accountHref } from "@/lib/site";
 import {
   type AccountPatchInput,
@@ -49,6 +47,7 @@ import {
   type ActivityDays,
   foldActivityDays,
   type ActivityGroup,
+  type ActivityMedia,
   type ActivityPage,
   type ActivityRow,
   type CurrentAccount,
@@ -432,7 +431,6 @@ export async function getAccountLight({
 }
 
 interface AccountStats {
-  episodesThisYear: number;
   followers: number;
   following: number;
   lists: number;
@@ -463,26 +461,10 @@ async function watchedThisYear(
   return row?.total ?? 0;
 }
 
-async function episodesThisYear(
+export async function activityDays(
   session: Session,
   accountId: string,
-): Promise<number> {
-  const year = `${new Date().getUTCFullYear()}-01-01`;
-  const [row] = await session.db
-    .select({ total: count() })
-    .from(accountSeriesDiary)
-    .where(
-      and(
-        eq(accountSeriesDiary.accountId, accountId),
-        gte(accountSeriesDiary.watchedOn, year),
-      ),
-    );
-  return row?.total ?? 0;
-}
-
-async function activityDays(
-  session: Session,
-  accountId: string,
+  media: ActivityMedia = "movies",
 ): Promise<ActivityDays> {
   const day = sql<string>`(${accountActivity.createdAt} at time zone 'UTC')::date`;
   const total = sql<number>`count(*)::int`;
@@ -492,6 +474,7 @@ async function activityDays(
     .where(
       and(
         eq(accountActivity.accountId, accountId),
+        inArray(accountActivity.type, [...ACTIVITY_GROUPS[media].all.types]),
         gte(accountActivity.createdAt, new Date(activityStart()).toISOString()),
       ),
     )
@@ -506,31 +489,25 @@ export async function getAccountNumbers({
   accountId: string;
   session: Session;
 }): Promise<AccountNumbers | null> {
-  const [[row], thisYear, episodes, activity, [queued]] = await Promise.all([
+  const [[row], thisYear, activity] = await Promise.all([
     session.db
       .select()
       .from(accountStats)
       .where(eq(accountStats.accountId, accountId)),
     watchedThisYear(session, accountId),
-    episodesThisYear(session, accountId),
     activityDays(session, accountId),
-    session.db
-      .select({ total: count() })
-      .from(accountSeriesWatchlist)
-      .where(eq(accountSeriesWatchlist.accountId, accountId)),
   ]);
   if (!row) return null;
 
   return {
     activity,
     stats: {
-      episodesThisYear: episodes,
       followers: row.followersCount,
       following: row.followingCount,
       lists: row.listsCount,
       thisYear,
       watched: row.watchedCount,
-      watchlist: row.watchlistCount + (queued?.total ?? 0),
+      watchlist: row.watchlistCount,
     },
   };
 }
@@ -539,7 +516,6 @@ const RECENT = 6;
 const WATCHLIST = 9;
 const REVIEWS = 3;
 const LISTS = 3;
-const CONTINUING = 6;
 
 export interface OverviewTitle {
   posterPath: string | null;
@@ -556,7 +532,6 @@ export interface RecentTitle extends OverviewTitle {
 }
 
 export interface AccountOverview {
-  continuing: Awaited<ReturnType<typeof getSeriesProgress>>;
   favorites: OverviewTitle[];
   lists: AccountList[];
   popular: AccountReview[];
@@ -621,70 +596,64 @@ export async function getAccountOverview({
   session: Session;
   viewerId: string | null;
 }): Promise<AccountOverview> {
-  const [
-    favorites,
-    recent,
-    watchlist,
-    written,
-    popular,
-    summary,
-    lists,
-    continuing,
-  ] = await Promise.all([
-    session.db
-      .select({
-        posterPath: accountLikes.posterPath,
-        rating: reviews.rating,
-        releaseDate: accountLikes.releaseDate,
-        title: accountLikes.title,
-        tmdbId: accountLikes.tmdbId,
-      })
-      .from(accountFavorites)
-      .innerJoin(
-        accountLikes,
-        and(
-          eq(accountLikes.accountId, accountFavorites.accountId),
-          eq(accountLikes.tmdbId, accountFavorites.tmdbId),
-        ),
-      )
-      .leftJoin(
-        reviews,
-        and(scoreOf(accountId), eq(reviews.tmdbId, accountFavorites.tmdbId)),
-      )
-      .where(eq(accountFavorites.accountId, accountId))
-      .orderBy(asc(accountFavorites.position))
-      .limit(FAVORITES_MAX),
-    recentTitles(session, accountId),
-    session.db
-      .select({
-        posterPath: accountWatchlist.posterPath,
-        rating: sql<null>`null`,
-        releaseDate: accountWatchlist.releaseDate,
-        title: accountWatchlist.title,
-        tmdbId: accountWatchlist.tmdbId,
-      })
-      .from(accountWatchlist)
-      .where(eq(accountWatchlist.accountId, accountId))
-      .orderBy(desc(accountWatchlist.createdAt), desc(accountWatchlist.tmdbId))
-      .limit(WATCHLIST),
-    getReviewsPage({
-      accountId,
-      kind: "written",
-      session,
-      sort: "newest",
-      viewerId,
-    }),
-    getReviewsPage({
-      accountId,
-      kind: "written",
-      session,
-      sort: "likes_desc",
-      viewerId,
-    }),
-    getReviewSummary({ accountId, session }),
-    getListsPage({ accountId, kind: "movie", session, sort: "updated" }),
-    getSeriesProgress(session, accountId, "watching", CONTINUING),
-  ]);
+  const [favorites, recent, watchlist, written, popular, summary, lists] =
+    await Promise.all([
+      session.db
+        .select({
+          posterPath: accountLikes.posterPath,
+          rating: reviews.rating,
+          releaseDate: accountLikes.releaseDate,
+          title: accountLikes.title,
+          tmdbId: accountLikes.tmdbId,
+        })
+        .from(accountFavorites)
+        .innerJoin(
+          accountLikes,
+          and(
+            eq(accountLikes.accountId, accountFavorites.accountId),
+            eq(accountLikes.tmdbId, accountFavorites.tmdbId),
+          ),
+        )
+        .leftJoin(
+          reviews,
+          and(scoreOf(accountId), eq(reviews.tmdbId, accountFavorites.tmdbId)),
+        )
+        .where(eq(accountFavorites.accountId, accountId))
+        .orderBy(asc(accountFavorites.position))
+        .limit(FAVORITES_MAX),
+      recentTitles(session, accountId),
+      session.db
+        .select({
+          posterPath: accountWatchlist.posterPath,
+          rating: sql<null>`null`,
+          releaseDate: accountWatchlist.releaseDate,
+          title: accountWatchlist.title,
+          tmdbId: accountWatchlist.tmdbId,
+        })
+        .from(accountWatchlist)
+        .where(eq(accountWatchlist.accountId, accountId))
+        .orderBy(
+          desc(accountWatchlist.createdAt),
+          desc(accountWatchlist.tmdbId),
+        )
+        .limit(WATCHLIST),
+      getReviewsPage({
+        accountId,
+        kind: "written",
+        session,
+        sort: "newest",
+        viewerId,
+      }),
+      getReviewsPage({
+        accountId,
+        kind: "written",
+        session,
+        sort: "likes_desc",
+        viewerId,
+      }),
+      getReviewSummary({ accountId, session }),
+      getListsPage({ accountId, kind: "movie", session, sort: "updated" }),
+    ]);
 
   const tints = await Promise.all(
     recent.map(async (row) => {
@@ -696,7 +665,6 @@ export async function getAccountOverview({
   );
 
   return {
-    continuing,
     favorites: favorites.map(toTitle),
     lists: lists.items.slice(0, LISTS),
     recent: recent.map((row, index) => ({
@@ -736,15 +704,19 @@ const COLUMNS = {
 export async function getActivityPage({
   account,
   group,
+  media = "movies",
   offset = 0,
   session,
 }: {
   account: { id: string; username: string };
   group: ActivityGroup;
+  media?: ActivityMedia;
   offset?: number;
   session: Session;
 }): Promise<ActivityPage> {
-  const types: readonly string[] = ACTIVITY_GROUPS[group].types;
+  const table: Record<string, { types: readonly string[] }> =
+    ACTIVITY_GROUPS[media];
+  const types = (table[group] ?? table.all).types;
   const rows = await session.db
     .select(COLUMNS)
     .from(accountActivity)
@@ -754,9 +726,7 @@ export async function getActivityPage({
     .where(
       and(
         eq(accountActivity.accountId, account.id),
-        types.length > 0
-          ? inArray(accountActivity.type, [...types])
-          : undefined,
+        inArray(accountActivity.type, [...types]),
       ),
     )
     .orderBy(desc(accountActivity.createdAt), asc(accountActivity.id))

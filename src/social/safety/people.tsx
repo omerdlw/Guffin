@@ -22,7 +22,11 @@ import {
   tileVariants,
 } from "@/design/dock/surface";
 import { cn, TONE } from "@/design/tokens";
-import { getSafetyPeopleAction, setBlockAction, setMuteAction } from "./actions";
+import {
+  getSafetyPeopleAction,
+  setBlockAction,
+  setMuteAction,
+} from "./actions";
 
 type Kind = "blocked" | "muted";
 
@@ -56,7 +60,10 @@ function PersonRow({
 }): JSX.Element {
   const highlight = useHighlight(`${kind}:${person.id}`);
   return (
-    <div className={cn(tileVariants(), "group relative isolate")} {...highlight.props}>
+    <div
+      className={cn(tileVariants(), "group relative isolate")}
+      {...highlight.props}
+    >
       {highlight.node}
       <DockLink className="flex shrink-0" href={accountHref(person.username)}>
         <Avatar

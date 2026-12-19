@@ -13,7 +13,7 @@ import { requestJson } from "@/lib/http";
 import { type Task, useTask } from "@/lib/hooks";
 import type { AuthSession } from "./sessions";
 import { Icon } from "@/design/primitives/icon";
-import { SURFACE_PANEL, SURFACE_TILE_INNER } from "@/design/dock/surface";
+import { SURFACE_PANEL } from "@/design/dock/surface";
 import { cn } from "@/design/tokens";
 
 type MarkTone = "danger" | "lit" | "plain";
@@ -38,7 +38,7 @@ export function Mark({
     <span
       className={cn(
         "center size-10 shrink-0",
-        SURFACE_TILE_INNER,
+        "rounded-[calc(var(--radius-card)-6px)]",
         MARK_TONE_CLASS[tone],
       )}
     >

@@ -173,7 +173,8 @@ export function collectFilms(
   };
 
   const logged = (film: LetterboxdFilm, value: string | null) => {
-    if (value && (!film.loggedOn || value < film.loggedOn)) film.loggedOn = value;
+    if (value && (!film.loggedOn || value < film.loggedOn))
+      film.loggedOn = value;
   };
 
   each("watched", (film, record) => {

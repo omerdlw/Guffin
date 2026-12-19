@@ -18,10 +18,6 @@ export const accountSetupSurface = lazySurface(() =>
   import("./account/setup.surface").then((m) => m.accountSetupSurface),
 );
 
-export const accountSettingsSurface = lazySurface(() =>
-  import("./account/settings.surface").then((m) => m.accountSettingsSurface),
-);
-
 export const signInSurface = lazySurface(() =>
   import("./account/auth/sign-in.surface").then((m) => m.signInSurface),
 );

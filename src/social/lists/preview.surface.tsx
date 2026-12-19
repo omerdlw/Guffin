@@ -30,6 +30,7 @@ import {
   SurfaceStage,
   SurfaceSwap,
 } from "@/design/dock/surface";
+import { RADIUS } from "@/design/tokens/shape";
 
 type Entries =
   | { status: "error" }
@@ -63,7 +64,7 @@ function Poster({
         year: entry.year ? Number(entry.year) : null,
       }}
       onNavigated={onNavigate}
-      radius={10}
+      radius={RADIUS.thumb}
       sizes="160px"
     />
   );

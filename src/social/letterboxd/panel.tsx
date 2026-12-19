@@ -120,9 +120,7 @@ function Row({
         <Mark icon={icon} />
         <span className={SURFACE_TEXT}>
           <span className={SURFACE_TITLE}>{title}</span>
-          <span className={cn(SURFACE_META, "font-medium")}>
-            {description}
-          </span>
+          <span className={cn(SURFACE_META, "font-medium")}>{description}</span>
         </span>
         {end}
       </>
@@ -262,7 +260,9 @@ export function LetterboxdPanel(): JSX.Element {
             }
             icon="solar:folder-open-bold"
             id="import"
-            title={busy ? "Importing from Letterboxd" : "Import from Letterboxd"}
+            title={
+              busy ? "Importing from Letterboxd" : "Import from Letterboxd"
+            }
           >
             {({ className, content, highlight }) => (
               <Button

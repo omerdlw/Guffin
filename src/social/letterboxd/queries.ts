@@ -93,7 +93,11 @@ async function watchlistRows(session: Session, accountId: string) {
     .where(eq(accountWatchlist.accountId, accountId))
     .orderBy(asc(accountWatchlist.createdAt))
     .limit(EXPORT_MAX);
-  return rows.map((film) => [film.tmdbId, film.title, yearOf(film.releaseDate)]);
+  return rows.map((film) => [
+    film.tmdbId,
+    film.title,
+    yearOf(film.releaseDate),
+  ]);
 }
 
 export async function letterboxdCsv(

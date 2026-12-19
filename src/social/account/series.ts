@@ -11,7 +11,10 @@ import {
 } from "@/server/db/schema";
 import type { AccountList } from "@/social/lists/model";
 import { getListsPage } from "@/social/lists/queries";
-import { getSeriesProgress } from "@/social/library/queries";
+import {
+  seriesProgressWhere,
+  seriesReviewColumns,
+} from "@/social/library/queries";
 import type { ReviewSummary } from "@/social/reviews/model";
 import {
   activityStart,
@@ -20,6 +23,7 @@ import {
   foldActivityDays,
 } from "@/social/account/model";
 
+const CONTINUING = 6;
 const RECENT = 6;
 const RECENT_SCAN = 80;
 const WATCHLIST = 9;
@@ -33,6 +37,17 @@ export interface SeriesEpisode {
   season: number;
   title: string;
   tmdbId: number;
+}
+
+export interface SeriesContinuing {
+  airedTotal: number;
+  episode: number | null;
+  lastWatchedAt: string | null;
+  posterPath: string | null;
+  season: number | null;
+  title: string;
+  tmdbId: number;
+  watchedCount: number;
 }
 
 export interface SeriesTitle {
@@ -50,9 +65,12 @@ export interface SeriesStats {
 }
 
 export interface SeriesReviewRow {
+  authorId: string;
   content: string;
   firstAirDate: string | null;
   isSpoiler: boolean;
+  liked: boolean;
+  likes: number;
   posterPath: string | null;
   rating: number | null;
   title: string;
@@ -63,14 +81,35 @@ export interface SeriesReviewRow {
 export interface SeriesOverview {
   activity: ActivityDays;
   favorites: SeriesTitle[];
-  continuing: Awaited<ReturnType<typeof getSeriesProgress>>;
+  continuing: SeriesContinuing[];
   lists: AccountList[];
   recent: SeriesEpisode[];
   reviews: SeriesReviewRow[];
   stats: SeriesStats;
-  top: SeriesReviewRow[];
+  popular: SeriesReviewRow[];
   summary: ReviewSummary;
   watchlist: SeriesTitle[];
+}
+
+function continuingShows(
+  session: Session,
+  accountId: string,
+): Promise<SeriesContinuing[]> {
+  return session.db
+    .select({
+      airedTotal: accountSeries.airedTotal,
+      episode: accountSeries.cursorEpisode,
+      lastWatchedAt: accountSeries.lastWatchedAt,
+      posterPath: accountSeries.posterPath,
+      season: accountSeries.cursorSeason,
+      title: accountSeries.title,
+      tmdbId: accountSeries.tmdbId,
+      watchedCount: accountSeries.watchedCount,
+    })
+    .from(accountSeries)
+    .where(seriesProgressWhere("watching", accountId))
+    .orderBy(desc(accountSeries.lastWatchedAt))
+    .limit(CONTINUING);
 }
 
 async function recentEpisodes(
@@ -172,22 +211,14 @@ async function seriesStats(
 async function seriesRatings(
   session: Session,
   accountId: string,
+  viewerId: string | null,
 ): Promise<{
   reviews: SeriesReviewRow[];
   summary: ReviewSummary;
-  top: SeriesReviewRow[];
+  popular: SeriesReviewRow[];
 }> {
   const rows = await session.db
-    .select({
-      content: accountSeriesReviews.content,
-      firstAirDate: accountSeriesReviews.firstAirDate,
-      isSpoiler: accountSeriesReviews.isSpoiler,
-      posterPath: accountSeriesReviews.posterPath,
-      rating: accountSeriesReviews.rating,
-      title: accountSeriesReviews.title,
-      tmdbId: accountSeriesReviews.tmdbId,
-      updatedAt: accountSeriesReviews.updatedAt,
-    })
+    .select(seriesReviewColumns(viewerId))
     .from(accountSeriesReviews)
     .where(eq(accountSeriesReviews.accountId, accountId))
     .orderBy(desc(accountSeriesReviews.updatedAt));
@@ -213,13 +244,13 @@ async function seriesRatings(
     }));
   const latest = texts.slice(0, REVIEWS);
   const shown = new Set(latest.map((row) => row.tmdbId));
-  const top = texts
-    .filter((row) => row.rating !== null && !shown.has(row.tmdbId))
-    .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+  const popular = texts
+    .filter((row) => !shown.has(row.tmdbId))
+    .sort((a, b) => b.likes - a.likes || (b.rating ?? 0) - (a.rating ?? 0))
     .slice(0, REVIEWS);
   return {
     reviews: latest,
-    top,
+    popular,
     summary: {
       average: rated > 0 ? sum / rated : null,
       distribution,
@@ -232,9 +263,11 @@ async function seriesRatings(
 export async function getSeriesOverview({
   accountId,
   session,
+  viewerId,
 }: {
   accountId: string;
   session: Session;
+  viewerId: string | null;
 }): Promise<SeriesOverview> {
   const [
     activity,
@@ -247,7 +280,7 @@ export async function getSeriesOverview({
     watchlist,
   ] = await Promise.all([
     seriesActivity(session, accountId),
-    getSeriesProgress(session, accountId, "watching", RECENT),
+    continuingShows(session, accountId),
     session.db
       .select({
         posterPath: accountSeriesLikes.posterPath,
@@ -267,7 +300,7 @@ export async function getSeriesOverview({
       .limit(FAVORITES_MAX),
     getListsPage({ accountId, kind: "series", session, sort: "updated" }),
     recentEpisodes(session, accountId),
-    seriesRatings(session, accountId),
+    seriesRatings(session, accountId, viewerId),
     seriesStats(session, accountId),
     session.db
       .select({
@@ -290,7 +323,7 @@ export async function getSeriesOverview({
     reviews: ratings.reviews,
     stats,
     summary: ratings.summary,
-    top: ratings.top,
+    popular: ratings.popular,
     watchlist,
   };
 }

@@ -26,12 +26,14 @@ export default async function AccountOverviewPage({
     const overview = await getSeriesOverview({
       accountId: account.id,
       session,
+      viewerId,
     });
     return (
       <SeriesOverviewView
         account={account}
         isOwner={isOwner}
         overview={overview}
+        viewerId={viewerId}
       />
     );
   }

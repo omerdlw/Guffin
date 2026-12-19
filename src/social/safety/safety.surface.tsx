@@ -152,7 +152,8 @@ function Menu({
     if (!blocked) {
       const yes = await confirm({
         action: "Block",
-        description: "Any follow between you ends, and neither of you sees the other",
+        description:
+          "Any follow between you ends, and neither of you sees the other",
         icon: "solar:forbidden-circle-bold",
         title: `Block ${handle}?`,
       });
@@ -196,7 +197,9 @@ function Menu({
             : "Neither of you can see or follow the other"
         }
         disabled={task.pending}
-        icon={blocked ? "solar:shield-check-bold" : "solar:forbidden-circle-bold"}
+        icon={
+          blocked ? "solar:shield-check-bold" : "solar:forbidden-circle-bold"
+        }
         id="block"
         loading={task.busy("block")}
         onClick={() => void toggleBlock()}

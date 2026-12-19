@@ -56,7 +56,7 @@ function StarsSkeleton({ size }: { size: number }): JSX.Element {
 }
 
 function PosterTileSkeleton({
-  radius = RADIUS.card,
+  radius = RADIUS.thumb,
 }: {
   radius?: number;
 }): JSX.Element {
@@ -202,7 +202,7 @@ function AccountReviewSkeleton({
   return (
     <li className="flex gap-3 border-t border-border py-5 first:border-t-0 first:pt-0 sm:gap-5">
       <div className={`shrink-0 self-start ${REVIEW_POSTER}`}>
-        <PosterTileSkeleton radius={RADIUS.tile} />
+        <PosterTileSkeleton radius={RADIUS.thumb} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
@@ -330,6 +330,28 @@ function PostersSkeleton({
   );
 }
 
+function ContinueSkeleton(): JSX.Element {
+  return (
+    <section className="flex min-w-0 flex-col">
+      <AccountHeadingSkeleton title="Continue watching" />
+      <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+        {range(3).map((index) => (
+          <li className="flex min-w-0 gap-4" key={index}>
+            <span
+              className={cn("block aspect-2/3 w-16 shrink-0", SKELETON.block)}
+            />
+            <span className="flex flex-1 flex-col justify-center gap-2">
+              <span className={cn("block h-4 w-3/5", SKELETON.block)} />
+              <span className={cn("block h-1 w-full", SKELETON.block)} />
+              <span className={cn("block h-3 w-4/5", SKELETON.block)} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function ReviewsSkeleton({ title }: { title: string }): JSX.Element {
   return (
     <section className="flex min-w-0 flex-col">
@@ -402,15 +424,13 @@ export function SeriesOverviewSkeleton(): JSX.Element {
         />
         <RatingsSkeleton />
       </div>
-      <PostersSkeleton
-        className={ACCOUNT_OVERVIEW.recent}
-        title="Continue watching"
-      />
+      <ContinueSkeleton />
       <PostersSkeleton
         className={ACCOUNT_OVERVIEW.recent}
         title="Recently watched"
       />
       <ReviewsSkeleton title="Recent reviews" />
+      <ReviewsSkeleton title="Popular reviews" />
       <PostersSkeleton className={ACCOUNT_OVERVIEW.recent} title="Watchlist" />
       <ListsSkeleton />
     </div>
@@ -467,7 +487,7 @@ function EventSkeleton({ index }: { index: number }): JSX.Element {
         <SkeletonText className="text-footnote" text="Watched · 2h ago" />
       </div>
       <div className="w-8 shrink-0">
-        <PosterTileSkeleton radius={RADIUS.mark} />
+        <PosterTileSkeleton radius={RADIUS.thumb} />
       </div>
     </li>
   );
@@ -550,7 +570,7 @@ function DiaryEntrySkeleton({
         <span />
       )}
       <div className="w-10">
-        <PosterTileSkeleton radius={RADIUS.mark} />
+        <PosterTileSkeleton radius={RADIUS.thumb} />
       </div>
       <div className="flex min-w-0 items-baseline gap-2">
         <SkeletonLines
@@ -617,7 +637,7 @@ export function DiarySkeleton(): JSX.Element {
             {range(length).map((day) => (
               <li
                 className={cn(
-                  "aspect-poster rounded-mark",
+                  "aspect-poster rounded-thumb",
                   day < today && SKELETON.soft,
                 )}
                 key={day}

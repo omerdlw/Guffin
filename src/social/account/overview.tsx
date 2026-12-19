@@ -21,7 +21,6 @@ import type { ReviewSummary } from "@/social/reviews/model";
 import { DockLink } from "@/design/dock/link";
 import { Icon } from "@/design/primitives/icon";
 import { MediaCard, MoviePosterLink } from "@/design/primitives/media-card";
-import { ProgressCard } from "@/social/library/series";
 
 const POSTER_SIZES = "(min-width: 1024px) 80px, 16vw";
 
@@ -93,7 +92,7 @@ export function Favorites<T extends { tmdbId: number }>({
           >
             <DockLink
               aria-label="Pin a favorite from your likes"
-              className="center aspect-poster rounded-card border border-dashed border-border-strong text-content-quaternary hover:text-content-tertiary"
+              className="center aspect-poster rounded-thumb border border-dashed border-border-strong text-content-quaternary hover:text-content-tertiary"
               href={href}
             >
               <Icon icon="solar:add-bold" size={20} />
@@ -144,7 +143,7 @@ function RecentTile({
               style={
                 {
                   "--poster": item.tint ?? undefined,
-                  borderRadius: RADIUS.card,
+                  borderRadius: RADIUS.thumb,
                 } as CSSProperties
               }
             >
@@ -171,7 +170,7 @@ function RecentTile({
             </span>
           ) : undefined
         }
-        radius={RADIUS.card}
+        radius={RADIUS.thumb}
         tooltip={label}
       />
     </li>
@@ -307,22 +306,10 @@ export function AccountOverviewView({
 }): JSX.Element {
   const base = accountHref(account.username);
   const link = (path: string) => `${base}/${path}`;
-  const {
-    continuing,
-    favorites,
-    lists,
-    popular,
-    recent,
-    reviews,
-    summary,
-    watchlist,
-  } = overview;
+  const { favorites, lists, popular, recent, reviews, summary, watchlist } =
+    overview;
 
-  const { episodesThisYear, thisYear } = numbers.stats;
-  const yearly = [
-    thisYear > 0 ? pluralize(thisYear, "film") : null,
-    episodesThisYear > 0 ? pluralize(episodesThisYear, "episode") : null,
-  ].filter(Boolean);
+  const { thisYear } = numbers.stats;
   const rated = summary.rated > 0;
   const pinned = favorites.length > 0 || isOwner;
   const written = reviews.length > 0;
@@ -337,7 +324,7 @@ export function AccountOverviewView({
           poster={(item) => (
             <MoviePosterLink
               movie={asMovie(item)}
-              radius={RADIUS.card}
+              radius={RADIUS.thumb}
               sizes="(min-width: 1024px) 130px, 20vw"
             />
           )}
@@ -351,8 +338,8 @@ export function AccountOverviewView({
           heading={
             <AccountHeading
               aside={
-                yearly.length > 0
-                  ? `${yearly.join(" · ")} this year`
+                thisYear > 0
+                  ? `${pluralize(thisYear, "film")} this year`
                   : undefined
               }
               title="The year"
@@ -369,23 +356,6 @@ export function AccountOverviewView({
         items={recent}
         username={account.username}
       />
-
-      {continuing.length > 0 ? (
-        <Section name="continue">
-          <AccountHeading
-            href={`${link("series")}`}
-            more="All"
-            title="Continue watching"
-          />
-          <ul className={ACCOUNT_OVERVIEW.recent}>
-            {continuing.map((item) => (
-              <li className="min-w-0" key={item.tmdbId}>
-                <ProgressCard item={item} />
-              </li>
-            ))}
-          </ul>
-        </Section>
-      ) : null}
 
       {written ? (
         <Section name="reviews">

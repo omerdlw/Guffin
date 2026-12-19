@@ -13,6 +13,6 @@ export default async function AccountLikesPage({
 }): Promise<JSX.Element | null> {
   const [{ username }, query] = await Promise.all([params, searchParams]);
   if (readMedia(query) === "series")
-    return <SeriesShelfView kind="likes" username={username} />;
+    return <SeriesShelfView kind="likes" query={query} username={username} />;
   return <LibraryView kind="likes" query={query} username={username} />;
 }

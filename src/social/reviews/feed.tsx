@@ -211,7 +211,7 @@ function RatingTile({
             style={
               {
                 "--poster": review.tint ?? undefined,
-                borderRadius: RADIUS.card,
+                borderRadius: RADIUS.thumb,
               } as CSSProperties
             }
           >
@@ -237,7 +237,7 @@ function RatingTile({
             </span>
           </span>
         }
-        radius={RADIUS.card}
+        radius={RADIUS.thumb}
       />
     </li>
   );
@@ -288,7 +288,7 @@ function Row({
             label={
               review.year ? `${review.title} (${review.year})` : review.title
             }
-            radius={RADIUS.tile}
+            radius={RADIUS.thumb}
           />
         }
         meta={

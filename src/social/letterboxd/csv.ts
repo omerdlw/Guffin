@@ -48,6 +48,8 @@ function csvCell(value: string | number | null): string {
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
-export function toCsv(rows: readonly (readonly (string | number | null)[])[]): string {
+export function toCsv(
+  rows: readonly (readonly (string | number | null)[])[],
+): string {
   return `${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}\r\n`;
 }

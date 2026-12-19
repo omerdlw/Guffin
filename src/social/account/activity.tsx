@@ -9,6 +9,7 @@ import {
   type ActivityDays,
   type ActivityGroup,
   type ActivityItem,
+  type ActivityMedia,
   type ActivityPage,
   formatCompactAge,
   LOAD_MORE_FAILED,
@@ -24,6 +25,7 @@ import {
   movieHref,
   movieReviewsHref,
   reviewHref,
+  seriesHref,
 } from "@/lib/site";
 import { createStore } from "@/lib/store";
 import { useStore } from "@/lib/use-store";
@@ -41,9 +43,13 @@ const CHIP =
 export function ActivityFilters({
   base,
   group,
+  keep,
+  media,
 }: {
   base: string;
   group: ActivityGroup;
+  keep?: string;
+  media: ActivityMedia;
 }): JSX.Element {
   const router = useRouter();
   const [, startTransition] = useTransition();
@@ -57,7 +63,10 @@ export function ActivityFilters({
   const choose = (key: ActivityGroup) => {
     if (key === chosen) return;
     setChosen(key);
-    const href = key === "all" ? base : `${base}?${ACTIVITY_PARAM}=${key}`;
+    const params = new URLSearchParams(keep);
+    if (key !== "all") params.set(ACTIVITY_PARAM, key);
+    const search = params.toString();
+    const href = search ? `${base}?${search}` : base;
     startTransition(() => router.replace(href, { scroll: false }));
   };
 
@@ -67,7 +76,7 @@ export function ActivityFilters({
       className="flex flex-wrap gap-1"
       data-part="filters"
     >
-      {(Object.keys(ACTIVITY_GROUPS) as ActivityGroup[]).map((key) => (
+      {Object.keys(ACTIVITY_GROUPS[media]).map((key) => (
         <Toggle
           pressed={key === chosen}
           className={cn(
@@ -79,7 +88,7 @@ export function ActivityFilters({
           key={key}
           onClick={() => choose(key)}
         >
-          {ACTIVITY_GROUPS[key].label}
+          {ACTIVITY_GROUPS[media][key]?.label}
         </Toggle>
       ))}
     </nav>
@@ -327,6 +336,27 @@ const KINDS: Record<string, { icon: string; label: string; tone: string }> = {
   },
 };
 
+const SERIES_KINDS: Record<
+  string,
+  { icon: string; label: string; tone: string }
+> = {
+  SERIES_COMPLETED: {
+    icon: "solar:cup-star-bold",
+    label: "Completed",
+    tone: "text-watched",
+  },
+  SERIES_DIARY_LOGGED: KINDS.WATCH_DIARY_LOGGED,
+  SERIES_DIARY_REWATCHED: KINDS.WATCH_DIARY_REWATCHED,
+  SERIES_LIKED_ADDED: KINDS.LIKED_ADDED,
+  SERIES_RATING_LOGGED: KINDS.RATING_LOGGED,
+  SERIES_REVIEW_PUBLISHED: KINDS.REVIEW_PUBLISHED,
+  SERIES_SEASON_RATED: {
+    ...KINDS.RATING_LOGGED,
+    label: "Season rating",
+  },
+  SERIES_WATCHLIST_ADDED: KINDS.WATCHLIST_ADDED,
+};
+
 const FALLBACK_KIND = {
   icon: "solar:bolt-bold",
   label: "Activity",
@@ -337,10 +367,11 @@ function kindOf(item: ActivityItem) {
   if (item.type === "REVIEW_LIKED" && !item.tmdbId) {
     return { ...KINDS.REVIEW_LIKED, label: "Comment like" };
   }
-  return KINDS[item.type] ?? FALLBACK_KIND;
+  return KINDS[item.type] ?? SERIES_KINDS[item.type] ?? FALLBACK_KIND;
 }
 
 function titleHref(item: ActivityItem, actor: string): string | null {
+  if (item.series) return seriesHref(item.series.id);
   if (!item.tmdbId) return null;
   if (item.type === "REVIEW_PUBLISHED") {
     return reviewHref(item.tmdbId, actor);
@@ -355,7 +386,12 @@ function titleHref(item: ActivityItem, actor: string): string | null {
 
 function describe(item: ActivityItem, actor: string): ReactNode {
   const href = titleHref(item, actor);
-  const fallback = "a film";
+  const fallback = item.series ? "a series" : "a film";
+  const where = item.series?.season
+    ? item.series.episode
+      ? ` · S${item.series.season}·E${item.series.episode}`
+      : ` · Season ${item.series.season}`
+    : "";
   const title = href ? (
     <DockLink className={STRONG} href={href}>
       {item.title ?? fallback}
@@ -395,6 +431,51 @@ function describe(item: ActivityItem, actor: string): ReactNode {
   ) : null;
 
   switch (item.type) {
+    case "SERIES_DIARY_LOGGED":
+      return (
+        <>
+          watched {title}
+          {where}
+        </>
+      );
+    case "SERIES_DIARY_REWATCHED":
+      return (
+        <>
+          rewatched {title}
+          {where}
+        </>
+      );
+    case "SERIES_COMPLETED":
+      return <>finished {title}</>;
+    case "SERIES_LIKED_ADDED":
+      return <>liked {title}</>;
+    case "SERIES_WATCHLIST_ADDED":
+      return <>added {title} to the watchlist</>;
+    case "SERIES_REVIEW_PUBLISHED":
+      return (
+        <>
+          reviewed {title}
+          {stars}
+          {edited}
+        </>
+      );
+    case "SERIES_RATING_LOGGED":
+      return (
+        <>
+          rated {title}
+          {stars}
+          {edited}
+        </>
+      );
+    case "SERIES_SEASON_RATED":
+      return (
+        <>
+          rated {title}
+          {where}
+          {stars}
+          {edited}
+        </>
+      );
     case "WATCH_DIARY_LOGGED":
       return <>logged {title}</>;
     case "WATCH_DIARY_REWATCHED":
@@ -545,10 +626,12 @@ function Row({
         </p>
       </div>
 
-      {item.tmdbId && item.posterPath ? (
+      {(item.tmdbId || item.series) && item.posterPath ? (
         <MediaCard
           className="w-8 shrink-0"
-          fallbackIcon="solar:clapperboard-play-bold"
+          fallbackIcon={
+            item.series ? "solar:tv-bold" : "solar:clapperboard-play-bold"
+          }
           fallbackIconSize={14}
           href={href ?? undefined}
           image={{
@@ -559,7 +642,7 @@ function Row({
               undefined,
           }}
           label={item.title ?? "Poster"}
-          radius={RADIUS.mark}
+          radius={RADIUS.thumb}
         />
       ) : null}
     </li>
@@ -569,10 +652,12 @@ function Row({
 export function ActivityTimeline({
   actor,
   group,
+  media,
   page,
 }: {
   actor: { displayName: string; username: string };
   group: ActivityGroup;
+  media: ActivityMedia;
   page: ActivityPage;
 }): JSX.Element {
   const { hasMore, items, more, pending } = usePages({
@@ -581,6 +666,7 @@ export function ActivityTimeline({
     load: (offset) =>
       loadActivityPage({
         group,
+        media,
         offset: offset ?? 0,
         username: actor.username,
       }),

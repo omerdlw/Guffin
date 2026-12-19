@@ -6,17 +6,34 @@ import type { SearchParams } from "@/lib/http";
 import { seriesHref } from "@/lib/site";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { loadAccountPage } from "@/social/account/queries";
+import { accountHref } from "@/lib/site";
 import { REVIEW_ROW, ReviewCard, ReviewMeta } from "@/social/reviews/card";
 import { isRated } from "@/social/reviews/model";
 import { RatingStars } from "@/social/reviews/rating";
 import { SeriesPin } from "./series-pin";
-import { readSeriesSegment, type SeriesShelfKind } from "./model";
+import { SeriesReviewLike } from "./series-review-like";
+import {
+  isNarrowed,
+  LIBRARY_SORTS,
+  type LibraryFilters,
+  type LibrarySort,
+  readSeriesSegment,
+  readSort,
+  readTitleFilters,
+  type SeriesShelfKind,
+  type TitleFacets,
+  titleFields,
+  WATCHED_SORTS,
+} from "./model";
+import { ListsToolbar } from "./toolbar";
 import {
   getSeriesDiary,
   getSeriesFavoriteIds,
   getSeriesProgress,
+  getSeriesProgressFacets,
   getSeriesReviews,
   getSeriesShelf,
+  getSeriesShelfFacets,
 } from "./queries";
 import { Icon } from "@/design/primitives/icon";
 import { MediaCard } from "@/design/primitives/media-card";
@@ -55,7 +72,7 @@ export function ShelfCard({
       }}
       label={label}
       overlay={overlay}
-      radius={RADIUS.card}
+      radius={RADIUS.thumb}
       tooltip={label}
     />
   );
@@ -94,14 +111,17 @@ function SeriesShelf<T extends SeriesTitle>({
   empty,
   items,
   kind,
+  toolbar,
 }: {
   card?: (item: T) => ReactNode;
   empty: string;
   items: T[];
   kind: string;
+  toolbar?: ReactNode;
 }): JSX.Element {
   return (
     <section className="flex flex-col gap-8" data-section={kind}>
+      {toolbar}
       {items.length === 0 ? (
         <p className={EMPTY}>{empty}</p>
       ) : (
@@ -128,9 +148,19 @@ export async function SeriesLibraryView({
     await loadAccountPage(username);
   if (!visible) return null;
   const segment = readSeriesSegment(query);
-  const items = await getSeriesProgress(session, account.id, segment);
-  const empty =
-    segment === "completed"
+  const filters = {
+    ...readTitleFilters(query),
+    sort: readSort(query, WATCHED_SORTS, "added_desc"),
+  };
+  const [items, facets] = await Promise.all([
+    getSeriesProgress(session, account.id, segment, { filters }),
+    getSeriesProgressFacets(session, account.id, segment),
+  ]);
+  const empty = isNarrowed(filters)
+    ? filters.query
+      ? `No series match “${filters.query}”`
+      : "No series match these filters"
+    : segment === "completed"
       ? isOwner
         ? "Series you finish show up here"
         : "No completed series yet"
@@ -148,6 +178,48 @@ export async function SeriesLibraryView({
       empty={empty}
       items={items}
       kind="series"
+      toolbar={
+        facets ? (
+          <SeriesToolbar
+            base={`${accountHref(account.username)}/series`}
+            facets={facets}
+            filters={filters}
+            keep={segment === "completed" ? { show: "completed" } : undefined}
+            sorts={WATCHED_SORTS}
+          />
+        ) : null
+      }
+    />
+  );
+}
+
+function SeriesToolbar({
+  base,
+  facets,
+  filters,
+  keep,
+  sorts,
+}: {
+  base: string;
+  facets: TitleFacets;
+  filters: LibraryFilters;
+  keep?: Record<string, string>;
+  sorts: Record<LibrarySort, string>;
+}): JSX.Element {
+  return (
+    <ListsToolbar
+      base={base}
+      fields={titleFields({
+        facets,
+        fallback: "added_desc",
+        filters,
+        sort: filters.sort,
+        sorts,
+      })}
+      keep={keep}
+      label="Search series"
+      placeholder="Search series"
+      query={filters.query}
     />
   );
 }
@@ -165,16 +237,23 @@ const SHELF_COPY: Record<SeriesShelfKind, { empty: string; own: string }> = {
 
 export async function SeriesShelfView({
   kind,
+  query,
   username,
 }: {
   kind: SeriesShelfKind;
+  query: SearchParams;
   username: string;
 }): Promise<JSX.Element | null> {
   const { account, isOwner, session, visible } =
     await loadAccountPage(username);
   if (!visible) return null;
-  const [items, pinned] = await Promise.all([
-    getSeriesShelf(session, account.id, kind),
+  const filters = {
+    ...readTitleFilters(query),
+    sort: readSort(query, LIBRARY_SORTS, "added_desc"),
+  };
+  const [items, facets, pinned] = await Promise.all([
+    getSeriesShelf(session, account.id, kind, filters),
+    getSeriesShelfFacets(session, account.id, kind),
     kind === "likes"
       ? getSeriesFavoriteIds(session, account.id)
       : Promise.resolve(new Set<number>()),
@@ -213,9 +292,28 @@ export async function SeriesShelfView({
             )
           : undefined
       }
-      empty={isOwner ? own : empty}
+      empty={
+        isNarrowed(filters)
+          ? filters.query
+            ? `No series match “${filters.query}”`
+            : "No series match these filters"
+          : isOwner
+            ? own
+            : empty
+      }
       items={items}
       kind={kind}
+      toolbar={
+        facets ? (
+          <SeriesToolbar
+            base={`${accountHref(account.username)}/${kind}`}
+            facets={facets}
+            filters={filters}
+            keep={{ media: "series" }}
+            sorts={LIBRARY_SORTS}
+          />
+        ) : null
+      }
     />
   );
 }
@@ -231,7 +329,7 @@ function Poster({ item }: { item: SeriesTitle }): JSX.Element {
           src: tmdbImageUrl("poster", item.posterPath, "w185"),
         }}
         label={item.title}
-        radius={RADIUS.card}
+        radius={RADIUS.thumb}
         tooltip={item.title}
       />
     </div>
@@ -248,8 +346,9 @@ export async function SeriesReviewsList({
   accountId,
   isOwner,
   session,
-}: SeriesListProps): Promise<JSX.Element> {
-  const rows = await getSeriesReviews(session, accountId);
+  viewerId,
+}: SeriesListProps & { viewerId: string | null }): Promise<JSX.Element> {
+  const rows = await getSeriesReviews(session, accountId, viewerId);
   if (rows.length === 0) {
     return (
       <p className={EMPTY}>
@@ -259,22 +358,35 @@ export async function SeriesReviewsList({
       </p>
     );
   }
-  return <SeriesReviewItems rows={rows} />;
+  return (
+    <SeriesReviewItems
+      rows={rows}
+      signedIn={viewerId !== null}
+      viewerId={viewerId}
+    />
+  );
 }
 
 export function SeriesReviewItems({
   rows,
+  signedIn,
+  viewerId,
 }: {
   rows: {
+    authorId: string;
     content: string;
     firstAirDate: string | null;
     isSpoiler: boolean;
+    liked: boolean;
+    likes: number;
     posterPath: string | null;
     rating: number | string | null;
     title: string;
     tmdbId: number;
     updatedAt: string;
   }[];
+  signedIn: boolean;
+  viewerId: string | null;
 }): JSX.Element {
   return (
     <ul className="flex flex-col">
@@ -285,6 +397,18 @@ export function SeriesReviewItems({
         return (
           <li className={REVIEW_ROW} data-part="review" key={row.tmdbId}>
             <ReviewCard
+              actions={
+                row.content.trim() ? (
+                  <SeriesReviewLike
+                    authorId={row.authorId}
+                    isOwner={row.authorId === viewerId}
+                    liked={row.liked}
+                    likes={row.likes}
+                    signedIn={signedIn}
+                    tmdbId={row.tmdbId}
+                  />
+                ) : undefined
+              }
               content={row.content}
               date={row.updatedAt}
               href={href}
@@ -304,7 +428,7 @@ export function SeriesReviewItems({
                       ]) ?? undefined,
                   }}
                   label={year ? `${row.title} (${year})` : row.title}
-                  radius={RADIUS.tile}
+                  radius={RADIUS.thumb}
                 />
               }
               meta={year ? <ReviewMeta meta>{year}</ReviewMeta> : null}

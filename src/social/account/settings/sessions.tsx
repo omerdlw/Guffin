@@ -4,16 +4,13 @@ import { describeUserAgent } from "@/lib/device";
 import { requestJson } from "@/lib/http";
 import { Mark, PanelNotice, useSecurityTask } from "./panel";
 import { Button } from "@/design/primitives/button";
-import { HighlightGroup, useHighlight } from "@/design/primitives/highlight";
 import { Icon } from "@/design/primitives/icon";
 import {
   SURFACE_META,
   SURFACE_STACK,
-  SURFACE_TEXT,
-  SURFACE_TILE_INNER,
+  SURFACE_PANEL,
   SURFACE_TITLE,
   SurfaceLoading,
-  tileVariants,
 } from "@/design/dock/surface";
 import { cn } from "@/design/tokens";
 
@@ -30,8 +27,6 @@ const DEVICE_ICONS: Readonly<Record<string, string>> = {
   mobile: "solar:smartphone-bold",
   tablet: "solar:tablet-bold",
 };
-
-const LOCALHOST_ADDRESSES = new Set(["::1", "127.0.0.1", "::ffff:127.0.0.1"]);
 
 const SHORT_DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
@@ -69,13 +64,35 @@ function describeActivity(session: AuthSession): string {
   return `Active ${SHORT_DATE_FORMAT.format(date)}`;
 }
 
-function describeSession(session: AuthSession): string {
-  const ip = session.ip_address?.trim();
-  const place = ip ? (LOCALHOST_ADDRESSES.has(ip) ? "Localhost" : ip) : null;
-  return [place, describeActivity(session)].filter(Boolean).join(" • ");
+function describePlace(address: string | null): string | null {
+  const ip = address?.trim().replace(/^::ffff:/i, "");
+  if (!ip) return null;
+  if (/^[0:.]+$/.test(ip) && !/[1-9]/.test(ip)) return null;
+  if (ip === "::1" || ip === "127.0.0.1" || /^(0{1,4}:){7}0{0,3}1$/.test(ip))
+    return "Localhost";
+  return ip;
 }
 
-function SessionRow({
+function describeSignedIn(session: AuthSession): string | null {
+  const date = session.created_at ? new Date(session.created_at) : null;
+  return date && !Number.isNaN(date.getTime())
+    ? SHORT_DATE_FORMAT.format(date)
+    : null;
+}
+
+function Detail({ label, value }: { label: string; value: string | null }) {
+  if (!value) return null;
+  return (
+    <div className="flex items-baseline justify-between gap-3 text-footnote">
+      <dt className="text-content-tertiary">{label}</dt>
+      <dd className="min-w-0 truncate font-medium text-content-secondary">
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function SessionCard({
   busy,
   disabled,
   onRevoke,
@@ -86,35 +103,39 @@ function SessionRow({
   onRevoke: () => void;
   session: AuthSession;
 }) {
-  const highlight = useHighlight(session.session_id);
   const device = describeDevice(session.user_agent);
   return (
     <div
-      className={cn(tileVariants(), "group relative isolate")}
+      className={cn(SURFACE_PANEL, "flex min-w-0 flex-col gap-4 p-4")}
       title={session.user_agent ?? undefined}
-      {...highlight.props}
     >
-      {highlight.node}
-      <Mark icon={device.icon} />
-      <span className={SURFACE_TEXT}>
-        <span className={SURFACE_TITLE}>{device.title}</span>
-        <span className={SURFACE_META}>{describeSession(session)}</span>
-      </span>
-      {session.is_current ? (
-        <span className="flex shrink-0 items-center gap-2 px-3 text-footnote font-medium text-content-tertiary">
-          <span
-            aria-hidden="true"
-            className="size-1.5 rounded-full bg-content-secondary"
-          />
-          This device
-        </span>
-      ) : (
+      <div className="flex items-start justify-between gap-3">
+        <Mark icon={device.icon} />
+        {session.is_current ? (
+          <span className="flex items-center gap-2 rounded-full bg-fill px-2.5 py-1 text-footnote font-medium text-content-secondary">
+            <span
+              aria-hidden="true"
+              className="size-1.5 rounded-full bg-watched"
+            />
+            This device
+          </span>
+        ) : null}
+      </div>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className={cn(SURFACE_TITLE, "truncate")}>{device.title}</span>
+        <span className={SURFACE_META}>{describeActivity(session)}</span>
+      </div>
+      <dl className="flex flex-col gap-1.5 border-t border-border pt-3">
+        <Detail label="Location" value={describePlace(session.ip_address)} />
+        <Detail label="Signed in" value={describeSignedIn(session)} />
+      </dl>
+      {session.is_current ? null : (
         <Button
-          className={SURFACE_TILE_INNER}
-          intent="neutral"
           disabled={disabled}
+          intent="neutral"
           loading={busy}
           onClick={onRevoke}
+          width="full"
         >
           Sign out
         </Button>
@@ -162,28 +183,30 @@ export function SessionsPanel({
     );
 
   return (
-    <HighlightGroup className={SURFACE_STACK}>
+    <div className={SURFACE_STACK}>
       {sessions.length === 0 ? (
         <PanelNotice
           icon="solar:devices-bold"
           text="No active sessions found"
         />
       ) : (
-        sessions.map((session) => (
-          <SessionRow
-            busy={task.busy(session.session_id)}
-            disabled={task.pending}
-            key={session.session_id}
-            onRevoke={() => revoke(session.session_id)}
-            session={session}
-          />
-        ))
+        <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+          {sessions.map((session) => (
+            <SessionCard
+              busy={task.busy(session.session_id)}
+              disabled={task.pending}
+              key={session.session_id}
+              onRevoke={() => revoke(session.session_id)}
+              session={session}
+            />
+          ))}
+        </div>
       )}
 
       {sessions.some((session) => !session.is_current) ? (
         <Button
           intent="primary"
-          width="full"
+          className="self-start"
           disabled={task.pending}
           loading={task.busy(OTHERS)}
           onClick={revokeOthers}
@@ -192,6 +215,6 @@ export function SessionsPanel({
           Sign out all other devices
         </Button>
       ) : null}
-    </HighlightGroup>
+    </div>
   );
 }

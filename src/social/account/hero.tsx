@@ -19,7 +19,7 @@ import { Icon } from "@/design/primitives/icon";
 import { Tooltip } from "@/design/primitives/tooltip";
 import { accountHref } from "@/lib/site";
 import { AccountAvatarImage } from "@/social/follows/tiles";
-import { accountSettingsSurface, followsSurface } from "@/social/surfaces";
+import { followsSurface } from "@/social/surfaces";
 import { AccountBio } from "./bio";
 import { ACCOUNT_HERO } from "./classes";
 import { type ProfileLink, profileLink } from "./links";
@@ -35,18 +35,15 @@ import { AccountPart, AccountText } from "./theme";
 
 const LINK_REL = "nofollow ugc noopener noreferrer";
 
-function EditProfile(): JSX.Element {
-  const { openSurface } = useDockActions();
-  useSurfacePreload(accountSettingsSurface);
+function EditProfile({ username }: { username: string }): JSX.Element {
+  const { navigate } = useDockActions();
   return (
     <Tooltip position="top" text="Edit profile">
       <Button
         aria-label="Edit profile"
         icon
         intent="ghost"
-        onClick={() =>
-          void accountSettingsSurface.open(openSurface, { section: "account" })
-        }
+        onClick={() => void navigate(`${accountHref(username)}/edit`)}
         shape="pill"
         size="sm"
       >
@@ -238,7 +235,7 @@ export function AccountHero({
                   part="name"
                   text={name}
                 />
-                {isOwner ? <EditProfile /> : null}
+                {isOwner ? <EditProfile username={account.username} /> : null}
               </div>
               <p className={ACCOUNT_HERO.handle}>
                 @{account.username}

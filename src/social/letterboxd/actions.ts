@@ -7,7 +7,10 @@ import { searchMovies, movieSnapshot } from "@/server/tmdb/client";
 import { isReleased } from "@/lib/format";
 import { type ActionResult, ok } from "@/lib/result";
 import { latestToday } from "@/social/diary/library";
-import { getReviewValidationError, REVIEW_MAX_LENGTH } from "@/social/reviews/model";
+import {
+  getReviewValidationError,
+  REVIEW_MAX_LENGTH,
+} from "@/social/reviews/model";
 import {
   EMPTY_COUNTS,
   IMPORT_BATCH,
@@ -19,9 +22,7 @@ import {
 const DAY = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 const FILM = z.object({
-  diary: z
-    .array(z.object({ rewatch: z.boolean(), watchedOn: DAY }))
-    .max(500),
+  diary: z.array(z.object({ rewatch: z.boolean(), watchedOn: DAY })).max(500),
   liked: z.boolean(),
   loggedOn: DAY.nullable(),
   name: z.string().trim().min(1).max(300),
@@ -41,7 +42,10 @@ type Match = Extract<
 >["data"]["results"][number];
 
 const simple = (title: string | null) =>
-  (title ?? "").normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  (title ?? "")
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "");
 
 function pick(
   results: readonly Match[],
@@ -55,12 +59,16 @@ function pick(
   const titled = results.filter(
     (match) =>
       near(match) &&
-      (simple(match.title) === wanted || simple(match.originalTitle) === wanted),
+      (simple(match.title) === wanted ||
+        simple(match.originalTitle) === wanted),
   );
   return titled[0] ?? null;
 }
 
-async function findFilm(name: string, year: number | null): Promise<Match | null> {
+async function findFilm(
+  name: string,
+  year: number | null,
+): Promise<Match | null> {
   if (year !== null) {
     const dated = await searchMovies(name, { year });
     if (dated.success) {
@@ -80,17 +88,23 @@ async function mapLimited<T, R>(
 ): Promise<R[]> {
   const results: R[] = new Array(items.length);
   let next = 0;
-  const lanes = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (next < items.length) {
-      const index = next++;
-      results[index] = await work(items[index]!);
-    }
-  });
+  const lanes = Array.from(
+    { length: Math.min(limit, items.length) },
+    async () => {
+      while (next < items.length) {
+        const index = next++;
+        results[index] = await work(items[index]!);
+      }
+    },
+  );
   await Promise.all(lanes);
   return results;
 }
 
-function reviewOf(film: LetterboxdFilm): { content: string; rating: number | null } {
+function reviewOf(film: LetterboxdFilm): {
+  content: string;
+  rating: number | null;
+} {
   const content = film.review.trim();
   if (!getReviewValidationError({ content, rating: film.rating }))
     return { content, rating: film.rating };
@@ -156,7 +170,9 @@ export const importLetterboxdAction = writeAction(
       findFilm(film.name, film.year).catch(() => null),
     );
     const missing = films.flatMap((film, index) =>
-      matches[index] ? [] : [film.year ? `${film.name} (${film.year})` : film.name],
+      matches[index]
+        ? []
+        : [film.year ? `${film.name} (${film.year})` : film.name],
     );
     const rows = films.flatMap((film, index) => {
       const match = matches[index];

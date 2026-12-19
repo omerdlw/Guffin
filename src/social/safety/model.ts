@@ -18,7 +18,10 @@ export const REPORT_REASONS = {
     description: "Pretends to be someone else",
     label: "Impersonation",
   },
-  other: { description: "Something else that breaks the rules", label: "Other" },
+  other: {
+    description: "Something else that breaks the rules",
+    label: "Other",
+  },
 } as const;
 
 export type ReportReason = keyof typeof REPORT_REASONS;
@@ -42,4 +45,3 @@ export interface SafetyPeople {
   blocked: SocialPerson[];
   muted: SocialPerson[];
 }
-

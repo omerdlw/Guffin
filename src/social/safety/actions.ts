@@ -40,7 +40,10 @@ export const getSafetyStateAction = readAction(
     input: [ID],
     name: "Safety state read",
   },
-  async ([accountId], { session, userId }): Promise<ActionResult<SafetyState>> => {
+  async (
+    [accountId],
+    { session, userId },
+  ): Promise<ActionResult<SafetyState>> => {
     if (!userId || accountId === userId)
       return ok({ blocked: false, muted: false });
     const [blocked, muted] = await Promise.all([
@@ -58,7 +61,10 @@ export const getSafetyStateAction = readAction(
         .select({ id: accountMutes.mutedId })
         .from(accountMutes)
         .where(
-          and(eq(accountMutes.muterId, userId), eq(accountMutes.mutedId, accountId)),
+          and(
+            eq(accountMutes.muterId, userId),
+            eq(accountMutes.mutedId, accountId),
+          ),
         )
         .limit(1),
     ]);
@@ -119,7 +125,10 @@ export const setMuteAction = writeAction(
       await session.db
         .delete(accountMutes)
         .where(
-          and(eq(accountMutes.muterId, userId), eq(accountMutes.mutedId, accountId)),
+          and(
+            eq(accountMutes.muterId, userId),
+            eq(accountMutes.mutedId, accountId),
+          ),
         );
     }
     revalidateAccount(username);
@@ -177,7 +186,9 @@ export const reportAction = writeAction(
           reviewId
             ? eq(accountReports.reviewId, reviewId)
             : isNull(accountReports.reviewId),
-          listId ? eq(accountReports.listId, listId) : isNull(accountReports.listId),
+          listId
+            ? eq(accountReports.listId, listId)
+            : isNull(accountReports.listId),
         ),
       )
       .limit(1);

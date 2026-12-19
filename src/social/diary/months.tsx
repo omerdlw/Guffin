@@ -260,7 +260,7 @@ function PosterCalendar({
                     </span>
                   ) : null
                 }
-                radius={RADIUS.mark}
+                radius={RADIUS.thumb}
                 tooltip={
                   entries.length > 1 ? `${entries.length} entries` : cover.title
                 }
@@ -380,7 +380,7 @@ function Entry({
         href={href}
         image={poster(entry.posterPath, "40px")}
         label={entry.title}
-        radius={RADIUS.mark}
+        radius={RADIUS.thumb}
       />
 
       <div className="flex min-w-0 flex-col">

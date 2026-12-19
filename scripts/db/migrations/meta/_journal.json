@@ -120,6 +120,13 @@
       "when": 1797960666000,
       "tag": "0016_series_favorites",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798047066000,
+      "tag": "0017_series_review_likes",
+      "breakpoints": true
     }
   ]
 }

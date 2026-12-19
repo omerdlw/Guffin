@@ -287,8 +287,7 @@ export function activityStart(): number {
 
 export const ACTIVITY_PAGE_SIZE = 30;
 
-export const ACTIVITY_GROUPS = {
-  all: { label: "All", types: [] },
+const MOVIE_ACTIVITY = {
   diary: {
     label: "Diary",
     types: ["WATCH_DIARY_LOGGED", "WATCH_DIARY_REWATCHED"],
@@ -312,13 +311,54 @@ export const ACTIVITY_GROUPS = {
   { label: string; types: readonly string[] }
 >;
 
-export type ActivityGroup = keyof typeof ACTIVITY_GROUPS;
+const SERIES_ACTIVITY = {
+  diary: {
+    label: "Diary",
+    types: ["SERIES_DIARY_LOGGED", "SERIES_DIARY_REWATCHED"],
+  },
+  completed: { label: "Completed", types: ["SERIES_COMPLETED"] },
+  reviews: {
+    label: "Reviews",
+    types: [
+      "SERIES_REVIEW_PUBLISHED",
+      "SERIES_RATING_LOGGED",
+      "SERIES_SEASON_RATED",
+    ],
+  },
+  likes: { label: "Likes", types: ["SERIES_LIKED_ADDED"] },
+  watchlist: { label: "Watchlist", types: ["SERIES_WATCHLIST_ADDED"] },
+} as const satisfies Record<
+  string,
+  { label: string; types: readonly string[] }
+>;
+
+type ActivityTable = Record<
+  string,
+  { label: string; types: readonly string[] }
+>;
+
+const everything = (table: ActivityTable) => ({
+  label: "All",
+  types: Object.values(table).flatMap((group) => group.types),
+});
+
+export type ActivityMedia = "movies" | "series";
+
+export const ACTIVITY_GROUPS: Record<ActivityMedia, ActivityTable> = {
+  movies: { all: everything(MOVIE_ACTIVITY), ...MOVIE_ACTIVITY },
+  series: { all: everything(SERIES_ACTIVITY), ...SERIES_ACTIVITY },
+};
+
+export type ActivityGroup = string;
 
 export const ACTIVITY_PARAM = "type";
 
-export function readActivityGroup(query: SearchParams): ActivityGroup {
+export function readActivityGroup(
+  query: SearchParams,
+  media: ActivityMedia,
+): ActivityGroup {
   const value = readParam(query, ACTIVITY_PARAM);
-  return isKeyOf(ACTIVITY_GROUPS, value) ? value : "all";
+  return isKeyOf(ACTIVITY_GROUPS[media], value) ? value : "all";
 }
 
 export interface ActivityItem {
@@ -329,6 +369,7 @@ export interface ActivityItem {
   listOwner: string | null;
   posterPath: string | null;
   rating: number | null;
+  series: { episode: number | null; id: number; season: number | null } | null;
   target: { displayName: string; username: string } | null;
   title: string | null;
   tmdbId: number | null;
@@ -369,6 +410,9 @@ export function toActivityItem(
   const slug = row.list?.slug ?? text(payload.slug);
   const listTitle = row.list?.title ?? text(payload.title);
   const commentOnList = row.type === "REVIEW_LIKED" && !row.tmdb_id;
+  const seriesId = row.type.startsWith("SERIES_")
+    ? integer(payload.series_id)
+    : undefined;
 
   return {
     createdAt: row.created_at,
@@ -388,6 +432,13 @@ export function toActivityItem(
       : null,
     posterPath: text(payload.poster_path),
     rating: integer(payload.rating) ?? null,
+    series: seriesId
+      ? {
+          episode: integer(payload.episode) ?? null,
+          id: seriesId,
+          season: integer(payload.season) ?? null,
+        }
+      : null,
     target: row.target
       ? {
           displayName: row.target.display_name || row.target.username,

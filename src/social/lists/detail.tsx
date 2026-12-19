@@ -115,9 +115,7 @@ function ListAction({
           />
         </div>
         {signedIn ? (
-          <ListReportButton
-            target={{ ...owner, listId: list.id, username }}
-          />
+          <ListReportButton target={{ ...owner, listId: list.id, username }} />
         ) : null}
       </div>
     </DockAction>
@@ -228,7 +226,7 @@ function EntryTile({
             undefined,
         }}
         label={label}
-        radius={RADIUS.card}
+        radius={RADIUS.thumb}
         tooltip={label}
       />
       {list.isRanked ? (

@@ -55,7 +55,7 @@ const REMOVE: Record<
 };
 
 const DRAWER_PAD = 5;
-const BUTTON_RADIUS = nested(RADIUS.card, DRAWER_PAD);
+const BUTTON_RADIUS = nested(RADIUS.thumb, DRAWER_PAD);
 
 function PinButton({
   item,
@@ -161,7 +161,7 @@ function Drawer({
       data-glass-lazy=""
       data-glass-text=""
       data-slot="actions"
-      style={{ borderRadius: RADIUS.card }}
+      style={{ borderRadius: RADIUS.thumb }}
     >
       {kind === "likes" ? <PinButton item={item} onPinned={onPinned} /> : null}
       <RemoveButton item={item} kind={kind} onRemoved={onRemoved} />
@@ -210,7 +210,7 @@ function Tile({
             undefined,
         }}
         label={label}
-        radius={RADIUS.card}
+        radius={RADIUS.thumb}
         tooltip={item.pinned ? `${label} · Favorite` : label}
       />
       {!owner && kind === "likes" && item.pinned ? (

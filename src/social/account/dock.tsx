@@ -3,7 +3,6 @@
 import { type JSX, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
-  useDockActions,
   useDockRegistration,
   useDockSelector,
 } from "@omerdlw/base-framework/dock";
@@ -11,18 +10,17 @@ import { REGISTRY_SOURCES } from "@omerdlw/base-framework/kernel";
 import { accountMeta, DEFAULT_ACCOUNT_ICON, type PublicAccount } from "./model";
 import type { Media } from "@/social/library/model";
 import { type Inbox, useAccount, useInbox } from "./provider";
-import { accountSettingsSurface, followsSurface } from "@/social/surfaces";
+import { followsSurface } from "@/social/surfaces";
 import { accountHref } from "@/lib/site";
 import { useFollow } from "@/social/follows/hooks";
 import { useSafetyCommand } from "@/social/safety/hooks";
 import { DockAction } from "@/design/dock/surface";
 import { Segmented } from "@/design/primitives/segmented";
-import { useDockCommands } from "@/design/dock/control";
-import { useSurfacePreload } from "@/design/dock/define";
 type AccountTab = "films" | "inbox";
 
 const MEDIA_PAGES = new Set([
   "",
+  "activity",
   "diary",
   "likes",
   "lists",
@@ -48,8 +46,6 @@ const SHOW_ITEMS = [
 ] as const;
 
 const INBOX_ICON = "solar:inbox-archive-bold";
-
-const SETTINGS_ORDER = 10;
 
 const FILMS_ITEM = {
   icon: "solar:clapperboard-play-bold",
@@ -100,25 +96,6 @@ function AccountSwitch({
   );
 }
 
-function useOwnerSettings(isOwner: boolean): void {
-  const { openSurface } = useDockActions();
-  useSurfacePreload(accountSettingsSurface);
-  const commands = [
-    {
-      icon: "solar:settings-bold",
-      key: "account.settings",
-      onClick: () =>
-        void accountSettingsSurface.open(openSurface, {
-          section: "overview",
-        }),
-      order: SETTINGS_ORDER,
-      tooltip: "Account settings",
-      visible: isOwner,
-    },
-  ];
-  useDockCommands(commands);
-}
-
 export function AccountDock({
   account: served,
 }: {
@@ -138,7 +115,6 @@ export function AccountDock({
     : (ownInbox ?? (inboxOpen && kept ? { ...kept, count: 0 } : null));
   useFollow({ account: served, enabled: !isOwner });
   useSafetyCommand({ account: served, enabled: !isOwner });
-  useOwnerSettings(isOwner);
   const { avatarUrl, displayName, username } = account;
   const description = accountMeta(account);
   const pathname = usePathname();

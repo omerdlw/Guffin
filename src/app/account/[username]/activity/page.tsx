@@ -5,9 +5,10 @@ import {
   ActivityTimeline,
 } from "@/social/account/activity";
 import { ACTIVITY_GROUPS, readActivityGroup } from "@/social/account/model";
+import { readMedia } from "@/social/library/model";
 import {
+  activityDays,
   getActivityPage,
-  getAccountNumbers,
   loadAccountPage,
 } from "@/social/account/queries";
 import type { SearchParams } from "@/lib/http";
@@ -24,12 +25,12 @@ export default async function AccountActivityPage({
   const { account, isOwner, session, visible } =
     await loadAccountPage(username);
   if (!visible) return null;
-  const group = readActivityGroup(query);
-  const [numbers, page] = await Promise.all([
-    getAccountNumbers({ accountId: account.id, session }),
-    getActivityPage({ account, group, session }),
+  const media = readMedia(query);
+  const group = readActivityGroup(query, media);
+  const [days, page] = await Promise.all([
+    activityDays(session, account.id, media),
+    getActivityPage({ account, group, media, session }),
   ]);
-  if (!numbers) return null;
 
   const actor = {
     displayName: isOwner ? "You" : account.displayName || account.username,
@@ -38,19 +39,28 @@ export default async function AccountActivityPage({
 
   return (
     <>
-      <ActivityCalendar days={numbers.activity} />
+      <ActivityCalendar days={days} />
       <ActivityFilters
         base={`${accountHref(account.username)}/activity`}
         group={group}
+        keep={media === "series" ? "media=series" : undefined}
+        media={media}
       />
       {page.items.length > 0 ? (
-        <ActivityTimeline actor={actor} group={group} page={page} />
+        <ActivityTimeline
+          actor={actor}
+          group={group}
+          media={media}
+          page={page}
+        />
       ) : (
         <p className="py-14 text-center text-body text-content-tertiary">
           {group !== "all"
-            ? `No ${ACTIVITY_GROUPS[group].label.toLowerCase()} activity yet`
+            ? `No ${ACTIVITY_GROUPS[media][group]?.label.toLowerCase()} activity yet`
             : isOwner
-              ? "What you do on Guffin shows up here"
+              ? media === "series"
+                ? "Episodes you watch and series you rate show up here"
+                : "What you do on Guffin shows up here"
               : "No activity yet"}
         </p>
       )}

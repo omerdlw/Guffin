@@ -13,6 +13,8 @@ export default async function AccountWatchlistPage({
 }): Promise<JSX.Element | null> {
   const [{ username }, query] = await Promise.all([params, searchParams]);
   if (readMedia(query) === "series")
-    return <SeriesShelfView kind="watchlist" username={username} />;
+    return (
+      <SeriesShelfView kind="watchlist" query={query} username={username} />
+    );
   return <LibraryView kind="watchlist" query={query} username={username} />;
 }

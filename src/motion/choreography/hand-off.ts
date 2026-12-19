@@ -3,6 +3,7 @@
 import { Z_INDEX } from "@/design/tokens";
 import { glare } from "@/design/tokens/colour";
 import { afterPaint, REDUCED_MOTION_QUERY } from "@/motion/core/engine";
+import { RADIUS } from "@/design/tokens/shape";
 
 export interface HandOff {
   duration: number;
@@ -345,7 +346,7 @@ function lift(from: Pickup): Flight {
         x: (vw - width) / 2,
         y: (vh - height) / 2 - vh * 0.02,
         scale: 1,
-        radius: 14,
+        radius: RADIUS.tile,
       };
 
   const running: Animation[] = [];

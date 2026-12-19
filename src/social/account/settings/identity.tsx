@@ -33,7 +33,13 @@ import { Switch } from "@/design/primitives/switch";
 import { Field } from "@/design/primitives/field";
 import { cn } from "@/design/tokens";
 
-export function AccountForm({ onSaved }: { onSaved: () => void }) {
+export function AccountForm({
+  onSaved,
+  profileHref = accountHref,
+}: {
+  onSaved: () => void;
+  profileHref?: (username: string) => string;
+}) {
   const { account: current, refresh } = useAccount();
   const router = useRouter();
   const toast = useToast();
@@ -88,7 +94,7 @@ export function AccountForm({ onSaved }: { onSaved: () => void }) {
     toast("Profile updated");
     router.refresh();
     const saved = update.account.username || handle;
-    if (saved !== previous) router.replace(accountHref(saved));
+    if (saved !== previous) router.replace(profileHref(saved));
     onSaved();
     return null;
   }, null);

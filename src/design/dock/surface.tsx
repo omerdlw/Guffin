@@ -191,6 +191,10 @@ export const SurfacePart = SURFACE.Part;
 export const SurfaceSwap = SURFACE.Swap;
 export const useSurfacePart = SURFACE.usePart;
 
+export function SurfaceScope({ children }: { children: ReactNode }) {
+  return <SurfaceRoot>{children}</SurfaceRoot>;
+}
+
 export function SurfaceStage({
   children,
   className,

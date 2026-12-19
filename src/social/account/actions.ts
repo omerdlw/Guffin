@@ -5,7 +5,6 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import {
   OFFSET,
-  oneOf,
   pageLoader,
   readAction,
   TMDB_ID,
@@ -19,7 +18,6 @@ import {
 } from "@/server/db/schema";
 import { type ActionResult, fail, ok } from "@/lib/result";
 import {
-  ACTIVITY_GROUPS,
   ALERT_SETTINGS,
   type AlertSettings,
   type CurrentAccount,
@@ -158,13 +156,14 @@ export const setSeriesFavoriteAction = writeAction(
 
 export const loadActivityPage = pageLoader(
   z.object({
-    group: oneOf(ACTIVITY_GROUPS, "all"),
+    group: z.string().catch("all"),
+    media: z.enum(["movies", "series"]).catch("movies"),
     offset: OFFSET,
     username: z.string(),
   }),
-  async ({ group, offset, username }) => {
+  async ({ group, media, offset, username }) => {
     const { account, session } = await loadAccountPage(username);
-    return getActivityPage({ account, group, offset, session });
+    return getActivityPage({ account, group, media, offset, session });
   },
 );
 

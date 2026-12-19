@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { cn } from "@/design/tokens";
+import { cn, RADIUS } from "@/design/tokens";
 import { ACCOUNT_OVERVIEW } from "@/social/account/classes";
 import type { PublicAccount } from "@/social/account/model";
 import { ActivityCalendar } from "@/social/account/activity";
@@ -9,15 +9,14 @@ import {
   Ratings,
   Section,
 } from "@/social/account/overview";
-import type { SeriesOverview } from "@/social/account/series";
+import type { SeriesContinuing, SeriesOverview } from "@/social/account/series";
 import { ListsShelf } from "@/social/lists/shelf";
-import {
-  ProgressCard,
-  SeriesReviewItems,
-  ShelfCard,
-} from "@/social/library/series";
-import { formatCompact, pluralize } from "@/lib/format";
-import { accountHref } from "@/lib/site";
+import { SeriesReviewItems, ShelfCard } from "@/social/library/series";
+import { formatCompact, formatShortDate, pluralize } from "@/lib/format";
+import { accountHref, seriesHref } from "@/lib/site";
+import { tmdbImageUrl } from "@/lib/tmdb";
+import { DockLink } from "@/design/dock/link";
+import { MediaCard } from "@/design/primitives/media-card";
 
 function Stat({ label, value }: { label: string; value: number }): JSX.Element {
   return (
@@ -47,14 +46,73 @@ function EpisodeBadge({
   );
 }
 
+function ContinueCard({ item }: { item: SeriesContinuing }): JSX.Element {
+  const total = Math.max(item.airedTotal, 0);
+  const watched = Math.min(item.watchedCount, total);
+  const percent = total > 0 ? Math.floor((watched / total) * 100) : 0;
+  const href = seriesHref(item.tmdbId);
+
+  return (
+    <div className="flex min-w-0 gap-4" data-part="continue">
+      <div className="w-16 shrink-0">
+        <MediaCard
+          fallbackIcon="solar:tv-bold"
+          href={href}
+          image={{
+            sizes: "64px",
+            src: tmdbImageUrl("poster", item.posterPath, "w185"),
+          }}
+          label={item.title}
+          radius={RADIUS.thumb}
+        />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
+        <DockLink
+          className="truncate text-callout font-medium text-content underline decoration-transparent underline-offset-2 hover:decoration-current"
+          href={href}
+        >
+          {item.title}
+        </DockLink>
+        <div className="flex items-center gap-3">
+          <div
+            aria-label={`${percent}% watched`}
+            className="h-1 flex-1 overflow-hidden rounded-full bg-fill"
+            role="img"
+          >
+            <div
+              className="h-full rounded-full bg-accent"
+              style={{ width: `${percent}%` }}
+            />
+          </div>
+          <span className="shrink-0 text-footnote text-content-tertiary tabular-nums">
+            {watched}/{total}
+          </span>
+        </div>
+        <p className="truncate text-footnote text-content-tertiary tabular-nums">
+          {[
+            item.season && item.episode
+              ? `Last S${item.season}·E${item.episode}`
+              : null,
+            item.lastWatchedAt ? formatShortDate(item.lastWatchedAt) : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function SeriesOverviewView({
   account,
   isOwner,
   overview,
+  viewerId,
 }: {
   account: PublicAccount;
   isOwner: boolean;
   overview: SeriesOverview;
+  viewerId: string | null;
 }): JSX.Element {
   const base = accountHref(account.username);
   const link = (path: string) => `${base}/${path}?media=series`;
@@ -66,8 +124,8 @@ export function SeriesOverviewView({
     recent,
     reviews,
     stats,
+    popular,
     summary,
-    top,
     watchlist,
   } = overview;
   const rated = summary.rated > 0;
@@ -136,10 +194,10 @@ export function SeriesOverviewView({
             more="All"
             title="Continue watching"
           />
-          <ul className={ACCOUNT_OVERVIEW.recent}>
+          <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
             {continuing.map((item) => (
               <li className="min-w-0" key={item.tmdbId}>
-                <ProgressCard item={item} />
+                <ContinueCard item={item} />
               </li>
             ))}
           </ul>
@@ -180,18 +238,26 @@ export function SeriesOverviewView({
             }
             title="Recent reviews"
           />
-          <SeriesReviewItems rows={reviews} />
+          <SeriesReviewItems
+            rows={reviews}
+            signedIn={viewerId !== null}
+            viewerId={viewerId}
+          />
         </Section>
       ) : null}
 
-      {top.length > 0 ? (
-        <Section name="top">
+      {popular.length > 0 ? (
+        <Section name="popular">
           <AccountHeading
             href={link("reviews")}
             more="All"
-            title="Top rated reviews"
+            title="Popular reviews"
           />
-          <SeriesReviewItems rows={top} />
+          <SeriesReviewItems
+            rows={popular}
+            signedIn={viewerId !== null}
+            viewerId={viewerId}
+          />
         </Section>
       ) : null}
 

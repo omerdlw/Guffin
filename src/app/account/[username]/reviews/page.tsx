@@ -35,6 +35,7 @@ export default async function AccountReviewsPage({
           accountId={account.id}
           isOwner={isOwner}
           session={session}
+          viewerId={viewerId}
         />
       </section>
     );
