@@ -276,7 +276,6 @@ Import from the exact subpath. These are the ones Guffin uses:
 | `/navigation`     | `configureNavigation`, `useArrival`, `useDeparture`, `useNavigationPayload`             |
 | `/ambient`        | `useAmbientTheme`, `configureAmbient`, `extractPaletteFromImage`                        |
 | `/ambient/server` | `extractAmbientPalette`, `sharpDecoder`                                                 |
-| `/loading`        | `useLoadingRegistration`                                                                |
 
 Pages reach most of these through Guffin's own wrappers: `cn` and recipes
 through `@/design/tokens`, surfaces through `src/design/dock/define.ts`,

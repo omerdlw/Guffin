@@ -37,7 +37,7 @@
     "@base-ui/react": "^1.10.0",
     "@better-auth/passkey": "^1.7.31",
     "@iconify-icon/react": "3.0.6",
-    "@omerdlw/base-framework": "^4.0.4",
+    "@omerdlw/base-framework": "^4.1.0",
     "@omerdlw/liquid-glass": "^0.1.0",
     "@sentry/nextjs": "11.28.0",
     "@upstash/ratelimit": "^2.2.4",
