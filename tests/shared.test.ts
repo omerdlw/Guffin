@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { describeUserAgent } from "@/lib/device";
 import { createStore } from "@/lib/store";
 import { createHold } from "@/lib/use-store";
 import { entityMetadata } from "@/lib/site";
@@ -106,5 +107,15 @@ describe("tmdbFit", () => {
     expect(
       tmdbUrlSrcSet("backdrop", `${base}/original/a.jpg`, ["w780", "w1280"]),
     ).toBe(`${base}/w780/a.jpg 780w, ${base}/w1280/a.jpg 1280w`);
+  });
+});
+
+describe("describeUserAgent", () => {
+  test("names the browser and the device", () => {
+    expect(
+      describeUserAgent(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+      ),
+    ).toEqual({ browser: "Safari", device: "iPhone", kind: "mobile" });
   });
 });

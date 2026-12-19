@@ -35,9 +35,9 @@ design system (tokens, glass, motion, components) is in `docs/design/`.
 
 ```text
 src/app        Routes: page, layout, loading, error. Parse params, hand off.
-src/discover   Pages to browse from: home, explore, search, top-100
+src/discover   Pages to browse from: home, search, top-100
 src/screen     TMDB pages: detail (shared anatomy), movie, series, person, company
-src/social     What members do: account, library, diary, stats, reviews, lists,
+src/social     What members do: account, library, diary, reviews, lists,
                follows, notifications, safety, letterboxd
 src/design     The design system: tokens, styles, glass, dock, primitives
 src/motion     The motion engine: core, choreography, cursor, effects, webgl

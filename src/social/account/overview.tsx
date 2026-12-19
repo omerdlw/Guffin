@@ -1,6 +1,6 @@
 import type { CSSProperties, JSX, ReactNode } from "react";
 import { cn, POSTER_TINT, RADIUS, TONE } from "@/design/tokens";
-import { ACCOUNT_HERO } from "@/social/account/classes";
+import { ACCOUNT_OVERVIEW } from "@/social/account/classes";
 import { FAVORITES_MAX, type PublicAccount } from "@/social/account/model";
 import { RatingStars, Star } from "@/social/reviews/rating";
 import { isRated, REVIEW_ICON } from "@/social/reviews/model";
@@ -21,23 +21,19 @@ import type { ReviewSummary } from "@/social/reviews/model";
 import { DockLink } from "@/design/dock/link";
 import { Icon } from "@/design/primitives/icon";
 import { MediaCard, MoviePosterLink } from "@/design/primitives/media-card";
+import { ProgressCard } from "@/social/library/series";
 
-const POSTER_SIZES = "(min-width: 768px) 22vw, 30vw";
+const POSTER_SIZES = "(min-width: 1024px) 80px, 16vw";
 
-function Section({
+export function Section({
   children,
-  className,
   name,
 }: {
   children: ReactNode;
-  className?: string;
   name: string;
 }): JSX.Element {
   return (
-    <section
-      className={cn("flex w-full min-w-0 flex-col", className)}
-      data-section={name}
-    >
+    <section className="flex w-full min-w-0 flex-col" data-section={name}>
       {children}
     </section>
   );
@@ -52,14 +48,18 @@ function asMovie(item: OverviewTitle) {
   };
 }
 
-function Favorites({
+export function Favorites<T extends { tmdbId: number }>({
   href,
   isOwner,
   items,
+  poster,
+  title,
 }: {
   href: string;
   isOwner: boolean;
-  items: OverviewTitle[];
+  items: T[];
+  poster: (item: T) => ReactNode;
+  title: string;
 }): JSX.Element | null {
   if (items.length === 0 && !isOwner) return null;
   const open = isOwner ? FAVORITES_MAX - items.length : 0;
@@ -67,11 +67,11 @@ function Favorites({
   return (
     <Section name="favorites">
       <AccountHeading
-        href={isOwner ? href : undefined}
-        more="Edit"
-        title="Favorite films"
+        href={href}
+        more={isOwner ? "Edit" : "Likes"}
+        title={title}
       />
-      <ol className={ACCOUNT_HERO.favorites}>
+      <ol className={ACCOUNT_OVERVIEW.favorites}>
         {items.map((item, index) => (
           <AccountPart
             as="li"
@@ -80,11 +80,7 @@ function Favorites({
             key={item.tmdbId}
             name="favorite"
           >
-            <MoviePosterLink
-              movie={asMovie(item)}
-              radius={RADIUS.card}
-              sizes="(min-width: 1024px) 190px, 20vw"
-            />
+            {poster(item)}
           </AccountPart>
         ))}
         {Array.from({ length: open }, (_, slot) => (
@@ -195,7 +191,7 @@ function Recent({
   return (
     <Section name="recent">
       <AccountHeading href={href} more="All" title="Recently watched" />
-      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
+      <ul className={ACCOUNT_OVERVIEW.recent}>
         {items.map((item) => (
           <RecentTile item={item} key={item.tmdbId} username={username} />
         ))}
@@ -205,10 +201,12 @@ function Recent({
 }
 
 function Watchlist({
+  className,
   href,
   items,
   total,
 }: {
+  className: string;
   href: string;
   items: OverviewTitle[];
   total: number;
@@ -221,12 +219,12 @@ function Watchlist({
         more={total > items.length ? `All ${formatWhole(total)}` : "All"}
         title="Watchlist"
       />
-      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
+      <ul className={className}>
         {items.map((item) => (
           <li className="min-w-0" key={item.tmdbId}>
             <MoviePosterLink
               movie={asMovie(item)}
-              radius={RADIUS.card}
+              radius={RADIUS.thumb}
               sizes={POSTER_SIZES}
             />
           </li>
@@ -236,12 +234,10 @@ function Watchlist({
   );
 }
 
-function Ratings({
-  className,
+export function Ratings({
   href,
   summary,
 }: {
-  className?: string;
   href: string;
   summary: ReviewSummary;
 }): JSX.Element {
@@ -249,9 +245,9 @@ function Ratings({
   const average = summary.average ?? 0;
 
   return (
-    <Section className={className} name="ratings">
+    <Section name="ratings">
       <AccountHeading href={href} more="All" title="Ratings" />
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-1 flex-col gap-5">
         <div className="flex items-end justify-between gap-3">
           <span className="font-zuume text-figure text-content tabular-nums">
             {average.toFixed(1)}
@@ -265,9 +261,9 @@ function Ratings({
         </div>
         <figure
           aria-label="How the ratings spread, half a star to five"
-          className="flex flex-col gap-2"
+          className="flex flex-1 flex-col gap-2"
         >
-          <ol className="flex h-22 items-end gap-0.5">
+          <ol className="flex min-h-22 flex-1 items-end gap-0.5">
             {summary.distribution.map((total, step) => (
               <li
                 className={cn(
@@ -311,27 +307,62 @@ export function AccountOverviewView({
 }): JSX.Element {
   const base = accountHref(account.username);
   const link = (path: string) => `${base}/${path}`;
-  const { favorites, lists, recent, reviews, summary, watchlist } = overview;
+  const {
+    continuing,
+    favorites,
+    lists,
+    popular,
+    recent,
+    reviews,
+    summary,
+    watchlist,
+  } = overview;
+
+  const { episodesThisYear, thisYear } = numbers.stats;
+  const yearly = [
+    thisYear > 0 ? pluralize(thisYear, "film") : null,
+    episodesThisYear > 0 ? pluralize(episodesThisYear, "episode") : null,
+  ].filter(Boolean);
   const rated = summary.rated > 0;
-  const { thisYear } = numbers.stats;
+  const pinned = favorites.length > 0 || isOwner;
+  const written = reviews.length > 0;
 
   return (
-    <div className="flex flex-col gap-14">
-      <Favorites href={link("likes")} isOwner={isOwner} items={favorites} />
+    <div className={ACCOUNT_OVERVIEW.page}>
+      {pinned ? (
+        <Favorites
+          href={link("likes")}
+          isOwner={isOwner}
+          items={favorites}
+          poster={(item) => (
+            <MoviePosterLink
+              movie={asMovie(item)}
+              radius={RADIUS.card}
+              sizes="(min-width: 1024px) 130px, 20vw"
+            />
+          )}
+          title="Favorite films"
+        />
+      ) : null}
 
-      <ActivityCalendar
-        days={numbers.activity}
-        heading={
-          <AccountHeading
-            aside={
-              thisYear > 0
-                ? `${pluralize(thisYear, "film")} this year`
-                : undefined
-            }
-            title="The year"
-          />
-        }
-      />
+      <div className={cn(rated && ACCOUNT_OVERVIEW.split)}>
+        <ActivityCalendar
+          days={numbers.activity}
+          heading={
+            <AccountHeading
+              aside={
+                yearly.length > 0
+                  ? `${yearly.join(" · ")} this year`
+                  : undefined
+              }
+              title="The year"
+            />
+          }
+        />
+        {rated ? (
+          <Ratings href={link("reviews?kind=ratings")} summary={summary} />
+        ) : null}
+      </div>
 
       <Recent
         href={link("activity")}
@@ -339,49 +370,69 @@ export function AccountOverviewView({
         username={account.username}
       />
 
+      {continuing.length > 0 ? (
+        <Section name="continue">
+          <AccountHeading
+            href={`${link("series")}`}
+            more="All"
+            title="Continue watching"
+          />
+          <ul className={ACCOUNT_OVERVIEW.recent}>
+            {continuing.map((item) => (
+              <li className="min-w-0" key={item.tmdbId}>
+                <ProgressCard item={item} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
+      {written ? (
+        <Section name="reviews">
+          <AccountHeading
+            href={link("reviews?kind=written")}
+            more={
+              summary.written > reviews.length
+                ? `All ${formatWhole(summary.written)}`
+                : "All"
+            }
+            title="Recent reviews"
+          />
+          <ReviewsList
+            isOwner={isOwner}
+            kind="written"
+            page={{ items: reviews, next: null }}
+            signedIn={signedIn}
+            sort="newest"
+            username={account.username}
+          />
+        </Section>
+      ) : null}
+
+      {popular.length > 0 ? (
+        <Section name="popular">
+          <AccountHeading
+            href={link("reviews?kind=written&sort=likes_desc")}
+            more="All"
+            title="Popular reviews"
+          />
+          <ReviewsList
+            isOwner={isOwner}
+            kind="written"
+            page={{ items: popular, next: null }}
+            signedIn={signedIn}
+            sort="likes_desc"
+            username={account.username}
+          />
+        </Section>
+      ) : null}
+
       <Watchlist
+        className={ACCOUNT_OVERVIEW.recent}
         href={link("watchlist")}
-        items={watchlist}
+        items={watchlist.slice(0, 6)}
         total={numbers.stats.watchlist}
       />
-
-      {reviews.length > 0 || rated ? (
-        <div
-          className={cn(
-            "grid gap-14",
-            reviews.length > 0 && rated && "md:grid-cols-[minmax(0,1fr)_15rem]",
-          )}
-        >
-          {reviews.length > 0 ? (
-            <Section name="reviews">
-              <AccountHeading
-                href={link("reviews?kind=written")}
-                more={
-                  summary.written > reviews.length
-                    ? `All ${formatWhole(summary.written)}`
-                    : "All"
-                }
-                title="Recent reviews"
-              />
-              <ReviewsList
-                isOwner={isOwner}
-                kind="written"
-                page={{ items: reviews, next: null }}
-                signedIn={signedIn}
-                sort="newest"
-                username={account.username}
-              />
-            </Section>
-          ) : null}
-          {rated ? (
-            <Ratings
-              className={reviews.length > 0 ? undefined : "sm:max-w-sm"}
-              href={link("reviews?kind=ratings")}
-              summary={summary}
-            />
-          ) : null}
-        </div>
-      ) : null}
 
       {lists.length > 0 ? (
         <Section name="lists">

@@ -11,8 +11,12 @@ import {
   TMDB_ID,
   writeAction,
 } from "@/server/action";
-import { pgErrorCode } from "@/server/db/client";
-import { accountFavorites, accountSettings } from "@/server/db/schema";
+import { pgErrorCode, type Session } from "@/server/db/client";
+import {
+  accountFavorites,
+  accountSeriesFavorites,
+  accountSettings,
+} from "@/server/db/schema";
 import { type ActionResult, fail, ok } from "@/lib/result";
 import {
   ACTIVITY_GROUPS,
@@ -28,6 +32,7 @@ import {
   revalidateAccount,
   updateAccount,
 } from "@/social/account/queries";
+import { LINKS_MAX } from "@/social/account/links";
 import { revalidatePath } from "next/cache";
 
 const ACCOUNT_SAVE_FAILED = "Couldn't save your profile. Please try again";
@@ -46,6 +51,8 @@ export const updateAccountAction = writeAction(
         bio: OPTIONAL_TEXT,
         displayName: z.string().optional(),
         isPrivate: z.union([z.boolean(), z.string()]).optional(),
+        links: z.array(z.string()).max(LINKS_MAX).optional(),
+        location: OPTIONAL_TEXT,
         username: z.string().optional(),
       }),
     ],
@@ -63,54 +70,90 @@ export const updateAccountAction = writeAction(
   },
 );
 
+type FavoriteTable = typeof accountFavorites | typeof accountSeriesFavorites;
+
+async function writeFavorite({
+  noun,
+  pinned,
+  session,
+  table,
+  tmdbId,
+  userId,
+}: {
+  noun: string;
+  pinned: boolean;
+  session: Session;
+  table: FavoriteTable;
+  tmdbId: number;
+  userId: string;
+}): Promise<ActionResult> {
+  const mine = eq(table.accountId, userId);
+  if (!pinned) {
+    await session.db.delete(table).where(and(mine, eq(table.tmdbId, tmdbId)));
+    return ok();
+  }
+
+  const rows = await session.db
+    .select({ position: table.position, tmdbId: table.tmdbId })
+    .from(table)
+    .where(mine);
+  if (rows.some((row) => row.tmdbId === tmdbId)) return ok();
+  if (rows.length >= FAVORITES_MAX) {
+    return fail(FAVORITES_FULL);
+  }
+
+  const used = new Set(rows.map((row) => row.position));
+  const position = Array.from(
+    { length: FAVORITES_MAX },
+    (_, index) => index + 1,
+  ).find((slot) => !used.has(slot));
+  if (!position) return fail(FAVORITES_FULL);
+
+  try {
+    await session.db
+      .insert(table)
+      .values({ accountId: userId, position, tmdbId });
+  } catch (error) {
+    if (pgErrorCode(error) === "23503") {
+      return fail(`Like this ${noun} to pin it`);
+    }
+    throw error;
+  }
+  return ok();
+}
+
 export const setFavoriteAction = writeAction(
   {
     fallback: "Couldn't update your favorites. Please try again",
     input: [TMDB_ID, z.boolean()],
     name: "Favorite write",
   },
-  async ([tmdbId, pinned], { session, userId }): Promise<ActionResult> => {
-    const mine = eq(accountFavorites.accountId, userId);
-    if (!pinned) {
-      await session.db
-        .delete(accountFavorites)
-        .where(and(mine, eq(accountFavorites.tmdbId, tmdbId)));
-      return ok();
-    }
+  ([tmdbId, pinned], { session, userId }): Promise<ActionResult> =>
+    writeFavorite({
+      noun: "movie",
+      pinned,
+      session,
+      table: accountFavorites,
+      tmdbId,
+      userId,
+    }),
+);
 
-    const rows = await session.db
-      .select({
-        position: accountFavorites.position,
-        tmdbId: accountFavorites.tmdbId,
-      })
-      .from(accountFavorites)
-      .where(mine);
-    if (rows.some((row) => row.tmdbId === tmdbId)) return ok();
-    if (rows.length >= FAVORITES_MAX) {
-      return fail(FAVORITES_FULL);
-    }
-
-    const used = new Set(rows.map((row) => row.position));
-    const position = Array.from(
-      { length: FAVORITES_MAX },
-      (_, index) => index + 1,
-    ).find((slot) => !used.has(slot));
-    if (!position) return fail(FAVORITES_FULL);
-
-    try {
-      await session.db.insert(accountFavorites).values({
-        accountId: userId,
-        position,
-        tmdbId,
-      });
-    } catch (error) {
-      if (pgErrorCode(error) === "23503") {
-        return fail("Like this movie to pin it");
-      }
-      throw error;
-    }
-    return ok();
+export const setSeriesFavoriteAction = writeAction(
+  {
+    fallback: "Couldn't update your favorites. Please try again",
+    input: [TMDB_ID, z.boolean()],
+    name: "Series favorite write",
   },
+  ([tmdbId, pinned], { session, userId }): Promise<ActionResult> =>
+    writeFavorite({
+      noun: "series",
+      pinned,
+      session,
+      table: accountSeriesFavorites,
+      tmdbId,
+      userId,
+    }),
 );
 
 export const loadActivityPage = pageLoader(

@@ -17,7 +17,7 @@ export const HOME = {
     "lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem]",
   reelProgramme: "hidden min-w-0 flex-col lg:flex",
   reelPick:
-    "relative flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-tile p-2 text-left hover:bg-fill data-active:bg-fill",
+    "relative flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-tile p-2 text-left",
   reelPickTrack:
     "absolute bottom-0 left-2 block h-0.5 w-20 overflow-hidden rounded-full bg-border",
   reelSegments: "flex items-center gap-3 lg:hidden",

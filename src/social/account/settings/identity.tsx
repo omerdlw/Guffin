@@ -5,6 +5,13 @@ import { useRouter } from "next/navigation";
 import { useToast } from "@omerdlw/base-framework/notification";
 import { accountHref } from "@/lib/site";
 import { updateAccountAction } from "../actions";
+import {
+  LINK_LENGTH_MAX,
+  LINKS_MAX,
+  LOCATION_LENGTH_MAX,
+  normalizeLink,
+  profileLink,
+} from "../links";
 import { MEDIA_ACCEPT, type MediaKind } from "../media";
 import { getUsernameError, normalizeUsername } from "../model";
 import { useAccount } from "../provider";
@@ -35,9 +42,11 @@ export function AccountForm({ onSaved }: { onSaved: () => void }) {
     bio: current?.bio ?? "",
     displayName: current?.displayName ?? "",
     isPrivate: Boolean(current?.isPrivate),
+    links: current?.links ?? [],
+    location: current?.location ?? "",
     username: current?.username ?? "",
   });
-  const { bio, displayName, isPrivate, username } = fields;
+  const { bio, displayName, isPrivate, links, location, username } = fields;
   const setField =
     <K extends keyof typeof fields>(name: K) =>
     (value: (typeof fields)[K]) =>
@@ -56,11 +65,19 @@ export function AccountForm({ onSaved }: { onSaved: () => void }) {
       return null;
     }
 
+    const broken = links.find((link) => link.trim() && !normalizeLink(link));
+    if (broken) {
+      toast(`"${broken.trim()}" isn't a valid link`);
+      return null;
+    }
+
     const previous = current?.username;
     const update = await updateAccountAction({
       bio: bio.trim(),
       displayName: name,
       isPrivate,
+      links: links.filter((link) => link.trim()),
+      location: location.trim(),
       username: handle,
     });
     if (!update.success) {
@@ -116,6 +133,22 @@ export function AccountForm({ onSaved }: { onSaved: () => void }) {
           value={bio}
         />
       </Field>
+      <Field label="Location">
+        <Input
+          disabled={pending}
+          icon="solar:map-point-bold"
+          maxLength={LOCATION_LENGTH_MAX}
+          name="location"
+          onChange={(event) => setField("location")(event.target.value)}
+          placeholder="City, country"
+          value={location}
+        />
+      </Field>
+      <LinksField
+        disabled={pending}
+        links={links}
+        onChange={setField("links")}
+      />
       <label
         className={cn(
           tileVariants(),
@@ -152,6 +185,70 @@ export function AccountForm({ onSaved }: { onSaved: () => void }) {
         Save changes
       </Button>
     </form>
+  );
+}
+
+function LinksField({
+  disabled,
+  links,
+  onChange,
+}: {
+  disabled: boolean;
+  links: string[];
+  onChange: (links: string[]) => void;
+}) {
+  const rows = links.length < LINKS_MAX ? [...links, ""] : links;
+  const change = (at: number, value: string) =>
+    onChange(
+      at === links.length
+        ? [...links, value]
+        : links.map((link, index) => (index === at ? value : link)),
+    );
+  const remove = (at: number) =>
+    onChange(links.filter((_, index) => index !== at));
+
+  return (
+    <fieldset className="flex min-w-0 flex-col gap-1.5">
+      <legend className="mb-1.5 px-1 text-footnote font-medium text-content-secondary">
+        Links
+      </legend>
+      {rows.map((link, index) => (
+        <Input
+          aria-label={`Link ${index + 1}`}
+          autoCapitalize="none"
+          disabled={disabled}
+          end={
+            index < links.length ? (
+              <Button
+                aria-label={`Remove link ${index + 1}`}
+                className="rounded-tile text-content-tertiary"
+                disabled={disabled}
+                icon
+                intent="ghost"
+                onClick={() => remove(index)}
+                size="sm"
+              >
+                <Icon icon="solar:close-bold" size={14} />
+              </Button>
+            ) : undefined
+          }
+          icon={profileLink(link)?.icon ?? "solar:link-bold"}
+          inputMode="url"
+          key={index}
+          maxLength={LINK_LENGTH_MAX}
+          onChange={(event) => change(index, event.target.value)}
+          placeholder={
+            index === 0 ? "instagram.com/you or your website" : "Add another"
+          }
+          spellCheck={false}
+          value={link}
+        />
+      ))}
+      <p className="px-1 text-footnote text-content-tertiary">
+        Up to {LINKS_MAX}. Instagram, X, Letterboxd and others get their own
+        icon
+      </p>
+    </fieldset>
   );
 }
 
@@ -207,7 +304,7 @@ function UrlInput({
 
 const UPLOAD_LABEL: Record<MediaKind, string> = {
   avatar: "Upload an avatar",
-  background: "Upload a page background",
+  background: "Upload a cover",
 };
 
 function UploadButton({
@@ -323,7 +420,7 @@ export function MediaForm({ onSaved }: { onSaved: () => void }) {
           <Preview>
             {backgroundUrl ? (
               <Image
-                alt="Page background preview"
+                alt="Cover preview"
                 className="size-full object-cover"
                 src={backgroundUrl}
               />
@@ -339,7 +436,7 @@ export function MediaForm({ onSaved }: { onSaved: () => void }) {
             disabled={pending}
             kind="background"
             onChange={setImage("backgroundUrl")}
-            placeholder="Upload or paste a background URL"
+            placeholder="Upload or paste a cover URL"
             value={backgroundUrl}
           />
         </div>

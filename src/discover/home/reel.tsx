@@ -33,11 +33,13 @@ import {
   REEL_DRIFT,
   REEL_HOLD,
   REEL_OPENING,
+  useHomeLight,
 } from "./theme";
 import { BackdropProjection } from "@/design/primitives/backdrop";
 import { Button } from "@/design/primitives/button";
 import { DockClear } from "@/design/dock/control";
 import { Icon } from "@/design/primitives/icon";
+import { HighlightGroup, useHighlight } from "@/design/primitives/highlight";
 import { Image } from "@/design/primitives/image";
 
 const BLEED = REEL_BLEED;
@@ -370,6 +372,67 @@ function PauseButton({
   );
 }
 
+const PICK_LIT = ["[data-highlighted]", "[data-active]"] as const;
+
+function Pick({
+  active,
+  clocked,
+  film,
+  index,
+  onChoose,
+}: {
+  active: boolean;
+  clocked: Clocked;
+  film: Feature;
+  index: number;
+  onChoose: (index: number) => void;
+}): JSX.Element {
+  const highlight = useHighlight(featureKey(film));
+  return (
+    <HomePart as="li" className="group relative" index={index} name="pick">
+      <Button
+        aria-current={active ? "true" : undefined}
+        aria-label={`Show ${film.title}`}
+        className={HOME.reelPick}
+        data-active={active ? "" : undefined}
+        onClick={() => onChoose(index)}
+        {...highlight.props}
+      >
+        <span
+          className={`relative block aspect-video w-20 shrink-0 overflow-hidden rounded-thumb bg-surface-raised group-hover:opacity-100 ${
+            active ? "opacity-100" : "opacity-55"
+          }`}
+        >
+          <Image
+            alt=""
+            className="object-cover"
+            sizes="80px"
+            src={tmdbImageUrl("backdrop", film.backdropPath, "w300")!}
+            wrapperClassName="absolute inset-0"
+          />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span
+            className={`truncate text-callout font-semibold group-hover:text-content ${
+              active ? "text-content" : "text-content-tertiary"
+            }`}
+          >
+            {film.title}
+          </span>
+          <span className="truncate text-footnote text-content-quaternary tabular-nums">
+            {[film.year, film.genres[0]].filter(Boolean).join(" · ")}
+          </span>
+        </span>
+      </Button>
+      <HomePart className={HOME.reelPickTrack} index={index} name="stripLine">
+        {active ? (
+          <span className={FILL} key={featureKey(film)} ref={clocked} />
+        ) : null}
+      </HomePart>
+    </HomePart>
+  );
+}
+
 function Programme({
   at,
   clocked,
@@ -398,63 +461,23 @@ function Programme({
       onPointerEnter={() => onHold("hand", true)}
       onPointerLeave={() => onHold("hand", false)}
     >
-      <ol className="mt-3 flex flex-col gap-1">
-        {features.map((film, index) => {
-          const active = index === at;
-          return (
-            <HomePart
-              as="li"
-              className="group relative"
-              index={index}
-              key={featureKey(film)}
-              name="pick"
-            >
-              <Button
-                aria-current={active ? "true" : undefined}
-                aria-label={`Show ${film.title}`}
-                className={HOME.reelPick}
-                data-active={active ? "" : undefined}
-                onClick={() => onChoose(index)}
-              >
-                <span
-                  className={`relative block aspect-video w-20 shrink-0 overflow-hidden rounded-thumb bg-surface-raised group-hover:opacity-100 ${
-                    active ? "opacity-100" : "opacity-55"
-                  }`}
-                >
-                  <Image
-                    alt=""
-                    className="object-cover"
-                    sizes="80px"
-                    src={tmdbImageUrl("backdrop", film.backdropPath, "w300")!}
-                    wrapperClassName="absolute inset-0"
-                  />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span
-                    className={`truncate text-callout font-semibold group-hover:text-content ${
-                      active ? "text-content" : "text-content-tertiary"
-                    }`}
-                  >
-                    {film.title}
-                  </span>
-                  <span className="truncate text-footnote text-content-quaternary tabular-nums">
-                    {[film.year, film.genres[0]].filter(Boolean).join(" · ")}
-                  </span>
-                </span>
-              </Button>
-              <HomePart
-                className={HOME.reelPickTrack}
-                index={index}
-                name="stripLine"
-              >
-                {active ? (
-                  <span className={FILL} key={featureKey(film)} ref={clocked} />
-                ) : null}
-              </HomePart>
-            </HomePart>
-          );
-        })}
-      </ol>
+      <HighlightGroup
+        as="ol"
+        className="mt-3 flex flex-col gap-1"
+        selector={PICK_LIT}
+        sheet="rounded-tile"
+      >
+        {features.map((film, index) => (
+          <Pick
+            active={index === at}
+            clocked={clocked}
+            film={film}
+            index={index}
+            key={featureKey(film)}
+            onChoose={onChoose}
+          />
+        ))}
+      </HighlightGroup>
     </nav>
   );
 }
@@ -592,6 +615,7 @@ export function HomeReel({
     features.length > 1 ? features[(at + 1) % features.length] : null;
   const stopped = paused ?? reduced;
   const begun = ready || waited;
+  useHomeLight(film?.backdropPath ?? null);
 
   const choose = (index: number) => {
     setAt(index);

@@ -105,7 +105,7 @@ headlineClass(title, TITLE_LIMITS); // a film: TITLE_LIMITS = [26, 37, 49]
   flat 192px from lg (`MARQUEE_SIZE`). A longer one falls back to
   `headlineClass` on the remaining limits. It is the one size off the ladder
   (chapter 10).
-- `personNameClass(name)` sets a person's, account's or company's name one
+- `personNameClass(name)` sets a person's or company's name one
   step under a film's title: ≤ 26 characters `text-display-lg`, ≤ 37
   `text-display-md`, longer `text-display-sm`, balanced when it wraps.
 

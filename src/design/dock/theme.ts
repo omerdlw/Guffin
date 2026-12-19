@@ -6,7 +6,7 @@ import { RADIUS, SWELL_CLIP, Z_INDEX } from "@/design/tokens/shape";
 import {
   BACKDROP,
   FLOAT,
-  PRIMARY,
+  CHOSEN,
   TIP,
   WELL as WELL_FILL,
   WELL_HOVER,
@@ -175,7 +175,7 @@ export const dockThemeConfig = defineTheme(dockTheme, {
     loadingAction: `${SKELETON.block} h-control-md w-full ${INNER}`,
 
     action: `dock-action liquid-touch ui-sheen center h-control-md w-full ${INNER} gap-2 px-4 text-body font-medium cursor-pointer select-none`,
-    actionActive: PRIMARY,
+    actionActive: CHOSEN,
     actionFill: "min-w-0 flex-1 justify-center whitespace-nowrap",
     actionLabel: "truncate",
     actionMuted: TONE_MUTED,

@@ -18,12 +18,12 @@
   "tones": {
     "ACTION_TONE": "bg-action/10 text-action hover:bg-action hover:text-content-inverse",
     "BACKDROP": "bg-scrim",
+    "CHOSEN": "bg-accent/15 text-accent ring-1 ring-accent/25 ring-inset hover:bg-accent/20 hover:text-accent hover:ring-accent/30",
     "DIM": "bg-scrim",
     "FILL": "bg-fill ring-1 ring-border ring-inset hover:bg-fill-hover hover:ring-border-strong",
     "FLOAT": "glass [--glass-shadow:0_0_transparent]",
     "INLINE_LINK": "underline decoration-content-quaternary underline-offset-2 hover:text-content hover:decoration-content-tertiary",
     "POSTER_TINT": "[--glass-tint:oklch(from_var(--poster)_clamp(0.2,l,0.34)_min(c,0.11)_h/0.62)] [--color-rated:oklch(from_var(--poster)_0.86_min(calc(c*1.6),0.17)_h)]",
-    "PRIMARY": "ui-sheen bg-action text-content-inverse ring-1 ring-action ring-inset [--sheen-ink:0_0_0] [--sheen:0.1] hover:bg-action-hover disabled:not-aria-busy:bg-fill-hover disabled:not-aria-busy:text-content disabled:not-aria-busy:ring-border aria-disabled:not-aria-busy:bg-fill-hover aria-disabled:not-aria-busy:text-content aria-disabled:not-aria-busy:ring-border",
     "SHELL": "glass",
     "STATE": {
       "disabled": "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",

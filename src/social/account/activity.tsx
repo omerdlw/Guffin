@@ -6,6 +6,7 @@ import { cn, RADIUS, TONES } from "@/design/tokens";
 import {
   ACTIVITY_GROUPS,
   ACTIVITY_PARAM,
+  type ActivityDays,
   type ActivityGroup,
   type ActivityItem,
   type ActivityPage,
@@ -13,7 +14,6 @@ import {
   LOAD_MORE_FAILED,
 } from "@/social/account/model";
 import { DAY_MS, formatShortDate, pluralize } from "@/lib/format";
-import type { ActivityDays } from "@/social/account/queries";
 import { RatingStars } from "@/social/reviews/rating";
 import { REVIEW_ICON } from "@/social/reviews/model";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";

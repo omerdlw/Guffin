@@ -30,6 +30,7 @@ import {
   accountLikes,
   accounts,
   accountSeries,
+  accountSeriesDiary,
   accountSeriesWatchlist,
   accountStats,
   accountWatched,
@@ -38,11 +39,15 @@ import {
   reviews,
 } from "@/server/db/schema";
 import { isUuid } from "@/lib/http";
+import { getSeriesProgress } from "@/social/library/queries";
 import { accountHref } from "@/lib/site";
 import {
   type AccountPatchInput,
   ACTIVITY_GROUPS,
   ACTIVITY_PAGE_SIZE,
+  activityStart,
+  type ActivityDays,
+  foldActivityDays,
   type ActivityGroup,
   type ActivityPage,
   type ActivityRow,
@@ -50,17 +55,22 @@ import {
   FAVORITES_MAX,
   getUsernameError,
   normalizeUsername,
+  profileLight,
   type PublicAccount,
   toActivityItem,
 } from "@/social/account/model";
+import {
+  LINKS_MAX,
+  LOCATION_LENGTH_MAX,
+  normalizeLink,
+} from "@/social/account/links";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { getOptionalUser } from "@/server/auth";
 import { tmdbImageUrl } from "@/lib/tmdb";
-import { DAY_MS } from "@/lib/format";
+import { getAmbientPalette } from "@/server/tmdb/client";
 import { type AccountReview, type ReviewSummary } from "@/social/reviews/model";
 import { type AccountList } from "@/social/lists/model";
-import { getAmbientPalette } from "@/server/tmdb/client";
 import { getListsPage } from "@/social/lists/queries";
 import { getReviewsPage, getReviewSummary } from "@/social/reviews/queries";
 import { alias } from "drizzle-orm/pg-core";
@@ -71,6 +81,8 @@ interface NormalizedAccountPatch {
   bio: string | null;
   displayName: string;
   isPrivate: boolean;
+  links: string[];
+  location: string | null;
   username: string;
 }
 
@@ -83,6 +95,8 @@ type AccountRow = Pick<
   | "display_name"
   | "id"
   | "is_private"
+  | "links"
+  | "location"
   | "username"
 >;
 
@@ -94,6 +108,8 @@ const PUBLIC_ACCOUNT_FIELDS = pick(accounts, [
   "background_url",
   "bio",
   "is_private",
+  "links",
+  "location",
   "created_at",
 ]);
 
@@ -106,6 +122,8 @@ function toPublicAccount(row: AccountRow): PublicAccount {
     displayName: row.display_name ?? "",
     id: row.id,
     isPrivate: row.is_private,
+    links: row.links,
+    location: row.location || null,
     username: row.username ?? "",
   };
 }
@@ -123,6 +141,17 @@ function normalizeText(value: unknown, maxLength: number): string {
     .slice(0, maxLength);
 }
 
+function checkedLinks(values: readonly string[] = []): string[] {
+  const links = values
+    .filter((value) => value.trim())
+    .map((value) => {
+      const link = normalizeLink(value);
+      if (!link) throw new UserError(`"${value.trim()}" isn't a valid link`);
+      return link;
+    });
+  return [...new Set(links)].slice(0, LINKS_MAX);
+}
+
 function checkedUsername(value: unknown): string {
   const username = normalizeUsername(value);
   const problem = getUsernameError(username);
@@ -138,6 +167,8 @@ function mergeAccountPatch(
     | "bio"
     | "display_name"
     | "is_private"
+    | "links"
+    | "location"
     | "username"
   >,
   input: AccountPatchInput,
@@ -151,6 +182,8 @@ function mergeAccountPatch(
     bio: current.bio,
     displayName: current.display_name ?? undefined,
     isPrivate: current.is_private,
+    links: current.links,
+    location: current.location,
     username: current.username ?? undefined,
     ...Object.fromEntries(entries),
   };
@@ -168,6 +201,8 @@ function normalizeAccountPatch(
     bio: normalizeText(input.bio, 500) || null,
     displayName,
     isPrivate: input.isPrivate === true || input.isPrivate === "on",
+    links: checkedLinks(input.links),
+    location: normalizeText(input.location, LOCATION_LENGTH_MAX) || null,
     username: checkedUsername(input.username),
   };
 }
@@ -253,6 +288,8 @@ export async function updateAccount({
         p_bio: patch.bio,
         p_display_name: patch.displayName,
         p_is_private: patch.isPrivate,
+        p_links: patch.links,
+        p_location: patch.location,
         p_username: patch.username,
       }),
       readAccountEmail(session, userId),
@@ -369,20 +406,39 @@ export const loadAccountPage = cache(
   },
 );
 
-const ACTIVITY_WEEKS = 53;
+export async function getAccountLight({
+  account,
+  session,
+}: {
+  account: PublicAccount;
+  session: Session;
+}): Promise<string | null> {
+  const own = profileLight(account);
+  if (own) return own;
+  const [favorite] = await session.db
+    .select({ posterPath: accountLikes.posterPath })
+    .from(accountFavorites)
+    .innerJoin(
+      accountLikes,
+      and(
+        eq(accountLikes.accountId, accountFavorites.accountId),
+        eq(accountLikes.tmdbId, accountFavorites.tmdbId),
+      ),
+    )
+    .where(eq(accountFavorites.accountId, account.id))
+    .orderBy(asc(accountFavorites.position))
+    .limit(1);
+  return tmdbImageUrl("poster", favorite?.posterPath ?? null, "w342");
+}
 
 interface AccountStats {
+  episodesThisYear: number;
   followers: number;
   following: number;
   lists: number;
   thisYear: number;
   watched: number;
   watchlist: number;
-}
-
-export interface ActivityDays {
-  counts: number[];
-  from: string;
 }
 
 export interface AccountNumbers {
@@ -407,15 +463,27 @@ async function watchedThisYear(
   return row?.total ?? 0;
 }
 
+async function episodesThisYear(
+  session: Session,
+  accountId: string,
+): Promise<number> {
+  const year = `${new Date().getUTCFullYear()}-01-01`;
+  const [row] = await session.db
+    .select({ total: count() })
+    .from(accountSeriesDiary)
+    .where(
+      and(
+        eq(accountSeriesDiary.accountId, accountId),
+        gte(accountSeriesDiary.watchedOn, year),
+      ),
+    );
+  return row?.total ?? 0;
+}
+
 async function activityDays(
   session: Session,
   accountId: string,
 ): Promise<ActivityDays> {
-  const now = Date.now();
-  const today = now - (now % DAY_MS);
-  const weekday = (new Date(today).getUTCDay() + 6) % 7;
-  const from = today - (weekday + (ACTIVITY_WEEKS - 1) * 7) * DAY_MS;
-
   const day = sql<string>`(${accountActivity.createdAt} at time zone 'UTC')::date`;
   const total = sql<number>`count(*)::int`;
   const rows = await session.db
@@ -424,21 +492,11 @@ async function activityDays(
     .where(
       and(
         eq(accountActivity.accountId, accountId),
-        gte(accountActivity.createdAt, new Date(from).toISOString()),
+        gte(accountActivity.createdAt, new Date(activityStart()).toISOString()),
       ),
     )
     .groupBy(day);
-
-  const counts = new Array<number>(
-    Math.round((today - from) / DAY_MS) + 1,
-  ).fill(0);
-  for (const row of rows) {
-    const index = Math.round(
-      (Date.parse(`${row.day}T00:00:00Z`) - from) / DAY_MS,
-    );
-    if (index >= 0 && index < counts.length) counts[index] += row.total;
-  }
-  return { counts, from: new Date(from).toISOString().slice(0, 10) };
+  return foldActivityDays(rows).days;
 }
 
 export async function getAccountNumbers({
@@ -448,12 +506,13 @@ export async function getAccountNumbers({
   accountId: string;
   session: Session;
 }): Promise<AccountNumbers | null> {
-  const [[row], thisYear, activity, [queued]] = await Promise.all([
+  const [[row], thisYear, episodes, activity, [queued]] = await Promise.all([
     session.db
       .select()
       .from(accountStats)
       .where(eq(accountStats.accountId, accountId)),
     watchedThisYear(session, accountId),
+    episodesThisYear(session, accountId),
     activityDays(session, accountId),
     session.db
       .select({ total: count() })
@@ -465,6 +524,7 @@ export async function getAccountNumbers({
   return {
     activity,
     stats: {
+      episodesThisYear: episodes,
       followers: row.followersCount,
       following: row.followingCount,
       lists: row.listsCount,
@@ -476,9 +536,10 @@ export async function getAccountNumbers({
 }
 
 const RECENT = 6;
-const WATCHLIST = 6;
+const WATCHLIST = 9;
 const REVIEWS = 3;
 const LISTS = 3;
+const CONTINUING = 6;
 
 export interface OverviewTitle {
   posterPath: string | null;
@@ -495,8 +556,10 @@ export interface RecentTitle extends OverviewTitle {
 }
 
 export interface AccountOverview {
+  continuing: Awaited<ReturnType<typeof getSeriesProgress>>;
   favorites: OverviewTitle[];
   lists: AccountList[];
+  popular: AccountReview[];
   recent: RecentTitle[];
   reviews: AccountReview[];
   summary: ReviewSummary;
@@ -558,57 +621,70 @@ export async function getAccountOverview({
   session: Session;
   viewerId: string | null;
 }): Promise<AccountOverview> {
-  const [favorites, recent, watchlist, written, summary, lists] =
-    await Promise.all([
-      session.db
-        .select({
-          posterPath: accountLikes.posterPath,
-          rating: reviews.rating,
-          releaseDate: accountLikes.releaseDate,
-          title: accountLikes.title,
-          tmdbId: accountLikes.tmdbId,
-        })
-        .from(accountFavorites)
-        .innerJoin(
-          accountLikes,
-          and(
-            eq(accountLikes.accountId, accountFavorites.accountId),
-            eq(accountLikes.tmdbId, accountFavorites.tmdbId),
-          ),
-        )
-        .leftJoin(
-          reviews,
-          and(scoreOf(accountId), eq(reviews.tmdbId, accountFavorites.tmdbId)),
-        )
-        .where(eq(accountFavorites.accountId, accountId))
-        .orderBy(asc(accountFavorites.position))
-        .limit(FAVORITES_MAX),
-      recentTitles(session, accountId),
-      session.db
-        .select({
-          posterPath: accountWatchlist.posterPath,
-          rating: sql<null>`null`,
-          releaseDate: accountWatchlist.releaseDate,
-          title: accountWatchlist.title,
-          tmdbId: accountWatchlist.tmdbId,
-        })
-        .from(accountWatchlist)
-        .where(eq(accountWatchlist.accountId, accountId))
-        .orderBy(
-          desc(accountWatchlist.createdAt),
-          desc(accountWatchlist.tmdbId),
-        )
-        .limit(WATCHLIST),
-      getReviewsPage({
-        accountId,
-        kind: "written",
-        session,
-        sort: "newest",
-        viewerId,
-      }),
-      getReviewSummary({ accountId, session }),
-      getListsPage({ accountId, kind: "movie", session, sort: "updated" }),
-    ]);
+  const [
+    favorites,
+    recent,
+    watchlist,
+    written,
+    popular,
+    summary,
+    lists,
+    continuing,
+  ] = await Promise.all([
+    session.db
+      .select({
+        posterPath: accountLikes.posterPath,
+        rating: reviews.rating,
+        releaseDate: accountLikes.releaseDate,
+        title: accountLikes.title,
+        tmdbId: accountLikes.tmdbId,
+      })
+      .from(accountFavorites)
+      .innerJoin(
+        accountLikes,
+        and(
+          eq(accountLikes.accountId, accountFavorites.accountId),
+          eq(accountLikes.tmdbId, accountFavorites.tmdbId),
+        ),
+      )
+      .leftJoin(
+        reviews,
+        and(scoreOf(accountId), eq(reviews.tmdbId, accountFavorites.tmdbId)),
+      )
+      .where(eq(accountFavorites.accountId, accountId))
+      .orderBy(asc(accountFavorites.position))
+      .limit(FAVORITES_MAX),
+    recentTitles(session, accountId),
+    session.db
+      .select({
+        posterPath: accountWatchlist.posterPath,
+        rating: sql<null>`null`,
+        releaseDate: accountWatchlist.releaseDate,
+        title: accountWatchlist.title,
+        tmdbId: accountWatchlist.tmdbId,
+      })
+      .from(accountWatchlist)
+      .where(eq(accountWatchlist.accountId, accountId))
+      .orderBy(desc(accountWatchlist.createdAt), desc(accountWatchlist.tmdbId))
+      .limit(WATCHLIST),
+    getReviewsPage({
+      accountId,
+      kind: "written",
+      session,
+      sort: "newest",
+      viewerId,
+    }),
+    getReviewsPage({
+      accountId,
+      kind: "written",
+      session,
+      sort: "likes_desc",
+      viewerId,
+    }),
+    getReviewSummary({ accountId, session }),
+    getListsPage({ accountId, kind: "movie", session, sort: "updated" }),
+    getSeriesProgress(session, accountId, "watching", CONTINUING),
+  ]);
 
   const tints = await Promise.all(
     recent.map(async (row) => {
@@ -620,6 +696,7 @@ export async function getAccountOverview({
   );
 
   return {
+    continuing,
     favorites: favorites.map(toTitle),
     lists: lists.items.slice(0, LISTS),
     recent: recent.map((row, index) => ({
@@ -628,6 +705,7 @@ export async function getAccountOverview({
       liked: Boolean(row.liked),
       tint: tints[index] ?? null,
     })),
+    popular: popular.items.filter((r) => r.likesCount > 0).slice(0, REVIEWS),
     reviews: written.items.slice(0, REVIEWS),
     summary,
     watchlist: watchlist.map(toTitle),

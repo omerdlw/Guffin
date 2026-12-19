@@ -128,6 +128,8 @@ export interface DbFunctions {
       p_is_private?: boolean | null;
       p_username?: string | null;
       p_background_url?: string | null;
+      p_location?: string | null;
+      p_links?: string[] | null;
     };
     returns: {
       id: string;
@@ -142,6 +144,8 @@ export interface DbFunctions {
       status: string | null;
       created_at: string;
       updated_at: string;
+      location: string | null;
+      links: string[];
     }[];
   };
 }
@@ -235,6 +239,8 @@ export const DB_FUNCTIONS = {
       ["p_is_private", "boolean"],
       ["p_username", "text"],
       ["p_background_url", "text"],
+      ["p_location", "text"],
+      ["p_links", "text[]"],
     ],
   },
 } as const satisfies Record<

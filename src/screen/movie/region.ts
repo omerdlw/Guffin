@@ -5,7 +5,7 @@ const REGION_KEY = "guffin:watch-region";
 
 const REGION_CODE = /^[A-Z]{2}$/;
 
-export const FALLBACK_REGION = "US";
+const FALLBACK_REGION = "US";
 
 function deviceRegion(): string | null {
   const language = typeof navigator === "undefined" ? "" : navigator.language;
@@ -22,7 +22,7 @@ function savedRegion(): string | null {
   }
 }
 
-export const watchRegion = createStore<string | null>(
+const watchRegion = createStore<string | null>(
   () => savedRegion() ?? deviceRegion() ?? FALLBACK_REGION,
   { server: null },
 );

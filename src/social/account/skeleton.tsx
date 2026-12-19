@@ -2,16 +2,17 @@ import type { JSX, ReactNode } from "react";
 import {
   ACCOUNT_SHELF,
   cn,
-  DEAL_ITEM,
   FILM_CONTAINER_CLASS,
-  pageBodyClass,
-  personNameClass,
   RADIUS,
   REVIEW_POSTER,
   TONE,
-  Z_INDEX,
 } from "@/design/tokens";
-import { ACCOUNT_HERO, BACK_ICON_GHOST } from "@/social/account/classes";
+import {
+  ACCOUNT_HERO,
+  ACCOUNT_OVERVIEW,
+  ACCOUNT_TABS,
+  BACK_ICON_GHOST,
+} from "@/social/account/classes";
 import { PosterStackSkeleton } from "@/social/lists/skeleton";
 import { STAR_GAP } from "@/social/reviews/model";
 import { LIBRARY_PAGE_SIZE } from "@/social/library/model";
@@ -22,7 +23,6 @@ import {
   range,
   SKELETON,
   SkeletonBlock,
-  SkeletonCircle,
   SkeletonLines,
   SkeletonText,
 } from "@/design/primitives/skeleton";
@@ -32,13 +32,13 @@ const HEADING = "text-caption tracking-label uppercase";
 const TABS = [
   "Overview",
   "Activity",
-  "Films",
+  "Movies",
+  "Series",
   "Diary",
   "Reviews",
   "Watchlist",
   "Lists",
   "Likes",
-  "Stats",
 ];
 
 function StarsSkeleton({ size }: { size: number }): JSX.Element {
@@ -70,18 +70,14 @@ function PosterTileSkeleton({
 
 function TabsSkeleton(): JSX.Element {
   return (
-    <div
-      className="pointer-events-none fixed inset-x-0 top-0 flex justify-center px-4 pt-8 sm:px-6"
-      style={{ zIndex: Z_INDEX.PAGE_NAV }}
-    >
-      <div className={cn(SKELETON.soft, "flex rounded-full p-1")}>
-        <div className="flex flex-wrap items-center justify-center">
+    <div className={`${FILM_CONTAINER_CLASS} pt-8`}>
+      <div className={ACCOUNT_TABS.frame}>
+        <div className={ACCOUNT_TABS.list}>
           {TABS.map((label) => (
-            <span
-              className="center h-control-md rounded-full px-4 text-body font-medium whitespace-nowrap text-transparent select-none"
-              key={label}
-            >
-              {label}
+            <span className={ACCOUNT_TABS.cell} key={label}>
+              <span className={ACCOUNT_TABS.item}>
+                <SkeletonText text={label} />
+              </span>
             </span>
           ))}
         </div>
@@ -94,8 +90,8 @@ export function AccountHeadSkeleton(): JSX.Element {
   return (
     <>
       <span className="sr-only">Loading</span>
-      <TabsSkeleton />
       <AccountHeroSkeleton />
+      <TabsSkeleton />
     </>
   );
 }
@@ -109,7 +105,7 @@ export function AccountFrameSkeleton({
     <main aria-busy="true" className="min-h-screen" id="main">
       <DockClear extra="2rem" />
       <AccountHeadSkeleton />
-      <div className={`${FILM_CONTAINER_CLASS} gap-8 pt-14`}>{children}</div>
+      <div className={`${FILM_CONTAINER_CLASS} gap-8 pt-10`}>{children}</div>
     </main>
   );
 }
@@ -173,11 +169,11 @@ function CalendarSkeleton({ heading }: { heading?: ReactNode }): JSX.Element {
   );
 }
 
-function FavoritesSkeleton(): JSX.Element {
+function FavoritesSkeleton({ title }: { title: string }): JSX.Element {
   return (
     <section className="flex min-w-0 flex-col">
-      <AccountHeadingSkeleton title="Favorite films" />
-      <ol className={ACCOUNT_HERO.favorites}>
+      <AccountHeadingSkeleton title={title} />
+      <ol className={ACCOUNT_OVERVIEW.favorites}>
         {range(5).map((index) => (
           <li className="min-w-0" key={index}>
             <PosterTileSkeleton />
@@ -311,37 +307,112 @@ function ListsGridSkeleton({ count }: { count: number }): JSX.Element {
   );
 }
 
-export function OverviewSkeleton(): JSX.Element {
+function PostersSkeleton({
+  className,
+  count = 6,
+  title,
+}: {
+  className: string;
+  count?: number;
+  title: string;
+}): JSX.Element {
   return (
-    <div aria-hidden="true" className="flex flex-col gap-14">
-      <FavoritesSkeleton />
-      <CalendarSkeleton heading={<AccountHeadingSkeleton title="The year" />} />
-      <section className="flex min-w-0 flex-col">
-        <AccountHeadingSkeleton title="Recently watched" />
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
-          {range(6).map((index) => (
-            <li className="min-w-0" key={index}>
-              <PosterTileSkeleton />
-            </li>
-          ))}
-        </ul>
-      </section>
-      <AccountPostersSkeleton title="Watchlist" />
-      <div className="grid gap-14 md:grid-cols-[minmax(0,1fr)_15rem]">
-        <section className="flex min-w-0 flex-col">
-          <AccountHeadingSkeleton title="Recent reviews" />
-          <ul className="flex flex-col">
-            {REVIEW_LINES.map((lines, index) => (
-              <AccountReviewSkeleton key={index} lines={lines} stretch={1.6} />
-            ))}
-          </ul>
-        </section>
+    <section className="flex min-w-0 flex-col">
+      <AccountHeadingSkeleton title={title} />
+      <ul className={className}>
+        {range(count).map((index) => (
+          <li className="min-w-0" key={index}>
+            <PosterTileSkeleton />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ReviewsSkeleton({ title }: { title: string }): JSX.Element {
+  return (
+    <section className="flex min-w-0 flex-col">
+      <AccountHeadingSkeleton title={title} />
+      <ul className="flex flex-col">
+        {REVIEW_LINES.map((lines, index) => (
+          <AccountReviewSkeleton key={index} lines={lines} stretch={1.6} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ListsSkeleton(): JSX.Element {
+  return (
+    <section className="flex min-w-0 flex-col">
+      <AccountHeadingSkeleton title="Lists" />
+      <ListsGridSkeleton count={3} />
+    </section>
+  );
+}
+
+function StatsSkeleton(): JSX.Element {
+  return (
+    <div className="flex flex-wrap gap-x-12 gap-y-6">
+      {["Series started", "Completed", "Episodes watched", "Planned"].map(
+        (label) => (
+          <div className="flex flex-col gap-1" key={label}>
+            <SkeletonText
+              className="font-zuume text-figure tabular-nums"
+              text="000"
+            />
+            <SkeletonText className="text-footnote" text={label} />
+          </div>
+        ),
+      )}
+    </div>
+  );
+}
+
+export function FilmOverviewSkeleton(): JSX.Element {
+  return (
+    <div aria-hidden="true" className={ACCOUNT_OVERVIEW.page}>
+      <FavoritesSkeleton title="Favorite films" />
+      <div className={ACCOUNT_OVERVIEW.split}>
+        <CalendarSkeleton
+          heading={<AccountHeadingSkeleton title="The year" />}
+        />
         <RatingsSkeleton />
       </div>
-      <section className="flex min-w-0 flex-col">
-        <AccountHeadingSkeleton title="Lists" />
-        <ListsGridSkeleton count={3} />
-      </section>
+      <PostersSkeleton
+        className={ACCOUNT_OVERVIEW.recent}
+        title="Recently watched"
+      />
+      <ReviewsSkeleton title="Recent reviews" />
+      <PostersSkeleton className={ACCOUNT_OVERVIEW.recent} title="Watchlist" />
+      <ListsSkeleton />
+    </div>
+  );
+}
+
+export function SeriesOverviewSkeleton(): JSX.Element {
+  return (
+    <div aria-hidden="true" className={ACCOUNT_OVERVIEW.page}>
+      <FavoritesSkeleton title="Favorite series" />
+      <StatsSkeleton />
+      <div className={ACCOUNT_OVERVIEW.split}>
+        <CalendarSkeleton
+          heading={<AccountHeadingSkeleton title="The year" />}
+        />
+        <RatingsSkeleton />
+      </div>
+      <PostersSkeleton
+        className={ACCOUNT_OVERVIEW.recent}
+        title="Continue watching"
+      />
+      <PostersSkeleton
+        className={ACCOUNT_OVERVIEW.recent}
+        title="Recently watched"
+      />
+      <ReviewsSkeleton title="Recent reviews" />
+      <PostersSkeleton className={ACCOUNT_OVERVIEW.recent} title="Watchlist" />
+      <ListsSkeleton />
     </div>
   );
 }
@@ -726,155 +797,48 @@ export function ListDetailSkeleton(): JSX.Element {
   );
 }
 
-const NAME = "Account name";
-
-const STATS = ["Films", "Watchlist", "Lists", "Following", "Followers"];
+const STATS = ["Movies", "Series", "Lists", "Following", "Followers"];
 
 function AccountHeroSkeleton(): JSX.Element {
   return (
     <div className={FILM_CONTAINER_CLASS}>
-      <BackdropSkeleton />
-      <div className={pageBodyClass(true)}>
-        <div className={ACCOUNT_HERO.head}>
+      <BackdropSkeleton size="short" />
+      <div className={cn(ACCOUNT_HERO.head, ACCOUNT_HERO.lifted)}>
+        <div className={ACCOUNT_HERO.identity}>
           <div className={ACCOUNT_HERO.avatar}>
-            <SkeletonBlock
-              className={cn(ACCOUNT_HERO.avatarFrame, "w-full shadow-none")}
-            />
+            <SkeletonBlock className="size-full" />
           </div>
-          <div className={ACCOUNT_HERO.column}>
-            <div className="flex flex-col items-center gap-2 md:items-start">
-              <div className={cn(personNameClass(NAME), ACCOUNT_HERO.name)}>
-                <SkeletonBlock className="h-[0.72em] w-[5.4em] rounded-tile" />
-              </div>
-              <SkeletonBlock className="h-4 w-44 rounded-tile" />
+          <div className={ACCOUNT_HERO.about}>
+            <div className={ACCOUNT_HERO.title}>
+              <SkeletonText className={ACCOUNT_HERO.name} text="Account name" />
+              <SkeletonText className={ACCOUNT_HERO.handle} text="@username" />
             </div>
-            <SkeletonBlock className="h-10 w-full max-w-xl rounded-tile" />
-            <div className={ACCOUNT_HERO.stats}>
-              {STATS.map((label) => (
-                <div className={ACCOUNT_HERO.statCell} key={label}>
-                  <div className={ACCOUNT_HERO.stat}>
-                    <SkeletonBlock className="h-7 w-10 rounded-tile" />
-                    <SkeletonText
-                      className={ACCOUNT_HERO.statLabel}
-                      text={label}
-                    />
-                  </div>
-                </div>
-              ))}
+            <div className={ACCOUNT_HERO.bio}>
+              <SkeletonLines className="text-body" widths={["100%", "62%"]} />
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function AccountHeadingSkeleton({
-  actions,
-  progress = false,
-  title,
-}: {
-  actions?: ReactNode;
-  progress?: boolean;
-  title: string;
-}): JSX.Element {
-  return (
-    <div aria-hidden="true" className="relative z-10 mb-4">
-      <div className="flex min-h-8 w-full flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="flex min-w-0 shrink-0 items-center gap-2.5">
-          <SkeletonCircle size={18} />
-          <SkeletonText
-            as="h2"
-            className={`min-w-0 ${TONE.label}`}
-            split
-            text={title}
-          />
-        </div>
-        <div className="relative h-2 min-w-6 flex-1">
-          <SkeletonBlock
-            className={cn(
-              "absolute inset-x-0 top-1/2",
-              progress ? "h-1 -translate-y-1/2 rounded-full" : "h-px",
-            )}
-          />
-        </div>
-        {actions ? (
-          <div className="ml-auto max-w-full min-w-0">{actions}</div>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-function AccountPostersSkeleton({ title }: { title: string }): JSX.Element {
-  return (
-    <section className="flex w-full flex-col">
-      <AccountHeadingSkeleton title={title} />
-      <div className="deal-poster">
-        <div className="deal-row flex overflow-hidden">
-          {range(7).map((index) => (
-            <div className={DEAL_ITEM} key={index}>
-              <SkeletonBlock className="aspect-poster w-full rounded-card" />
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function StatsSkeleton(): JSX.Element {
-  return (
-    <section aria-hidden="true" className="flex flex-col gap-10">
-      <header className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-3">
-          <SkeletonText
-            as="h2"
-            className="font-zuume text-figure uppercase"
-            text="2026 in review"
-          />
-          <div className="flex gap-1">
-            <span className="center size-control-sm">
-              <SkeletonBlock className="size-4 rounded-full" />
-            </span>
-            <span className="center size-control-sm">
-              <SkeletonBlock className="size-4 rounded-full" />
-            </span>
-          </div>
-        </div>
-        <SkeletonText
-          as="p"
-          className="text-footnote tabular-nums"
-          text="84 films · 6 rewatches · 4 series"
-        />
-      </header>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-        {range(4).map((index) => (
-          <li
-            className="flex flex-col gap-1 rounded-card bg-fill p-4"
-            key={index}
-          >
             <SkeletonText
-              className="font-zuume text-figure leading-none"
-              text="128"
+              className={ACCOUNT_HERO.meta}
+              text="Joined January 2026"
             />
-            <SkeletonText className="text-footnote" text="Films watched" />
-          </li>
-        ))}
-      </ul>
-      <section className="flex w-full flex-col">
-        <AccountHeadingSkeleton title="Month by month" />
-        <div className="flex h-40 items-end gap-1 sm:gap-2">
-          {range(12).map((index) => (
-            <SkeletonBlock
-              className="flex-1 rounded-t-mark"
-              key={index}
-              style={{ height: `${30 + ((index * 37) % 60)}%` }}
-            />
+          </div>
+        </div>
+        <div className={ACCOUNT_HERO.stats}>
+          {STATS.map((label) => (
+            <div className={ACCOUNT_HERO.stat} key={label}>
+              <SkeletonText className={ACCOUNT_HERO.statValue} text="100" />
+              <SkeletonText className={ACCOUNT_HERO.statLabel} text={label} />
+            </div>
           ))}
         </div>
-      </section>
-      <AccountPostersSkeleton title="Highest rated" />
-    </section>
+      </div>
+    </div>
+  );
+}
+
+function AccountHeadingSkeleton({ title }: { title: string }): JSX.Element {
+  return (
+    <div aria-hidden="true" className="mb-4 flex min-h-8 items-center">
+      <SkeletonText as="h2" className={`min-w-0 ${TONE.label}`} text={title} />
+    </div>
   );
 }

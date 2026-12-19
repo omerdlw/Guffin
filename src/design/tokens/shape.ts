@@ -79,7 +79,6 @@ export const nested = (outer: number, padding: number) =>
 export const Z_INDEX = Object.freeze({
   BACKGROUND: 0,
   GRAIN: 80,
-  PAGE_NAV: 90,
   DOCK_BACKDROP: 100,
   DOCK: 110,
   NOTIFICATION: 120,

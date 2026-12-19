@@ -7,6 +7,7 @@ import { CONTROL_BOX, type ControlSize } from "@/design/tokens/shape";
 import { SHELL } from "@/design/tokens/tones";
 import { cn, recipe, type RecipeProps } from "@/design/tokens/recipe";
 import { Icon } from "@/design/primitives/icon";
+import { FollowSheet } from "@/design/primitives/highlight";
 
 const glyph16 = "size-4 text-[16px]";
 
@@ -81,7 +82,7 @@ export const SELECT = {
   option: recipe({
     base: [
       "relative isolate flex cursor-pointer items-center justify-between gap-2.5 text-content-secondary select-none",
-      "data-highlighted:bg-fill-hover data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50",
+      "data-highlighted:text-content data-selected:text-content data-disabled:cursor-not-allowed data-disabled:opacity-50",
     ],
     variants: {
       size: {
@@ -123,6 +124,21 @@ export const SELECT = {
   empty: recipe({
     base: "px-3 py-2 text-center text-footnote text-content-tertiary",
   }),
+} as const;
+
+const SHEET_RADIUS = {
+  card: {
+    xs: "rounded-thumb",
+    sm: "rounded-tile",
+    md: "rounded-inset",
+    lg: "rounded-inset",
+  },
+  pill: {
+    xs: "rounded-full",
+    sm: "rounded-full",
+    md: "rounded-full",
+    lg: "rounded-full",
+  },
 } as const;
 
 const CHEVRON = "solar:chevrons-up-down-bold";
@@ -254,11 +270,17 @@ export function Select<T extends string = string>({
             >
               <Base.List
                 className={cn(
-                  "max-h-menu w-(--anchor-width) overflow-y-auto overscroll-contain",
+                  "relative isolate max-h-menu w-(--anchor-width) overflow-y-auto overscroll-contain",
                   size === "xs" || size === "sm" ? "p-1" : "p-1.5",
                   classNames.content,
                 )}
               >
+                <FollowSheet
+                  className={cn(
+                    "bg-fill-hover",
+                    SHEET_RADIUS[shape ?? "card"][size ?? "md"],
+                  )}
+                />
                 {options.length === 0 ? (
                   <div
                     className={SELECT.empty({ className: classNames.empty })}

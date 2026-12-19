@@ -15,6 +15,24 @@
     }
   }
 
+  .ui-sheet {
+    opacity: 0;
+    transition-duration: var(--spring-touch-time);
+    transition-property: transform, width, height, opacity, background-color;
+    transition-timing-function: var(--spring-touch);
+  }
+  .ui-sheet[data-on="true"] {
+    opacity: 1;
+  }
+  [data-entrance]:not([data-settled]) .ui-sheet[data-rest] {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-sheet {
+      transition-property: opacity;
+    }
+  }
+
   .ui-thumb {
     transition-duration: var(--spring-snappy-time);
     transition-property: translate, scale, width, opacity, background-color;
@@ -33,42 +51,65 @@
   }
 
   /* stylelint-disable declaration-property-value-disallowed-list */
-  [data-entrance]
+  [data-entrance]:not([data-settled])
     [data-part]:not([data-part="backdrop"]):not([data-part] [data-part]),
   [data-enter] {
     animation:
       page-focus var(--enter-duration, 2.8s)
         var(--enter-ease, cubic-bezier(0.35, 0.35, 0.2, 1))
-        calc(var(--enter-delay, 0.35s) + var(--i, 0) * var(--enter-step, 0.09s))
+        calc(
+          var(--enter-delay, 0.35s) + min(var(--i, 0), 8) *
+            var(--enter-step, 0.09s)
+        )
         backwards,
       page-fade var(--enter-fade, 2.2s)
         var(--enter-fade-ease, cubic-bezier(0.4, 0, 0.2, 1))
-        calc(var(--enter-delay, 0.35s) + var(--i, 0) * var(--enter-step, 0.09s))
+        calc(
+          var(--enter-delay, 0.35s) + min(var(--i, 0), 8) *
+            var(--enter-step, 0.09s)
+        )
         backwards;
   }
-  [data-entrance] > main:not(:has([data-part])) {
+  [data-entrance]:not([data-settled]) > main:not(:has([data-part])) {
     animation: page-fade var(--enter-fade, 2.2s)
       var(--enter-fade-ease, cubic-bezier(0.4, 0, 0.2, 1))
       var(--enter-delay, 0.35s) backwards;
   }
   /* stylelint-enable declaration-property-value-disallowed-list */
   html[data-hand-light]
-    [data-entrance]
+    [data-entrance]:not([data-settled])
     [data-part]:not([data-part="backdrop"]):not([data-part] [data-part]),
-  html[data-hand-light] [data-entrance] > main:not(:has([data-part])) {
+  html[data-hand-light]
+    [data-entrance]:not([data-settled])
+    > main:not(:has([data-part])) {
     animation: none;
     opacity: 0;
   }
-  [data-entrance]:has([data-backdrop]:not([data-ready]))
+  [data-entrance]:not([data-settled]):has([data-backdrop]:not([data-ready]))
     [data-part]:not([data-part="backdrop"]):not([data-part] [data-part]) {
     animation: none;
     opacity: 0;
+  }
+  @keyframes part-arrive {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+  [data-swap],
+  [data-swap-children] > *,
+  [data-section="view"]:not([hidden]) {
+    animation: part-arrive var(--spring-touch-time) var(--spring-touch)
+      backwards;
   }
   @media (prefers-reduced-motion: reduce) {
     [data-entrance]
       [data-part]:not([data-part="backdrop"]):not([data-part] [data-part]),
     [data-entrance] > main:not(:has([data-part])),
-    [data-enter] {
+    [data-enter],
+    [data-swap],
+    [data-swap-children] > *,
+    [data-section="view"] {
       animation: none;
     }
     [data-entrance]:has([data-backdrop]:not([data-ready]))

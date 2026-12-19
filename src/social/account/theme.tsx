@@ -1,7 +1,5 @@
 "use client";
 
-import type { Choreography } from "@/motion/choreography/choreo";
-import { backdrop, premiere } from "@/motion/choreography/pace";
 import { defineStage } from "@/motion/choreography/stage";
 
 const PARTS = [
@@ -23,7 +21,6 @@ const PARTS = [
   "calendar",
   "spread",
   "tabs",
-  "backdrop",
   "entry",
   "heading",
   "bar",
@@ -31,7 +28,6 @@ const PARTS = [
 ] as const;
 
 const SECTIONS = [
-  "stats",
   "activity",
   "favorites",
   "recent",
@@ -47,22 +43,13 @@ const SECTIONS = [
   "ratings",
 ] as const;
 
-type AccountPartName = (typeof PARTS)[number];
-
-const ACCOUNT_MOTION: Choreography<AccountPartName> = {
-  parts: {
-    backdrop: backdrop(premiere()),
-  },
-};
-
 const ACCOUNT = defineStage({
   scope: "account",
-  motion: ACCOUNT_MOTION,
   parts: PARTS,
   sections: SECTIONS,
 });
 
-export const AccountStageRoot = ACCOUNT.StageRoot;
+export const AccountStageRoot = ACCOUNT.SurfaceRoot;
 export const AccountPart = ACCOUNT.Part;
 export const AccountText = ACCOUNT.Text;
 export const AccountHeader = ACCOUNT.Header;

@@ -10,6 +10,7 @@ import {
   RADIUS,
   TONES,
 } from "@/design/tokens";
+import { Icon } from "@/design/primitives/icon";
 import { RatingStars, Star } from "@/social/reviews/rating";
 import { REVIEW_ROW, ReviewCard, ReviewMeta } from "@/social/reviews/card";
 import { ReviewActions } from "@/social/reviews/controls";
@@ -217,13 +218,23 @@ function RatingTile({
             <span className="w-full truncate text-body font-semibold text-content">
               {label}
             </span>
-            {isRated(review.rating) ? (
-              <RatingStars
-                offClassName="bg-content/30"
-                rating={review.rating}
-                size={16}
-              />
-            ) : null}
+            <span className="flex items-center gap-2">
+              {isRated(review.rating) ? (
+                <RatingStars
+                  offClassName="bg-content/30"
+                  rating={review.rating}
+                  size={16}
+                />
+              ) : null}
+              {review.filmLiked ? (
+                <Icon
+                  aria-label="Liked"
+                  className="text-liked"
+                  icon="solar:heart-bold"
+                  size={14}
+                />
+              ) : null}
+            </span>
           </span>
         }
         radius={RADIUS.card}
@@ -287,9 +298,22 @@ function Row({
         }
         rating={review.rating}
         stars={
-          isRated(review.rating) ? (
-            <span className="inline-flex shrink-0" data-part="star">
-              <RatingStars rating={review.rating} size={14} />
+          isRated(review.rating) || review.filmLiked ? (
+            <span
+              className="inline-flex shrink-0 items-center gap-2"
+              data-part="star"
+            >
+              {isRated(review.rating) ? (
+                <RatingStars rating={review.rating} size={14} />
+              ) : null}
+              {review.filmLiked ? (
+                <Icon
+                  aria-label="Liked"
+                  className="text-liked"
+                  icon="solar:heart-bold"
+                  size={14}
+                />
+              ) : null}
             </span>
           ) : null
         }

@@ -111,7 +111,7 @@ of room: `SWELL_CLIP`.
 `tokens/layout.ts` holds the frame and text; `pages.ts` holds class sets two
 or more features read (a test enforces it). A set one feature reads lives in
 its `classes.ts`: `HOME` (`discover/home`), `SPOTLIGHT` (`discover/top-100`),
-`COMPANY_HERO` (`screen/company`), `ACCOUNT_HERO`, `BACK_ICON_GHOST`
+`COMPANY_HERO` (`screen/company`), `ACCOUNT_HERO`, `ACCOUNT_TABS`, `ACCOUNT_OVERVIEW`, `BACK_ICON_GHOST`
 (`social/account`), `FOLLOW_BUTTON(_GHOST)` (`social/follows`).
 
 | Export                                            | What                                                                                                                               |
@@ -215,9 +215,7 @@ stacking.
 | Context menu backdrop / menu | 180 / 190 |
 | Tooltip                      | 200       |
 
-- On the page: a UI element 10, film grain (`GRAIN`) 80, a page's fixed
-  section nav (the profile's tabs, `PAGE_NAV`) 90, over the hero and under the
-  dock. The page-controls rail sits at the dock's 110.
+- On the page: a UI element 10, film grain (`GRAIN`) 80. The page-controls rail sits at the dock's 110.
 - Inside the dock: card background 0; content, stack, breadcrumbs and surface
   controls 10; badge 20; media and surface popover 30. Inside the modal: frame
   1, sticky header 10.

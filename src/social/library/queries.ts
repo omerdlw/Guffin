@@ -18,6 +18,7 @@ import {
   accountLikes,
   accountSeries,
   accountSeriesDiary,
+  accountSeriesFavorites,
   accountSeriesLikes,
   accountSeriesReviews,
   accountSeriesWatchlist,
@@ -209,10 +210,13 @@ const SERIES_LIMIT = 120;
 
 const SERIES_ACTIVITY_LIMIT = 100;
 
+const SERIES_DIARY_LIMIT = 300;
+
 export function getSeriesProgress(
   session: Session,
   accountId: string,
   segment: SeriesSegment,
+  limit = SERIES_LIMIT,
 ) {
   return session.db
     .select({
@@ -236,7 +240,7 @@ export function getSeriesProgress(
       ),
     )
     .orderBy(desc(accountSeries.lastWatchedAt))
-    .limit(SERIES_LIMIT);
+    .limit(limit);
 }
 
 const SERIES_SHELVES = {
@@ -262,6 +266,17 @@ export function getSeriesShelf(
     .limit(SERIES_LIMIT);
 }
 
+export async function getSeriesFavoriteIds(
+  session: Session,
+  accountId: string,
+): Promise<Set<number>> {
+  const rows = await session.db
+    .select({ tmdbId: accountSeriesFavorites.tmdbId })
+    .from(accountSeriesFavorites)
+    .where(eq(accountSeriesFavorites.accountId, accountId));
+  return new Set(rows.map((row) => row.tmdbId));
+}
+
 export function getSeriesReviews(session: Session, accountId: string) {
   return session.db
     .select()
@@ -280,5 +295,5 @@ export function getSeriesDiary(session: Session, accountId: string) {
       desc(accountSeriesDiary.watchedOn),
       desc(accountSeriesDiary.watchedAt),
     )
-    .limit(SERIES_ACTIVITY_LIMIT);
+    .limit(SERIES_DIARY_LIMIT);
 }

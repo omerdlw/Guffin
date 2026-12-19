@@ -273,7 +273,6 @@
   "zIndex": {
     "BACKGROUND": 0,
     "GRAIN": 80,
-    "PAGE_NAV": 90,
     "DOCK_BACKDROP": 100,
     "DOCK": 110,
     "NOTIFICATION": 120,
@@ -335,9 +334,7 @@
     "stages": {
       "account": {
         "file": "src/social/account/theme.tsx",
-        "parts": [
-          "backdrop"
-        ]
+        "parts": []
       },
       "company": {
         "file": "src/screen/company/theme.tsx",
@@ -350,10 +347,6 @@
         "parts": [
           "backdrop"
         ]
-      },
-      "explore": {
-        "file": "src/discover/explore/theme.tsx",
-        "parts": []
       },
       "feature": {
         "file": "src/screen/detail/feature.tsx",
@@ -390,8 +383,7 @@
           "drawer",
           "results",
           "row",
-          "scopes",
-          "sheet"
+          "scopes"
         ]
       },
       "serial": {
@@ -499,6 +491,7 @@
     "src/design/dock/control.tsx",
     "src/design/primitives/tooltip.tsx",
     "src/motion/choreography/hand-off.ts",
+    "src/motion/choreography/stage.tsx",
     "src/motion/core/engine.ts",
     "src/motion/cursor/cursor.tsx",
     "src/motion/webgl/projector.ts",

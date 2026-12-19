@@ -42,7 +42,10 @@ export const BUTTON = {
       intent: BUTTON_TONES,
       size: BUTTON_SIZES,
       shape: { card: "", pill: "rounded-full", thumb: "rounded-thumb" },
-      icon: { false: "", true: "shrink-0 px-0" },
+      icon: {
+        false: "",
+        true: "shrink-0 px-0 [&>iconify-icon:first-child]:ms-0",
+      },
       width: { auto: "", full: "w-full", fill: "min-w-0 flex-1" },
     },
     compoundVariants: [

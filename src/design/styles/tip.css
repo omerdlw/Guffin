@@ -12,17 +12,16 @@
     scale: 1;
   }
   [data-part="tip"][data-shown="true"] {
-    transition-property: opacity, scale, translate, width, height;
-    transition-duration:
-      var(--soft-time), var(--soft-time), var(--pan-time), var(--pan-time),
-      var(--pan-time);
+    transition-property: opacity, scale, translate;
+    transition-duration: var(--soft-time), var(--soft-time), var(--pan-time);
     transition-timing-function:
-      var(--soft-ease), var(--soft-ease), var(--spring-smooth),
-      var(--spring-smooth), var(--spring-smooth);
+      var(--soft-ease), var(--soft-ease), var(--spring-smooth);
   }
 
   [data-part="tip"] {
     display: grid;
+    justify-items: center;
+    overflow: clip;
   }
   [data-part="tip"] > span {
     grid-area: 1 / 1;
@@ -39,11 +38,12 @@
   }
   [data-part="tip"] > [data-entering] {
     animation: tip-words-in var(--spring-touch-time) var(--spring-touch)
-      var(--stagger) backwards;
+      calc(var(--pan-time) * 0.3) backwards;
   }
   [data-part="tip"] > [data-leaving] {
-    animation: tip-words-out calc(var(--spring-touch-time) * 0.6)
-      var(--curve-exit) forwards;
+    position: absolute;
+    animation: tip-words-out calc(var(--pan-time) * 0.3) var(--curve-exit)
+      forwards;
   }
 
   [data-part="tip"] [data-layout] {

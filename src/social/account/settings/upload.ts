@@ -6,10 +6,7 @@ import {
 
 const QUALITY = 0.86;
 
-function encode(
-  canvas: HTMLCanvasElement,
-  type: string,
-): Promise<Blob | null> {
+function encode(canvas: HTMLCanvasElement, type: string): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, type, QUALITY));
 }
 
@@ -37,7 +34,17 @@ export async function prepareImage(file: File, kind: MediaKind): Promise<Blob> {
     const context = canvas.getContext("2d");
     if (!context) throw new Error("This browser can't prepare the image");
     context.imageSmoothingQuality = "high";
-    context.drawImage(bitmap, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    context.drawImage(
+      bitmap,
+      sx,
+      sy,
+      sw,
+      sh,
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    );
 
     const webp = await encode(canvas, "image/webp");
     if (webp?.type === "image/webp") return webp;

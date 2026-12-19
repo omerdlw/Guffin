@@ -28,12 +28,6 @@ const SEARCH = defineStage({
       results: {
         follow: { of: ["opacity"], ...spring("touch") },
       },
-      sheet: {
-        follow: {
-          of: ["transform", "width", "height", "opacity"],
-          ...spring("touch"),
-        },
-      },
     },
   },
   parts: [
@@ -44,7 +38,6 @@ const SEARCH = defineStage({
     "row",
     "tile",
     "results",
-    "sheet",
     "footer",
     "note",
   ],

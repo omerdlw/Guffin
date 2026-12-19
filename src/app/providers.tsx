@@ -69,13 +69,6 @@ const APP_REGISTRY_ENTRIES: readonly AppRegistryEntry[] = Object.freeze([
         title: "IMDb Top 100",
         path: "/top-100",
       },
-      "/discover": {
-        description: "Films and series by genre, year and platform",
-        icon: "solar:widget-bold",
-        name: "discover",
-        title: "Discover",
-        path: "/discover",
-      },
       "/account": {
         description: "Manage your account",
         icon: DEFAULT_ACCOUNT_ICON,
@@ -140,6 +133,15 @@ export function Providers({ children }: { children: ReactNode }): JSX.Element {
   );
 }
 
+const accountOf = (path: string) => /^\/account\/[^/]+/.exec(path)?.[0];
+
+function keepTabScroll(): void {
+  const tabs = document.querySelector('[data-part="tabs"]');
+  if (!tabs) return;
+  const top = tabs.getBoundingClientRect().top + window.scrollY;
+  if (window.scrollY > top) window.scrollTo({ top, behavior: "instant" });
+}
+
 function ScrollReset(): null {
   const pathname = usePathname();
   const last = useRef(pathname);
@@ -155,10 +157,12 @@ function ScrollReset(): null {
 
   useLayoutEffect(() => {
     if (last.current === pathname) return;
+    const account = accountOf(last.current);
     last.current = pathname;
     const back = traversing.current;
     traversing.current = false;
     if (back || window.location.hash) return;
+    if (account && account === accountOf(pathname)) return keepTabScroll();
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
 

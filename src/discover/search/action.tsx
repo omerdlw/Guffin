@@ -462,10 +462,7 @@ export function SearchAction({ onClose }: { onClose?: () => void } = {}) {
                   )}
                   ref={listRef}
                 >
-                  <ResultSheet
-                    activeId={active >= 0 ? optionId(active) : null}
-                    listRef={listRef}
-                  />
+                  <ResultSheet />
                   {sections}
                 </ComboboxList>
 

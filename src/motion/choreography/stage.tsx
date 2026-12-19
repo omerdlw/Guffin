@@ -5,6 +5,7 @@ import {
   type CSSProperties,
   type ElementType,
   type ReactNode,
+  type RefObject,
   useContext,
   useEffect,
   useEffectEvent,
@@ -50,6 +51,61 @@ interface StageRoles<P extends string, S extends string> {
   scope?: string;
   motion?: Choreography<P>;
   handoff?: HandOff;
+}
+
+const REVEAL = new Set(["page-focus", "page-fade"]);
+const REVEAL_LIMIT = 8000;
+
+function useSettle(root: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    node.removeAttribute("data-settled");
+    let live = true;
+    let frame = 0;
+    const mark = () => {
+      if (live) node.setAttribute("data-settled", "");
+    };
+    const gated = () =>
+      document.documentElement.hasAttribute("data-hand-light") ||
+      node.querySelector("[data-backdrop]:not([data-ready])") !== null;
+    const settle = () => {
+      const running = document.getAnimations().filter((animation) => {
+        if (!(animation instanceof CSSAnimation)) return false;
+        if (!REVEAL.has(animation.animationName)) return false;
+        const target = (animation.effect as KeyframeEffect | null)?.target;
+        return target ? node.contains(target) : false;
+      });
+      if (running.length === 0) return mark();
+      void Promise.allSettled(running.map((a) => a.finished)).then(() => {
+        if (live) settle();
+      });
+    };
+    const observer = new MutationObserver(() => {
+      if (gated()) return;
+      observer.disconnect();
+      frame = requestAnimationFrame(settle);
+    });
+    if (gated()) {
+      observer.observe(node, {
+        attributeFilter: ["data-ready"],
+        attributes: true,
+        childList: true,
+        subtree: true,
+      });
+      observer.observe(document.documentElement, {
+        attributeFilter: ["data-hand-light"],
+        attributes: true,
+      });
+    } else frame = requestAnimationFrame(settle);
+    const limit = setTimeout(mark, REVEAL_LIMIT);
+    return () => {
+      live = false;
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      clearTimeout(limit);
+    };
+  }, [root]);
 }
 
 function useHand(handoff: HandOff | undefined) {
@@ -293,7 +349,7 @@ function Swap({
 }: SwapProps<string>) {
   return (
     <div>
-      <Tag className={className} data-section={cue} key={id}>
+      <Tag className={className} data-section={cue} data-swap="" key={id}>
         {children}
       </Tag>
     </div>
@@ -406,13 +462,15 @@ export function defineStage<
   }) {
     useStageLight(light, { linger: lightLinger, palette: lightPalette });
     useHand(handoff);
+    const root = useRef<HTMLDivElement>(null);
+    useSettle(root);
     if (!scope || !hands) return <>{children}</>;
     return (
       <>
         <style href={`choreo-${scope}`} precedence="choreo">
           {hands}
         </style>
-        <div className="contents" data-choreo={scope} data-entrance>
+        <div className="contents" data-choreo={scope} data-entrance ref={root}>
           {children}
         </div>
       </>

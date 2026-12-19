@@ -1,7 +1,14 @@
 import { isImageIconSource, trimToNull } from "@omerdlw/base-framework/utils";
 import type { AuthUser } from "@/social/account/auth/provider";
-import { formatShortDate, parseDate } from "@/lib/format";
+import {
+  DAY_MS,
+  formatCompact,
+  formatShortDate,
+  formatWhole,
+  parseDate,
+} from "@/lib/format";
 import { TMDB_IMAGE_BASE_URL } from "@/lib/tmdb";
+import { mediaKeyOf } from "@/social/account/media";
 import { isKeyOf, readParam, type SearchParams } from "@/lib/http";
 
 export interface PublicAccount {
@@ -12,6 +19,8 @@ export interface PublicAccount {
   displayName: string;
   id: string;
   isPrivate: boolean;
+  links: string[];
+  location: string | null;
   username: string;
 }
 
@@ -25,6 +34,8 @@ export interface AccountPatchInput {
   bio?: string | null;
   displayName?: string;
   isPrivate?: boolean | string;
+  links?: string[];
+  location?: string | null;
   username?: string;
 }
 
@@ -46,12 +57,19 @@ const JOINED_FORMAT = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
 });
 
+export const formatCount = (value: number) =>
+  value < 10_000 ? formatWhole(value) : formatCompact(value);
+
+export function joinedLabel(createdAt: string): string | null {
+  const joined = parseDate(createdAt);
+  return joined ? `Joined ${JOINED_FORMAT.format(joined)}` : null;
+}
+
 function accountFacts(
   account: Pick<PublicAccount, "createdAt" | "isPrivate">,
 ): string[] {
-  const joined = parseDate(account.createdAt);
   return [
-    joined ? `Joined ${JOINED_FORMAT.format(joined)}` : null,
+    joinedLabel(account.createdAt),
     account.isPrivate ? "Private" : null,
   ].filter((fact): fact is string => Boolean(fact));
 }
@@ -221,6 +239,50 @@ export function profileBackdrop(url: string | null | undefined): string | null {
 export function profileSwatch(backdrop: string | null): string | null {
   if (!backdrop?.startsWith(`${TMDB_IMAGE_BASE_URL}/`)) return backdrop;
   return backdrop.replace(/^(.*\/t\/p\/)[^/]+\//, "$1w300/");
+}
+
+const isReadable = (url: string | null): url is string =>
+  Boolean(url?.startsWith(`${TMDB_IMAGE_BASE_URL}/`) || mediaKeyOf(url));
+
+export function profileLight(
+  account: Pick<PublicAccount, "avatarUrl" | "backgroundUrl">,
+): string | null {
+  const picture = [account.backgroundUrl, account.avatarUrl].find(isReadable);
+  return profileSwatch(picture ?? null);
+}
+
+const ACTIVITY_WEEKS = 53;
+
+export interface ActivityDays {
+  counts: number[];
+  from: string;
+}
+
+export function foldActivityDays(rows: { day: string; total: number }[]): {
+  from: number;
+  days: ActivityDays;
+} {
+  const now = Date.now();
+  const today = now - (now % DAY_MS);
+  const weekday = (new Date(today).getUTCDay() + 6) % 7;
+  const from = today - (weekday + (ACTIVITY_WEEKS - 1) * 7) * DAY_MS;
+  const counts = new Array<number>(
+    Math.round((today - from) / DAY_MS) + 1,
+  ).fill(0);
+  for (const row of rows) {
+    const index = Math.round(
+      (Date.parse(`${row.day}T00:00:00Z`) - from) / DAY_MS,
+    );
+    if (index >= 0 && index < counts.length) counts[index] += row.total;
+  }
+  return {
+    days: { counts, from: new Date(from).toISOString().slice(0, 10) },
+    from,
+  };
+}
+
+export function activityStart(): number {
+  return foldActivityDays([]).from;
 }
 
 export const ACTIVITY_PAGE_SIZE = 30;

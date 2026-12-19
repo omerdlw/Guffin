@@ -43,7 +43,6 @@ from `pace.ts`: `--spring-touch` / `-snappy` / `-smooth` / `-heavy` with their
 | `account`   | `src/social/account/theme.tsx`       | The profile and every tab                    |
 | `company`   | `src/screen/company/theme.tsx`       | The company page; only its picture moves     |
 | `detail`    | `src/screen/detail/theme.tsx`        | Movie, series, season, reviews               |
-| `explore`   | `src/discover/explore/theme.tsx`     | Discover: filters and a grid, still          |
 | `feature`   | `src/screen/detail/feature.tsx`      | A film's page: the picture, then the rest    |
 | `home`      | `src/discover/home/theme.tsx`        | The home page; its reel's picture and iris   |
 | `legal`     | `src/app/(legal)/_content/theme.tsx` | Privacy and terms: roles only, still         |
@@ -176,7 +175,8 @@ top-level part but the backdrop racks into focus once: a fade and a blur
 (`page-focus`, `page-fade` in `interaction.css`; dials `--enter-*`; order by
 `index`). A page with no parts fades its `main`. It waits for the backdrop's
 picture, and behind a hand-off for the poster's light to start going down
-(`html[data-hand-light]`). Reduced motion skips it.
+(`html[data-hand-light]`). Reduced motion skips it. The profile stands in a
+`SurfaceRoot` instead: it is there at once.
 
 **The picture's entrance.** `backdrop(entrance)` (`pace.ts`) gives a stage's
 `backdrop` part its whole motion: the entrance, played once the picture has
@@ -184,10 +184,10 @@ loaded (`on: "ready"`: the nearest `data-ready`, with a 2.5s fallback), and the
 drift, which carries the picture down 13% and closes in (`screen` scale 1.055)
 over the first screen of scroll.
 
-| Entrance     | What it is                                                                              | Pages                               |
-| ------------ | --------------------------------------------------------------------------------------- | ----------------------------------- |
-| `premiere()` | The picture's layer fades in; the projector brings up its light; the spill follows      | Home, film, series, person, profile |
-| `expose()`   | Dark and slightly close, the picture lights up while it pulls back (no projector light) | Company                             |
+| Entrance     | What it is                                                                              | Pages                      |
+| ------------ | --------------------------------------------------------------------------------------- | -------------------------- |
+| `premiere()` | The picture's layer fades in; the projector brings up its light; the spill follows      | Home, film, series, person |
+| `expose()`   | Dark and slightly close, the picture lights up while it pulls back (no projector light) | Company                    |
 
 The projector's premiere (`PROJECTION_PREMIERE`, `webgl/projector.ts`) lights
 the brightest areas first, far out of focus, then racks to sharp; without

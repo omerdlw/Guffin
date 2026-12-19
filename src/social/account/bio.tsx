@@ -9,9 +9,9 @@ import { cn } from "@/design/tokens";
 const LINES = 3;
 const MORE = "read more";
 const TEXT =
-  "text-body text-justify md:text-left hyphens-auto wrap-anywhere whitespace-pre-line text-content-secondary";
+  "text-body text-justify lg:text-left hyphens-auto wrap-anywhere whitespace-pre-line text-content-secondary";
 const FITTED =
-  "mx-auto max-w-full [text-align-last:center] md:mx-0 md:[text-align-last:left]";
+  "mx-auto max-w-full [text-align-last:center] lg:mx-0 lg:[text-align-last:left]";
 
 function fitFor(probe: HTMLElement, full: number): number {
   const height = probe.offsetHeight;

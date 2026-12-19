@@ -1,19 +1,24 @@
 import type { JSX, ReactNode } from "react";
 import { ACCOUNT_SHELF, ACCOUNT_SHELF_SIZES, RADIUS } from "@/design/tokens";
 import type { Session } from "@/server/db/client";
-import { formatDay } from "@/lib/format";
+import { formatDay, pluralize } from "@/lib/format";
 import type { SearchParams } from "@/lib/http";
 import { seriesHref } from "@/lib/site";
 import { tmdbImageSrcSet, tmdbImageUrl } from "@/lib/tmdb";
 import { loadAccountPage } from "@/social/account/queries";
+import { REVIEW_ROW, ReviewCard, ReviewMeta } from "@/social/reviews/card";
+import { isRated } from "@/social/reviews/model";
 import { RatingStars } from "@/social/reviews/rating";
+import { SeriesPin } from "./series-pin";
 import { readSeriesSegment, type SeriesShelfKind } from "./model";
 import {
   getSeriesDiary,
+  getSeriesFavoriteIds,
   getSeriesProgress,
   getSeriesReviews,
   getSeriesShelf,
 } from "./queries";
+import { Icon } from "@/design/primitives/icon";
 import { MediaCard } from "@/design/primitives/media-card";
 import { ProgressRing } from "@/design/primitives/progress-ring";
 
@@ -25,14 +30,16 @@ interface SeriesTitle {
   tmdbId: number;
 }
 
-function ShelfCard({
+export function ShelfCard({
   item,
   label = item.title,
   overlay,
+  sizes = ACCOUNT_SHELF_SIZES,
 }: {
   item: SeriesTitle;
   label?: string;
   overlay?: ReactNode;
+  sizes?: string;
 }): JSX.Element {
   return (
     <MediaCard
@@ -40,7 +47,7 @@ function ShelfCard({
       fallbackIconSize={20}
       href={seriesHref(item.tmdbId)}
       image={{
-        sizes: ACCOUNT_SHELF_SIZES,
+        sizes,
         src: tmdbImageUrl("poster", item.posterPath, "w342"),
         srcSet:
           tmdbImageSrcSet("poster", item.posterPath, ["w185", "w342"]) ??
@@ -54,7 +61,7 @@ function ShelfCard({
   );
 }
 
-function ProgressCard({
+export function ProgressCard({
   item,
 }: {
   item: SeriesTitle & { airedTotal: number; watchedCount: number };
@@ -166,10 +173,50 @@ export async function SeriesShelfView({
   const { account, isOwner, session, visible } =
     await loadAccountPage(username);
   if (!visible) return null;
-  const items = await getSeriesShelf(session, account.id, kind);
+  const [items, pinned] = await Promise.all([
+    getSeriesShelf(session, account.id, kind),
+    kind === "likes"
+      ? getSeriesFavoriteIds(session, account.id)
+      : Promise.resolve(new Set<number>()),
+  ]);
   const { empty, own } = SHELF_COPY[kind];
   return (
-    <SeriesShelf empty={isOwner ? own : empty} items={items} kind={kind} />
+    <SeriesShelf
+      card={
+        kind === "likes"
+          ? (item) => (
+              <div className="relative">
+                <ShelfCard
+                  item={item}
+                  label={
+                    pinned.has(item.tmdbId)
+                      ? `${item.title} · Favorite`
+                      : item.title
+                  }
+                />
+                {isOwner ? (
+                  <SeriesPin
+                    pinned={pinned.has(item.tmdbId)}
+                    title={item.title}
+                    tmdbId={item.tmdbId}
+                  />
+                ) : pinned.has(item.tmdbId) ? (
+                  <span
+                    aria-label="Favorite"
+                    className="pointer-events-none absolute top-2 right-2 text-rated"
+                    role="img"
+                  >
+                    <Icon icon="solar:star-bold" size={15} />
+                  </span>
+                ) : null}
+              </div>
+            )
+          : undefined
+      }
+      empty={isOwner ? own : empty}
+      items={items}
+      kind={kind}
+    />
   );
 }
 
@@ -212,34 +259,71 @@ export async function SeriesReviewsList({
       </p>
     );
   }
+  return <SeriesReviewItems rows={rows} />;
+}
+
+export function SeriesReviewItems({
+  rows,
+}: {
+  rows: {
+    content: string;
+    firstAirDate: string | null;
+    isSpoiler: boolean;
+    posterPath: string | null;
+    rating: number | string | null;
+    title: string;
+    tmdbId: number;
+    updatedAt: string;
+  }[];
+}): JSX.Element {
   return (
-    <ul className="flex flex-col gap-8">
-      {rows.map((row) => (
-        <li className="flex gap-5" data-part="review" key={row.tmdbId}>
-          <Poster item={row} />
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-body font-semibold text-content">
-              {row.title}
-            </span>
-            {row.rating === null ? null : (
-              <span className="inline-flex self-start" data-part="star">
-                <RatingStars rating={Number(row.rating)} size={13} />
-              </span>
-            )}
-            {row.content.trim() ? (
-              <p
-                className={
-                  row.isSpoiler
-                    ? "text-body text-content-tertiary italic"
-                    : "text-body text-content-secondary"
-                }
-              >
-                {row.isSpoiler ? "Contains spoilers" : row.content}
-              </p>
-            ) : null}
-          </div>
-        </li>
-      ))}
+    <ul className="flex flex-col">
+      {rows.map((row) => {
+        const rating = row.rating === null ? null : Number(row.rating);
+        const year = row.firstAirDate?.slice(0, 4);
+        const href = seriesHref(row.tmdbId);
+        return (
+          <li className={REVIEW_ROW} data-part="review" key={row.tmdbId}>
+            <ReviewCard
+              content={row.content}
+              date={row.updatedAt}
+              href={href}
+              isSpoiler={row.isSpoiler}
+              lead={
+                <MediaCard
+                  fallbackIcon="solar:tv-bold"
+                  fallbackIconSize={16}
+                  href={href}
+                  image={{
+                    sizes: "72px",
+                    src: tmdbImageUrl("poster", row.posterPath, "w185"),
+                    srcSet:
+                      tmdbImageSrcSet("poster", row.posterPath, [
+                        "w92",
+                        "w185",
+                      ]) ?? undefined,
+                  }}
+                  label={year ? `${row.title} (${year})` : row.title}
+                  radius={RADIUS.tile}
+                />
+              }
+              meta={year ? <ReviewMeta meta>{year}</ReviewMeta> : null}
+              rating={rating}
+              stars={
+                isRated(rating) ? (
+                  <span
+                    className="inline-flex shrink-0 items-center gap-2"
+                    data-part="star"
+                  >
+                    <RatingStars rating={rating} size={14} />
+                  </span>
+                ) : null
+              }
+              title={row.title}
+            />
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -259,23 +343,56 @@ export async function SeriesDiaryList({
       </p>
     );
   }
+  const days = new Map<string, Map<number, typeof rows>>();
+  for (const row of rows) {
+    const day = days.get(row.watchedOn) ?? new Map<number, typeof rows>();
+    day.set(row.tmdbId, [...(day.get(row.tmdbId) ?? []), row]);
+    days.set(row.watchedOn, day);
+  }
+
   return (
-    <ul className="flex flex-col gap-5">
-      {rows.map((row) => (
-        <li className="flex items-center gap-5" key={row.id}>
-          <Poster item={row} />
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-body font-semibold text-content">
-              {row.title}
-            </span>
-            <span className="text-caption text-content-tertiary tabular-nums">
-              {`S${row.seasonNumber}·E${row.episodeNumber}`} ·{" "}
-              {formatDay(row.watchedOn) ?? row.watchedOn}
-              {row.isRewatch ? " · Rewatch" : ""}
-            </span>
-          </div>
-        </li>
+    <div className="flex flex-col gap-10">
+      {[...days].map(([date, shows]) => (
+        <section className="flex flex-col gap-5" key={date}>
+          <h3 className="text-caption tracking-label text-content-tertiary uppercase tabular-nums">
+            {formatDay(date) ?? date}
+          </h3>
+          <ul className="flex flex-col gap-5">
+            {[...shows.values()].map((episodes) => {
+              const [first] = episodes;
+              const ordered = [...episodes].sort(
+                (a, b) =>
+                  a.seasonNumber - b.seasonNumber ||
+                  a.episodeNumber - b.episodeNumber,
+              );
+              return (
+                <li className="flex items-center gap-5" key={first.tmdbId}>
+                  <Poster item={first} />
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <span className="text-body font-semibold text-content">
+                      {first.title}
+                    </span>
+                    <span className="text-caption text-content-tertiary tabular-nums">
+                      {pluralize(ordered.length, "episode")}
+                      {ordered.some((row) => row.isRewatch) ? " · Rewatch" : ""}
+                    </span>
+                    <ul className="flex flex-wrap gap-1.5">
+                      {ordered.map((row) => (
+                        <li
+                          className="rounded-full bg-fill px-2.5 py-0.5 text-caption text-content-secondary tabular-nums"
+                          key={row.id}
+                        >
+                          {`S${row.seasonNumber}·E${row.episodeNumber}`}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       ))}
-    </ul>
+    </div>
   );
 }

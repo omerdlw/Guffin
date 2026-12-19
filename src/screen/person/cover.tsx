@@ -111,11 +111,10 @@ function AccountLink({
   link: SocialLink;
   name: string;
 }) {
-  const highlight = useHighlight(link.key, "rounded-full bg-fill-hover");
+  const highlight = useHighlight(link.key);
 
   return (
     <li className="relative isolate">
-      {highlight.node}
       <PersonPart index={index} name="link">
         <Tooltip position="top" text={link.label}>
           <ExternalLink
@@ -143,7 +142,7 @@ function AccountLinks({
   name: string;
 }) {
   return (
-    <HighlightGroup>
+    <HighlightGroup sheet="rounded-full bg-fill-hover">
       <ul aria-label="Profiles" className={PERSON_HERO.links}>
         {links.map((link, index) => (
           <AccountLink index={index} key={link.key} link={link} name={name} />

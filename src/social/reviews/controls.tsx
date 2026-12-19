@@ -193,12 +193,18 @@ export function ReviewActions({
     );
 
   const quiet = "text-content-tertiary";
+  const silent = quietZero && count === 0;
 
   return (
     <div className="flex items-center gap-1.5">
       <Toggle
         pressed={liked}
-        className={cn("px-2 font-semibold", liked ? "text-accent" : quiet)}
+        className={cn(
+          !silent && "px-2",
+          "font-semibold",
+          liked ? "text-accent" : quiet,
+        )}
+        icon={silent}
         intent="ghost"
         size="sm"
         disabled={busy || likes.busy}
@@ -208,7 +214,7 @@ export function ReviewActions({
           icon={liked ? "solar:heart-bold" : "solar:heart-linear"}
           size={14}
         />
-        {quietZero && count === 0 ? null : count}
+        {silent ? null : count}
       </Toggle>
       {isOwner && onEdit ? (
         <Button

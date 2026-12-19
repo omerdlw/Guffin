@@ -157,7 +157,7 @@
       "loadingDescription": "ui-skeleton h-3 w-56 max-w-[85%] rounded-full",
       "loadingAction": "ui-skeleton h-control-md w-full rounded-card",
       "action": "dock-action liquid-touch ui-sheen center h-control-md w-full rounded-card gap-2 px-4 text-body font-medium cursor-pointer select-none",
-      "actionActive": "ui-sheen bg-action text-content-inverse ring-1 ring-action ring-inset [--sheen-ink:0_0_0] [--sheen:0.1] hover:bg-action-hover disabled:not-aria-busy:bg-fill-hover disabled:not-aria-busy:text-content disabled:not-aria-busy:ring-border aria-disabled:not-aria-busy:bg-fill-hover aria-disabled:not-aria-busy:text-content aria-disabled:not-aria-busy:ring-border",
+      "actionActive": "bg-accent/15 text-accent ring-1 ring-accent/25 ring-inset hover:bg-accent/20 hover:text-accent hover:ring-accent/30",
       "actionFill": "min-w-0 flex-1 justify-center whitespace-nowrap",
       "actionLabel": "truncate",
       "actionMuted": "text-content-secondary hover:text-content bg-fill ring-1 ring-border ring-inset hover:bg-fill-hover active:bg-fill-pressed",

@@ -190,6 +190,7 @@ export function readReviewSort(query: SearchParams): ReviewSort {
 
 export interface AccountReview {
   content: string;
+  filmLiked: boolean;
   id: string;
   isSpoiler: boolean;
   liked: boolean;

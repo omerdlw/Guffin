@@ -211,7 +211,7 @@ const NotificationRow = memo(function NotificationRow({
   onNavigate?: () => void;
 }) {
   const { actor } = notification;
-  const highlight = useHighlight(notification.id, GROUP_HIGHLIGHT);
+  const highlight = useHighlight(notification.id);
   const subject = OPENS_SUBJECT.has(notification.type)
     ? notification.payload?.subjectHref
     : undefined;
@@ -295,8 +295,6 @@ const NotificationRow = memo(function NotificationRow({
       })}
       {...highlight.props}
     >
-      {highlight.node}
-
       {href ? (
         <Link
           className={`relative z-10 flex h-full min-w-0 flex-1 items-center gap-3 ${SURFACE_TILE_INNER}`}
@@ -568,7 +566,7 @@ function NotificationList({
             <p className={cn(TONE.label, "px-3 text-content-tertiary")}>
               {group.label}
             </p>
-            <HighlightGroup className={SURFACE_GROUP}>
+            <HighlightGroup className={SURFACE_GROUP} sheet={GROUP_HIGHLIGHT}>
               {group.items.map((notification) => (
                 <NotificationRow
                   key={notification.id}

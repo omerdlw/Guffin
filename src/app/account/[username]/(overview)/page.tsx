@@ -5,16 +5,37 @@ import {
   getAccountOverview,
   loadAccountPage,
 } from "@/social/account/queries";
+import { getSeriesOverview } from "@/social/account/series";
+import { SeriesOverviewView } from "@/social/account/series-overview";
+import { readMedia } from "@/social/library/model";
+import type { SearchParams } from "@/lib/http";
 
 export default async function AccountOverviewPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ username: string }>;
+  searchParams: Promise<SearchParams>;
 }): Promise<JSX.Element | null> {
-  const { username } = await params;
+  const [{ username }, query] = await Promise.all([params, searchParams]);
   const { account, isOwner, session, viewerId, visible } =
     await loadAccountPage(username);
   if (!visible) return null;
+
+  if (readMedia(query) === "series") {
+    const overview = await getSeriesOverview({
+      accountId: account.id,
+      session,
+    });
+    return (
+      <SeriesOverviewView
+        account={account}
+        isOwner={isOwner}
+        overview={overview}
+      />
+    );
+  }
+
   const [numbers, overview] = await Promise.all([
     getAccountNumbers({ accountId: account.id, session }),
     getAccountOverview({

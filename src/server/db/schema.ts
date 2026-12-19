@@ -185,6 +185,8 @@ export const accounts = pgTable("accounts", {
   avatarUrl: text("avatar_url"),
   backgroundUrl: text("background_url"),
   bio: text("bio"),
+  location: text("location"),
+  links: text("links").array().notNull().default(DB_DEFAULT),
   isPrivate: boolean("is_private").notNull().default(DB_DEFAULT),
   isActive: boolean("is_active").notNull().default(DB_DEFAULT),
   deactivatedAt: timestamptz("deactivated_at"),
@@ -503,6 +505,17 @@ const seriesShelfColumns = () => ({
 export const accountSeriesLikes = pgTable(
   "account_series_likes",
   seriesShelfColumns(),
+  (table) => [primaryKey({ columns: [table.accountId, table.tmdbId] })],
+);
+
+export const accountSeriesFavorites = pgTable(
+  "account_series_favorites",
+  {
+    accountId: uuid("account_id").notNull(),
+    tmdbId: integer("tmdb_id").notNull(),
+    position: smallint("position").notNull(),
+    createdAt: timestamptz("created_at").notNull().default(DB_DEFAULT),
+  },
   (table) => [primaryKey({ columns: [table.accountId, table.tmdbId] })],
 );
 

@@ -22,6 +22,7 @@ import { useSurfacePreload } from "@/design/dock/define";
 type AccountTab = "films" | "inbox";
 
 const MEDIA_PAGES = new Set([
+  "",
   "diary",
   "likes",
   "lists",
@@ -147,7 +148,8 @@ export function AccountDock({
     .slice(decodeURIComponent(root).length + 1)
     .split("/");
   const first = section[0];
-  const page = section.length === 1 ? `${root}/${section[0]}` : null;
+  const page =
+    section.length === 1 ? (first ? `${root}/${first}` : root) : null;
   const media = search.get("media") === "series" ? "series" : "movies";
   const show = search.get("show") === "completed" ? "completed" : "watching";
   const switcher: Switcher | null = !page

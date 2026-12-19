@@ -33,12 +33,12 @@ type SettingsKey = SettingsSection | "overview";
 
 const SETTINGS_SECTIONS = {
   "avatar-background": {
-    description: "Photo and page background",
+    description: "Photo and cover",
     icon: "solar:gallery-bold",
-    title: "Avatar & Background",
+    title: "Avatar & cover",
   },
   account: {
-    description: "Name, username, bio and privacy",
+    description: "Name, bio, location, links and privacy",
     icon: "solar:user-circle-bold",
     title: "Account info",
   },

@@ -33,7 +33,8 @@ export const FILL =
 export const WELL = "bg-fill ring-1 ring-border ring-inset";
 export const WELL_HOVER = "hover:bg-fill-hover active:bg-fill-pressed";
 
-export const PRIMARY = TONES.primary;
+export const CHOSEN =
+  "bg-accent/15 text-accent ring-1 ring-accent/25 ring-inset hover:bg-accent/20 hover:text-accent hover:ring-accent/30";
 
 const PAGE_GLASS = `${FLOAT} rounded-full text-content`;
 

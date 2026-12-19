@@ -1,5 +1,4 @@
 import { err, ok, type Result } from "@omerdlw/base-framework/result";
-import type { z } from "zod";
 import {
   type FeaturedMovie,
   type FeaturedMoviePage,
@@ -7,11 +6,7 @@ import {
   TMDB_REVALIDATE,
   tmdbCacheTag,
 } from "@/lib/tmdb";
-import {
-  featuredMoviePageSchema,
-  foundMoviesSchema,
-  watchProviderListSchema,
-} from "./schemas";
+import { featuredMoviePageSchema, foundMoviesSchema } from "./schemas";
 import {
   checkLanguage,
   checkPage,
@@ -66,59 +61,8 @@ export interface DiscoverOptions extends ListOptions {
   decade?: number | null;
   from?: string | null;
   to?: string | null;
-  minRating?: number | null;
   minVotes?: number | null;
-  provider?: number | null;
-  region?: string | null;
   sort?: DiscoverSort;
-}
-
-type WatchProviderList = z.output<typeof watchProviderListSchema>;
-
-const STREAMING_TYPES = "flatrate|free|ads";
-
-const REGION = /^[A-Z]{2}$/;
-
-export function checkWatchFilters({
-  minRating,
-  provider,
-  region,
-}: {
-  minRating: number | null;
-  provider: number | null;
-  region: string | null;
-}): TmdbError | null {
-  if (minRating !== null && !(minRating >= 0 && minRating <= 10)) {
-    return tmdbErrors.invalidRequest("Rating must be between 0 and 10");
-  }
-  if (provider !== null && !isTmdbId(provider)) {
-    return tmdbErrors.invalidRequest("Provider must be a TMDB id");
-  }
-  if (region !== null && !REGION.test(region)) {
-    return tmdbErrors.invalidRequest("Region must be a country code");
-  }
-  if (provider !== null && region === null) {
-    return tmdbErrors.invalidRequest("A provider needs a region");
-  }
-  return null;
-}
-
-export function watchQuery({
-  minRating,
-  provider,
-  region,
-}: {
-  minRating: number | null;
-  provider: number | null;
-  region: string | null;
-}) {
-  return {
-    "vote_average.gte": minRating ?? undefined,
-    watch_region: provider !== null ? (region ?? undefined) : undefined,
-    with_watch_monetization_types:
-      provider !== null ? STREAMING_TYPES : undefined,
-    with_watch_providers: provider ?? undefined,
-  };
 }
 
 export interface DiscoverApi {
@@ -137,11 +81,6 @@ export interface DiscoverApi {
     imdbId: string,
     options?: ListOptions,
   ): Promise<Result<FeaturedMovie | null, TmdbError>>;
-  watchProviders(
-    media: "movie" | "tv",
-    region: string,
-    options?: ListOptions,
-  ): Promise<Result<WatchProviderList, TmdbError>>;
 }
 
 const IMDB_ID = /^tt\d{7,9}$/;
@@ -196,19 +135,13 @@ export function createDiscoverApi(transport: TmdbTransport): DiscoverApi {
       genre = null,
       keyword = null,
       language = TMDB_DEFAULT_LANGUAGE,
-      minRating = null,
       minVotes = null,
       page = 1,
-      provider = null,
-      region = null,
       signal,
       sort = "popularity.desc",
       to = null,
     } = {}) {
-      const invalid =
-        checkLanguage(language) ??
-        checkPage(page) ??
-        checkWatchFilters({ minRating, provider, region });
+      const invalid = checkLanguage(language) ?? checkPage(page);
       if (invalid) return err(invalid);
       if (!DISCOVER_SORTS.includes(sort)) {
         return err(tmdbErrors.invalidRequest(`Unknown sort "${sort}"`));
@@ -265,7 +198,6 @@ export function createDiscoverApi(transport: TmdbTransport): DiscoverApi {
               : keyword !== null
                 ? KEYWORD_MIN_VOTES
                 : MIN_VOTES[sort]),
-          ...watchQuery({ minRating, provider, region }),
         },
         schema: featuredMoviePageSchema,
         revalidate:
@@ -293,29 +225,6 @@ export function createDiscoverApi(transport: TmdbTransport): DiscoverApi {
         signal,
       });
       return found.success ? ok(found.data[0] ?? null) : found;
-    },
-
-    async watchProviders(
-      media,
-      region,
-      { language = TMDB_DEFAULT_LANGUAGE, signal } = {},
-    ) {
-      const invalid = checkLanguage(language);
-      if (invalid) return err(invalid);
-      if (media !== "movie" && media !== "tv") {
-        return err(tmdbErrors.invalidRequest(`Unknown media "${media}"`));
-      }
-      if (!REGION.test(region)) {
-        return err(tmdbErrors.invalidRequest("Region must be a country code"));
-      }
-      return transport.request({
-        path: `/watch/providers/${media}`,
-        query: { language, watch_region: region },
-        schema: watchProviderListSchema,
-        revalidate: TMDB_REVALIDATE.company,
-        tags: [tmdbCacheTag("discover")],
-        signal,
-      });
     },
   };
 }

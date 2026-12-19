@@ -21,7 +21,6 @@ const PAGES: readonly [
 ][] = [
   ["", "daily", 1],
   [TOP_100_HREF, "weekly", 0.8],
-  ["/discover", "daily", 0.7],
   ["/account", "weekly", 0.6],
   ["/privacy", "yearly", 0.3],
   ["/terms", "yearly", 0.3],

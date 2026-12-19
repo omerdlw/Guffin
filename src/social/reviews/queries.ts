@@ -287,6 +287,22 @@ export async function getReviewsPage({
           ).map((row) => row.id),
         )
       : new Set<string>();
+  const ids = page.flatMap((row) => (row.tmdbId === null ? [] : [row.tmdbId]));
+  const filmLiked = new Set(
+    ids.length > 0
+      ? (
+          await session.db
+            .select({ tmdbId: accountLikes.tmdbId })
+            .from(accountLikes)
+            .where(
+              and(
+                eq(accountLikes.accountId, accountId),
+                inArray(accountLikes.tmdbId, ids),
+              ),
+            )
+        ).map((row) => row.tmdbId)
+      : [],
+  );
   const tints =
     kind === "ratings"
       ? await Promise.all(
@@ -306,6 +322,7 @@ export async function getReviewsPage({
         : [
             {
               content: row.content.trim(),
+              filmLiked: filmLiked.has(row.tmdbId),
               id: row.id,
               isSpoiler: row.isSpoiler,
               liked: liked.has(row.id),

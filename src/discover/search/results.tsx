@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import { RADIUS } from "@/design/tokens";
 import { departmentRole } from "@/screen/person/model";
 import { RatingStars } from "@/social/reviews/rating";
@@ -13,9 +13,9 @@ import {
   type ReviewSearchHit,
   type UserSearchHit,
 } from "./model";
-import { useSearchPart } from "./theme";
 import { Avatar } from "@/design/primitives/avatar";
 import { DockLink } from "@/design/dock/link";
+import { FollowSheet } from "@/design/primitives/highlight";
 import { Icon } from "@/design/primitives/icon";
 import { MediaCard } from "@/design/primitives/media-card";
 
@@ -47,18 +47,6 @@ function locateMatch(text: string, query: string): [number, number] | null {
   const last = origin[at + needle.length - 1];
   const end = last + String.fromCodePoint(text.codePointAt(last) ?? 0).length;
   return [origin[at], end];
-}
-
-function offsetIn(list: HTMLElement, option: HTMLElement) {
-  const box = list.getBoundingClientRect();
-  const rect = option.getBoundingClientRect();
-  const scale = list.offsetWidth ? box.width / list.offsetWidth : 1;
-  return {
-    height: rect.height / scale,
-    width: rect.width / scale,
-    x: (rect.left - box.left) / scale - list.clientLeft + list.scrollLeft,
-    y: (rect.top - box.top) / scale - list.clientTop + list.scrollTop,
-  };
 }
 
 function ResultRow({
@@ -318,59 +306,14 @@ export function UserResultRow({
   );
 }
 
-export function ResultSheet({
-  activeId,
-  listRef,
-}: {
-  activeId: string | null;
-  listRef: RefObject<HTMLElement | null>;
-}) {
-  const sheet = useRef<HTMLSpanElement>(null);
-  const part = useSearchPart("sheet");
+const sheetHalo = (target: HTMLElement) =>
+  target.dataset.kind === "tile" ? HIGHLIGHT_HALO : 0;
 
-  useLayoutEffect(() => {
-    const el = sheet.current;
-    const list = listRef.current;
-    if (!el || !list) return;
-
-    const option = activeId ? document.getElementById(activeId) : null;
-    if (!option) {
-      el.style.opacity = "0";
-      return;
-    }
-
-    const place = () => {
-      const tile = option.dataset.kind === "tile";
-      const inset = tile ? HIGHLIGHT_HALO : 0;
-      const { height, width, x, y } = offsetIn(list, option);
-      el.dataset.kind = option.dataset.kind;
-      el.style.height = `${height + inset * 2}px`;
-      el.style.width = `${width + inset * 2}px`;
-      el.style.transform = `translate(${x - inset}px, ${y - inset}px)`;
-    };
-
-    if (el.style.opacity !== "1") {
-      el.style.transition = "none";
-      place();
-      void el.offsetWidth;
-      el.style.removeProperty("transition");
-    } else {
-      place();
-    }
-    el.style.opacity = "1";
-
-    const observer = new ResizeObserver(place);
-    observer.observe(list);
-    observer.observe(option);
-    return () => observer.disconnect();
-  }, [activeId, listRef]);
-
+export function ResultSheet() {
   return (
-    <span
-      {...part}
-      aria-hidden="true"
-      className="pointer-events-none absolute top-0 left-0 z-0 rounded-tile bg-accent/15 data-[kind=tile]:rounded-card opacity-0 ring-1 ring-accent/25 ring-inset data-[kind=tile]:ring-accent/50"
-      ref={sheet}
+    <FollowSheet
+      className="rounded-tile bg-accent/15 ring-1 ring-accent/25 ring-inset data-[kind=tile]:rounded-card data-[kind=tile]:ring-accent/50"
+      halo={sheetHalo}
     />
   );
 }

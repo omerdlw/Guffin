@@ -10,6 +10,7 @@ import {
   useEffect,
 } from "react";
 import { FINE_POINTER } from "@/motion";
+import { spring } from "@/motion/choreography/pace";
 import { Tooltip as Base } from "@base-ui/react/tooltip";
 import {
   tipProps,
@@ -156,6 +157,10 @@ const SKIP = 150;
 const ACCOUNT_DELAY = 140;
 const PATIENCE = 300;
 const MORPH = 340;
+const GRACE = 140;
+const PAN = 320;
+
+const PAN_EASE = spring("smooth").ease;
 const GAP = 10;
 const DOCK_GAP = 6;
 const PAD = 8;
@@ -219,6 +224,8 @@ export function TipHost(): null {
     let open = false;
     let timer = 0;
     let morphTimer = 0;
+    let leaveTimer = 0;
+    let resize: Animation | null = null;
     let closedAt = -Infinity;
     let current: HTMLElement | null = null;
 
@@ -227,7 +234,7 @@ export function TipHost(): null {
       tip = document.createElement("div");
       tip.setAttribute("aria-hidden", "true");
       tip.dataset.part = "tip";
-      tip.dataset.glassLive = "";
+      tip.dataset.glassSkip = "";
       tip.dataset.shown = "false";
       Object.assign(tip.style, { left: "0", position: "fixed", top: "0" });
       document.body.append(tip);
@@ -315,6 +322,7 @@ export function TipHost(): null {
 
     const fill = (node: HTMLElement, spec: Spec, morph: boolean) => {
       clearTimeout(morphTimer);
+      resize?.cancel();
       node.querySelectorAll("[data-leaving]").forEach((gone) => gone.remove());
       const from = { height: node.offsetHeight, width: node.offsetWidth };
       const old = morph ? node.firstElementChild : null;
@@ -356,18 +364,18 @@ export function TipHost(): null {
       if (!leaving.dataset.layout) leaving.style.whiteSpace = "nowrap";
       leaving.dataset.leaving = "";
       node.append(leaving);
-      node.style.width = `${from.width}px`;
-      node.style.height = `${from.height}px`;
-      void node.offsetWidth;
-      node.style.width = `${to.width}px`;
-      node.style.height = `${to.height}px`;
+      resize = node.animate(
+        [
+          { height: `${from.height}px`, width: `${from.width}px` },
+          { height: `${to.height}px`, width: `${to.width}px` },
+        ],
+        { duration: PAN, easing: PAN_EASE },
+      );
       const done = () => {
         leaving.remove();
         next.style.width = "";
         next.style.whiteSpace = "";
         next.removeAttribute("data-entering");
-        node.style.width = "";
-        node.style.height = "";
       };
       morphTimer = window.setTimeout(done, MORPH);
       return to;
@@ -379,7 +387,8 @@ export function TipHost(): null {
         control.matches(".dock-command") || control.dataset.tipKind === "dock";
       const kind = dock ? DOCK_TOOLTIP : TOOLTIP.content;
       const same = node.dataset.kind === (dock ? "dock" : "card");
-      node.className = `${kind} ${BASE}`;
+      const look = `${kind} ${BASE}`;
+      if (node.className !== look) node.className = look;
       node.dataset.kind = dock ? "dock" : "card";
       const { height, width } = fill(node, spec, open && same);
       const box = control.getBoundingClientRect();
@@ -434,6 +443,7 @@ export function TipHost(): null {
 
     const hide = () => {
       clearTimeout(timer);
+      clearTimeout(leaveTimer);
       current = null;
       if (!open) return;
       open = false;
@@ -497,7 +507,9 @@ export function TipHost(): null {
       const control = (event.target as Element | null)?.closest<HTMLElement>(
         TRIGGER,
       );
-      if (!control || control === current) return;
+      if (!control) return;
+      clearTimeout(leaveTimer);
+      if (control === current) return;
       const found = specOf(control);
       if (!found || control.matches(OFF) || hidden(control)) return hide();
       clearTimeout(timer);
@@ -520,7 +532,9 @@ export function TipHost(): null {
       const to = event.relatedTarget as Element | null;
       if (to && current.contains(to)) return;
       if (to?.closest?.(TRIGGER)) return;
-      hide();
+      clearTimeout(leaveTimer);
+      if (!open) return hide();
+      leaveTimer = window.setTimeout(hide, GRACE);
     };
 
     const onFocus = (event: globalThis.FocusEvent) => {
@@ -549,6 +563,7 @@ export function TipHost(): null {
     return () => {
       clearTimeout(timer);
       clearTimeout(morphTimer);
+      clearTimeout(leaveTimer);
       tip?.remove();
       document.removeEventListener("focusin", onFocus);
       document.removeEventListener("focusout", hide);
