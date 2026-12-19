@@ -30,7 +30,7 @@ import {
   SurfaceStage,
   SurfaceSwap,
 } from "@/design/dock/surface";
-import { RADIUS } from "@/design/tokens/shape";
+import { RADIUS } from "@/design/tokens";
 
 type Entries =
   | { status: "error" }
